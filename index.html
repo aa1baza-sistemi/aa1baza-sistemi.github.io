@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v106', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v108', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -438,6 +438,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border
 nav.tabs .in{display:flex;width:100%;max-width:760px}
 nav.tabs button{flex:1;min-width:0;height:var(--tab-h);border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;cursor:pointer;position:relative}
 nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[data-t=hmSt]{font-size:10px;letter-spacing:-.2px}
 nav.tabs button.act{color:var(--accent)}
 nav.tabs button.act::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 nav.tabs .badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:1px 5px;min-width:16px;text-align:center}
@@ -838,7 +839,7 @@ const adminProfile=()=>Object.assign({name:'',login:'admin'},AUTH.adminProfile||
 const adminLabel=()=>adminProfile().name||'Admin';
 let ROLE=null,AUTH={users:{}},authReady=false,dbRO=false,authDoc=null,SESSH='',ADMIN_ROLE_RETURN=false;
 const AKEY='tornado-auth-v1';
-function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead'].includes(ROLE);const home={admin:'on',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on'};if(ROLE)ui.tab=home[ROLE]||'on';if(ROLE)presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=!['admin','sitem'].includes(ROLE);try{lampDraw()}catch(e){}}
+function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead'].includes(ROLE);const home={admin:'on',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');ui.page=(_h&&pageOk(_h))?'hm':'aa1';sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE)presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=!['admin','sitem'].includes(ROLE);try{lampDraw()}catch(e){}}
 const finSee=()=>ROLE==='admin'||ROLE==='hr';
 const finTxt=r=>finSee()?esc(r.f||'FİN yoxdur'):'FİN gizlidir';
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -969,20 +970,22 @@ const ICON={
   hrR:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
   conf:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>'
 };
-const TABS=[['verify','Ərazi yoxlaması','--red'],['on','Mühafizə','--green'],['in','Giriş','--blue'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txOn','Ərazidə','--green'],['txIn','Qeydiyyat','--blue'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['pf','Profil','--blue']];
+const TABS=[['verify','Ərazi yoxlaması','--red'],['on','Mühafizə','--green'],['in','Giriş','--blue'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txOn','Ərazidə','--green'],['txIn','Qeydiyyat','--blue'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
 
-const tabName=(k,t)=>({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
+const tabName=(k,t)=>(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbər AA1',txLead:'Rəhbər AA4'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
 const ROLE_RC={admin:'#8a5cf0',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a'};
 const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
 function drawTabs(){
   txHeaderSync();
-  if(ui.tab==='an'&&ROLE==='admin'&&devOn('conf'))ui.tab='conf';
-  if(ui.tab==='conf'&&!confTabOn())ui.tab=ROLE==='lead'?pageHome():'an';
+  if(ui.tab==='conf'&&!confTabOn())ui.tab=pageHome();
   {const n=$('#tabs');if(n){n.dataset.role=ROLE||'';ROLE&&ROLE_RC[ROLE]?n.style.setProperty('--rc',ROLE_RC[ROLE]):n.style.removeProperty('--rc')}}
   if(ui.tab==='hr'&&ROLE==='admin'&&!roleOn('hr'))ui.tab='on';
   const cu=ROLE?dmUnreadTotal():0;
   const an=S.recs.filter(r=>r.m==='Araşdırma'||r.m==='Şübhəli hal').length;
-  $('#tabs .in').innerHTML=TABS.filter(t=>txTabOk(t[0])).filter(t=>ROLE==='lead'?['lead','conf','txLead','hm'].includes(t[0]):ROLE==='hr'?['hrE','hrS','hrR','pf','hm'].includes(t[0]):ROLE==='contractor'?['contractor','pf','hm'].includes(t[0]):!(['user','hr','sitem'].includes(ROLE)&&t[0]==='in')&&!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr'))).filter(t=>t[0]!=='conf'||confTabOn()).filter(t=>!(t[0]==='an'&&ROLE==='admin'&&devOn('conf'))).filter(t=>!(ROLE==='sitem'&&!['verify','st','pf','hm'].includes(t[0]))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
+  const _pg=pageCur();
+  $('#tabs .in').innerHTML=(_pg.id==='hm'
+    ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
+    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['in','txIn','conf','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
 }
 function refresh(){
   if(ROLE==='sitem'&&!['verify','st','pf','hm'].includes(ui.tab))ui.tab='verify';
@@ -991,6 +994,8 @@ function refresh(){
   if(ui.tab==='on'){const tl=$('#tiles');if(tl)tl.innerHTML=tilesOn();drawOn()}
   else if(ui.tab==='log')drawLog();
   else if(ui.tab==='in'){drawToday();drawSug()}
+  else if(ui.tab==='hmIn')hmInRefresh();
+  else if(ui.tab==='hmSt')vHmSt();
   else if(/^tx/.test(ui.tab))txRefresh();
   else if(ui.tab==='chat')chatRefresh();
   else if(['hr','hrE','hrS','hrR'].includes(ui.tab))vHr();
@@ -1009,7 +1014,7 @@ function draw(){
   const d=new Date();
   $('#sub').textContent='Tornado Mühafizə Xidməti';
   drawTabs();
-  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:vConf,pf:vPf})[ui.tab]();bkCheck();adminReturnButton();
+  ({hm:vHm,hmIn:vHmIn,hmSt:vHmSt,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:vConf,pf:vPf})[ui.tab]();bkCheck();adminReturnButton();
 }
 function adminReturnButton(){
   const host=$('#view');if(!host)return;
@@ -1017,7 +1022,7 @@ function adminReturnButton(){
   if(!ADMIN_ROLE_RETURN||!ROLE||ROLE==='admin')return;
   const b=document.createElement('button');b.id='admin-return-btn';b.className='btn primary block';b.style.cssText='margin:0 0 12px';b.textContent='← Admin profilinə qayıt';b.dataset.act='admin-role-return';host.prepend(b);
 }
-function go(t){pkReset();ui.tab=t;ui.hkOpen=false;ui.df='';ui.dt='';ui.q='';ui.co='';ui.st='';ui.lim=60;draw();window.scrollTo(0,0)}
+function go(t){try{const cp=pageCur();if(t!=='chat'&&!pageHas(cp,t)){const pp=PAGES.find(x=>pageOk(x)&&pageHas(x,t));if(pp&&pp.id!==cp.id){ui.page=pp.id;try{sessionStorage.setItem(TXK,pp.id)}catch(e){}}}}catch(e){}pkReset();ui.tab=t;ui.hkOpen=false;ui.df='';ui.dt='';ui.q='';ui.co='';ui.st='';ui.lim=60;draw();window.scrollTo(0,0)}
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
 function welcomeShow(){if(!ROLE)return;const name=ROLE==='admin'?(adminProfile().name||ACCT.n||'Admin'):(ACCT.n||ROLES[ROLE]);if(!document.getElementById('welcome-css')){const c=document.createElement('style');c.id='welcome-css';c.textContent='@keyframes welcomeflash{0%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}33%{background:rgba(34,197,94,.82);box-shadow:0 6px 26px rgba(34,197,94,.6)}66%{background:rgba(16,185,129,.7);box-shadow:0 6px 20px rgba(16,185,129,.4)}100%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}}';document.head.appendChild(c)}const old=document.getElementById('welcome-toast');if(old)old.remove();const n=document.createElement('div');n.id='welcome-toast';n.setAttribute('role','status');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99999;max-width:520px;margin:0 auto;background:rgba(22,163,74,.8);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:welcomeflash 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.35);text-align:center;font-weight:700;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';n.textContent='Xoş gəlmisiniz '+name;document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
@@ -1204,6 +1209,7 @@ function bulkInSheet(){
     if(!col)syncCos();
     ui.isel=new Set();ui.iman=new Map();playStatusSound(fail||skip?'warning':'entry');closeSheet();refresh();
     toast(done+' nəfərin girişi qeydə alındı'+(skip?' · '+skip+' nəfər artıq ərazidədir':'')+(fail?' · '+fail+' fayl saxlanmadı':''));
+    try{if(done)hmAfterReg('aa1')}catch(e){}
   };
 }
 function drawToday(){
@@ -1246,6 +1252,7 @@ async function submitIn(){
   if(w.length)$('#fmsg').innerHTML=`<div class="msg warn">Qeydə alındı, amma yoxlayın: ${w.join(', ')}.</div>`;
   else $('#fmsg').innerHTML=`<div class="msg ok">${esc(n)} — giriş qeydə alındı.</div>`;
   drawTabs();
+  try{hmAfterReg('aa1',n+' — giriş qeydə alındı')}catch(e){}
 }
 
 /* ---------- Jurnal ---------- */
@@ -5990,6 +5997,18 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v108',d:'29.11.2026',items:[
+    'Qeydiyyat tabında AA1 seçildikdə AA1 bazasındakı işçilər, AA4 seçildikdə AA4 bazasındakı qeydiyyat nişanları siyahı kimi çıxır; üzərinə vurduqda forma həmin məlumatla doldurulur.',
+    'Əsas səhifədən aparılan hər qeydiyyat öz səhifəsinə (AA1 və ya AA4) köçürülür.',
+    'Yeni səhifələr sonradan PAGES siyahısına əlavə olunanda qeydiyyat və ümumi statistika seçimlərində avtomatik görünəcək.'
+  ]},
+  {v:'v107',d:'29.11.2026',items:[
+    'Əsas səhifə artıq işlək ana səhifədir: giriş etdikdən sonra ilk olaraq açılır.',
+    'AA1 və AA4 səhifələrindən «Qeydiyyat/Giriş» tabı çıxarıldı. Qeydiyyat indi Əsas səhifədə: tabı açdıqda AA1 və AA4 seçimi çıxır, seçilən səhifənin qeydiyyat forması açılır.',
+    'Əsas səhifədə «Ümumi statistika» tabı əlavə edildi (AA1 və ya AA4 seçimi ilə).',
+    'Konfrans tabı Admin profilindən Əsas səhifəyə köçürüldü.',
+    'Rəhbərlik, Kadrlar və Sətəm rollarının tabları Əsas səhifədədir.'
+  ]},
   {v:'v106',d:'29.11.2026',items:[
     'Yenilə basıldıqdan sonra «yeni versiya» bildirişi təkrar çıxmır – yalnız növbəti versiya gələndə görünür.',
     'Ekran döndürmə: telefonun avtomatik döndürməsi açıqdırsa tətbiq üfüqi (landscape) rejimə uyğunlaşır.'
@@ -6309,7 +6328,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,id=el.dataset.id;
   if(a==='scrim'){if(e.target===el)closeSheet();return}
   e.stopPropagation&&0;
-  if(a==='tab'){if(ROLE==='lead'&&!['lead','conf','txLead','hm'].includes(el.dataset.t))return;if(ROLE==='hr'&&!['hrE','hrS','hrR','pf','hm'].includes(el.dataset.t))return;go(el.dataset.t);}
+  if(a==='tab'){if(ROLE==='lead'&&!['lead','conf','txLead','hmSt'].includes(el.dataset.t))return;if(ROLE==='hr'&&!['hrE','hrS','hrR','pf','hm'].includes(el.dataset.t))return;go(el.dataset.t);}
   else if(a==='admin-role-switch'&&ROLE==='admin')adminRoleSwitch(el.dataset.role);
   else if(a==='admin-acct-switch'&&ROLE==='admin')adminAcctSwitch(el.dataset.u);
   else if(a==='admin-role-return')adminRoleReturn();
@@ -6409,7 +6428,10 @@ document.addEventListener('click',e=>{
     if(!d||!t||(r.i&&(d+'T'+t)<(r.i+'T'+(r.it||'00:00')))){m.innerHTML='<div class="msg err">Çıxış vaxtı düzgün deyil (girişdən əvvəl ola bilməz).</div>';return}
     exitSheet(id,d,t);
   }
-  else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;vSt()}
+  else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;ui.tab==='hmSt'?vHmSt():vSt()}
+  else if(a==='hm-reg'){ui.regSel=el.dataset.p||'';ui.hmQ='';vHmIn();window.scrollTo(0,0)}
+  else if(a==='hm-pick'){const _p=PAGES.find(x=>x.id===ui.regSel),_it=HMP.list[+el.dataset.i];if(_p&&_p.reg&&_it)_p.reg.pick(_it)}
+  else if(a==='hm-st'){ui.stSel=el.dataset.p||'aa1';vHmSt()}
   else if(a==='coadd')addCo();
   else if(a==='codel'){const i=+el.dataset.i,c=S.cos[i];if(S.recs.some(r=>r.c===c))delCo(i);else arm(el,()=>delCo(i),'Əminsiniz?')}
   else if(a==='stadd')addStaff();
@@ -6527,6 +6549,7 @@ document.addEventListener('input',e=>{
   if(id==='xfq'){xfDraw();return}
   if(id==='q'){ui.q=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
   else if(id==='co'){ui.co=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
+  else if(id==='hm-q'){ui.hmQ=e.target.value;hmPickDraw()}
   else if(id==='st'){ui.st=e.target.value;ui.lim=60;drawLog()}
   else if(id==='df'||id==='dt'){ui[id]=e.target.value;ui.lim=60;drawLog()}
   else if(id==='fn'||id==='ff'||id==='fc'||id==='fd'||id==='ft'||id==='fq'){
@@ -6564,24 +6587,33 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
    Başlıq (loqo, ad, saat, zəng, mesaj, paylaş, onlayn/oflayn hesab işıqları), keçid ikonu və Profil tabı
    (hesablar, rollar, parametrlər) bütün səhifələrdə eynidir. */
 const PAGES=[
-  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'on',homeBy:{lead:'lead',hr:'hrE',sitem:'verify',contractor:'contractor'},own:[],tabs:null,roles:null},
-  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',homeBy:{lead:'txLead'},own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txIn','txLog','txSt','pf'],tabsBy:{lead:['txLead','conf']},roles:['admin','emp','lead']},
-  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'hm',own:['hm'],tabs:['hm','pf'],tabsBy:{lead:['hm','conf']},roles:null}
+  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'hmIn',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmIn','hmSt'],tabs:['hmIn','hmSt','conf','pf'],tabsBy:{emp:['hmIn','hmSt','pf'],lead:['lead','txLead','hmSt','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
+  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'on',homeBy:{contractor:'contractor'},own:[],tabs:null,roles:['admin','emp','user','contractor'],
+    statRoles:['admin','emp','lead'],stat:()=>vSt(),
+    reg:{ok:()=>!RO,sub:'Giriş-Çıxış Sistemi',color:'--green',who:'AA1 bazasındakı işçilər',form:()=>vIn(),
+      items:()=>inBase().map(x=>({n:x.n,s:[x.f,x.c].filter(Boolean).join(' · '),f:x.f||'',c:x.c||''})),
+      pick:it=>{ui.form.n=it.n;ui.form.f=it.f;ui.form.c=it.c;ui.form.ph='';ui.dup=false;entrySheet()}}},
+  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txLog','txSt','pf'],roles:['admin','emp'],
+    statRoles:['admin','emp','lead'],stat:()=>vTxSt(),
+    reg:{ok:()=>txWrite(),sub:'Xüsusi izlənilən texnikalar',color:'--blue',who:'AA4 bazasındakı qeydiyyat nişanları',form:()=>vTxIn(),
+      items:()=>txPlatesList(),
+      pick:it=>{TX.form=Object.assign({},TX.form,{'tx-op':it.op||'','tx-plate':it.plate||'','tx-type':it.type||'','tx-co':it.co||'','tx-area':it.area||''});TX.auto={};vHmIn();window.scrollTo(0,0);toast('Nişan məlumatları formaya əlavə edildi')}}}
 ];
-try{ui.page=sessionStorage.getItem(TXK)||'aa1'}catch(e){ui.page='aa1'}
+try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
 const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
 const pagesFor=()=>PAGES.filter(pageOk);
 const pageHome=p=>{p=p||pageCur();return (p.homeBy&&p.homeBy[ROLE])||p.home};
 const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
-const pageCur=()=>{const p=PAGES.find(x=>x.id===ui.page)||PAGES[0];return pageOk(p)?p:PAGES[0]};
+const pageCur=()=>{const p=PAGES.find(x=>x.id===ui.page);return p&&pageOk(p)?p:(PAGES.find(pageOk)||PAGES[0])};
+const pageHas=(p,k)=>{if(k==='chat')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&!['in','conf'].includes(k)};
 const pageNext=()=>{const L=pagesFor();if(L.length<2)return null;const i=L.findIndex(x=>x.id===pageCur().id);return L[(i+1)%L.length]};
 const txWrite=()=>ROLE==='emp'||ROLE==='admin';
 const txRole=()=>txWrite()||ROLE==='lead';
-const txMode=()=>pageCur().id==='aa4';
-const txTabOk=k=>{const p=pageCur(),t=pageTabs(p);return t?t.includes(k):!PAGES.some(q=>q.own.includes(k))};
+const txMode=()=>pageCur().id==='aa4'||/^tx/.test(ui.tab)||(ui.tab==='hmIn'&&ui.regSel==='aa4')||(ui.tab==='hmSt'&&ui.stSel==='aa4');
+const txTabOk=k=>pageHas(pageCur(),k);
 ICON.txOn='<path d="M2.5 17V7.5h10V17M12.5 10.5h4.2l3 3.2V17h-2.2"/><circle cx="6.5" cy="17.6" r="1.9"/><circle cx="16.5" cy="17.6" r="1.9"/>';
 ICON.txIn='<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>';
-ICON.txLog=ICON.log;ICON.txSt=ICON.st;ICON.txLead=ICON.lead;ICON.hm='<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>';
+ICON.hmIn=ICON.txIn;ICON.hmSt=ICON.st;ICON.txLog=ICON.log;ICON.txSt=ICON.st;ICON.txLead=ICON.lead;ICON.hm='<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>';
 const TX_TRUCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON.txOn+'</svg>';
 
 /* ---- başlıqdakı keçid ikonu, səhifə adı və tab vəziyyəti ---- */
@@ -6593,9 +6625,7 @@ function txHeaderSync(){
   if(lb){lb.hidden=!nx;lb.textContent=pg.name;lb.dataset.page=pg.id}
   if(h)h.classList.toggle('hasSw',!!nx);
   window.__txOn=txMode();
-  const tb=pageTabs(pg);
-  if(tb){if(ui.tab!=='chat'&&!tb.includes(ui.tab))ui.tab=pageHome(pg)}
-  else if(PAGES.some(q=>q.own.includes(ui.tab)))ui.tab=pageHome(pg);
+  if(ui.tab!=='chat'&&!pageHas(pg,ui.tab))ui.tab=pageHome(pg);
 }
 let __txTap=0,__txTapT=null;
 function txMenuClose(){const m=document.getElementById('txmenu');if(m)m.remove()}
@@ -6662,6 +6692,8 @@ function txRefresh(){
   else if(ui.tab==='txSt')vTxSt();
   else if(ui.tab==='txLead')vTxLead();
   else if(ui.tab==='txIn'&&!$('#tx-plate'))vTxIn();
+  else if(ui.tab==='hmSt'&&ui.stSel==='aa4')vHmSt();
+  else if(ui.tab==='hmIn'&&ui.regSel==='aa4'&&!$('#tx-plate'))vHmIn();
 }
 
 /* ---- yardımçılar ---- */
@@ -6806,7 +6838,7 @@ async function txAdd(btn){
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
   toast('Texnika qeydə alındı: ərazidə işləyir');
-  go('txOn');
+  if(ui.tab==='hmIn')hmAfterReg('aa4','Texnika qeydə alındı');else go('txOn');
 }
 
 /* ---- İşi bitir ---- */
@@ -7051,10 +7083,71 @@ function vTxSt(){
 }
 
 /* ---- Əsas səhifə (məzmun hələ formalaşır) ---- */
-function vHm(){
-  $('#view').innerHTML=`<h2 style="margin:4px 0 12px;font-size:20px"><span style="color:var(--violet)">Əsas səhifə</span></h2>
-  <div class="card" style="text-align:center;padding:34px 18px"><div style="font-size:44px;line-height:1" aria-hidden="true">🛠</div><h3 style="margin:14px 0 6px;font-size:18px">Texniki işlər gedir</h3><p class="note" style="margin:0">Bu səhifənin məzmunu hazırlanır. Tezliklə burada olacaq.</p></div>`;
+function hmSeg(act,cur,opts){return `<div class="seg" style="margin:0 0 12px">${opts.map(o=>`<button type="button" class="${cur===o[0]?'on':''}" data-act="${act}" data-p="${o[0]}">${o[1]}</button>`).join('')}</div>`}
+const HMP={list:[]};
+const hmRegPages=()=>PAGES.filter(p=>p.reg&&pageOk(p)&&p.reg.ok());
+const hmStPages=()=>PAGES.filter(p=>p.stat&&(p.statRoles||p.roles||[]).includes(ROLE));
+function txPlatesList(){
+  const m=new Map();
+  TX.items.slice().sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0))).forEach(r=>{
+    const pl=String(r.plate||'').trim(),k=txPlateKey(pl);if(!pl||!k||m.has(k))return;
+    m.set(k,{n:pl,k,plate:pl,type:r.type||'',op:r.op||'',co:r.co||'',area:r.earea||r.area||'',s:[r.type,r.op,r.co].filter(Boolean).join(' · ')});
+  });
+  return [...m.values()].sort((a,b)=>az(a.n,b.n));
 }
+function txOperators(){
+  const m=new Map();
+  TX.items.slice().sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0))).forEach(r=>{
+    const n=String(r.op||'').trim(),k=norm(n);if(!n||m.has(k))return;
+    m.set(k,{n,plate:r.plate||'',type:r.type||'',co:r.co||'',area:r.earea||r.area||'',s:[r.plate,r.type,r.co].filter(Boolean).join(' · ')});
+  });
+  return [...m.values()].sort((a,b)=>az(a.n,b.n));
+}
+function hmPickDraw(){
+  const box=$('#hm-pl');if(!box)return;
+  const p=PAGES.find(x=>x.id===ui.regSel);if(!p||!p.reg){box.innerHTML='';return}
+  const q=norm(ui.hmQ||''),all=p.reg.items(),qk=q.replace(/[^0-9a-zəöüçşğı]/g,''),hit=all.filter(x=>!q||norm(x.n).includes(q)||norm(x.s||'').includes(q)||(!!x.k&&!!qk&&norm(x.k).includes(qk)));
+  HMP.list=hit.slice(0,25);
+  box.innerHTML=HMP.list.length?HMP.list.map((x,i)=>`<button type="button" class="btn block" data-act="hm-pick" data-i="${i}" style="text-align:left;margin-top:6px"><b>${esc(x.n)}</b>${x.s?`<small class="note" style="display:block;margin:2px 0 0">${esc(x.s)}</small>`:''}</button>`).join('')+(hit.length>25?`<p class="note" style="margin:8px 0 0">Daha çox nəticə var (${hit.length}). Axtarışı dəqiqləşdirin.</p>`:''):'<p class="note" style="margin:6px 0 0">'+(all.length?'Uyğun nəticə tapılmadı.':'Bazada hələ qeyd yoxdur.')+'</p>';
+}
+function hmInRefresh(){
+  const s=ui.regSel;
+  if(s==='aa1'){if($('#tl')){drawToday();drawSug();hmPickDraw()}else vHmIn()}
+  else if(s==='aa4'){if(!$('#tx-plate'))vHmIn();else hmPickDraw()}
+}
+/* Əsas səhifə → Qeydiyyat: səhifə seçimi (AA1, AA4 və sonradan əlavə olunacaqlar), bazadakı işçilər siyahısı və forma */
+function vHmIn(){
+  const o=hmRegPages();
+  if(!o.length){$('#view').innerHTML='<div class="msg warn">Qeydiyyat üçün icazəniz yoxdur (yalnız baxış).</div>';return}
+  if(o.length===1)ui.regSel=o[0].id;
+  if(!o.some(x=>x.id===ui.regSel))ui.regSel='';
+  if(!ui.regSel){
+    $('#view').innerHTML=`<h2 style="margin:4px 0 4px;font-size:20px"><span style="color:var(--green)">Qeydiyyat</span></h2><p class="note" style="margin:0 0 12px">Qeydiyyat aparmaq istədiyiniz səhifəni seçin.</p><div style="display:grid;gap:10px">${o.map(x=>`<button type="button" class="card" data-act="hm-reg" data-p="${x.id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit;display:block;width:100%"><b style="font-size:22px;color:var(${x.reg.color||'--blue'})">${esc(x.name)}</b><div class="note" style="margin-top:4px">${esc(x.reg.sub||x.title||'')}</div></button>`).join('')}</div>`;
+    return;
+  }
+  const p=o.find(x=>x.id===ui.regSel);
+  p.reg.form();
+  const pick=`<div class="card stack" style="margin:0 0 12px"><b>${esc(p.reg.who||p.name+' bazası')}</b><input type="search" id="hm-q" placeholder="Axtar (ad və ya nişan)" value="${esc(ui.hmQ||'')}" autocomplete="off"><div id="hm-pl"></div><p class="note" style="margin:0">Adın üzərinə vurun, forma həmin məlumatla dolsun. Siyahıda yoxdursa, aşağıdakı formadan yeni qeydiyyat edin.</p></div>`;
+  $('#view').insertAdjacentHTML('afterbegin',(o.length>1?hmSeg('hm-reg',p.id,o.map(x=>[x.id,x.name])):'')+pick);
+  hmPickDraw();
+}
+/* Qeydiyyatdan sonra qeyd öz səhifəsinə köçürülür */
+function hmAfterReg(id,msg){
+  if(ui.tab!=='hmIn')return;
+  const p=PAGES.find(x=>x.id===id);if(!p||!pageOk(p))return;
+  closeSheet();ui.page=p.id;try{sessionStorage.setItem(TXK,p.id)}catch(e){}
+  go(pageHome(p));window.scrollTo(0,0);toast((msg?msg+' · ':'')+p.name+' səhifəsinə köçürüldü');
+}
+/* Əsas səhifə → Ümumi statistika: səhifə seçimi */
+function vHmSt(){
+  const o=hmStPages();
+  if(!o.some(x=>x.id===ui.stSel))ui.stSel=(o[0]||{}).id||'';
+  const p=o.find(x=>x.id===ui.stSel);
+  if(!p){$('#view').innerHTML='<div class="empty">Statistika üçün səhifə yoxdur.</div>';return}
+  p.stat();
+  $('#view').insertAdjacentHTML('afterbegin',`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`+(o.length>1?hmSeg('hm-st',p.id,o.map(x=>[x.id,x.name])):''));
+}
+function vHm(){go(pageHome())}
 
 /* ---- Rəhbərlik (AA4): yalnız baxış və nəzarət ---- */
 function vTxLead(){
@@ -7236,7 +7329,7 @@ document.addEventListener('click',e=>{
   else if(a==='tx-ppdf')txPlatePdf(el.dataset.k);
   else if(a==='tx-pxl')txPlateXlsx(el.dataset.k);
   else if(a==='tx-lead-all')txLeadAll();
-  else if(a==='tx-cyc'){const L=TX.plates,i=L.indexOf(TX.sel);if(L.length){TX.sel=L[(i+1)%L.length];ui.tab==='txLead'?vTxLead():vTxSt()}}
+  else if(a==='tx-cyc'){const L=TX.plates,i=L.indexOf(TX.sel);if(L.length){TX.sel=L[(i+1)%L.length];ui.tab==='txLead'?vTxLead():ui.tab==='hmSt'?vHmSt():vTxSt()}}
   else if(a==='tx-pickop'){const v=TX.ops[+el.dataset.i],e=$('#tx-op');if(v&&e){e.value=v;TX.form['tx-op']=v;TX.auto.op=false;txAutoDraw()}}
   else if(a==='tx-open')txOpen(id);
   else if(a==='tx-close'){window.__txOpen=null;window.__txMid=null;closeSheet()}
@@ -7248,7 +7341,7 @@ document.addEventListener('click',e=>{
   else if(a==='tx-del')arm(el,()=>txDel(id),'Qeyd silinsin? Geri qaytarmaq olmur.');
   else if(a==='tx-pick')txPick(el.dataset.k,el.dataset.m);
   else if(a==='tx-pdel'){TX.pend[el.dataset.k].splice(+el.dataset.i,1);txPendDraw(el.dataset.k)}
-  else if(a==='tx-per'){TX.per=el.dataset.p;ui.tab==='txLead'?vTxLead():vTxSt()}
+  else if(a==='tx-per'){TX.per=el.dataset.p;ui.tab==='txLead'?vTxLead():ui.tab==='hmSt'?vHmSt():vTxSt()}
   else if(a==='tx-more'){TX.lim+=60;ui.tab==='txLog'?txDrawLog():txDrawOn()}
   else if(a==='tx-dq'){
     const t=TODAY(),k=el.dataset.k,y=addDays(t,-1);
@@ -7347,7 +7440,7 @@ async function init(){
   authDoc=db.doc('auth/cfg');
   cosDoc=db.doc('cfg/cos');
   hrLoad();hrDoc=db.doc('cfg/hr');hrDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;HRDATA={employees:d&&Array.isArray(d.employees)?d.employees:[],companies:d&&Array.isArray(d.companies)?d.companies:[],checks:d&&Array.isArray(d.checks)?d.checks:[],pending:d&&Array.isArray(d.pending)?d.pending:[],left:d&&Array.isArray(d.left)?d.left:[],drafts:d&&Array.isArray(d.drafts)?d.drafts:[],areas:d&&Array.isArray(d.areas)?d.areas:[],checkLog:d&&Array.isArray(d.checkLog)?d.checkLog:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))&&!document.querySelector('#overlay .sheet')){if(['hr','hrE','hrS','hrR'].includes(ui.tab))vHr();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='pf')vPf();else refresh()}},e=>{});
-  contractorLoad();contractorDoc=db.doc('cfg/contractor-duty');contractorDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;CONTRACTOR={items:d&&Array.isArray(d.items)?d.items:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))){if(ui.tab==='contractor')vContractor();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='st')vSt();else if(ui.tab==='on')drawOn();else if(ui.tab==='log')drawLog()}},e=>{});
+  contractorLoad();contractorDoc=db.doc('cfg/contractor-duty');contractorDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;CONTRACTOR={items:d&&Array.isArray(d.items)?d.items:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))){if(ui.tab==='contractor')vContractor();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='st')vSt();else if(ui.tab==='hmSt')vHmSt();else if(ui.tab==='on')drawOn();else if(ui.tab==='log')drawLog()}},e=>{});
   staffDoc=db.doc('cfg/staff');staffDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;STAFF=(d&&Array.isArray(d.list))?d.list.slice():[];const ae=document.activeElement;if(ROLE&&ui.tab==='pf'&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf();else if(ROLE==='sitem'&&ui.tab==='verify'&&!LOADING)vVerify();else if(ROLE==='lead'&&ui.tab==='lead'&&!LOADING)vLeadership()},e=>{});
   {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES))rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})},e=>{})}
   secDoc=db.doc('cfg/sec');secDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;SEC={empOff:!!(d&&d.empOff),off:objOf(d&&d.off),names:objOf(d&&d.names),del:objOf(d&&d.del),ips:(d&&Array.isArray(d.ips))?d.ips.slice():[]};applyNames();if(authReady)gate();if(ROLE&&ROLE!=='admin'&&SEC.off[ROLE]){roleOffOut();return}if(ROLE&&ROLE!=='admin'&&PS.ip&&ipBlocked(PS.ip)){blockOut();return}const ae=document.activeElement;if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(ui.tab!=='pf')refresh();else if(ROLE==='admin')vPf();else drawTabs()}},e=>{});
