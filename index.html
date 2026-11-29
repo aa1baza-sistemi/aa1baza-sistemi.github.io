@@ -196,6 +196,24 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .dm-head.dm-lead-head{background:linear-gradient(115deg,#fff7ed,#fffbeb)!important;border:1.5px solid #d97706;color:#7c2d12}
 .dm-lead-head .note{color:#92400e;font-weight:700}
 .bub .dm-lead-tag{margin:0 0 5px}
+/* ===== Ekran döndürülməsi (landscape) uyğunlaşması ===== */
+@media (orientation:landscape){
+  :root{--tab-h:54px}
+  .wrap,nav.tabs .in{max-width:min(1100px,100%)}
+  .tools{grid-template-columns:1fr 1fr}
+  .tools.three{grid-template-columns:1fr 1fr 1fr}
+  .sheet{max-width:720px;max-height:96%}
+  header.top{margin-top:6px;margin-bottom:10px;padding:10px 14px}
+  header.top.adm{padding-top:30px}
+  header.top h1{font-size:18px}
+  nav.tabs button svg{width:20px;height:20px}
+  nav.tabs button{gap:1px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  :root{--tab-h:46px}
+  nav.tabs button{font-size:10px}
+  .toast{bottom:calc(var(--tab-h) + 8px + env(safe-area-inset-bottom,0px))}
+}
 </style><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d5fd1">
 <meta name="application-name" content="AA0">
@@ -209,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v105', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v106', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -246,7 +264,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
     if(busy)return; busy=true;
     var span=bar&&bar.querySelector('span'), btn=bar&&bar.querySelector('button'), fill=bar&&bar.querySelector('i');
     if(btn)btn.remove();
-    try{localStorage.setItem('aa1-upd-pending',nv)}catch(e){}
+    try{localStorage.setItem('aa1-upd-pending',nv);localStorage.setItem('aa1-upd-done',nv)}catch(e){}
     var done=false, p=0;
     cleanup().then(function(){done=true});
     var iv=setInterval(function(){
@@ -288,10 +306,19 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
       if(!r.ok)return;
       var j=await r.json(), nv=String(j&&j.v||'');
       if(!nv||nv===APP_VERSION)return;
+      var a=parseInt(nv.replace(/\D/g,''),10), c=parseInt(APP_VERSION.replace(/\D/g,''),10);
+      if(!isNaN(a)&&!isNaN(c)&&a<=c)return; /* köhnə/eyni versiya üçün göstərmə */
+      var dn=null;try{dn=localStorage.getItem('aa1-upd-done')}catch(e){}
+      if(dn===nv)return; /* bu versiya üçün artıq «Yenilə» basılıb – təkrar göstərmə */
       showBar(nv);
     }catch(e){}
   }
   window.AA1_VERSION=APP_VERSION;
+  /* Ekran döndürmə: kilidi aç, dönəndə yenidən ölçülənsin */
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+  function relayout(){setTimeout(function(){try{window.dispatchEvent(new Event('resize'))}catch(e){}},250)}
+  window.addEventListener('orientationchange',relayout);
+  try{if(screen.orientation)screen.orientation.addEventListener('change',relayout)}catch(e){}
   try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   window.addEventListener('load',function(){setTimeout(check,400)});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
@@ -5963,6 +5990,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v106',d:'29.11.2026',items:[
+    'Yenilə basıldıqdan sonra «yeni versiya» bildirişi təkrar çıxmır – yalnız növbəti versiya gələndə görünür.',
+    'Ekran döndürmə: telefonun avtomatik döndürməsi açıqdırsa tətbiq üfüqi (landscape) rejimə uyğunlaşır.'
+  ]},
   {v:'v105',d:'29.11.2026',items:[
     'Yeni versiya çıxanda yuxarıda «Yeni versiya V. ___» və «Yenilə» düyməsi görünür. Basanda sürətli faiz (0–100%) gedir, sonra yeni versiya haqqında məlumat sağdan sola 5 dəqiqə axır.',
     'Yenilə basılmasa, zolaq 12 saniyədən sonra yoxa çıxır və yeni versiya haqqında məlumat sağdan sola axır.'
