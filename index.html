@@ -504,6 +504,42 @@ h2{color:var(--ink)}
 .grp.hk>summary{gap:8px}.grp.hk>summary .tr{font-size:16px}
 .grp.hk>summary .cnt{font-size:15px}
 .grp.hk .inner{padding:0 10px 12px;gap:10px}
+
+/* ---- Əsas səhifə: dairəvi hərəkətli statistika ---- */
+.hmwrap{display:grid;gap:12px}
+.hmper{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.hmper button{min-height:42px;padding:6px 2px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;font-size:12.5px;cursor:pointer}
+.hmper button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hmcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 12px 10px}
+.hmcard>b.hmt{display:block;font-size:14px;margin:0 0 8px}
+.hmd{position:relative;width:184px;height:184px;margin:4px auto 10px}
+.hmd svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible;display:block}
+.hmd circle{fill:none;stroke-width:14;transition:stroke-width .2s,opacity .2s}
+.hmd circle.bg{stroke:var(--line)}
+.hmd circle.seg{cursor:pointer}
+.hmd circle.sel{stroke-width:19}
+.hmd.has-sel circle.seg:not(.sel){opacity:.4}
+.hmc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:0 30px}
+.hmc b{font-size:32px;line-height:1;font-weight:800}
+.hmc span{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.2}
+.hmleg{display:grid;gap:4px}
+.hmr{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.hmr:active,.hmr.on{background:var(--line)}
+.hmr i{width:11px;height:11px;border-radius:4px;flex:none}
+.hmr .hl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmr b{font-weight:800}
+.hmr em{font-style:normal;color:var(--muted);font-size:12px;min-width:38px;text-align:right}
+.hmempty{color:var(--muted);font-size:13px;text-align:center;padding:6px 0 12px}
+@media(prefers-reduced-motion:no-preference){
+  .hmwrap:not(.noanim) .hmd svg{animation:hmspin 1.1s cubic-bezier(.2,.7,.2,1)}
+  .hmwrap:not(.noanim) .hmd circle.seg{animation:hmdraw 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.14s)}
+  .hmwrap:not(.noanim) .hmcard{animation:hmup .45s ease-out both}
+  .hmwrap:not(.noanim) .hmcard:nth-of-type(2){animation-delay:.08s}
+  .hmwrap:not(.noanim) .hmcard:nth-of-type(3){animation-delay:.16s}
+  @keyframes hmdraw{from{stroke-dasharray:0 276.5}}
+  @keyframes hmspin{from{transform:rotate(-230deg)}}
+  @keyframes hmup{from{opacity:0;transform:translateY(8px)}}
+}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 2px 0}
 .legend u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;text-decoration:none}
 .flow .tg{transform-box:fill-box;transform-origin:center}
@@ -6434,6 +6470,8 @@ document.addEventListener('click',e=>{
   else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;ui.tab==='hmSt'?vHmSt():vSt()}
   else if(a==='hm-reg'){ui.regSel=el.dataset.p||'';vHmIn();window.scrollTo(0,0)}
   else if(a==='hm-st'){ui.stSel=el.dataset.p||'aa1';vHmSt()}
+  else if(a==='hm-per'){ui.hmP=el.dataset.p||'d';vHmSt()}
+  else if(a==='hm-seg')hmPick(el);
   else if(a==='coadd')addCo();
   else if(a==='codel'){const i=+el.dataset.i,c=S.cos[i];if(S.recs.some(r=>r.c===c))delCo(i);else arm(el,()=>delCo(i),'Əminsiniz?')}
   else if(a==='stadd')addStaff();
@@ -7096,12 +7134,90 @@ function vHmIn(){
   ui.regSel==='aa4'?vTxIn():vIn();
   $('#view').insertAdjacentHTML('afterbegin',hmSeg('hm-reg',ui.regSel,o.length>1?o.map(x=>[x[0],x[1]]):[]));
 }
-/* Əsas səhifə → Ümumi statistika: AA1 və ya AA4 */
+/* Əsas səhifə → Ümumi statistika: AA1 və ya AA4 — dairəvi, hərəkətli diaqramlar (ad-soyadsız) */
+const HMC=['var(--blue)','var(--green)','var(--orange)','var(--violet)','var(--amber)','var(--red)'];
+const HMPER=[['d','Gündəlik','Bu gün'],['w','Həftəlik','Son 7 gün'],['m','Aylıq','Son 30 gün'],['y','İllik','Son 1 il']];
+function hmFrom(p){const t=TODAY();return p==='d'?t:p==='w'?addDays(t,-6):p==='m'?addDays(t,-29):addDays(t,-364)}
+function hmTop(map,n){
+  const arr=[...map.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||az(a[0],b[0]));
+  const out=arr.slice(0,n).map(x=>({l:x[0],v:x[1]}));
+  const rest=arr.slice(n).reduce((a,x)=>a+x[1],0);
+  if(rest)out.push({l:'Digər',v:rest,grey:true});
+  return out;
+}
+function hmDonut(id,title,segs,cv,cl){
+  const R=44,C=2*Math.PI*R,tot=segs.reduce((a,x)=>a+x.v,0);
+  (window.__hmD=window.__hmD||{})[id]={segs,cv,cl,tot};
+  if(!tot)return `<div class="hmcard"><b class="hmt">${esc(title)}</b><div class="hmempty">Bu dövrdə məlumat yoxdur.</div></div>`;
+  const vis=segs.filter(x=>x.v>0).length,gap=vis>1?2.2:0;let off=0;
+  const arcs=segs.map((x,i)=>{
+    const frac=x.v/tot,len=Math.max(0,frac*C-gap),col=x.grey?'var(--grey)':(x.c||HMC[i%HMC.length]);x.col=col;
+    const o=off;off+=frac*C;
+    if(x.v<=0)return '';
+    return `<circle class="seg" data-act="hm-seg" data-d="${id}" data-i="${i}" data-idx="${i}" cx="60" cy="60" r="${R}" style="--i:${i};stroke:${col};stroke-dasharray:${len.toFixed(2)} ${(C-len).toFixed(2)};stroke-dashoffset:${(-o-gap/2).toFixed(2)}"/>`;
+  }).join('');
+  const leg=segs.map((x,i)=>`<button type="button" class="hmr" data-act="hm-seg" data-d="${id}" data-i="${i}"><i style="background:${x.col||'var(--grey)'}"></i><span class="hl">${esc(x.l)}</span><b data-cu="${x.v}">${x.v}</b><em>${Math.round(x.v/tot*100)}%</em></button>`).join('');
+  return `<div class="hmcard"><b class="hmt">${esc(title)}</b><div class="hmd" id="hmd-${id}" data-sel="-1"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(title)}"><circle class="bg" cx="60" cy="60" r="${R}"/>${arcs}</svg><div class="hmc"><b data-cu="${cv}">${cv}</b><span>${esc(cl)}</span></div></div><div class="hmleg">${leg}</div></div>`;
+}
+function hmPick(el){
+  const id=el.dataset.d,i=+el.dataset.i,w=document.getElementById('hmd-'+id),D=(window.__hmD||{})[id];
+  if(!w||!D||!D.segs[i])return;
+  const sel=+w.dataset.sel===i?-1:i;w.dataset.sel=sel;
+  w.classList.toggle('has-sel',sel>=0);
+  w.querySelectorAll('circle.seg').forEach(c=>c.classList.toggle('sel',+c.dataset.i===sel));
+  const card=w.closest('.hmcard');
+  card.querySelectorAll('.hmr').forEach(r=>r.classList.toggle('on',+r.dataset.i===sel));
+  const b=w.querySelector('.hmc b'),sp=w.querySelector('.hmc span');
+  if(sel>=0){const x=D.segs[sel];b.textContent=x.v;sp.textContent=x.l+' · '+Math.round(x.v/D.tot*100)+'%'}
+  else{b.textContent=D.cv;sp.textContent=D.cl}
+  b.removeAttribute('data-cu');
+}
+function hmCountUp(root){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const els=[...root.querySelectorAll('[data-cu]')];if(!els.length)return;
+  const t0=performance.now(),D=900;
+  els.forEach(e=>{e.textContent='0'});
+  const step=now=>{
+    const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);
+    els.forEach(el=>{el.textContent=Math.round(+el.dataset.cu*e)});
+    if(k<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function hmAA1(P){
+  const t=TODAY(),from=hmFrom(P),R=S.recs,inR=d=>!!d&&d>=from&&d<=t;
+  const cin=R.filter(r=>inR(r.i)),cout=R.filter(r=>inR(r.o)),onNow=R.filter(isOn).length;
+  const mov=new Map();
+  cin.forEach(r=>{const c=r.c||'—';mov.set(c,(mov.get(c)||0)+1)});
+  cout.forEach(r=>{const c=r.c||'—';mov.set(c,(mov.get(c)||0)+1)});
+  const onBy=new Map();R.filter(isOn).forEach(r=>{const c=r.c||'—';onBy.set(c,(onBy.get(c)||0)+1)});
+  return hmDonut('a1m','Hərəkət',[{l:'Gələn',v:cin.length,c:'var(--blue)'},{l:'Gedən',v:cout.length,c:'var(--orange)'},{l:'İndi ərazidə',v:onNow,c:'var(--green)'}],onNow,'İndi ərazidə')
+    +hmDonut('a1c','Şirkətlər üzrə hərəkət (gələn + gedən)',hmTop(mov,5),cin.length+cout.length,'Cəmi hərəkət')
+    +hmDonut('a1o','İndi ərazidə — şirkətlər üzrə',hmTop(onBy,5),onNow,'İndi ərazidə');
+}
+function hmAA4(P){
+  const t=TODAY(),from=hmFrom(P),R=TX.items||[],inR=d=>!!d&&d>=from&&d<=t;
+  const st=R.filter(r=>inR(r.sd)),en=R.filter(r=>inR(r.ed)),on=R.filter(txIsOn);
+  const act=R.filter(r=>r.sd&&r.sd<=t&&(!r.ed||r.ed>=from));
+  const by=kf=>{const m=new Map();act.forEach(r=>{const l=(kf(r)||'—')+'';m.set(l,(m.get(l)||0)+1)});return hmTop(m,5)};
+  return hmDonut('a4m','Hərəkət',[{l:'Başlayan',v:st.length,c:'var(--blue)'},{l:'Bitirən',v:en.length,c:'var(--orange)'},{l:'İndi işləyir',v:on.length,c:'var(--green)'}],on.length,'İndi ərazidə')
+    +hmDonut('a4t','Texnika növü / marka üzrə',by(r=>r.type),act.length,'İş qeydi')
+    +hmDonut('a4c','Şirkət üzrə',by(r=>r.co),act.length,'İş qeydi')
+    +hmDonut('a4a','Ərazi üzrə',by(r=>r.area),act.length,'İş qeydi');
+}
 function vHmSt(){
   const o=[['aa1','AA1']];if(txRole())o.push(['aa4','AA4']);
   if(!o.some(x=>x[0]===ui.stSel))ui.stSel='aa1';
-  ui.stSel==='aa4'?vTxSt():vSt();
-  $('#view').insertAdjacentHTML('afterbegin',`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`+(o.length>1?hmSeg('hm-st',ui.stSel,o):''));
+  if(!HMPER.some(x=>x[0]===ui.hmP))ui.hmP='d';
+  const P=ui.hmP,pl=HMPER.find(x=>x[0]===P),t=TODAY(),from=hmFrom(P);
+  window.__hmD={};
+  const key=ui.stSel+'|'+P,same=ui.hmKey===key&&ui.tab==='hmSt'&&!!$('#hmwrap');ui.hmKey=key;
+  const body=ui.stSel==='aa4'?hmAA4(P):hmAA1(P);
+  $('#view').innerHTML=`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`
+    +(o.length>1?hmSeg('hm-st',ui.stSel,o):'')
+    +`<div class="hmwrap${same?' noanim':''}" id="hmwrap"><div class="hmper" role="tablist">${HMPER.map(x=>`<button type="button" class="${P===x[0]?'on':''}" data-act="hm-per" data-p="${x[0]}">${x[1]}</button>`).join('')}</div>`
+    +`<p class="sec-note" style="margin:0">${esc(ui.stSel==='aa4'?'AA4':'AA1')} · ${pl[2]}${P==='d'?' · '+fmt(t):' · '+fmt(from)+' – '+fmt(t)}. Ətraflı üçün diaqramın hissələrinə toxunun.</p>${body}</div>`;
+  if(!same)hmCountUp($('#hmwrap'));
 }
 function vHm(){go(pageHome())}
 
