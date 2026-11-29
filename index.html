@@ -209,46 +209,94 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v104', CHECK_MS=3*60*1000, busy=false, bar=null;
-  function st(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
-  function ss(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
-  async function applyUpdate(){
+  var APP_VERSION='v105', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
+  function css(){
+    if(document.getElementById('upd-banner-css'))return;
+    var s=document.createElement('style');s.id='upd-banner-css';
+    s.textContent='@keyframes updslide{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes updbg{0%{background-position:0% 50%}100%{background-position:200% 50%}}@keyframes updpop{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes updglow{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}';
+    document.head.appendChild(s);
+  }
+  /* Sağdan sola axan məlumat zolağı (maks. 5 dəqiqə) */
+  window.AA1_marquee=function(text){
+    var old=document.getElementById('upd-banner');if(old)old.remove();
+    css();
+    var b=document.createElement('div');b.id='upd-banner';b.setAttribute('role','status');
+    b.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483001;display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;color:#fff;font:700 14px system-ui,sans-serif;background:linear-gradient(110deg,#4f46e5,#7c3aed,#db2777,#f59e0b,#4f46e5);background-size:200% 100%;animation:updpop .45s ease-out,updbg 6s linear infinite;box-shadow:0 8px 24px rgba(79,70,229,.45);border:1px solid rgba(255,255,255,.35)';
+    var tag=document.createElement('span');tag.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);font-size:16px;animation:updglow 1.8s ease-in-out infinite';tag.textContent='✨';
+    var mq=document.createElement('div');mq.style.cssText='flex:1;min-width:0;overflow:hidden;white-space:nowrap';
+    var t=document.createElement('div');t.style.cssText='display:inline-block;padding-left:100%;text-shadow:0 1px 2px rgba(0,0,0,.3);animation:updslide '+MQ_SLIDE+'ms linear infinite';t.textContent=text;
+    mq.appendChild(t);
+    var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Bağla');x.textContent='✕';
+    x.style.cssText='flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer';
+    var tm=setTimeout(function(){b.remove()},MQ_MAX);
+    x.onclick=function(){clearTimeout(tm);b.remove()};
+    b.appendChild(tag);b.appendChild(mq);b.appendChild(x);document.body.appendChild(b);
+  };
+  function cleanup(){
+    return (async function(){
+      try{
+        if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].unregister()}catch(e){}}}
+        if(window.caches){var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}
+      }catch(e){}
+    })();
+  }
+  /* Yenilə basıldı: sürətli faiz 0→100, sonra yenidən yüklə (yeni versiyada sağdan sola məlumat çıxır) */
+  async function applyUpdate(nv){
     if(busy)return; busy=true;
-    try{
-      if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].unregister()}catch(e){}}}
-      if(window.caches){var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}
-    }catch(e){}
-    /* hostinqin (GitHub Pages) 10 dəq keşini keçmək üçün unikal parametrlə yenidən yüklə */
-    try{location.replace(location.pathname+'?v='+Date.now())}catch(e){location.reload()}
+    var span=bar&&bar.querySelector('span'), btn=bar&&bar.querySelector('button'), fill=bar&&bar.querySelector('i');
+    if(btn)btn.remove();
+    try{localStorage.setItem('aa1-upd-pending',nv)}catch(e){}
+    var done=false, p=0;
+    cleanup().then(function(){done=true});
+    var iv=setInterval(function(){
+      p=Math.min(100,p+2+Math.floor(Math.random()*5));
+      if(p>=100&&!done)p=99;
+      if(span)span.textContent=lab(nv)+' yenilənir… '+p+'%';
+      if(fill)fill.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        setTimeout(function(){
+          try{location.replace(location.pathname+'?v='+Date.now())}catch(e){location.reload()}
+        },350);
+      }
+    },40);
   }
-  function showBar(nv,auto){
-    if(bar){bar.querySelector('span').textContent=auto?('Yeni versiya ('+nv+') yüklənir…'):('Yeni versiya mövcuddur ('+nv+')');return}
+  function showBar(nv){
+    if(bar||handled[nv])return;
+    handled[nv]=1;
     bar=document.createElement('div');
-    bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:#1d5fd1;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35)';
-    var t=document.createElement('span');t.textContent=auto?('Yeni versiya ('+nv+') yüklənir…'):('Yeni versiya mövcuddur ('+nv+')');
+    bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 12px;background:#1d5fd1;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden';
+    var t=document.createElement('span');t.style.cssText='position:relative';t.textContent='Yeni versiya '+lab(nv);
     var b=document.createElement('button');b.textContent='Yenilə';
-    b.style.cssText='border:0;border-radius:8px;padding:7px 14px;background:#fff;color:#1d5fd1;font:700 14px system-ui,sans-serif;cursor:pointer';
-    b.onclick=applyUpdate;
-    bar.appendChild(t);bar.appendChild(b);
+    b.style.cssText='position:relative;border:0;border-radius:8px;padding:7px 14px;background:#fff;color:#1d5fd1;font:700 14px system-ui,sans-serif;cursor:pointer';
+    b.onclick=function(){applyUpdate(nv)};
+    var f=document.createElement('i');f.style.cssText='position:absolute;left:0;bottom:0;height:4px;width:0;background:#7CFFB2;transition:width .05s linear';
+    bar.appendChild(t);bar.appendChild(b);bar.appendChild(f);
     (document.body||document.documentElement).appendChild(bar);
+    /* Yenilə basılmasa 12 saniyədən sonra yoxa çıxır, ardınca sağdan sola məlumat gedir */
+    setTimeout(function(){
+      if(busy||!bar)return;
+      bar.remove();bar=null;
+      window.AA1_marquee('Yeni versiya '+lab(nv)+' mövcuddur. Yeniləmək üçün səhifəni yeniləyin.');
+    },BAR_MS);
   }
-  async function check(auto){
+  async function check(){
     if(busy||(navigator.onLine===false))return;
     try{
       var r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
       if(!r.ok)return;
       var j=await r.json(), nv=String(j&&j.v||'');
       if(!nv||nv===APP_VERSION)return;
-      if(auto&&!st('aa1_upd_'+nv)){ss('aa1_upd_'+nv,'1');showBar(nv,true);setTimeout(applyUpdate,600)}
-      else showBar(nv,false);
+      showBar(nv);
     }catch(e){}
   }
   window.AA1_VERSION=APP_VERSION;
   try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-  window.addEventListener('load',function(){setTimeout(function(){check(true)},400)});
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(false)});
-  window.addEventListener('online',function(){check(false)});
-  setInterval(function(){if(document.visibilityState==='visible')check(false)},CHECK_MS);
+  window.addEventListener('load',function(){setTimeout(check,400)});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+  window.addEventListener('online',check);
+  setInterval(function(){if(document.visibilityState==='visible')check()},CHECK_MS);
 })();
 </script>
 </head><body>
@@ -5915,6 +5963,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v105',d:'29.11.2026',items:[
+    'Yeni versiya çıxanda yuxarıda «Yeni versiya V. ___» və «Yenilə» düyməsi görünür. Basanda sürətli faiz (0–100%) gedir, sonra yeni versiya haqqında məlumat sağdan sola 5 dəqiqə axır.',
+    'Yenilə basılmasa, zolaq 12 saniyədən sonra yoxa çıxır və yeni versiya haqqında məlumat sağdan sola axır.'
+  ]},
   {v:'v104',d:'29.11.2026',items:[
     'Yenilənmə bildiriş mətni düzəldildi: indi dərhal görünür və sağdan sola yavaş axır.'
   ]},
@@ -5928,7 +5980,6 @@ const APP_CHANGELOG=[
     'Profil tabında «Proqram məlumatı» bölməsi əlavə edildi (son versiya və yeniliklər).'
   ]}
 ];
-const APP_BANNER_MS=18000,APP_BANNER_MAX=5*60*1000;
 function appVerLabel(v){return 'V. '+String(v||window.AA1_VERSION||'').replace(/^v/i,'')}
 function appInfoSheet(){
   const c=APP_CHANGELOG[0];
@@ -5936,24 +5987,7 @@ function appInfoSheet(){
   <div class="card stack"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">Cari versiya ${esc(appVerLabel(window.AA1_VERSION))}</b><span class="note" style="margin:0">${esc(c.d)}</span></div>
   <b>Yeniliklər</b><ul style="margin:0;padding-left:20px;display:grid;gap:6px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
 }
-function appBannerShow(){
-  const old=document.getElementById('upd-banner');if(old)old.remove();
-  if(!document.getElementById('upd-banner-css')){const st=document.createElement('style');st.id='upd-banner-css';st.textContent='@keyframes updslide{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes updbg{0%{background-position:0% 50%}100%{background-position:200% 50%}}@keyframes updpop{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes updglow{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}';document.head.appendChild(st)}
-  const b=document.createElement('div');b.id='upd-banner';b.setAttribute('role','status');
-  b.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483001;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-radius:16px;color:#fff;font:700 14px system-ui,sans-serif;background:linear-gradient(110deg,#4f46e5,#7c3aed,#db2777,#f59e0b,#4f46e5);background-size:200% 100%;animation:updpop .45s ease-out,updbg 6s linear infinite;box-shadow:0 8px 24px rgba(79,70,229,.45);border:1px solid rgba(255,255,255,.35)';
-  const tag=document.createElement('span');tag.style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);font-size:16px;animation:updglow 1.8s ease-in-out infinite';
-  tag.textContent='✨';
-  const mq=document.createElement('div');mq.style.cssText='flex:1;min-width:0;overflow:hidden;white-space:nowrap';
-  const t=document.createElement('div');t.style.cssText='display:inline-block;padding-left:100%;text-shadow:0 1px 2px rgba(0,0,0,.3);animation:updslide '+APP_BANNER_MS+'ms linear infinite';
-  t.textContent='Proqram yenilənmişdir. Yenilikləri görmək üçün Profil tabında Proqram məlumatına daxil olun. Yeni versiya '+appVerLabel();
-  mq.appendChild(t);
-  const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Bağla');x.textContent='✕';
-  x.style.cssText='flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer';
-  const kill=()=>{clearTimeout(tm);b.remove()};
-  x.onclick=kill;
-  b.appendChild(tag);b.appendChild(mq);b.appendChild(x);document.body.appendChild(b);
-  const tm=setTimeout(kill,APP_BANNER_MAX);
-}
+function appBannerShow(){window.AA1_marquee('Proqram yenilənmişdir. Yenilikləri görmək üçün Profil tabında Proqram məlumatına daxil olun. Yeni versiya '+appVerLabel())}
 (function(){
   let n=0;
   const iv=setInterval(()=>{
@@ -5963,7 +5997,7 @@ function appBannerShow(){
       if(typeof ROLE==='undefined'||!ROLE)return;
       clearInterval(iv);
       let seen=null;try{seen=localStorage.getItem('aa1-seen-ver')}catch(e){}
-      if(seen!==window.AA1_VERSION){try{localStorage.setItem('aa1-seen-ver',window.AA1_VERSION)}catch(e){}setTimeout(appBannerShow,4000)}
+      if(seen!==window.AA1_VERSION){try{localStorage.setItem('aa1-seen-ver',window.AA1_VERSION)}catch(e){}let pend=null;try{pend=localStorage.getItem('aa1-upd-pending');localStorage.removeItem('aa1-upd-pending')}catch(e){}setTimeout(appBannerShow,pend?800:4000)}
     }catch(e){}
   },700);
 })();
