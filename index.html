@@ -1006,7 +1006,7 @@ const ICON={
   hrR:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
   conf:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>'
 };
-const TABS=[['verify','Ərazi yoxlaması','--red'],['on','Mühafizə','--green'],['in','Giriş','--blue'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txOn','Ərazidə','--green'],['txIn','Qeydiyyat','--blue'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
+const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on','Mühafizə','--green'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txOn','Ərazidə','--green'],['txIn','Qeydiyyat','--blue'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
 
 const tabName=(k,t)=>(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbər AA1',txLead:'Rəhbər AA4'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
 const ROLE_RC={admin:'#8a5cf0',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a'};
@@ -1021,7 +1021,7 @@ function drawTabs(){
   const _pg=pageCur();
   $('#tabs .in').innerHTML=(_pg.id==='hm'
     ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
-    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['conf','hmIn','hmSt'].includes(t[0])&&!(['user','hr','sitem'].includes(ROLE)&&t[0]==='in')).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
+    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['conf','hm','hmIn','hmSt'].includes(t[0])&&!(['user','hr','sitem'].includes(ROLE)&&t[0]==='in')).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
 }
 function refresh(){
   if(ROLE==='sitem'&&!['verify','st','pf','hm'].includes(ui.tab))ui.tab='verify';
@@ -6626,8 +6626,8 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
    Başlıq (loqo, ad, saat, zəng, mesaj, paylaş, onlayn/oflayn hesab işıqları), keçid ikonu və Profil tabı
    (hesablar, rollar, parametrlər) bütün səhifələrdə eynidir. */
 const PAGES=[
-  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'hmSt',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmSt'],tabs:['hmSt','conf','pf'],tabsBy:{emp:['hmSt','pf'],lead:['lead','txLead','hmSt','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
-  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'on',homeBy:{contractor:'contractor'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
+  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'pf',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmSt'],tabs:['conf','pf'],tabsBy:{emp:['pf'],lead:['lead','txLead','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
+  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'in',homeBy:{contractor:'contractor',user:'on',hr:'on',sitem:'on'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
   {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txIn','txLog','txSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
