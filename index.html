@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v108', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v107', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1209,7 +1209,6 @@ function bulkInSheet(){
     if(!col)syncCos();
     ui.isel=new Set();ui.iman=new Map();playStatusSound(fail||skip?'warning':'entry');closeSheet();refresh();
     toast(done+' nəfərin girişi qeydə alındı'+(skip?' · '+skip+' nəfər artıq ərazidədir':'')+(fail?' · '+fail+' fayl saxlanmadı':''));
-    try{if(done)hmAfterReg('aa1')}catch(e){}
   };
 }
 function drawToday(){
@@ -1252,7 +1251,6 @@ async function submitIn(){
   if(w.length)$('#fmsg').innerHTML=`<div class="msg warn">Qeydə alındı, amma yoxlayın: ${w.join(', ')}.</div>`;
   else $('#fmsg').innerHTML=`<div class="msg ok">${esc(n)} — giriş qeydə alındı.</div>`;
   drawTabs();
-  try{hmAfterReg('aa1',n+' — giriş qeydə alındı')}catch(e){}
 }
 
 /* ---------- Jurnal ---------- */
@@ -5997,11 +5995,6 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'v108',d:'29.11.2026',items:[
-    'Qeydiyyat tabında AA1 seçildikdə AA1 bazasındakı işçilər, AA4 seçildikdə AA4 bazasındakı qeydiyyat nişanları siyahı kimi çıxır; üzərinə vurduqda forma həmin məlumatla doldurulur.',
-    'Əsas səhifədən aparılan hər qeydiyyat öz səhifəsinə (AA1 və ya AA4) köçürülür.',
-    'Yeni səhifələr sonradan PAGES siyahısına əlavə olunanda qeydiyyat və ümumi statistika seçimlərində avtomatik görünəcək.'
-  ]},
   {v:'v107',d:'29.11.2026',items:[
     'Əsas səhifə artıq işlək ana səhifədir: giriş etdikdən sonra ilk olaraq açılır.',
     'AA1 və AA4 səhifələrindən «Qeydiyyat/Giriş» tabı çıxarıldı. Qeydiyyat indi Əsas səhifədə: tabı açdıqda AA1 və AA4 seçimi çıxır, seçilən səhifənin qeydiyyat forması açılır.',
@@ -6429,8 +6422,7 @@ document.addEventListener('click',e=>{
     exitSheet(id,d,t);
   }
   else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;ui.tab==='hmSt'?vHmSt():vSt()}
-  else if(a==='hm-reg'){ui.regSel=el.dataset.p||'';ui.hmQ='';vHmIn();window.scrollTo(0,0)}
-  else if(a==='hm-pick'){const _p=PAGES.find(x=>x.id===ui.regSel),_it=HMP.list[+el.dataset.i];if(_p&&_p.reg&&_it)_p.reg.pick(_it)}
+  else if(a==='hm-reg'){ui.regSel=el.dataset.p||'';vHmIn();window.scrollTo(0,0)}
   else if(a==='hm-st'){ui.stSel=el.dataset.p||'aa1';vHmSt()}
   else if(a==='coadd')addCo();
   else if(a==='codel'){const i=+el.dataset.i,c=S.cos[i];if(S.recs.some(r=>r.c===c))delCo(i);else arm(el,()=>delCo(i),'Əminsiniz?')}
@@ -6549,7 +6541,6 @@ document.addEventListener('input',e=>{
   if(id==='xfq'){xfDraw();return}
   if(id==='q'){ui.q=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
   else if(id==='co'){ui.co=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
-  else if(id==='hm-q'){ui.hmQ=e.target.value;hmPickDraw()}
   else if(id==='st'){ui.st=e.target.value;ui.lim=60;drawLog()}
   else if(id==='df'||id==='dt'){ui[id]=e.target.value;ui.lim=60;drawLog()}
   else if(id==='fn'||id==='ff'||id==='fc'||id==='fd'||id==='ft'||id==='fq'){
@@ -6588,16 +6579,8 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
    (hesablar, rollar, parametrlər) bütün səhifələrdə eynidir. */
 const PAGES=[
   {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'hmIn',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmIn','hmSt'],tabs:['hmIn','hmSt','conf','pf'],tabsBy:{emp:['hmIn','hmSt','pf'],lead:['lead','txLead','hmSt','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
-  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'on',homeBy:{contractor:'contractor'},own:[],tabs:null,roles:['admin','emp','user','contractor'],
-    statRoles:['admin','emp','lead'],stat:()=>vSt(),
-    reg:{ok:()=>!RO,sub:'Giriş-Çıxış Sistemi',color:'--green',who:'AA1 bazasındakı işçilər',form:()=>vIn(),
-      items:()=>inBase().map(x=>({n:x.n,s:[x.f,x.c].filter(Boolean).join(' · '),f:x.f||'',c:x.c||''})),
-      pick:it=>{ui.form.n=it.n;ui.form.f=it.f;ui.form.c=it.c;ui.form.ph='';ui.dup=false;entrySheet()}}},
-  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txLog','txSt','pf'],roles:['admin','emp'],
-    statRoles:['admin','emp','lead'],stat:()=>vTxSt(),
-    reg:{ok:()=>txWrite(),sub:'Xüsusi izlənilən texnikalar',color:'--blue',who:'AA4 bazasındakı qeydiyyat nişanları',form:()=>vTxIn(),
-      items:()=>txPlatesList(),
-      pick:it=>{TX.form=Object.assign({},TX.form,{'tx-op':it.op||'','tx-plate':it.plate||'','tx-type':it.type||'','tx-co':it.co||'','tx-area':it.area||''});TX.auto={};vHmIn();window.scrollTo(0,0);toast('Nişan məlumatları formaya əlavə edildi')}}}
+  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'on',homeBy:{contractor:'contractor'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
+  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txLog','txSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
 const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
@@ -6838,7 +6821,7 @@ async function txAdd(btn){
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
   toast('Texnika qeydə alındı: ərazidə işləyir');
-  if(ui.tab==='hmIn')hmAfterReg('aa4','Texnika qeydə alındı');else go('txOn');
+  go(pageCur().id==='hm'?'hmIn':'txOn');
 }
 
 /* ---- İşi bitir ---- */
@@ -7084,68 +7067,31 @@ function vTxSt(){
 
 /* ---- Əsas səhifə (məzmun hələ formalaşır) ---- */
 function hmSeg(act,cur,opts){return `<div class="seg" style="margin:0 0 12px">${opts.map(o=>`<button type="button" class="${cur===o[0]?'on':''}" data-act="${act}" data-p="${o[0]}">${o[1]}</button>`).join('')}</div>`}
-const HMP={list:[]};
-const hmRegPages=()=>PAGES.filter(p=>p.reg&&pageOk(p)&&p.reg.ok());
-const hmStPages=()=>PAGES.filter(p=>p.stat&&(p.statRoles||p.roles||[]).includes(ROLE));
-function txPlatesList(){
-  const m=new Map();
-  TX.items.slice().sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0))).forEach(r=>{
-    const pl=String(r.plate||'').trim(),k=txPlateKey(pl);if(!pl||!k||m.has(k))return;
-    m.set(k,{n:pl,k,plate:pl,type:r.type||'',op:r.op||'',co:r.co||'',area:r.earea||r.area||'',s:[r.type,r.op,r.co].filter(Boolean).join(' · ')});
-  });
-  return [...m.values()].sort((a,b)=>az(a.n,b.n));
-}
-function txOperators(){
-  const m=new Map();
-  TX.items.slice().sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0))).forEach(r=>{
-    const n=String(r.op||'').trim(),k=norm(n);if(!n||m.has(k))return;
-    m.set(k,{n,plate:r.plate||'',type:r.type||'',co:r.co||'',area:r.earea||r.area||'',s:[r.plate,r.type,r.co].filter(Boolean).join(' · ')});
-  });
-  return [...m.values()].sort((a,b)=>az(a.n,b.n));
-}
-function hmPickDraw(){
-  const box=$('#hm-pl');if(!box)return;
-  const p=PAGES.find(x=>x.id===ui.regSel);if(!p||!p.reg){box.innerHTML='';return}
-  const q=norm(ui.hmQ||''),all=p.reg.items(),qk=q.replace(/[^0-9a-zəöüçşğı]/g,''),hit=all.filter(x=>!q||norm(x.n).includes(q)||norm(x.s||'').includes(q)||(!!x.k&&!!qk&&norm(x.k).includes(qk)));
-  HMP.list=hit.slice(0,25);
-  box.innerHTML=HMP.list.length?HMP.list.map((x,i)=>`<button type="button" class="btn block" data-act="hm-pick" data-i="${i}" style="text-align:left;margin-top:6px"><b>${esc(x.n)}</b>${x.s?`<small class="note" style="display:block;margin:2px 0 0">${esc(x.s)}</small>`:''}</button>`).join('')+(hit.length>25?`<p class="note" style="margin:8px 0 0">Daha çox nəticə var (${hit.length}). Axtarışı dəqiqləşdirin.</p>`:''):'<p class="note" style="margin:6px 0 0">'+(all.length?'Uyğun nəticə tapılmadı.':'Bazada hələ qeyd yoxdur.')+'</p>';
-}
+function hmRegOpts(){const o=[];if(!RO)o.push(['aa1','AA1','Giriş-Çıxış Sistemi']);if(txWrite())o.push(['aa4','AA4','Xüsusi izlənilən texnikalar']);return o}
 function hmInRefresh(){
   const s=ui.regSel;
-  if(s==='aa1'){if($('#tl')){drawToday();drawSug();hmPickDraw()}else vHmIn()}
-  else if(s==='aa4'){if(!$('#tx-plate'))vHmIn();else hmPickDraw()}
+  if(s==='aa1'){if($('#tl')){drawToday();drawSug()}else vHmIn()}
+  else if(s==='aa4'){if(!$('#tx-plate'))vHmIn()}
 }
-/* Əsas səhifə → Qeydiyyat: səhifə seçimi (AA1, AA4 və sonradan əlavə olunacaqlar), bazadakı işçilər siyahısı və forma */
+/* Əsas səhifə → Qeydiyyat: AA1 və ya AA4 seçimi */
 function vHmIn(){
-  const o=hmRegPages();
+  const o=hmRegOpts();
   if(!o.length){$('#view').innerHTML='<div class="msg warn">Qeydiyyat üçün icazəniz yoxdur (yalnız baxış).</div>';return}
-  if(o.length===1)ui.regSel=o[0].id;
-  if(!o.some(x=>x.id===ui.regSel))ui.regSel='';
+  if(o.length===1)ui.regSel=o[0][0];
+  if(!o.some(x=>x[0]===ui.regSel))ui.regSel='';
   if(!ui.regSel){
-    $('#view').innerHTML=`<h2 style="margin:4px 0 4px;font-size:20px"><span style="color:var(--green)">Qeydiyyat</span></h2><p class="note" style="margin:0 0 12px">Qeydiyyat aparmaq istədiyiniz səhifəni seçin.</p><div style="display:grid;gap:10px">${o.map(x=>`<button type="button" class="card" data-act="hm-reg" data-p="${x.id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit;display:block;width:100%"><b style="font-size:22px;color:var(${x.reg.color||'--blue'})">${esc(x.name)}</b><div class="note" style="margin-top:4px">${esc(x.reg.sub||x.title||'')}</div></button>`).join('')}</div>`;
+    $('#view').innerHTML=`<h2 style="margin:4px 0 4px;font-size:20px"><span style="color:var(--green)">Qeydiyyat</span></h2><p class="note" style="margin:0 0 12px">Qeydiyyat aparmaq istədiyiniz səhifəni seçin.</p><div style="display:grid;gap:10px">${o.map(x=>`<button type="button" class="card" data-act="hm-reg" data-p="${x[0]}" style="text-align:left;cursor:pointer;font:inherit;color:inherit;display:block;width:100%"><b style="font-size:22px;color:var(${x[0]==='aa1'?'--green':'--blue'})">${x[1]}</b><div class="note" style="margin-top:4px">${x[2]}</div></button>`).join('')}</div>`;
     return;
   }
-  const p=o.find(x=>x.id===ui.regSel);
-  p.reg.form();
-  const pick=`<div class="card stack" style="margin:0 0 12px"><b>${esc(p.reg.who||p.name+' bazası')}</b><input type="search" id="hm-q" placeholder="Axtar (ad və ya nişan)" value="${esc(ui.hmQ||'')}" autocomplete="off"><div id="hm-pl"></div><p class="note" style="margin:0">Adın üzərinə vurun, forma həmin məlumatla dolsun. Siyahıda yoxdursa, aşağıdakı formadan yeni qeydiyyat edin.</p></div>`;
-  $('#view').insertAdjacentHTML('afterbegin',(o.length>1?hmSeg('hm-reg',p.id,o.map(x=>[x.id,x.name])):'')+pick);
-  hmPickDraw();
+  ui.regSel==='aa4'?vTxIn():vIn();
+  $('#view').insertAdjacentHTML('afterbegin',hmSeg('hm-reg',ui.regSel,o.length>1?o.map(x=>[x[0],x[1]]):[]));
 }
-/* Qeydiyyatdan sonra qeyd öz səhifəsinə köçürülür */
-function hmAfterReg(id,msg){
-  if(ui.tab!=='hmIn')return;
-  const p=PAGES.find(x=>x.id===id);if(!p||!pageOk(p))return;
-  closeSheet();ui.page=p.id;try{sessionStorage.setItem(TXK,p.id)}catch(e){}
-  go(pageHome(p));window.scrollTo(0,0);toast((msg?msg+' · ':'')+p.name+' səhifəsinə köçürüldü');
-}
-/* Əsas səhifə → Ümumi statistika: səhifə seçimi */
+/* Əsas səhifə → Ümumi statistika: AA1 və ya AA4 */
 function vHmSt(){
-  const o=hmStPages();
-  if(!o.some(x=>x.id===ui.stSel))ui.stSel=(o[0]||{}).id||'';
-  const p=o.find(x=>x.id===ui.stSel);
-  if(!p){$('#view').innerHTML='<div class="empty">Statistika üçün səhifə yoxdur.</div>';return}
-  p.stat();
-  $('#view').insertAdjacentHTML('afterbegin',`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`+(o.length>1?hmSeg('hm-st',p.id,o.map(x=>[x.id,x.name])):''));
+  const o=[['aa1','AA1']];if(txRole())o.push(['aa4','AA4']);
+  if(!o.some(x=>x[0]===ui.stSel))ui.stSel='aa1';
+  ui.stSel==='aa4'?vTxSt():vSt();
+  $('#view').insertAdjacentHTML('afterbegin',`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`+(o.length>1?hmSeg('hm-st',ui.stSel,o):''));
 }
 function vHm(){go(pageHome())}
 
