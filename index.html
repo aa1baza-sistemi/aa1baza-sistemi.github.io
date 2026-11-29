@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v107', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v109', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -5995,6 +5995,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v109',d:'29.11.2026',items:[
+    'v107 versiyasının məzmununa qayıdış: Əsas səhifə, Qeydiyyat (AA1/AA4 seçimi), Ümumi statistika və Konfrans.'
+  ]},
   {v:'v107',d:'29.11.2026',items:[
     'Əsas səhifə artıq işlək ana səhifədir: giriş etdikdən sonra ilk olaraq açılır.',
     'AA1 və AA4 səhifələrindən «Qeydiyyat/Giriş» tabı çıxarıldı. Qeydiyyat indi Əsas səhifədə: tabı açdıqda AA1 və AA4 seçimi çıxır, seçilən səhifənin qeydiyyat forması açılır.',
