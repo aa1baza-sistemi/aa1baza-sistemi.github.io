@@ -1038,7 +1038,7 @@ function refresh(){
   else if(ui.tab==='verify'){const ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))vVerify()}
   else if(ui.tab==='contractor')vContractor();
   else if(ui.tab==='lead')vLeadership();
-  else if(ui.tab==='conf')vConf(true);
+  else if(ui.tab==='conf')confSafe();
   else draw();
   adminReturnButton();
 }
@@ -1050,7 +1050,7 @@ function draw(){
   const d=new Date();
   $('#sub').textContent='Tornado Mühafizə Xidməti';
   drawTabs();
-  ({hm:vHm,hmIn:vHmIn,hmSt:vHmSt,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:vConf,pf:vPf})[ui.tab]();bkCheck();adminReturnButton();
+  ({hm:vHm,hmIn:vHmIn,hmSt:vHmSt,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:()=>confSafe(),pf:vPf})[ui.tab]();bkCheck();adminReturnButton();
 }
 function adminReturnButton(){
   const host=$('#view');if(!host)return;
@@ -6470,6 +6470,7 @@ document.addEventListener('click',e=>{
   else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;ui.tab==='hmSt'?vHmSt():vSt()}
   else if(a==='hm-reg'){ui.regSel=el.dataset.p||'';vHmIn();window.scrollTo(0,0)}
   else if(a==='hm-st'){ui.stSel=el.dataset.p||'aa1';vHmSt()}
+  else if(a==='cf-retry'){CF.vs='';confSafe()}
   else if(a==='hm-per'){ui.hmP=el.dataset.p||'d';vHmSt()}
   else if(a==='hm-seg')hmPick(el);
   else if(a==='coadd')addCo();
@@ -6628,7 +6629,7 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
 const PAGES=[
   {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'pf',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmSt'],tabs:['conf','pf'],tabsBy:{emp:['pf'],lead:['lead','txLead','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
   {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'in',homeBy:{contractor:'contractor',user:'on',hr:'on',sitem:'on'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
-  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txIn','txLog','txSt','pf'],roles:['admin','emp']}
+  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txIn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txIn','txLog','txSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
 const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
@@ -8038,6 +8039,13 @@ function confCfgSave(){
   confSave(L=>L);closeSheet();toast('Konfrans parametrləri saxlanıldı');CF.vs='';vConf(true);
 }
 function confHistClear(){confSave(L=>L.filter(x=>confState(x)!=='ended'));toast('Tarixçə təmizləndi')}
+function confSafe(){
+  try{vConf(true)}catch(e){
+    console.error('Konfrans xətası',e);
+    const h=$('#view');
+    if(h)h.innerHTML='<h2>📞 Konfrans</h2><div class="msg err">Konfrans bölməsi açılmadı: '+esc(String(e&&e.message||e))+'</div><button type="button" class="btn primary block" data-act="cf-retry">Yenidən yoxla</button>';
+  }
+}
 function vConf(force){
   const host=$('#view');if(!host||ui.tab!=='conf')return;
   const ae=document.activeElement;
