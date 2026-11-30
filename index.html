@@ -3170,10 +3170,11 @@ function showLogin0(){
    :`<form id="lf" data-m="login" novalidate><h2>${SYNC?'Daxil olun':'Hesabı seçin'}</h2>${SYNC?LOGINF:''}<div class="prof"${SYNC?' hidden':''}>${['admin','emp','hr','sitem','contractor','user'].filter(k=>k==='admin'||(!roleDel(k)&&roleOn(k))).map((k,i,a)=>`<label class="pf pf-${k}"><input type="radio" name="prof" value="${k}"${i===(a.length>1?1:0)?' checked':''}><span>${k==='admin'?adminLabel():ROLES[k]}</span></label>`).join('')}</div><label id="admin-login-wrap" hidden>Admin loqini<input type="text" id="admin-login-in" autocomplete="username" autocapitalize="none" placeholder="${esc(adminProfile().login||'admin')}"></label><label>Şifrə<input type="password" id="lp" autocomplete="current-password"></label><label style="display:flex;align-items:center;gap:10px;flex-direction:row"><input type="checkbox" id="lrem" checked style="width:20px;height:20px"> <span>Şifrəni yadda saxla (bu cihazda yenidən soruşmasın)</span></label><div id="lmsg"></div><button class="btn primary block" type="submit">Daxil ol</button>${bioLoginBtn()}</form>`)+(SYNC&&!setup?fgtLinks():'')+syncBtn()+`</div>`;
 }
 async function doLogin(f){
+  musicUnlock();
   const msg=$('#lmsg'),say=t=>{msg.innerHTML=t?`<div class="msg err">${t}</div>`:''};
   if(!hasCrypto()){say('Bu brauzerdə şifrə sistemi əlçatan deyil. Chrome-un yeni versiyasından istifadə edin.');return}
   const btn=f.querySelector('button[type=submit]');btn.disabled=true;
-  const enter=()=>{const rb=f.querySelector('#lrem');try{if(!rb||rb.checked)localStorage.setItem(RK,ROLE+':'+SESSH);else localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();hideLogin();draw();welcomeShow();notifAsk();const show=reserveAboutNotice();if(SYNC)INFOPEND=show;else if(show)setTimeout(infoShow,400)};
+  const enter=()=>{const rb=f.querySelector('#lrem');try{if(!rb||rb.checked)localStorage.setItem(RK,ROLE+':'+SESSH);else localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();hideLogin();draw();if(MUSIC.enabled&&MUSIC.id)musicTryPlay();welcomeShow();notifAsk();const show=reserveAboutNotice();if(SYNC)INFOPEND=show;else if(show)setTimeout(infoShow,400)};
   try{
     if(SYNC){await syncLogin(f,say,enter);return}
     if(f.dataset.m==='setup'){
@@ -5230,7 +5231,17 @@ function notify(title,body){
   try{new Notification(title,o)}catch(e){}
 }
 /* ---------- Admin tərəfindən idarə olunan ümumi fon musiqisi ---------- */
-let musicDoc=null,MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},musicAudio=null,musicBlobUrl='',musicLoading=null,musicReady=false;
+let musicDoc=null,MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},musicCtx=null,musicGain=null,musicSource=null,musicBuffer=null,musicLoading=null,musicReady=false;
+function musicUnlock(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return false;
+    if(!musicCtx){musicCtx=new C();musicGain=musicCtx.createGain();musicGain.connect(musicCtx.destination)}
+    const p=musicCtx.resume();if(p&&p.catch)p.catch(()=>{});
+    return true;
+  }catch(e){return false}
+}
+function musicSetVolume(){if(musicGain&&musicCtx)musicGain.gain.setTargetAtTime(Math.max(0,Math.min(1,Number(MUSIC.volume)||0)),musicCtx.currentTime,.03)}
 function musicAdminCard(){
   return `<div class="card stack" style="margin-bottom:12px"><b>🎵 Fon musiqisi</b>
   <p class="note" style="margin:0">Buradan seçdiyiniz musiqi bütün hesablarda istifadə olunur. Fayl serverdə saxlanılır.</p>
@@ -5241,28 +5252,36 @@ function musicAdminCard(){
   ${MUSIC.id?'<button class="btn danger" data-act="music-delete">Musiqini sil</button>':''}<div id="music-msg"></div></div>`;
 }
 function musicMessage(t,c){const e=document.getElementById('music-msg');if(e)e.innerHTML=`<div class="msg ${c||'ok'}">${esc(t)}</div>`;else toast(t)}
-function musicEnsureAudio(){
-  if(!musicAudio){musicAudio=new Audio();musicAudio.loop=true;musicAudio.preload='auto';musicAudio.setAttribute('playsinline','');musicAudio.addEventListener('error',()=>musicMessage('Musiqi faylı oxunmadı. Faylı yenidən yükləyin.','err'));}
-  musicAudio.volume=Math.max(0,Math.min(1,Number(MUSIC.volume)||0));return musicAudio;
-}
 async function musicLoad(){
   if(!MUSIC.id||!MUSIC.total||!SYNC||!TOK)throw new Error('Musiqi serverdən yüklənə bilmədi.');
-  if(musicReady&&musicAudio&&musicAudio.src)return;
+  if(musicReady&&musicBuffer)return;
   if(musicLoading)return musicLoading;
-  musicLoading=(async()=>{const parts=[];for(let i=0;i<MUSIC.total;i++){const j=await mApi({a:'fget',id:MUSIC.id,idx:i});parts.push(b64U8(j.data))}const blob=new Blob(parts,{type:MUSIC.type||'audio/mpeg'});if(musicBlobUrl)URL.revokeObjectURL(musicBlobUrl);musicBlobUrl=URL.createObjectURL(blob);const a=musicEnsureAudio();a.src=musicBlobUrl;a.load();musicReady=true;musicRender()})();
+  musicLoading=(async()=>{
+    const parts=[];for(let i=0;i<MUSIC.total;i++){const j=await mApi({a:'fget',id:MUSIC.id,idx:i});parts.push(b64U8(j.data))}
+    const blob=new Blob(parts,{type:MUSIC.type||'audio/mpeg'}),buf=await blob.arrayBuffer();
+    if(!musicCtx)musicUnlock();
+    if(!musicCtx)throw new Error('AudioContext dəstəklənmir');
+    await musicCtx.resume();
+    musicBuffer=await musicCtx.decodeAudioData(buf.slice(0));musicReady=true;musicSetVolume();musicRender();
+  })();
   try{await musicLoading}finally{musicLoading=null}
 }
 async function musicTryPlay(){
   if(!MUSIC.enabled||!MUSIC.id)return false;
-  try{await musicLoad();const a=musicEnsureAudio();a.volume=Math.max(0,Math.min(1,Number(MUSIC.volume)||0));await a.play();musicRender();return true}
-  catch(e){musicRender();return false}
+  try{
+    musicUnlock();await musicLoad();
+    if(!musicCtx||!musicBuffer)return false;
+    if(musicSource){try{musicSource.stop()}catch(e){}musicSource=null}
+    const src=musicCtx.createBufferSource();src.buffer=musicBuffer;src.loop=true;src.connect(musicGain||musicCtx.destination);musicSource=src;
+    musicSetVolume();await musicCtx.resume();src.start(0);musicRender();return true;
+  }catch(e){musicRender();return false}
 }
-function musicStop(){if(musicAudio){try{musicAudio.pause();musicAudio.currentTime=0}catch(e){}}musicRender()}
+function musicStop(){if(musicSource){try{musicSource.stop()}catch(e){}musicSource=null}musicRender()}
 function musicRender(){
   let el=document.getElementById('aa1-music-control');
   if(!ROLE||!MUSIC.enabled||!MUSIC.id){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='aa1-music-control';el.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147482000;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);box-shadow:0 3px 12px #0003;font:600 12px system-ui';document.body.appendChild(el)}
-  const playing=!!(musicAudio&&!musicAudio.paused);el.innerHTML=`<span style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 ${playing?'Musiqi səslənir':'Fon musiqisi'}</span><button type="button" data-act="music-play" style="border:0;border-radius:50%;width:32px;height:32px;background:var(--accent,#1d5fd1);color:white;font-weight:800">${playing?'Ⅱ':'▶'}</button>`;
+  const playing=!!musicSource;el.innerHTML=`<span style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 ${playing?'Musiqi səslənir':'Fon musiqisi'}</span><button type="button" data-act="music-play" style="border:0;border-radius:50%;width:32px;height:32px;background:var(--accent,#1d5fd1);color:white;font-weight:800">${playing?'Ⅱ':'▶'}</button>`;
 }
 async function musicUpload(){
   if(ROLE!=='admin')return;
@@ -5276,15 +5295,15 @@ async function musicUpload(){
     for(let i=0;i<total;i++){const data=await blobB64(f.slice(i*MCH,(i+1)*MCH));await mApi({a:'fup',id,wid:'appmusic',name:f.name,type:f.type,created:Date.now(),size:f.size,idx:i,total,data})}
     const old=MUSIC.id,oldTotal=MUSIC.total;
     await musicDoc.set({enabled:true,id,name:f.name,type:f.type,total,size:f.size,volume:Number(MUSIC.volume)||0.35,updated:Date.now()});
-    MUSIC=Object.assign({},MUSIC,{enabled:true,id,name:f.name,type:f.type,total,size:f.size});musicReady=false;if(musicBlobUrl){URL.revokeObjectURL(musicBlobUrl);musicBlobUrl=''}
+    MUSIC=Object.assign({},MUSIC,{enabled:true,id,name:f.name,type:f.type,total,size:f.size});musicReady=false;musicBuffer=null;
     if(old&&old!==id&&oldTotal)mApi({a:'fdel',id:old,total:oldTotal}).catch(()=>{});
     musicMessage('Musiqi yükləndi və bütün cihazlar üçün aktiv edildi.');musicRender();if(ui.tab==='pf')vPf();
   }catch(e){musicMessage('Yükləmə alınmadı. Server bağlantısını yoxlayıb yenidən cəhd edin.','err')}
 }
 async function musicToggle(){if(ROLE!=='admin'||!musicDoc)return;const next=!MUSIC.enabled;try{await musicDoc.set(Object.assign({},MUSIC,{enabled:next,updated:Date.now()}));MUSIC.enabled=next;if(next)musicTryPlay();else musicStop();musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Parametr yadda saxlanmadı.','err')}}
-async function musicDelete(){if(ROLE!=='admin'||!musicDoc||!MUSIC.id)return;const old={id:MUSIC.id,total:MUSIC.total};try{await musicDoc.set({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35,updated:Date.now()});musicStop();musicReady=false;if(musicBlobUrl)URL.revokeObjectURL(musicBlobUrl);musicBlobUrl='';MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};if(old.id&&old.total)mApi({a:'fdel',id:old.id,total:old.total}).catch(()=>{});musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Musiqi silinmədi.','err')}}
-function musicVolumeSave(){if(ROLE!=='admin'||!musicDoc)return;const raw=document.getElementById('music-volume')?.value;const v=Math.max(0,Math.min(1,Number(raw==null?35:raw)/100));MUSIC.volume=v;if(musicAudio)musicAudio.volume=v;musicDoc.set(Object.assign({},MUSIC,{volume:v})).catch(()=>musicMessage('Səs səviyyəsi yadda saxlanmadı.','err'))}
-document.addEventListener('pointerdown',()=>{if(MUSIC.enabled&&MUSIC.id&&(!musicAudio||musicAudio.paused))musicTryPlay()},{passive:true});
+async function musicDelete(){if(ROLE!=='admin'||!musicDoc||!MUSIC.id)return;const old={id:MUSIC.id,total:MUSIC.total};try{await musicDoc.set({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35,updated:Date.now()});musicStop();musicReady=false;musicBuffer=null;MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};if(old.id&&old.total)mApi({a:'fdel',id:old.id,total:old.total}).catch(()=>{});musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Musiqi silinmədi.','err')}}
+function musicVolumeSave(){if(ROLE!=='admin'||!musicDoc)return;const raw=document.getElementById('music-volume')?.value;const v=Math.max(0,Math.min(1,Number(raw==null?35:raw)/100));MUSIC.volume=v;musicSetVolume();musicDoc.set(Object.assign({},MUSIC,{volume:v})).catch(()=>musicMessage('Səs səviyyəsi yadda saxlanmadı.','err'))}
+document.addEventListener('pointerdown',()=>{if(MUSIC.enabled&&MUSIC.id&&!musicSource){musicUnlock();musicTryPlay()}},{passive:true});
 function notifCard(){
   if(!ROLE)return '';
   const ok='Notification' in window,p=ok?Notification.permission:'none';
@@ -6560,7 +6579,7 @@ document.addEventListener('click',e=>{
   else if(a==='xfind')exitFinder();
   else if(a==='setpw')setPwUI(el.dataset.k);
   else if(a==='adminprofile-save'&&ROLE==='admin'){(async()=>{const name=($('#adm-name')?.value||'').trim(),login=($('#adm-login')?.value||'').trim();if(login.length<3||!/^[a-zA-Z0-9._-]{3,30}$/.test(login)){const m=$('#admmsg');if(m)m.innerHTML='<div class="msg err">Loqin 3-30 simvol olmalıdır: hərf, rəqəm, nöqtə, tire.</div>';return}try{const next=Object.assign({},AUTH,{adminProfile:{name,login}});await saveAuth(next);AUTH=next;settings();toast('Admin profili məlumatları yadda saxlanıldı')}catch(e){const m=$('#admmsg');if(m)m.innerHTML='<div class="msg err">Məlumatları yadda saxlamaq mümkün olmadı.</div>'}})()}
-  else if(a==='bio-login'){const f=$('#lf');if(f){f.dataset.m='bio';doLogin(f).finally(()=>{f.dataset.m='login'})}}
+  else if(a==='bio-login'){musicUnlock();const f=$('#lf');if(f){f.dataset.m='bio';doLogin(f).finally(()=>{f.dataset.m='login'})}}
   else if(a==='bio-open'){const fm=$('#bio-form'),bt=$('#bio-btns');if(fm){fm.hidden=false;if(bt)bt.hidden=true;const i=$('#bio-pw');if(i)i.focus()}}
   else if(a==='bio-cancel'){const fm=$('#bio-form'),bt=$('#bio-btns');if(fm)fm.hidden=true;if(bt)bt.hidden=false;const m=$('#bio-msg');if(m)m.innerHTML=''}
   else if(a==='bio-enable')bioEnableUI();
@@ -6676,7 +6695,7 @@ document.addEventListener('click',e=>{
   else if(a==='music-upload')musicUpload();
   else if(a==='music-toggle')musicToggle();
   else if(a==='music-delete')arm(el,musicDelete,'Musiqi faylı silinsin?');
-  else if(a==='music-play'){if(musicAudio&&!musicAudio.paused){musicAudio.pause();musicRender()}else musicTryPlay()}
+  else if(a==='music-play'){if(musicSource)musicStop();else musicTryPlay()}
   else if(a==='sndpick')sndPick();
   else if(a==='sndreset')sndReset();
   else if(a==='sndtest'){if(!sndPlay())msgSound()}
