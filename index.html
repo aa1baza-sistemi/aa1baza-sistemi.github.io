@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v114', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v117', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -985,7 +985,7 @@ function drawTabs(){
   const _pg=pageCur();
   $('#tabs .in').innerHTML=(_pg.id==='hm'
     ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
-    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['conf','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
+    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['hm','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
 }
 function refresh(){
   if(ROLE==='sitem'&&!['verify','st','pf','hm'].includes(ui.tab))ui.tab='verify';
@@ -3153,13 +3153,13 @@ function gate(){
   if(!ROLE){
     let sv=null;try{sv=sessionStorage.getItem('tornado-role')||localStorage.getItem(RK)}catch(e){}
     if(sv){const i=sv.indexOf(':'),k=sv.slice(0,i),h=sv.slice(i+1),u=AUTH.users&&AUTH.users[k];
-      if(u&&u.h===h&&ROLES[roleKey(k)]){ROLE=roleKey(k);SESSH=h;applyRole();hideLogin();draw();welcomeShow();try{if(!sessionStorage.getItem('tornado-info')){sessionStorage.setItem('tornado-info','1');setTimeout(infoShow,600)}}catch(e){}return}}
+      if(u&&u.h===h&&ROLES[roleKey(k)]){ROLE=roleKey(k);SESSH=h;applyRole();hideLogin();draw();welcomeShow();return}}
     showLogin();return;
   }
   const u=AUTH.users&&AUTH.users[ROLE];
   if(!u||u.h!==SESSH)logout();
 }
-function logout(){ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
+function logout(){try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
 function showLogin(){showLogin0();const bx=document.querySelector('#login .lbox');if(bx&&!inClaude())void 0}
 function showLogin0(){
   closeSheet();
@@ -3173,7 +3173,7 @@ async function doLogin(f){
   const msg=$('#lmsg'),say=t=>{msg.innerHTML=t?`<div class="msg err">${t}</div>`:''};
   if(!hasCrypto()){say('Bu brauzerdə şifrə sistemi əlçatan deyil. Chrome-un yeni versiyasından istifadə edin.');return}
   const btn=f.querySelector('button[type=submit]');btn.disabled=true;
-  const enter=()=>{const rb=f.querySelector('#lrem');try{if(!rb||rb.checked)localStorage.setItem(RK,ROLE+':'+SESSH);else localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();hideLogin();draw();welcomeShow();notifAsk();try{sessionStorage.setItem('tornado-info','1')}catch(e){}if(SYNC)INFOPEND=true;else setTimeout(infoShow,400)};
+  const enter=()=>{const rb=f.querySelector('#lrem');try{if(!rb||rb.checked)localStorage.setItem(RK,ROLE+':'+SESSH);else localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();hideLogin();draw();welcomeShow();notifAsk();let show=false;try{show=localStorage.getItem('tornado-show-info-next-login')==='1';localStorage.removeItem('tornado-show-info-next-login')}catch(e){}if(SYNC)INFOPEND=show;else if(show)setTimeout(infoShow,400)};
   try{
     if(SYNC){await syncLogin(f,say,enter);return}
     if(f.dataset.m==='setup'){
@@ -3530,7 +3530,6 @@ function vPf(){
   ${(ROLE==='admin'||ROLE==='sitem')?'':`<div style="margin-top:12px">${staffCard()}</div>`}
   <h2 style="font-size:16px">Parametrlər</h2>${settingsHTML()}
   <div id="pf-sess">${pfSess()}</div>
-  <button class="btn block" data-act="appinfo" style="margin-top:12px">ℹ️ Proqram məlumatı (${appVerLabel()})</button>
   <button class="btn block" data-act="logout" style="margin-top:12px">Hesabdan çıx (${ROLES[ROLE]})</button>`;
   settingsBind();
 }
@@ -5189,13 +5188,13 @@ function secCard(){
   <div class="pwrow"><input type="text" id="ip-in" placeholder="məs. 85.132.10.5" autocomplete="off" inputmode="decimal"><button class="btn small danger" data-act="ipadd">Blokla</button></div>
   ${SEC.ips.length?SEC.ips.map(ip=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(ip)}</span><button class="btn small" data-act="ipdel" data-ip="${esc(ip)}">Aç</button></div>`).join(''):'<p class="note" style="margin:0">Bloklanmış IP yoxdur.</p>'}
   <p class="note" style="margin:0">Əməkdaş və İstifadəçi bu IP ilə daxil ola bilməz. Admin bloklanmır. IP ünvanını “Hesabların girişləri” siyahısından da bloklaya bilərsiniz.</p></div>
-  <div class="card stack" style="margin-bottom:12px"><b>Proqram məlumatı</b>
+  <div class="card stack" style="margin-bottom:12px"><b>Haqqında</b>
   <textarea id="info-t" class="cta" placeholder="Bütün profillər daxil olanda bu mətni görəcək">${esc(INFO.text)}</textarea>
   <button class="btn primary" data-act="infosave">Yadda saxla</button></div>`;
 }
 function infoShow(){
   if(!ROLE||!INFO.text.trim())return;
-  sheet(`<div class="head"><h2>Proqram məlumatı</h2><button class="btn small" data-act="close">Bağla</button></div><div class="card" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(INFO.text)}</div>${INFO.ts?`<p class="note">Yenilənib: ${ctm(INFO.ts)}</p>`:''}`);
+  sheet(`<div class="head"><h2>Haqqında</h2><button class="btn small" data-act="close">Bağla</button></div><div class="card" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(INFO.text)}</div>${INFO.ts?`<p class="note">Yenilənib: ${ctm(INFO.ts)}</p>`:''}`);
 }
 /* bildiriş */
 function notifInit(){try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(r=>{SWREG=r}).catch(()=>{})}catch(e){}}
@@ -6070,10 +6069,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'v114',d:'30.11.2026',items:[
+  {v:'v117',d:'30.11.2026',items:[
     'AA4 səhifəsinə keçid etdikdə birbaşa «Qeydiyyat» tabı açılır.',
     'AA1 Jurnalında bir neçə şirkəti eyni vaxtda seçmək və seçilmiş şirkətlərin işçilərini paylaşmaq mümkündür.',
-    'AA4 qeydiyyatında «Yeni texnika» və «Gəliş qeydiyyatı» seçimləri əlavə edildi.',
+    'AA4-də işə başlama, ilk gəliş və birdəfəlik çıxış qeydiyyatları ayrıldı; aktiv və çıxış verilmiş texnikalar statistikası əlavə edildi.',
     'AA4-də təkrar qeydləri olan texnikalar dövlət nömrəsi ilə göstərilir; seçildikdə tarixlər, operatorlar, ərazilər və işləmə müddətləri açılır.'
   ]},
   {v:'v113',d:'30.11.2026',items:[
@@ -6131,11 +6130,11 @@ const APP_CHANGELOG=[
 function appVerLabel(v){return 'V. '+String(v||window.AA1_VERSION||'').replace(/^v/i,'')}
 function appInfoSheet(){
   const c=APP_CHANGELOG[0];
-  sheet(`<div class="head"><h2>Proqram məlumatı</h2><button class="btn small" data-act="close">Bağla</button></div>
+  sheet(`<div class="head"><h2>Haqqında</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="card stack"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">Cari versiya ${esc(appVerLabel(window.AA1_VERSION))}</b><span class="note" style="margin:0">${esc(c.d)}</span></div>
   <b>Yeniliklər</b><ul style="margin:0;padding-left:20px;display:grid;gap:6px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
 }
-function appBannerShow(){const c=APP_CHANGELOG[0];window.AA1_marquee('Proqram yeniləndi '+appVerLabel()+'. Yeniliklər: '+c.items.join('  •  ')+'  •  Ətraflı: Profil tabı, Proqram məlumatı.')}
+function appBannerShow(){const c=APP_CHANGELOG[0];window.AA1_marquee('Proqram yeniləndi '+appVerLabel()+'. Yeniliklər: '+c.items.join('  •  ')+'  •  Ətraflı: Profil tabı, Haqqında.')}
 (function(){
   let n=0;
   const iv=setInterval(()=>{
@@ -6694,7 +6693,7 @@ const pagesFor=()=>PAGES.filter(pageOk);
 const pageHome=p=>{p=p||pageCur();let h=(p.homeBy&&p.homeBy[ROLE])||p.home;if(h==='conf'&&!confTabOn()){const tb=pageTabs(p)||[];h=tb.find(k=>k!=='conf')||h}return h};
 const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
 const pageCur=()=>{const p=PAGES.find(x=>x.id===ui.page);return p&&pageOk(p)?p:(PAGES.find(pageOk)||PAGES[0])};
-const pageHas=(p,k)=>{if(k==='chat')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&k!=='conf'};
+const pageHas=(p,k)=>{if(k==='chat')return true;if(k==='conf'&&p.id==='aa1'&&ROLE==='admin')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&k!=='conf'};
 const pageNext=()=>{const L=pagesFor();if(L.length<2)return null;const i=L.findIndex(x=>x.id===pageCur().id);return L[(i+1)%L.length]};
 const txWrite=()=>ROLE==='emp'||ROLE==='admin';
 const txRole=()=>txWrite()||ROLE==='lead';
@@ -6789,7 +6788,7 @@ const txPlateKey=s=>String(s||'').toUpperCase().replace(/[^0-9A-ZƏÖÜÇŞĞİ]
 const txStartMs=r=>new Date((r.sd||TODAY())+'T'+(r.st||'00:00')).getTime()||0;
 const txEndMs=r=>r.ed&&r.et?(new Date(r.ed+'T'+r.et).getTime()||0):0;
 const txEtUnk=r=>!!r.ed&&!r.et;
-const txIsOn=r=>!r.ed;
+const txIsOn=r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&!r.ed;
 const txDurMs=r=>txIsOn(r)?Math.max(0,Date.now()-txStartMs(r)):(txEndMs(r)?Math.max(0,txEndMs(r)-txStartMs(r)):null);
 const txDur=r=>{const m=txDurMs(r);return m==null?'bilinmir':hm(m)};
 const txEndTxt=r=>r.et?fmtT(r.ed,r.et):fmt(r.ed)+' · saat bilinmir';
@@ -6839,7 +6838,7 @@ function txPick(k,m){
 /* ---- kart ---- */
 function txRow(r){
   const on=txIsOn(r),mc=(r.sm||0)+(r.em||0);
-  return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.type)}</span><span class="sub">${esc(r.op)} · ${esc(r.area)}${r.earea&&r.earea!==r.area?' → '+esc(r.earea):''}</span>${r.co?`<span class="meta">Şirkət: ${esc(r.co)}</span>`:''}<span class="meta">Başladı ${fmtT(r.sd,r.st)}${on?'':' → '+txEndTxt(r)} · ${on?'işləyir '+txDur(r):(txDurMs(r)==null?'müddət bilinmir':txDur(r))}${mc?' · 📎 '+mc:''}</span><span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-fin-open" data-id="${esc(r.id)}">İşi bitir</button>`:''}</div>`;
+  return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.type)}</span><span class="sub">${esc(r.op)} · ${esc(r.area)}${r.earea&&r.earea!==r.area?' → '+esc(r.earea):''}</span>${r.co?`<span class="meta">Şirkət: ${esc(r.co)}</span>`:''}<span class="meta">Başladı ${fmtT(r.sd,r.st)}${on?'':' → '+txEndTxt(r)} · ${on?'işləyir '+txDur(r):(txDurMs(r)==null?'müddət bilinmir':txDur(r))}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-fin-open" data-id="${esc(r.id)}">İşi bitir</button>`:''}</div>`;
 }
 
 /* ---- Ərazidə (işləyən texnikalar) ---- */
@@ -6856,7 +6855,7 @@ function vTxOn(){
 function txDrawOn(){
   const tl=$('#txtiles');if(tl)tl.innerHTML=txTiles();
   const el=$('#txlist');if(!el)return;
-  const rows=TX.items.filter(r=>txIsOn(r)&&txMatch(r,TX.q)).sort((a,b)=>txStartMs(b)-txStartMs(a));
+  const rows=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txIsOn(r)&&txMatch(r,TX.q)).sort((a,b)=>txStartMs(b)-txStartMs(a));
   if(!rows.length){el.innerHTML=`<div class="empty">${TX.q?'Axtarışa uyğun texnika tapılmadı.':'Hazırda ərazidə işləyən texnika yoxdur.<br><small>Yeni texnikanı «Qeydiyyat» bölməsindən əlavə edin.</small>'}</div>`;return}
   el.innerHTML=`<div class="count">${rows.length} texnika</div><div class="list">${rows.slice(0,TX.lim).map(txRow).join('')}</div>${more(rows.length,TX.lim).replace('data-act="more"','data-act="tx-more"')}`;
 }
@@ -6867,27 +6866,28 @@ function vTxIn(){
   $('#view').innerHTML=`${txHeadHTML()}
   <div class="card stack" style="margin-bottom:12px">
     <b>Qeydiyyat növünü seçin</b>
-    <div class="two">
-      <button type="button" class="btn ${mode==='new'?'primary':''}" data-act="tx-regmode" data-mode="new">＋ Yeni texnika</button>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">
+      <button type="button" class="btn ${mode==='new'?'primary':''}" data-act="tx-regmode" data-mode="new">＋ İşə başlama qeydiyyatı</button>
       <button type="button" class="btn ${mode==='arrival'?'primary':''}" data-act="tx-regmode" data-mode="arrival">🚚 Gəliş qeydiyyatı</button>
+      <button type="button" class="btn ${mode==='close'?'primary':''}" data-act="tx-regmode" data-mode="close">⛔ Çıxış ver bağla</button>
     </div>
-    <p class="note" style="margin:0">${mode==='arrival'?'Sistemdə olan texnikanın yeni gəlişini, operatorunu və işləyəcəyi ərazini qeyd edin.':'Yeni texnikanı sistemə əlavə edin və işə başlama məlumatlarını qeyd edin.'}</p>
+    <p class="note" style="margin:0">${mode==='arrival'?'Bu, texnikanın ilk giriş qeydidir. İşə başlama və ərazidə işləmə vaxtları ayrıca qeyd olunur.':mode==='close'?'Texnikaya birdəfəlik çıxış verilir və artıq aktiv texnika sayılmır.':'Texnikanın konkret ərazidə işə başladığı vaxtı qeyd edin. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
   </div>
   <div class="card stack">
-  <b>${mode==='arrival'?'Texnikanın gəliş qeydiyyatı':'Yeni texnikanın qeydiyyatı'}</b>
-  <p class="note" style="margin:0">${mode==='arrival'?'Gəliş qeydə alındıqdan sonra texnika ərazidə işləyənlər siyahısında görünəcək.':'Qeydə alınan texnika avtomatik «işləyir» statusu ilə ərazidə görünür. İşi bitdikdə «İşi bitir» düyməsi ilə bağlanır.'}</p>
-  <div class="two"><label>İşə başlama tarixi<input type="date" id="tx-sd" value="${esc(f['tx-sd']||iso(now))}"></label><label>İşə başlama saatı<input type="time" id="tx-tm" value="${esc(f['tx-tm']||nowHM())}"></label></div>
+  <b>${mode==='arrival'?'Texnikanın ilk gəliş qeydiyyatı':mode==='close'?'Texnikaya birdəfəlik çıxış':'İşə başlama qeydiyyatı'}</b>
+  <p class="note" style="margin:0">${mode==='arrival'?'İlk giriş tarixi, texnika və operator qeyd olunur. Bu qeyd ərazidə işləyənlər siyahısına düşmür.':mode==='close'?'Qeydiyyat nişanını seçin və texnikaya birdəfəlik çıxış verin.':'Qeydiyyatdan sonra texnika ərazidə işləyənlər siyahısında görünür. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
+  <div class="two"><label>${mode==='arrival'?'İlk giriş tarixi':mode==='close'?'Çıxış tarixi':'İşə başlama tarixi'}<input type="date" id="tx-sd" value="${esc(f['tx-sd']||iso(now))}"></label><label>Saat<input type="time" id="tx-tm" value="${esc(f['tx-tm']||nowHM())}"></label></div>
   <label>Qeydiyyat nişanı<input type="text" id="tx-plate" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="məs. 90-AB-123" value="${esc(f['tx-plate']||'')}"></label>
+  ${regPickHTML()}
   <div id="tx-auto"></div>
-  <label>Texnikanın markası / növü<input type="text" id="tx-type" list="tx-tl" autocomplete="off" placeholder="məs. JCB ekskavator" value="${esc(f['tx-type']||'')}"></label>${txTypeList()}
-  <label>Operatorun adı və soyadı<input type="text" id="tx-op" list="tx-ol" autocomplete="off" placeholder="Ad Soyad" value="${esc(f['tx-op']||'')}"></label><datalist id="tx-ol"></datalist>
-  <div id="tx-opopts"></div>
-  <label>Aid olduğu şirkət<select id="tx-co">${txCoOptions(f['tx-co'])}</select></label>
-  <label>İşlədiyi ərazi<input type="text" id="tx-area" list="tx-al" autocomplete="off" placeholder="İşlədiyi ərazi" value="${esc(f['tx-area']||'')}"></label>${txAreaList('tx-al')}
+  ${mode==='close'?'':`<label>Texnikanın markası / növü<input type="text" id="tx-type" list="tx-tl" autocomplete="off" placeholder="məs. JCB ekskavator" value="${esc(f['tx-type']||'')}"></label>${txTypeList()}`}
+  ${mode==='close'?'':`<label>Operatorun adı və soyadı<input type="text" id="tx-op" list="tx-ol" autocomplete="off" placeholder="İşçi bazasından seçin və ya yazın" value="${esc(f['tx-op']||'')}"></label><datalist id="tx-ol">${inBase().map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><div id="tx-opopts"></div>`}
+  ${mode==='close'?'':`<label>Aid olduğu şirkət<select id="tx-co">${txCoOptions(f['tx-co'])}</select></label>`}
+  ${mode==='new'?`<label>İşlədiyi ərazi<input type="text" id="tx-area" list="tx-al" autocomplete="off" placeholder="İşlədiyi ərazi" value="${esc(f['tx-area']||'')}"></label>${txAreaList('tx-al')}`:''}
   <label>Xüsusi qeyd<textarea id="tx-note" rows="3" placeholder="İstəyə bağlıdır">${esc(f['tx-note']||'')}</textarea></label>
-  ${txMediaBtns('s')}
+  ${mode==='close'?'':txMediaBtns('s')}
   <div id="txmsg"></div>
-  <button type="button" class="btn primary block" data-act="tx-add">${mode==='arrival'?'Gəlişi qeydə al · işləyir':'Yerləşdir · işləyir'}</button></div>`;
+  <button type="button" class="btn primary block" data-act="tx-add">${mode==='arrival'?'İlk gəlişi qeydə al':mode==='close'?'Birdəfəlik çıxış ver və bağla':'İşə başlamağı qeydə al'}</button></div>`;
   txAutoRestore();
 }
 /* ---- nişana görə avtomatik doldurma ---- */
@@ -6900,7 +6900,7 @@ function txAutoDraw(){
   const m=$('#tx-auto'),o=$('#tx-opopts'),dl=$('#tx-ol');
   if(m)m.innerHTML=TX.known?`<div class="msg ok" style="margin:0 0 12px">Bu nişan sistemdə var (${TX.known} qeyd). Marka, operator və ərazi avtomatik seçildi, istəsəniz dəyişə bilərsiniz.</div>`:'';
   const all=TX.ops.length?TX.ops:txOpsOf(TX.items);
-  if(dl)dl.innerHTML=all.map(x=>`<option value="${esc(x)}">`).join('');
+  if(dl){const names=new Map();inBase().forEach(x=>names.set(norm(x.n),x.n));all.forEach(x=>names.set(norm(x),x));dl.innerHTML=[...names.values()].map(x=>`<option value="${esc(x)}">`).join('');}
   if(o){
     const cur=norm((($('#tx-op')||{}).value||'').trim());
     o.innerHTML=TX.ops.length?`<div style="margin:-4px 0 12px"><div class="note" style="margin:0 0 6px">Bu texnikada qeyd olunmuş operatorlar:</div><div class="btns" style="gap:6px;flex-wrap:wrap">${TX.ops.map((n,i)=>`<button type="button" class="btn small${norm(n)===cur?' primary':''}" data-act="tx-pickop" data-i="${i}">${esc(n)}</button>`).join('')}</div></div>`:'';
@@ -6918,26 +6918,46 @@ function txAutoApply(){
 }
 async function txAdd(btn){
   const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#txmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
+  const mode=TX.formMode||'new';
   const f={sd:v('tx-sd'),st:v('tx-tm'),area:v('tx-area'),plate:v('tx-plate').toUpperCase(),type:v('tx-type'),op:v('tx-op'),co:v('tx-co'),note:v('tx-note')};
-  if(!f.sd||!f.st)return err('İşə başlama tarixini və saatını seçin.');
-  if(!f.area)return err('Ərazini yazın.');
+  if(!f.sd||!f.st)return err('Tarixi və saatı seçin.');
   if(!f.plate)return err('Qeydiyyat nişanını yazın.');
+  const rp=regPick();if(!rp.ok)return err(REG_ERR);
+  if(mode==='close')return txAssetClose(f.plate,f.sd,f.st,rp.u,btn,m);
+  if(mode==='new'&&!f.area)return err('İşlədiyi ərazini yazın.');
   if(!f.type)return err('Texnikanın markasını / növünü yazın.');
   if(f.op.split(/\s+/).filter(Boolean).length<2)return err('Operatorun adını və soyadını tam yazın.');
-  if(TX.items.some(r=>txIsOn(r)&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu nişanlı texnika artıq ərazidə işləyir. Əvvəlcə onun işini bitirin.');
+  if(mode==='arrival'&&TX.items.some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(f.plate)&&!r.assetClosed))return err('Bu texnikanın ilk gəlişi artıq qeydiyyata alınıb.');
+  if(mode==='new'&&TX.items.some(r=>txIsOn(r)&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu nişanlı texnika artıq ərazidə işləyir. Əvvəlcə onun işini bitirin.');
+  if(mode==='new'&&TX.items.some(r=>r.assetClosed&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu texnikaya birdəfəlik çıxış verilib. Yeni işə başlamaq mümkün deyil.');
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   btn.disabled=true;
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   let n=0;
   for(const file of TX.pend.s){try{await mediaSave(id,file,'m');n++}catch(e){}}
   if(n<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
-  const rec=Object.assign({},f,{by:meN(),bu:meU(),t:Date.now(),sm:n});
+  const rec=Object.assign({},f,{kind:mode==='arrival'?'arrival':'work',by:meN(),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
-  toast('Texnika qeydə alındı: ərazidə işləyir');
-  go('txOn');
+  toast(mode==='arrival'?'Texnikanın ilk gəlişi qeydə alındı':'İşə başlama qeydə alındı');
+  go(mode==='arrival'?'txSt':'txOn');
 }
 
+/* ---- Texnikaya birdəfəlik çıxış ---- */
+async function txAssetClose(plate,date,time,registrarUser,btn,msg){
+  const k=txPlateKey(plate),rows=TX.items.filter(r=>r.kind!=='asset-close'&&txPlateKey(r.plate)===k);
+  if(!TX.col){msg.innerHTML='<div class="msg err">Baza əlçatan deyil. İnterneti yoxlayın.</div>';return}
+  if(!rows.length){msg.innerHTML='<div class="msg err">Bu nişanla qeydiyyatda olan texnika tapılmadı.</div>';return}
+  if(rows.some(r=>r.assetClosed)){msg.innerHTML='<div class="msg err">Bu texnikaya artıq birdəfəlik çıxış verilib.</div>';return}
+  const stamp=new Date(date+'T'+time).getTime();
+  if(!Number.isFinite(stamp)){msg.innerHTML='<div class="msg err">Çıxış tarixi və saatı düzgün deyil.</div>';return}
+  if(rows.some(r=>txIsOn(r)&&stamp<txStartMs(r))){msg.innerHTML='<div class="msg err">Çıxış vaxtı aktiv işin başlama vaxtından əvvəl ola bilməz.</div>';return}
+  btn.disabled=true;
+  try{
+    await Promise.all(rows.map(r=>{const rec=Object.assign({},r);delete rec.id;rec.assetClosed=true;rec.assetExitDate=date;rec.assetExitTime=time;rec.assetExitBy=meN();rec.assetExitReg=regNow(registrarUser);if(txIsOn(r)){rec.ed=date;rec.et=time;rec.etu=false;rec.earea=r.area||'';rec.eby=meN();rec.eu=meU();rec.fts=Date.now()}return TX.col.doc(r.id).set(rec)}));
+    closeSheet();toast('Texnikaya birdəfəlik çıxış verildi');if(ui.tab==='txSt')vTxSt();else if(ui.tab==='txIn')vTxIn();
+  }catch(e){btn.disabled=false;msg.innerHTML='<div class="msg err">Çıxış qeydə alınmadı. Yenidən cəhd edin.</div>'}
+}
 /* ---- İşi bitir ---- */
 function txFinOpen(id){
   const r=TX.items.find(x=>x.id===id);if(!r||!txIsOn(r))return;
@@ -7110,7 +7130,7 @@ function vTxLog(){
 }
 function txLogRows(){
   const hit=d=>!!d&&(!TX.df||d>=TX.df)&&(!TX.dt||d<=TX.dt);
-  return TX.items.filter(r=>txMatch(r,TX.q)&&(!TX.st||(TX.st==='on'?txIsOn(r):!txIsOn(r)))&&(!(TX.df||TX.dt)||hit(r.sd)||hit(r.ed)))
+  return TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txMatch(r,TX.q)&&(!TX.st||(TX.st==='on'?txIsOn(r):!txIsOn(r)))&&(!(TX.df||TX.dt)||hit(r.sd)||hit(r.ed)))
     .sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
 }
 function txDrawLog(){
@@ -7142,14 +7162,16 @@ function txTotTile(R,p){
   return `<button type="button" class="tile a txtot" data-act="tx-cyc" aria-label="Cəmi iş vaxtı ${hm(cur.ms)}, cəmi iş günü ${cur.days.size}, ${esc(cur.p)}. Digər texnikaya keçmək üçün toxunun"><div class="txtwo"><div><b>${hm(cur.ms)}</b><span>Cəmi iş vaxtı</span></div><div><b>${cur.days.size} gün</b><span>Cəmi iş günü</span></div></div><span class="txplate">${esc(cur.p)}</span><span class="txhint">${PL.indexOf(cur)+1} / ${PL.length}${PL.length>1?' · digər texnikaya keçmək üçün toxunun':''}</span>${cur.unk?`<span class="txhint">Bitmə saatı bilinməyən ${cur.unk} qeyd iş vaxtına daxil deyil (iş günlərinə daxildir).</span>`:''}</button>`;
 }
 function vTxSt(){
-  const t=TODAY(),R=TX.items,p=TX.per,from=p==='d'?t:p==='w'?addDays(t,-6):addDays(t,-29);
+  const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'),p=TX.per,from=p==='d'?t:p==='w'?addDays(t,-6):addDays(t,-29);
   const fromMs=new Date(from+'T00:00').getTime(),nowMs=Date.now();
   const inR=d=>!!d&&d>=from&&d<=t;
   const ov=r=>txEtUnk(r)?0:Math.max(0,Math.min(txEndMs(r)||nowMs,nowMs)-Math.max(txStartMs(r),fromMs));
   const st=R.filter(r=>inR(r.sd)),en=R.filter(r=>inR(r.ed)),on=R.filter(txIsOn);
+  const assetMap=new Map();TX.items.filter(r=>r.kind!=='asset-close').forEach(r=>{const k=txPlateKey(r.plate);if(!k)return;const o=assetMap.get(k)||{plate:r.plate,closed:false,arrival:false};if(r.kind==='arrival')o.arrival=true;if(r.assetClosed)o.closed=true;assetMap.set(k,o)});
+  const registered=[...assetMap.values()],activeAssets=registered.filter(x=>!x.closed),closedAssets=registered.filter(x=>x.closed);
   const act=R.filter(r=>ov(r)>0||inR(r.sd)||inR(r.ed));
   const totTile=txTotTile(R,p);
-  const tiles=[['İndi ərazidə',on.length,'g','on'],['Başlayan',st.length,'b','pst'],['Bitirən',en.length,'o','pen'],['Ümumi qeyd',R.length,'b','all']];
+  const tiles=[['Aktiv texnikalar',activeAssets.length,'g','assets-on'],['Çıxış verilmiş texnikalar',closedAssets.length,'o','assets-off'],['İndi ərazidə',on.length,'g','on'],['Ümumi iş qeydi',R.length,'b','all']];
   const tileHTML=tiles.map(([l,v,c,k])=>`<button type="button" class="tile ${c}" data-act="tx-lead" data-k="${k}" style="font:inherit;cursor:pointer" aria-label="${l}: ${v}. Ətraflı üçün toxunun"><b${String(v).length>6?' style="font-size:18px;line-height:1.3"':''}>${v}</b><span>${l}</span></button>`).join('');
   let rows=[],withLine=false,note='';
   if(p==='d'){
@@ -7172,6 +7194,8 @@ function vTxSt(){
   <p class="sec-note" style="margin:0 0 8px">${p==='d'?fmt(t):fmt(from)+' – '+fmt(t)}</p>
   <div class="tiles" style="grid-template-columns:repeat(2,1fr)">${tileHTML}${totTile}</div>
   <div class="card" style="padding:10px 8px 8px;margin-top:10px"><b style="font-size:13px">${p==='d'?'Saat üzrə hərəkət':'Günlər üzrə hərəkət'}</b><div style="margin-top:6px">${chartSVG(rows,withLine)}</div>${legend}${note}</div>
+  <h3>Qeydiyyata alınmış aktiv texnikalar</h3><div class="list">${activeAssets.map(x=>`<div class="row" style="cursor:default"><div class="who"><b>${esc(x.plate)}</b><span class="meta">Aktiv qeydiyyat</span></div><span class="pill on">Aktiv</span></div>`).join('')||'<div class="empty">Aktiv texnika yoxdur.</div>'}</div>
+  <h3>Çıxış verilmiş texnikalar</h3><div class="list">${closedAssets.map(x=>`<div class="row" style="cursor:default"><div class="who"><b>${esc(x.plate)}</b><span class="meta">Birdəfəlik çıxış verilib</span></div><span class="pill out">Bağlanıb</span></div>`).join('')||'<div class="empty">Çıxış verilmiş texnika yoxdur.</div>'}</div>
   <h3>Texnika növü / marka üzrə</h3>${tbl(by(r=>r.type),'Növ / marka','type')}
   <h3>Şirkət üzrə</h3>${tbl(by(r=>r.co),'Şirkət','co')}
   <h3>Ərazi üzrə</h3>${tbl(by(r=>r.area),'Ərazi','area')}
@@ -7184,7 +7208,7 @@ function vHm(){go(pageHome())}
 
 /* ---- Rəhbərlik (AA4): yalnız baxış və nəzarət ---- */
 function vTxLead(){
-  const R=TX.items,t=TODAY(),on=R.filter(txIsOn);
+  const R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'),t=TODAY(),on=R.filter(txIsOn);
   const cards=[['Ərazidə işləyən texnika',on.length,'#15803d','on'],['Bu gün başlayan',R.filter(r=>r.sd===t).length,'#2563eb','st'],['Bu gün bitirən',R.filter(r=>r.ed===t).length,'#b45309','en'],['Ümumi qeyd',R.length,'#7c3aed','all']];
   const grp=(title,kf)=>{
     const m=new Map();
@@ -7202,7 +7226,12 @@ function vTxLead(){
   ${longest.length?`<h2 style="margin-top:16px">Ən uzun müddətdir işləyənlər</h2><p class="sec-note">İşi bitirmək unudulmuş ola bilər, yoxlayın.</p><div class="list">${longest.map(txRow).join('')}</div>`:''}`;
 }
 function txLeadList(k){
-  const t=TODAY(),R=TX.items;
+  const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close');
+  if(k==='assets-on'||k==='assets-off'){
+    const m=new Map();TX.items.filter(r=>r.kind!=='asset-close').forEach(r=>{const key=txPlateKey(r.plate);if(!key)return;const o=m.get(key)||{plate:r.plate,arrival:false,closed:false};if(r.kind==='arrival')o.arrival=true;if(r.assetClosed)o.closed=true;m.set(key,o)});
+    const rows=[...m.values()].filter(x=>(k==='assets-on'?!x.closed:x.closed));
+    sheet(`<div class="head"><h2>${k==='assets-on'?'Qeydiyyata alınmış aktiv texnikalar':'Çıxış verilmiş texnikalar'}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="count">${rows.length} texnika</div><div class="list">${rows.map(x=>`<div class="row" style="cursor:default"><div class="who"><b>${esc(x.plate)}</b><span class="meta">${k==='assets-on'?'Aktiv qeydiyyat':'Birdəfəlik çıxış verilib'}</span></div><span class="pill ${k==='assets-on'?'on':'out'}">${k==='assets-on'?'Aktiv':'Bağlanıb'}</span></div>`).join('')||'<div class="empty">Texnika yoxdur.</div>'}</div>`);return;
+  }
   const p=TX.per,from=p==='d'?t:p==='w'?addDays(t,-6):addDays(t,-29),inR=d=>!!d&&d>=from&&d<=t,pl=p==='d'?'bu gün':p==='w'?'son 7 gün':'son 1 ay';
   const f={on:[txIsOn,'Ərazidə işləyən texnika'],st:[r=>r.sd===t,'Bu gün başlayan'],en:[r=>r.ed===t,'Bu gün bitirən'],pst:[r=>inR(r.sd),'Başlayan ('+pl+')'],pen:[r=>inR(r.ed),'Bitirən ('+pl+')'],all:[()=>true,'Bütün qeydlər']}[k];if(!f)return;
   const rows=R.filter(f[0]).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
@@ -7213,7 +7242,7 @@ function txGrpList(d,l){
   const inR=x=>!!x&&x>=from&&x<=t;
   const ov=r=>txEtUnk(r)?0:Math.max(0,Math.min(txEndMs(r)||nowMs,nowMs)-Math.max(txStartMs(r),fromMs));
   const kf={type:r=>r.type,co:r=>r.co,area:r=>r.area,op:r=>r.op}[d];if(!kf)return;
-  const rows=TX.items.filter(r=>(ov(r)>0||inR(r.sd)||inR(r.ed))&&norm(kf(r)||'—')===norm(l)).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
+  const rows=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&(ov(r)>0||inR(r.sd)||inR(r.ed))&&norm(kf(r)||'—')===norm(l)).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
   const pl=p==='d'?'bu gün':p==='w'?'son 7 gün':'son 1 ay';
   sheet(`<div class="head"><h2>${esc(l)}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="count">${rows.length} qeyd · ${pl}</div><div class="list">${rows.slice(0,100).map(txRow).join('')||'<div class="empty">Qeyd yoxdur.</div>'}</div>`);
 }
@@ -7235,7 +7264,7 @@ function txPlateData(key){
 }
 function txPlatesHTML(){
   const m=new Map();
-  TX.items.forEach(r=>{const k=txPlateKey(r.plate);if(!k)return;const o=m.get(k)||{k,p:r.plate,n:0,type:'',on:false,ms:0,m:false};o.n++;o.type=r.type||o.type;if(txIsOn(r))o.on=true;if(txStartMs(r)>=o.ms){o.ms=txStartMs(r);o.p=r.plate}if(txMatch(r,TX.q))o.m=true;m.set(k,o)});
+  TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close').forEach(r=>{const k=txPlateKey(r.plate);if(!k)return;const o=m.get(k)||{k,p:r.plate,n:0,type:'',on:false,ms:0,m:false};o.n++;o.type=r.type||o.type;if(txIsOn(r))o.on=true;if(txStartMs(r)>=o.ms){o.ms=txStartMs(r);o.p=r.plate}if(txMatch(r,TX.q))o.m=true;m.set(k,o)});
   const L=[...m.values()].filter(o=>o.n>2&&(!TX.q||o.m)).sort((a,b)=>b.n-a.n||az(a.p,b.p));
   if(!L.length)return '';
   return `<details class="grp" style="margin-bottom:12px"><summary><span class="gn">🚚 Qeydə alınmış texnikalar</span><b class="cnt">${L.length}</b></summary><div class="inner">${L.map(o=>`<div class="row" data-act="tx-plate" data-k="${esc(o.k)}"><span class="txav${o.on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(o.p)}</span><span class="meta">${o.n} qeyd${o.on?' · hazırda işləyir':''} · ətraflı üçün toxunun</span></div></div>`).join('')}</div></details>`;
@@ -7249,7 +7278,7 @@ function txPlateSheet(k){
   const areaTimes=new Map();
   d.L.forEach(r=>{const ar=String(r.area||'Ərazi göstərilməyib').trim(),ms=txDurMs(r),o=areaTimes.get(ar)||{ms:0,n:0,unknown:0};if(ms!=null)o.ms+=ms;else o.unknown++;o.n++;areaTimes.set(ar,o)});
   const areaHtml=[...areaTimes.entries()].sort((a,b)=>b[1].ms-a[1].ms).map(([ar,o])=>cell('Ərazi · '+ar,hm(o.ms)+(o.unknown?' · '+o.unknown+' qeyddə müddət bilinmir':''))).join('');
-  const rows=d.L.slice().reverse().map(r=>{const x=txpRowTxt(r);return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><div class="who"><b>${esc(x.a)} → ${esc(x.b)}</b><span class="meta">Müddət: ${esc(x.d)}${x.ar?' · '+esc(x.ar):''}</span><span class="meta">${esc(x.op)}${x.co?' · '+esc(x.co):''}</span></div><span class="pill ${txIsOn(r)?'on':'out'}">${txIsOn(r)?'İşləyir':'Bitib'}</span></div>`}).join('');
+  const rows=d.L.slice().reverse().map(r=>{const x=txpRowTxt(r);return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><div class="who"><b>${esc(x.a)} → ${esc(x.b)}</b><span class="meta">Müddət: ${esc(x.d)}${x.ar?' · '+esc(x.ar):''}</span><span class="meta">${esc(x.op)}${x.co?' · '+esc(x.co):''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}</div><span class="pill ${txIsOn(r)?'on':'out'}">${txIsOn(r)?'İşləyir':'Bitib'}</span></div>`}).join('');
   sheet(`<div class="head"><h2><span aria-hidden="true" style="display:inline-flex;width:22px;height:22px;flex:none">${TX_TRUCK.replace('<svg ','<svg width="22" height="22" ')}</span>${esc(d.plate)}</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${cell('Qeyd sayı',String(d.L.length))}${cell('Cəmi iş vaxtı',hm(d.ms))}${cell('Cəmi iş günü',d.days+' gün')}${cell('İlk – son tarix',fmt(d.first)+' – '+fmt(d.lastD))}${cell('Marka / növ',d.types.join(', '))}${cell('Şirkət',d.cos.join(', '))}${cell('Operatorlar',d.ops.join(', '))}${cell('Ərazilər',d.areas.join(', '))}${cell('Gəliş / ilk qeyd tarixi',fmt(d.first))}${cell('Son qeyd tarixi',fmt(d.lastD))}</div><h3 style="margin:12px 0 6px">Ərazilər üzrə işləmə müddəti</h3><div class="list">${areaHtml||'<div class="empty">Ərazi məlumatı yoxdur.</div>'}</div>
   ${d.unk?`<p class="note" style="margin:6px 0 0">Bitmə saatı bilinməyən ${d.unk} qeyd iş vaxtına daxil deyil.</p>`:''}
@@ -7345,7 +7374,7 @@ function txLeadAll(){
   sheet(`<div class="head"><h2>Bütün texnikalar</h2><button class="btn small" data-act="close">Bağla</button></div><div class="stack"><input id="tl-q" autocomplete="off" placeholder="Nişan, texnika, operator və ya ərazi axtar"><select id="tl-f"><option value="">Hamısı</option><option value="on">Ərazidə işləyir</option><option value="done">İşi bitib</option></select></div><div id="tl-out"></div>`);
   const draw=()=>{
     const q=$('#tl-q').value,f=$('#tl-f').value;
-    const rows=TX.items.filter(r=>txMatch(r,q)&&(!f||(f==='on'?txIsOn(r):!txIsOn(r)))).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
+    const rows=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txMatch(r,q)&&(!f||(f==='on'?txIsOn(r):!txIsOn(r)))).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
     $('#tl-out').innerHTML=`<div class="count">${rows.length} qeyd</div><div class="list">${rows.slice(0,100).map(txRow).join('')||'<div class="empty">Qeyd tapılmadı.</div>'}</div>`;
   };
   $('#tl-q').addEventListener('input',draw);$('#tl-f').addEventListener('change',draw);draw();
@@ -7356,7 +7385,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-act^="tx-"]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a==='tx-switch')txTap();
-  else if(a==='tx-regmode'){TX.formMode=el.dataset.mode==='arrival'?'arrival':'new';TX.form={};TX.auto={};TX.ops=[];TX.known=0;vTxIn()}
+  else if(a==='tx-regmode'){TX.formMode=['arrival','close'].includes(el.dataset.mode)?el.dataset.mode:'new';TX.form={};TX.auto={};TX.ops=[];TX.known=0;vTxIn()}
   else if(!txRole())return;
   else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl'].includes(a))return;
   else if(a==='tx-lead')txLeadList(el.dataset.k);
