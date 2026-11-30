@@ -5917,7 +5917,7 @@ async function syncLogin(f,say,enter){
     enter();if(SYNCGO)SYNCGO();
   }catch(e){
     ROLE=null;TOK='';const c=e&&e.message;
-    say(c==='wrong'?'Loqin və ya şifrə yanlışdır.':c==='off'?'Bu hesab admin tərəfindən bloklanıb.':c==='roleoff'?'Bu rol admin tərəfindən müvəqqəti deaktiv edilib.':c==='wait'?'Çox yanlış cəhd. 15 dəqiqədən sonra yenidən cəhd edin.':'Serverlə əlaqə alınmadı. İnterneti yoxlayın.');
+    say(c==='wrong'?'Loqin və ya şifrə yanlışdır.':c==='off'?'Bu hesab admin tərəfindən bloklanıb.':c==='roleoff'?'Bu rol admin tərəfindən müvəqqəti deaktiv edilib.':c==='wait'?'Çox yanlış cəhd. 15 dəqiqədən sonra yenidən cəhd edin.':'Serverlə əlaqə alınmadı. İnterneti yoxlayın.'+(c?' [xəta kodu: '+String(c).slice(0,80)+']':''));
   }
 }
 
