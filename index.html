@@ -5874,7 +5874,7 @@ function tokRenew(j){try{const n=j&&j.ntok;if(typeof n!=='string'||n.length<60||
 async function srv(b){
   let r;
   try{r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({tok:TOK},b))})}catch(fe){fe.dbg=b.a+' | fetch alınmadı';throw fe}
-  const raw=await r.text(),dbg=b.a+' | HTTP '+r.status+' | '+raw.slice(0,100).replace(/\s+/g,' ');
+  const raw=await r.text(),dbg=b.a+' | HTTP '+r.status+' | '+raw.slice(0,300).replace(/\s+/g,' ');
   let j;
   try{j=JSON.parse(raw)}catch(pe){pe.dbg=dbg;throw pe}
   if(!j||j.error){if(j&&j.error==='auth')tokBad();const er=new Error((j&&j.error)||'server');er.dbg=dbg;throw er}
@@ -6101,7 +6101,8 @@ function fgtLinks(){
   return `<div class="stack" style="margin-top:16px">${p?`<div class="msg warn" style="margin:0">${p.k==='pass'?'Şifrə':'Loqin'} sorğunuz gözləmədədir. <button type="button" class="btn small" data-act="fgt-open" data-m="status">Cavaba bax</button></div>`:''}
   <button type="button" class="btn block" data-act="fgt-open" data-m="login">Loqinimi unutmuşam</button>
   <button type="button" class="btn block" data-act="fgt-open" data-m="pass">Şifrəmi unutmuşam</button>
-  <button type="button" class="btn block" data-act="fgt-open" data-m="contact">✉ Admin ilə əlaqə</button></div>`;
+  <button type="button" class="btn block" data-act="fgt-open" data-m="contact">✉ Admin ilə əlaqə</button>
+  <button type="button" class="btn small" data-act="syncui" style="opacity:.75">⚙ Server ünvanı</button></div>`;
 }
 function fgtView(m){
   if(m==='status'){setTimeout(fgtStatus,0);return '<h2>Sorğunun vəziyyəti</h2><div class="empty">Yüklənir…</div>'}
