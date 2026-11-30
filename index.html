@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v111', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v110', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -504,42 +504,6 @@ h2{color:var(--ink)}
 .grp.hk>summary{gap:8px}.grp.hk>summary .tr{font-size:16px}
 .grp.hk>summary .cnt{font-size:15px}
 .grp.hk .inner{padding:0 10px 12px;gap:10px}
-
-/* ---- Əsas səhifə: dairəvi hərəkətli statistika ---- */
-.hmwrap{display:grid;gap:12px}
-.hmper{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
-.hmper button{min-height:42px;padding:6px 2px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;font-size:12.5px;cursor:pointer}
-.hmper button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.hmcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 12px 10px}
-.hmcard>b.hmt{display:block;font-size:14px;margin:0 0 8px}
-.hmd{position:relative;width:184px;height:184px;margin:4px auto 10px}
-.hmd svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible;display:block}
-.hmd circle{fill:none;stroke-width:14;transition:stroke-width .2s,opacity .2s}
-.hmd circle.bg{stroke:var(--line)}
-.hmd circle.seg{cursor:pointer}
-.hmd circle.sel{stroke-width:19}
-.hmd.has-sel circle.seg:not(.sel){opacity:.4}
-.hmc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:0 30px}
-.hmc b{font-size:32px;line-height:1;font-weight:800}
-.hmc span{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.2}
-.hmleg{display:grid;gap:4px}
-.hmr{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
-.hmr:active,.hmr.on{background:var(--line)}
-.hmr i{width:11px;height:11px;border-radius:4px;flex:none}
-.hmr .hl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hmr b{font-weight:800}
-.hmr em{font-style:normal;color:var(--muted);font-size:12px;min-width:38px;text-align:right}
-.hmempty{color:var(--muted);font-size:13px;text-align:center;padding:6px 0 12px}
-@media(prefers-reduced-motion:no-preference){
-  .hmwrap:not(.noanim) .hmd svg{animation:hmspin 1.1s cubic-bezier(.2,.7,.2,1)}
-  .hmwrap:not(.noanim) .hmd circle.seg{animation:hmdraw 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.14s)}
-  .hmwrap:not(.noanim) .hmcard{animation:hmup .45s ease-out both}
-  .hmwrap:not(.noanim) .hmcard:nth-of-type(2){animation-delay:.08s}
-  .hmwrap:not(.noanim) .hmcard:nth-of-type(3){animation-delay:.16s}
-  @keyframes hmdraw{from{stroke-dasharray:0 276.5}}
-  @keyframes hmspin{from{transform:rotate(-230deg)}}
-  @keyframes hmup{from{opacity:0;transform:translateY(8px)}}
-}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 2px 0}
 .legend u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;text-decoration:none}
 .flow .tg{transform-box:fill-box;transform-origin:center}
@@ -875,7 +839,7 @@ const adminProfile=()=>Object.assign({name:'',login:'admin'},AUTH.adminProfile||
 const adminLabel=()=>adminProfile().name||'Admin';
 let ROLE=null,AUTH={users:{}},authReady=false,dbRO=false,authDoc=null,SESSH='',ADMIN_ROLE_RETURN=false;
 const AKEY='tornado-auth-v1';
-function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead'].includes(ROLE);const home={admin:'on',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');ui.page=(_h&&pageOk(_h))?'hm':'aa1';sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE)presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=!['admin','sitem'].includes(ROLE);try{lampDraw()}catch(e){}}
+function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead'].includes(ROLE);const home={admin:'on',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');ui.page=(_h&&pageOk(_h))?'hm':'aa1';sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE)presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
 const finSee=()=>ROLE==='admin'||ROLE==='hr';
 const finTxt=r=>finSee()?esc(r.f||'FİN yoxdur'):'FİN gizlidir';
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1006,7 +970,7 @@ const ICON={
   hrR:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
   conf:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>'
 };
-const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on','Mühafizə','--green'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txOn','Ərazidə','--green'],['txIn','Qeydiyyat','--blue'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
+const TABS=[['verify','Ərazi yoxlaması','--red'],['on','Mühafizə','--green'],['in','Giriş','--blue'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txIn','Qeydiyyat','--blue'],['txOn','Ərazidə','--green'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
 
 const tabName=(k,t)=>(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbər AA1',txLead:'Rəhbər AA4'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
 const ROLE_RC={admin:'#8a5cf0',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a'};
@@ -1021,7 +985,7 @@ function drawTabs(){
   const _pg=pageCur();
   $('#tabs .in').innerHTML=(_pg.id==='hm'
     ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
-    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['conf','hm','hmIn','hmSt'].includes(t[0])&&!(['user','hr','sitem'].includes(ROLE)&&t[0]==='in')).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
+    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['in','conf','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
 }
 function refresh(){
   if(ROLE==='sitem'&&!['verify','st','pf','hm'].includes(ui.tab))ui.tab='verify';
@@ -1038,7 +1002,7 @@ function refresh(){
   else if(ui.tab==='verify'){const ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))vVerify()}
   else if(ui.tab==='contractor')vContractor();
   else if(ui.tab==='lead')vLeadership();
-  else if(ui.tab==='conf')confSafe();
+  else if(ui.tab==='conf')vConf(true);
   else draw();
   adminReturnButton();
 }
@@ -1050,7 +1014,7 @@ function draw(){
   const d=new Date();
   $('#sub').textContent='Tornado Mühafizə Xidməti';
   drawTabs();
-  ({hm:vHm,hmIn:vHmIn,hmSt:vHmSt,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:()=>confSafe(),pf:vPf})[ui.tab]();bkCheck();adminReturnButton();
+  ({hm:vHm,hmIn:vHmIn,hmSt:vHmSt,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:vConf,pf:vPf})[ui.tab]();bkCheck();adminReturnButton();
 }
 function adminReturnButton(){
   const host=$('#view');if(!host)return;
@@ -1064,7 +1028,23 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 function welcomeShow(){if(!ROLE)return;const name=ROLE==='admin'?(adminProfile().name||ACCT.n||'Admin'):(ACCT.n||ROLES[ROLE]);if(!document.getElementById('welcome-css')){const c=document.createElement('style');c.id='welcome-css';c.textContent='@keyframes welcomeflash{0%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}33%{background:rgba(34,197,94,.82);box-shadow:0 6px 26px rgba(34,197,94,.6)}66%{background:rgba(16,185,129,.7);box-shadow:0 6px 20px rgba(16,185,129,.4)}100%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}}';document.head.appendChild(c)}const old=document.getElementById('welcome-toast');if(old)old.remove();const n=document.createElement('div');n.id='welcome-toast';n.setAttribute('role','status');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99999;max-width:520px;margin:0 auto;background:rgba(22,163,74,.8);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:welcomeflash 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.35);text-align:center;font-weight:700;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';n.textContent='Xoş gəlmisiniz '+name;document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 let WELPEND=false;
 /* Qeydiyyatı aparan hesab */
-function regNow(){const adm=ROLE==='admin',a=(AUTH.accts||{})[ACCT.u||'']||{},x={n:adm?adminLabel():(a.n||ACCT.n||ACCT.u||ROLES[ROLE]||''),pos:adm?'Admin':(a.pos||ACCT.pos||ROLES[ROLE]||''),u:adm?'admin':(ACCT.as||ACCT.u||''),at:Date.now()};if(!adm&&ADMIN_ROLE_RETURN&&DEV.adminAs!==true)x.via=adminLabel();return x}
+/* Admin üçün qeydiyyatçı seçimi: yalnız aktiv Mühafizə hesabları */
+function regGuards(){
+  if(ROLE!=='admin'||!roleOn('emp'))return [];
+  const A=(AUTH&&AUTH.accts)||{};
+  return Object.keys(A).filter(u=>{const a=A[u];return a&&!a.off&&accountRole(a)==='emp'}).map(u=>({u,n:A[u].n||u,pos:A[u].pos||''})).sort((x,y)=>az(x.n,y.n));
+}
+function regPickHTML(){
+  const g=regGuards();if(!g.length)return '';
+  return `<label>Qeydiyyatçı (Mühafizə hesabı)<select id="regsel"><option value="">Qeydiyyatçını seçin</option>${g.map(x=>`<option value="${esc(x.u)}">${esc((x.pos?x.pos+' ':'')+x.n)}</option>`).join('')}</select></label>`;
+}
+function regPick(){
+  if(!regGuards().length)return {ok:true,u:''};
+  const e=document.getElementById('regsel'),v=e?e.value:'';
+  return {ok:!!v,u:v};
+}
+const REG_ERR='Qeydiyyatçını (Mühafizə hesabı) seçin.';
+function regNow(pu){const adm=ROLE==='admin';if(adm&&pu){const g=(AUTH.accts||{})[pu];if(g&&accountRole(g)==='emp')return{n:g.n||pu,pos:g.pos||ROLES.emp,u:pu,at:Date.now()}}const a=(AUTH.accts||{})[ACCT.u||'']||{},x={n:adm?adminLabel():(a.n||ACCT.n||ACCT.u||ROLES[ROLE]||''),pos:adm?'Admin':(a.pos||ACCT.pos||ROLES[ROLE]||''),u:adm?'admin':(ACCT.as||ACCT.u||''),at:Date.now()};if(!adm&&ADMIN_ROLE_RETURN&&DEV.adminAs!==true)x.via=adminLabel();return x}
 function regVal(g){return g&&g.n?(g.pos?g.pos+' ':'')+g.n+(g.via?' (admin '+(g.via==='Admin'?'':g.via+' ')+'tərəfindən)':''):''}
 function regText(g){const v=regVal(g);return v?'Qeydiyyatçı: '+v:''}
 function regLine(r){const a=regText(r&&r.reg),b=regText(r&&r.xreg);return (a?`<span class="meta" style="display:block">Giriş — ${esc(a)}</span>`:'')+(b?`<span class="meta" style="display:block">Çıxış — ${esc(b)}</span>`:'')}
@@ -1153,6 +1133,7 @@ function entrySheet(){
   <label>Şirkət<select id="fc">${entryCoOptions(f.c)}</select></label>
   <label>Qeyd<input type="text" id="fq" value="${esc(f.q)}"></label>
   ${MEDIA_ENABLED?`<div class="card stack" style="margin:10px 0"><b>İşçinin avadanlıq / ləvazimat foto-video görüntüsü</b><p class="note" style="margin:0">İstəyə bağlıdır. Kamera ilə çəkə və ya qalereyadan seçə bilərsiniz; boş saxlamaq olar. Fayllar ortaq serverə yüklənir.</p><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="e">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="e">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div id="equip-list" class="note">${(ui.equipFiles||[]).length?ui.equipFiles.map(x=>esc(x.name)).join('<br>'):'Heç bir fayl seçilməyib.'}</div></div>`:''}
+  ${regPickHTML()}
   <div id="fmsg"></div>
   <button class="btn ok block" id="fsave" type="submit">Girişi qeydə al</button></form>`);
   drawSug();
@@ -1215,7 +1196,7 @@ function bulkInSheet(){
     ${MEDIA_ENABLED?`<b style="font-size:13px">Avadanlıq / ləvazimat (foto / video)</b><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="b" data-wid="${id}">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="b" data-wid="${id}">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div class="note" data-bxfiles="${id}" style="margin:0">Heç bir fayl əlavə edilməyib.</div>`:''}</div>`;
   sheet(`<div class="head"><h2>Toplu giriş</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="two"><label>Giriş tarixi<input type="date" id="bid" value="${TODAY()}"></label><label>Giriş saatı<input type="time" id="bit" value="${nowHM()}"></label></div>
-  <div id="bulkin">${[...jobs].map(card).join('')}</div><div id="bxmsg"></div>
+  <div id="bulkin">${[...jobs].map(card).join('')}</div>${regPickHTML()}<div id="bxmsg"></div>
   <button class="btn ok block" id="biok">Girişi qeydə al (${list.length})</button>`);
   const q=(a,id)=>document.querySelector(`#bulkin [data-${a}="${id}"]`);
   window.__bxSink=id=>fs=>{const j=jobs.get(id);if(!j)return;let big=false;fs.forEach(f=>{if(f.size>50*1024*1024)big=true;else j.files.push(f)});const m=$('#bxmsg');if(m)m.innerHTML=big?'<div class="msg err">50 MB-dan böyük fayl əlavə edilmədi. Daha qısa video çəkin.</div>':'';const e=q('bxfiles',id);if(e)e.innerHTML=j.files.length?j.files.map(f=>esc(f.name||'fayl')).join('<br>'):'Heç bir fayl əlavə edilməyib.'};
@@ -1227,6 +1208,7 @@ function bulkInSheet(){
   $('#biok').onclick=async()=>{
     const d=$('#bid').value,t=$('#bit').value,m=$('#bxmsg'),err=x=>{playStatusSound('warning');m.innerHTML=`<div class="msg err">${x}</div>`};
     if(!d||!t)return err('Tarix və saatı seçin.');
+    const _rp=regPick();if(!_rp.ok)return err(REG_ERR);const rpu=_rp.u;
     /* forma dəyərləri fayllar saxlanmazdan əvvəl götürülür */
     const rows=[...jobs].map(([id,j])=>({p:j.p,f:FINOK(j.p.f)?String(j.p.f).toUpperCase():((q('bxf',id)||{}).value||'').trim().toUpperCase(),files:j.files.slice(),c:(q('bxco',id)||{}).value||'',note:((q('bxq',id)||{}).value||'').trim()}));
     const noCo=rows.filter(x=>!x.c);if(noCo.length)return err('Şirkəti seçin: '+noCo.map(x=>esc(x.p.n)).join(', '));
@@ -1235,7 +1217,7 @@ function bulkInSheet(){
     let done=0,skip=0,fail=0;
     for(const x of rows){
       if(hasOpen(x.p.n,x.f)){skip++;continue}
-      const rec={id:newId(),n:x.p.n,f:x.f,c:x.c,i:d,it:t,o:'',ot:'',q:x.note,m:'',md:'',t:Date.now(),reg:regNow()};
+      const rec={id:newId(),n:x.p.n,f:x.f,c:x.c,i:d,it:t,o:'',ot:'',q:x.note,m:'',md:'',t:Date.now(),reg:regNow(rpu)};
       {const ph=phFor(x.p.n,x.f);if(ph)rec.ph=ph}
       const saved=[];
       for(const f of x.files){try{saved.push((await mediaSave(rec.id,f)).id)}catch(e){fail++}}
@@ -1269,12 +1251,13 @@ async function submitIn(){
   if(!/^[A-Z0-9]{7}$/.test(fin))return err('FİN kodu 7 simvol olmalıdır (yalnız latın hərfi və rəqəm).');
   if(!f.d)return err('Giriş tarixini seçin.');
   if(!f.t)return err('Giriş saatını seçin.');
+  const rp=regPick();if(!rp.ok)return err(REG_ERR);
   const open=S.recs.find(r=>r.m!=='Araşdırma'&&!r.o&&r.i&&((fin&&r.f===fin)||norm(r.n)===norm(n)));
   if(open&&!ui.dup){ui.dup=true;box.innerHTML=`<div class="msg warn">Bu şəxs artıq ərazidə qeyd olunub (giriş ${fmt(open.i)}, ${esc(open.c)}). Əvvəlcə çıxışını verin, yaxud yenə də əlavə edin.</div>`;$('#fsave').textContent='Yenə də əlavə et';return}
   const w=[];
   if(n.split(' ').length<3)w.push('ata adı yoxdur');
   if(RO){err('Yalnız baxış icazəniz var.');return}
-  const rec={id:newId(),n,f:fin,c,i:f.d,it:f.t,o:'',ot:'',q:f.q.trim(),m:'',md:'',t:Date.now(),reg:regNow()};
+  const rec={id:newId(),n,f:fin,c,i:f.d,it:f.t,o:'',ot:'',q:f.q.trim(),m:'',md:'',t:Date.now(),reg:regNow(rp.u)};
   {const ph=f.ph||phFor(n,fin);if(ph)rec.ph=ph}
   const selected=(ui.equipFiles||[]).slice(),saved=[];
   for(const file of selected){try{const item=await mediaSave(rec.id,file);saved.push(item.id)}catch(err){}}
@@ -1282,7 +1265,7 @@ async function submitIn(){
   await store.put(rec);
   playStatusSound(w.length?'warning':'entry');
   if(!col)syncCos();
-  ui.dup=false;ui.equipFiles=[];ui.form={n:'',f:'',c,d:TODAY(),t:nowHM(),q:'',ph:''};phDraw();
+  ui.dup=false;ui.equipFiles=[];{const rs=$('#regsel');if(rs)rs.value=''}ui.form={n:'',f:'',c,d:TODAY(),t:nowHM(),q:'',ph:''};phDraw();
   ['fn','ff','fq'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});['equip-files','equip-cam'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});$('#fd').value=ui.form.d;$('#ft').value=ui.form.t;$('#fsave').textContent='Girişi qeydə al';drawSug();$('#scanmsg').innerHTML='';drawToday();
   if(w.length)$('#fmsg').innerHTML=`<div class="msg warn">Qeydə alındı, amma yoxlayın: ${w.join(', ')}.</div>`;
   else $('#fmsg').innerHTML=`<div class="msg ok">${esc(n)} — giriş qeydə alındı.</div>`;
@@ -1324,7 +1307,7 @@ function pkHead(n){
   if(h){
     h.innerHTML=ui.pickMode
       ?`<div class="card stack" style="margin-bottom:12px;border-color:var(--violet)"><b>Seçim rejimi · ${ui.pick.size} seçilib</b><p class="note" style="margin:0">Axtarış edib işçi kartlarına toxunaraq seçin. Axtarışı və ya filtri dəyişəndə də seçim qalır. Sonda «Paylaş» düyməsi ilə seçilənlərdən bir şəkil hazırlanır (ən çox ${PK_MAX} işçi).</p><div class="btns" style="gap:6px"><button type="button" class="btn small" data-act="pkall"${n?'':' disabled'}>Tapılanları seç (${n})</button><button type="button" class="btn small" data-act="pkclear"${ui.pick.size?'':' disabled'}>Seçimi təmizlə</button><button type="button" class="btn small" data-act="pkdone">Bitir</button></div></div>`
-      :`<button type="button" class="btn block" data-act="pkmode" style="margin-bottom:12px">☑ Kartları seç və şəkil kimi paylaş</button>`;
+      :(ROLE==='admin'?`<button type="button" class="btn block" data-act="pkmode" style="margin-bottom:12px">☑ Kartları seç və şəkil kimi paylaş</button>`:'');
   }
   pkBar();
 }
@@ -1351,7 +1334,7 @@ function pkAll(){
   ui.tab==='on'?drawOn():drawLog();
 }
 function pkRecs(){return [...ui.pick].map(id=>S.recs.find(r=>r.id===id)).filter(Boolean)}
-function pkSheet(){
+function pkSheet(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const recs=pkRecs();
   if(!recs.length){toast('Əvvəlcə işçi kartlarını seçin');return}
   const ic=(act,path,lbl)=>`<button type="button" class="btn pkic" data-act="${act}" aria-label="${lbl}" title="${lbl}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></button>`;
@@ -1376,7 +1359,7 @@ const pkImg=src=>new Promise(res=>{
   const i=new Image(),tm=setTimeout(()=>res(null),6000);
   i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(tm);res(i)};i.onerror=()=>{clearTimeout(tm);res(null)};i.src=src;
 });
-async function pkMake(){
+async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   pkSaveOpts();
   const recs=pkRecs();
   if(!recs.length){toast('Seçilmiş işçi yoxdur');return}
@@ -1755,7 +1738,7 @@ async function pkXlsx(ps){
   const data=await xlsxBuild(recs,cos);
   return new File([data],pkFile('xlsx'),{type:XLSX_MIME});
 }
-async function pkDoc(kind){
+async function pkDoc(kind){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   pkSaveOpts();
   const ps=pkPersons();
   if(!ps.length){toast('Seçilmiş işçi yoxdur');return}
@@ -1991,7 +1974,7 @@ function exitSheet(id,presetDate,presetTime){
   <div class="card" style="margin-bottom:12px"><b>${esc(r.n)}</b><div class="sub" style="color:var(--muted);font-size:13px">${finTxt(r)} · ${esc(r.c)} · giriş ${fmtT(r.i,r.it)}</div></div>
   <div class="two"><label>Çıxış tarixi<input type="date" id="xd" value="${presetDate||TODAY()}"></label><label>Çıxış saatı<input type="time" id="xt" value="${presetTime||nowHM()}"></label></div>
   ${r.equipmentMedia&&r.equipmentMedia.length?`<div class="card stack" style="margin:10px 0"><b>Giriş zamanı qeydə alınmış avadanlıq / ləvazimat</b><div id="xentry"><div class="note">Görüntülər yoxlanılır…</div></div><label style="display:flex;align-items:center;gap:10px;margin:0;color:var(--ink)"><input type="checkbox" id="xequip" style="width:22px;height:22px;flex:none"> <span><b>Avadanlıq / ləvazimatı özü ilə apardı</b><small class="note" style="display:block">Aparıbsa işarələyin; aparmayıbsa boş saxlayın.</small></span></label></div>`:''}
-  ${MEDIA_ENABLED&&!RO?`<div class="card stack" style="margin:10px 0"><b>İşçi özü ilə nə apardı? (foto / video)</b><p class="note" style="margin:0">İstəyə bağlıdır. Aparılan avadanlıq / ləvazimatın şəklini və ya videosunu çəkin. Bir neçə fayl əlavə etmək olar.</p><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="x">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="x">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div id="xflist" class="note">Heç bir fayl əlavə edilməyib.</div></div>`:''}<label style="display:block;margin:10px 0">Çıxış zamanı işçi haqqında xüsusi qeyd<textarea id="xq" rows="3" maxlength="500" placeholder="İstəyə bağlıdır (məs: nə apardı, davranışı, xəbərdarlıq...)"></textarea></label><div id="xmsg"></div>
+  ${MEDIA_ENABLED&&!RO?`<div class="card stack" style="margin:10px 0"><b>İşçi özü ilə nə apardı? (foto / video)</b><p class="note" style="margin:0">İstəyə bağlıdır. Aparılan avadanlıq / ləvazimatın şəklini və ya videosunu çəkin. Bir neçə fayl əlavə etmək olar.</p><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="x">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="x">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div id="xflist" class="note">Heç bir fayl əlavə edilməyib.</div></div>`:''}<label style="display:block;margin:10px 0">Çıxış zamanı işçi haqqında xüsusi qeyd<textarea id="xq" rows="3" maxlength="500" placeholder="İstəyə bağlıdır (məs: nə apardı, davranışı, xəbərdarlıq...)"></textarea></label>${regPickHTML()}<div id="xmsg"></div>
   <button class="btn primary block" id="xok">Çıxışı təsdiqlə</button>`);
   const xfiles=[];
   if(r.equipmentMedia&&r.equipmentMedia.length)renderExitEntry(id);
@@ -2001,10 +1984,11 @@ function exitSheet(id,presetDate,presetTime){
     const d=$('#xd').value,t=$('#xt').value;
     if(!d||!t){$('#xmsg').innerHTML='<div class="msg err">Tarix və saatı seçin.</div>';return}
     if(r.i&&(d+'T'+t)<(r.i+'T'+(r.it||'00:00'))){$('#xmsg').innerHTML='<div class="msg err">Çıxış vaxtı girişdən əvvəl ola bilməz.</div>';return}
+    const rp=regPick();if(!rp.ok){$('#xmsg').innerHTML='<div class="msg err">'+REG_ERR+'</div>';return}
     const btn=$('#xok');btn.disabled=true;if(xfiles.length)btn.textContent='Fayllar saxlanılır…';
     const saved=[];
     for(const f of xfiles){try{const it=await mediaSave(id,f,'x');saved.push(it.id)}catch(err){}}
-    const extra={o:d,ot:t,xreg:regNow(),equipmentTaken:!!($('#xequip')&&$('#xequip').checked)||saved.length>0};
+    const extra={o:d,ot:t,xreg:regNow(rp.u),equipmentTaken:!!($('#xequip')&&$('#xequip').checked)||saved.length>0};
     if(saved.length)extra.exitMedia=(r.exitMedia||[]).concat(saved);
     const xqv=(($('#xq')&&$('#xq').value)||'').trim();if(xqv)extra.xq=xqv;
     store.put(Object.assign({},r,extra));playStatusSound('exit');closeSheet();refresh();toast(r.n+' — çıxış verildi'+(saved.length?' ('+saved.length+' fayl)':''));
@@ -3052,7 +3036,7 @@ function bulkExitSheet(presetDate,presetTime){
     <label style="margin:0">Xüsusi qeyd<textarea data-bxq="${i}" rows="2" maxlength="500" placeholder="İstəyə bağlıdır"></textarea></label></div>`};
   sheet(`<div class="head"><h2>Toplu çıxış</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="two"><label>Çıxış tarixi<input type="date" id="bxd" value="${presetDate||TODAY()}"></label><label>Çıxış saatı<input type="time" id="bxt" value="${presetTime||nowHM()}"></label></div>
-  <div id="bulkx">${list.map(card).join('')}</div><div id="bxmsg"></div>
+  <div id="bulkx">${list.map(card).join('')}</div>${regPickHTML()}<div id="bxmsg"></div>
   <button class="btn primary block" id="bxok">Çıxışı təsdiqlə (${list.length})</button>`);
   const q=(a,id)=>document.querySelector(`#bulkx [data-${a}="${CSS.escape(id)}"]`);
   window.__bxIds=new Set(ids);
@@ -3067,6 +3051,7 @@ function bulkExitSheet(presetDate,presetTime){
   $('#bxok').onclick=async()=>{
     const d=$('#bxd').value,t=$('#bxt').value,m=$('#bxmsg'),err=x=>{m.innerHTML=`<div class="msg err">${x}</div>`};
     if(!d||!t)return err('Tarix və saatı seçin.');
+    const _rp=regPick();if(!_rp.ok)return err(REG_ERR);const rpu=_rp.u;
     const now=[...files.keys()].map(id=>S.recs.find(r=>r.id===id)).filter(r=>r&&status(r)==='Ərazidədir');
     if(!now.length)return err('Seçilmiş işçilərə artıq çıxış verilib.');
     const bad=now.filter(r=>r.i&&(d+'T'+t)<(r.i+'T'+(r.it||'00:00')));
@@ -3079,7 +3064,7 @@ function bulkExitSheet(presetDate,presetTime){
       const saved=[];
       for(const f of j.files){try{saved.push((await mediaSave(j.id,f,'x')).id)}catch(e){fail++}}
       const r=S.recs.find(x=>x.id===j.id);if(!r||status(r)!=='Ərazidədir')continue;
-      const extra={o:d,ot:t,xreg:regNow(),equipmentTaken:j.took||saved.length>0};
+      const extra={o:d,ot:t,xreg:regNow(rpu),equipmentTaken:j.took||saved.length>0};
       if(saved.length)extra.exitMedia=(r.exitMedia||[]).concat(saved);
       if(j.note)extra.xq=j.note;
       store.put(Object.assign({},r,extra));done++;nf+=saved.length;
@@ -3135,7 +3120,7 @@ function gate(){
   const u=AUTH.users&&AUTH.users[ROLE];
   if(!u||u.h!==SESSH)logout();
 }
-function logout(){ADMIN_ROLE_RETURN=false;if(SYNC){tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
+function logout(){ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
 function showLogin(){showLogin0();const bx=document.querySelector('#login .lbox');if(bx&&!inClaude())void 0}
 function showLogin0(){
   closeSheet();
@@ -3154,7 +3139,7 @@ async function doLogin(f){
     if(SYNC){await syncLogin(f,say,enter);return}
     if(f.dataset.m==='setup'){
       const a=$('#lp1').value,b=$('#lp2').value;
-      if(a.length<4){say('Şifrə ən azı 4 simvol olmalıdır.');return}
+      if(a.length<8){say('Şifrə ən azı 8 simvol olmalıdır.');return}
       if(a!==b){say('Şifrələr eyni deyil.');return}
       ROLE='admin';
       try{await setPassword('admin',a)}catch(e){ROLE=null;SESSH='';say(e&&e.code==='invalid_argument'?'Şifrə təyin etmək üçün Claude-da Editor icazəniz olmalıdır.':'Şifrə yadda saxlanmadı. Yenidən cəhd edin.');return}
@@ -3274,12 +3259,12 @@ async function importRecs(recs,mode,cos){
 }
 function settings(){if(ui.tab!=='pf')go('pf');else vPf()}
 function settingsHTML(){
-  const bkc=ROLE==='admin'?`<div class="card stack" style="margin-bottom:12px"><b>Yedəkləmə</b><label>Gmail ünvanı<input type="email" id="bk-mail" value="${esc(BK.mail)}" placeholder="ad@gmail.com" autocomplete="email" inputmode="email"></label><div class="btns"><button class="btn" id="bk-save">Ünvanı yadda saxla</button><button class="btn primary" data-act="bksend">Yedəyi indi göndər</button></div><p class="note" style="margin:0">${BK.last?'Son yedək: '+fmt(BK.last):'Hələ yedək göndərilməyib.'} Hər gün tətbiqi açanda yedək xatırladılır. Bir toxunuşla yenilənmiş Excel faylı hazırlanır və Gmail-ə göndərilir.</p><div id="bkmsg"></div></div>`:'';
+  const bkc=ROLE==='admin'?bkCardHTML():'';
   const syc=(ROLE==='admin'&&!inClaude())?`<div class="card stack" style="margin-bottom:12px"><b>Sinxronizasiya (başqa telefonlar)</b><p class="note" style="margin:0">${SYNC?'Server qoşulub: məlumatlar bütün cihazlarda eynidir.':'Server qoşulmayıb: məlumatlar yalnız bu cihazdadır.'}</p>${SYNC?`<button class="btn" data-act="synclink">Qoşulma linkini kopyala</button><textarea id="sy-paste" placeholder="Köhnə yedək mətnini (Yedək kopyala) bura yapışdırın"></textarea><button class="btn" data-act="syncimp">Yapışdırılan yedəyi serverə əlavə et</button><button class="btn" data-act="synclocal">Bu cihazdakı qeydləri serverə köçür</button>`:`<button class="btn primary" data-act="syncui">Server qoş</button>`}<div id="symsg"></div></div>`:'';
   if(ROLE!=='user')loadX().catch(()=>{});
   return (`${col?'<p class="note">Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.</p>':'<p class="note">Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.</p>'}
   ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard()+secCard()+bkc+syc+devCard():''}
-  ${(ROLE!=='admin'&&ROLE!=='emp')?(ROLE==='user'?'<p class="note">İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.</p>':''):`<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
+  ${(ROLE!=='admin')?(ROLE==='user'?'<p class="note">İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.</p>':''):`<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
     <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
     <button class="btn primary" id="s-pdf">PDF yüklə</button>
     <button class="btn" id="s-tsv">Cədvəli kopyala</button>
@@ -3298,6 +3283,7 @@ function settingsHTML(){
 `);
 }
 function settingsBind(){
+  bkBind();
   if($('#s-xlsx'))$('#s-xlsx').onclick=exportXlsx;
   if($('#s-pdf'))$('#s-pdf').onclick=exportPdf;
   if($('#bk-save'))$('#bk-save').onclick=()=>{const v=$('#bk-mail').value.trim();if(!okMail(v)){$('#bkmsg').innerHTML='<div class="msg err">Gmail ünvanı düzgün deyil.</div>';return}BK.mail=v;bkSave();$('#bkmsg').innerHTML='<div class="msg ok">Ünvan yadda saxlanıldı.</div>';bkCheck()};
@@ -4049,7 +4035,7 @@ async function saveFile(name,data,type){
   a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();
   setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},15000);return 'ok';
 }
-async function exportXlsx(out,recs){
+async function exportXlsx(out,recs){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   let data=null;recs=Array.isArray(recs)?recs:S.recs;
   const endBusy=shareBrandBusy('Excel hazırlanır…');
   try{toast('Excel hazırlanır…');data=await xlsxBuild(recs,S.cos)}catch(e){data=null}finally{endBusy()}
@@ -4059,7 +4045,7 @@ async function exportXlsx(out,recs){
   }
   return exportXlsxOld(out,recs);
 }
-async function exportXlsxOld(out,recs){
+async function exportXlsxOld(out,recs){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const rows=Array.isArray(recs)?recs:S.recs;
   try{await loadX()}catch(e){
     const csv='\ufeff'+aoaFor(rows).map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
@@ -4089,7 +4075,7 @@ function pdfFromJpegs(pages,pw,ph){
   put(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
   const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out;
 }
-async function exportPdf(out,sourceRecs){
+async function exportPdf(out,sourceRecs){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const recs=(Array.isArray(sourceRecs)?sourceRecs:S.recs).slice().sort((a,b)=>((a.i||'')+(a.it||'')).localeCompare((b.i||'')+(b.it||'')));
   if(!recs.length){toast('İxrac üçün qeyd yoxdur');return}
   const endBusy=shareBrandBusy('PDF hazırlanır…');
@@ -4167,15 +4153,17 @@ const inDate=r=>{
 
 /* ---------- yedək (Gmail, yarımavtomatik) ---------- */
 const BKEY='tornado-backup-v1';
-let BK={mail:'',last:''};
+let BK={mail:'',last:'',mode:'d',ts:0,loc:true,gm:true,dl:true,err:''};
 try{BK=Object.assign(BK,JSON.parse(localStorage.getItem(BKEY)||'{}'))}catch(e){}
 function bkSave(){try{localStorage.setItem(BKEY,JSON.stringify(BK))}catch(e){}}
 const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 function bkCheck(){
   const el=$('#bk');if(!el)return;
-  if(ROLE==='admin'&&!LOADING&&okMail(BK.mail)&&BK.last!==TODAY()){
+  if(ROLE==='admin'&&!LOADING&&okMail(BK.mail)&&BK.mode==='off'&&BK.last!==TODAY()){
     el.innerHTML='<div class="msg warn bkbar"><span>Bu günün yedəyi hələ göndərilməyib.</span><button class="btn small primary" data-act="bksend">İndi göndər</button></div>';
     loadX().catch(()=>{});
+  }else if(ROLE==='admin'&&BK.err&&BK.mode!=='off'){
+    el.innerHTML='<div class="msg warn bkbar"><span>Yedək tam alınmadı: '+esc(BK.err)+'</span><button class="btn small primary" data-act="bkauto">Yenidən cəhd et</button></div>';
   }else el.innerHTML='';
 }
 async function bkSend(){
@@ -4213,7 +4201,7 @@ async function bkSend(){
 }
 
 /* ---------- ortaq server (Google Apps Script) ilə sinxronizasiya: istənilən brauzer ---------- */
-const SYNC_DEFAULT={url:'https://script.google.com/macros/s/AKfycbxQExxHscTdAmeFm8KtIcm_N5iGzrVTaCHdsol9sxvv2_Gi7W-sjTJgU6CNKOaQLEKF/exec'}; /* YENİ SERVER ÜNVANI: Apps Script Deploy-dan çıxan https://script.google.com/macros/s/.../exec ünvanını bura yazın (və ya tətbiqin ilk ekranında yapışdırın) */
+const SYNC_DEFAULT={url:'https://script.google.com/macros/s/AKfycby4oM01cuBAonWgePMb4hKE0a6scprtIiia8C06cenX7y4MdCUqyyvr2iuC1hmOyo2T/exec'}; /* YENİ SERVER ÜNVANI: Apps Script Deploy-dan çıxan https://script.google.com/macros/s/.../exec ünvanını bura yazın (və ya tətbiqin ilk ekranında yapışdırın) */
 const SKEY='tornado-sync-v1';
 let SYNC=null;
 (function(){try{
@@ -4243,7 +4231,7 @@ function syncDb(cfg){
       const j=await r.json();
       if(j&&j.error==='auth')tokBad();
       if(!j||j.error)throw new Error(j&&j.error||'server');
-      return j;
+      tokRenew(j);return j;
     }finally{clearTimeout(to)}
   };
   const sigOf=o=>JSON.stringify(o||{});
@@ -4497,7 +4485,7 @@ const mSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function mApi(b){
   const c=syncCfg();if(!c||!TOK)throw new Error('nosync');
   const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({tok:TOK},b))});
-  const j=await r.json();if(j&&j.error==='auth')tokBad();if(!j||j.error)throw new Error(j&&j.error||'server');return j;
+  const j=await r.json();if(j&&j.error==='auth')tokBad();if(!j||j.error)throw new Error(j&&j.error||'server');tokRenew(j);return j;
 }
 const blobB64=bl=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(fr.error);fr.readAsDataURL(bl)});
 function b64U8(t){const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
@@ -5790,7 +5778,7 @@ async function loadH2C(){
   throw new Error('lib');
 }
 /* hazırkı bölməni (başlıq + məzmun) ekranda göründüyü kimi şəkil edir */
-async function shareTabImage(){
+async function shareTabImage(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const endBusy=shareBrandBusy('Şəkil hazırlanır…');
   const el=document.querySelector('.wrap');if(!el){endBusy();toast('Şəkil üçün məzmun tapılmadı');return}
   toast('Şəkil hazırlanır…');
@@ -5823,7 +5811,7 @@ function shareBrandBusy(label){
   document.body.appendChild(el);return ()=>el.remove();
 }
 /* paylaş (Admin) */
-async function shareSectionText(){
+async function shareSectionText(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   if(!['admin','sitem'].includes(ROLE))return;
   if(ui.tab==='pf'){toast('Profil bölməsi paylaşılmır. Jurnal, Statistika və s. bölməni açın.');return}
   const nm=(TABS.find(t=>t[0]===ui.tab)||[])[1]||'Bölmə',v=$('#view'),txt=((v&&v.innerText)||'').replace(/\n{3,}/g,'\n\n').trim();
@@ -5832,7 +5820,7 @@ async function shareSectionText(){
   try{if(navigator.share){await navigator.share({title,text:full});return}}catch(e){if(e&&e.name==='AbortError')return}
   copyText(full,nm);
 }
-function shareSection(){
+function shareSection(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   if(!['admin','sitem'].includes(ROLE))return;
   const guardShare=ROLE==='sitem';
   const nm=(TABS.find(t=>t[0]===ui.tab)||[])[1]||'Bölmə',can=ui.tab!=='pf';
@@ -5881,10 +5869,12 @@ setInterval(()=>{const a=CHAT.in.length+CHAT.out.length;CHAT.in=CHAT.in.filter(c
 let TOK='',SETUPN=false,SYNCGO=null,INFOPEND=false;const TK='tornado-tok-v1',WHOK='tornado-who-v1';
 function tokClear(){TOK='';try{localStorage.removeItem(TK);localStorage.removeItem(WHOK);sessionStorage.removeItem('tornado-tok');Object.keys(localStorage).filter(k=>k.indexOf('tc1:')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function tokBad(){if(!TOK)return;tokClear();location.reload()}
+/* server yenilənmiş (sürüşən) token göndərəndə saxla */
+function tokRenew(j){try{const n=j&&j.ntok;if(typeof n!=='string'||n.length<60||!TOK||n===TOK)return;const st=sessionStorage.getItem('tornado-tok'),lt=localStorage.getItem(TK),cur=st!==null?st:lt;if(cur===null){TOK=n;return}const i=cur.indexOf(':');TOK=n;const v=cur.slice(0,i)+':'+n;if(st!==null)sessionStorage.setItem('tornado-tok',v);else localStorage.setItem(TK,v)}catch(e){}}
 async function srv(b){
   const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({tok:TOK},b))}),j=await r.json();
   if(!j||j.error){if(j&&j.error==='auth')tokBad();throw new Error((j&&j.error)||'server')}
-  return j;
+  tokRenew(j);return j;
 }
 function whoSave(j){try{localStorage.setItem(WHOK,JSON.stringify({role:roleKey(j.role),u:j.u||'',n:j.n||'',pos:j.pos||ACCT.pos||'',org:j.org||ACCT.org||''}))}catch(e){}}
 async function syncBoot(){
@@ -5913,7 +5903,7 @@ async function syncLogin(f,say,enter){
     let j;
     if(f.dataset.m==='setup'){
       const a=$('#lp1').value,b=$('#lp2').value;
-      if(a.length<4){say('Şifrə ən azı 4 simvol olmalıdır.');return}
+      if(a.length<8){say('Şifrə ən azı 8 simvol olmalıdır.');return}
       if(a!==b){say('Şifrələr eyni deyil.');return}
       const s=newSalt();j=await srv({a:'setup',s,h:await hashPw(a,s)});
     }else{
@@ -6031,12 +6021,11 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'v111',d:'29.11.2026',items:[
-    'Qeydiyyat öz səhifələrinə qaytarıldı: AA1-də «Giriş», AA4-də «Qeydiyyat» tabı yenidən öz yerindədir.',
-    'Əsas səhifədə «Ümumi statistika», «Konfrans» və rolların tabları qalır.'
-  ]},
-  {v:'v110',d:'29.11.2026',items:[
-    'Seçdiyiniz versiyaya (v109 məzmunu) qayıdış.'
+  {v:'v110',d:'30.11.2026',items:[
+    'Server ünvanı yeniləndi.',
+    'AA4: «Qeydiyyat» tabı «Ərazidə» tabından əvvələ keçirildi.',
+    'Avtomatik yedəkləmə: saatlıq, gündəlik və ya həftəlik. Bütün tətbiqin məlumatı telefona fayl kimi və Gmail-ə yazılır, səhifədən asılı deyil.',
+    'Tam yedək yüklə və yedək faylından bərpa et.'
   ]},
   {v:'v109',d:'29.11.2026',items:[
     'v107 versiyasının məzmununa qayıdış: Əsas səhifə, Qeydiyyat (AA1/AA4 seçimi), Ümumi statistika və Konfrans.'
@@ -6435,6 +6424,9 @@ document.addEventListener('click',e=>{
   else if(a==='appinfo')appInfoSheet();
   else if(a==='logout')logout();
   else if(a==='bksend')bkSend();
+  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|sharesec|tx-pimg|tx-ppdf|tx-pxl|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
+  else if(a==='bkauto')bkRun(true);
+  else if(a==='bkdl')bkDownloadFull();
   else if(a==='syncui')syncUI();
   else if(a==='syncsave')syncSave();
   else if(a==='synccancel')location.reload();
@@ -6470,9 +6462,6 @@ document.addEventListener('click',e=>{
   else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;ui.tab==='hmSt'?vHmSt():vSt()}
   else if(a==='hm-reg'){ui.regSel=el.dataset.p||'';vHmIn();window.scrollTo(0,0)}
   else if(a==='hm-st'){ui.stSel=el.dataset.p||'aa1';vHmSt()}
-  else if(a==='cf-retry'){CF.vs='';confSafe()}
-  else if(a==='hm-per'){ui.hmP=el.dataset.p||'d';vHmSt()}
-  else if(a==='hm-seg')hmPick(el);
   else if(a==='coadd')addCo();
   else if(a==='codel'){const i=+el.dataset.i,c=S.cos[i];if(S.recs.some(r=>r.c===c))delCo(i);else arm(el,()=>delCo(i),'Əminsiniz?')}
   else if(a==='stadd')addStaff();
@@ -6627,9 +6616,9 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
    Başlıq (loqo, ad, saat, zəng, mesaj, paylaş, onlayn/oflayn hesab işıqları), keçid ikonu və Profil tabı
    (hesablar, rollar, parametrlər) bütün səhifələrdə eynidir. */
 const PAGES=[
-  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'pf',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmSt'],tabs:['conf','pf'],tabsBy:{emp:['pf'],lead:['lead','txLead','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
-  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'in',homeBy:{contractor:'contractor',user:'on',hr:'on',sitem:'on'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
-  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txIn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txOn','txIn','txLog','txSt','pf'],roles:['admin','emp']}
+  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'hmIn',homeBy:{lead:'lead',hr:'hrE',sitem:'verify'},own:['hmIn','hmSt'],tabs:['hmIn','hmSt','conf','pf'],tabsBy:{emp:['hmIn','hmSt','pf'],lead:['lead','txLead','hmSt','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
+  {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'on',homeBy:{contractor:'contractor'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
+  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txOn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txIn','txOn','txLog','txSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
 const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
@@ -6637,7 +6626,7 @@ const pagesFor=()=>PAGES.filter(pageOk);
 const pageHome=p=>{p=p||pageCur();return (p.homeBy&&p.homeBy[ROLE])||p.home};
 const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
 const pageCur=()=>{const p=PAGES.find(x=>x.id===ui.page);return p&&pageOk(p)?p:(PAGES.find(pageOk)||PAGES[0])};
-const pageHas=(p,k)=>{if(k==='chat')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&k!=='conf'};
+const pageHas=(p,k)=>{if(k==='chat')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&!['in','conf'].includes(k)};
 const pageNext=()=>{const L=pagesFor();if(L.length<2)return null;const i=L.findIndex(x=>x.id===pageCur().id);return L[(i+1)%L.length]};
 const txWrite=()=>ROLE==='emp'||ROLE==='admin';
 const txRole=()=>txWrite()||ROLE==='lead';
@@ -7135,90 +7124,12 @@ function vHmIn(){
   ui.regSel==='aa4'?vTxIn():vIn();
   $('#view').insertAdjacentHTML('afterbegin',hmSeg('hm-reg',ui.regSel,o.length>1?o.map(x=>[x[0],x[1]]):[]));
 }
-/* Əsas səhifə → Ümumi statistika: AA1 və ya AA4 — dairəvi, hərəkətli diaqramlar (ad-soyadsız) */
-const HMC=['var(--blue)','var(--green)','var(--orange)','var(--violet)','var(--amber)','var(--red)'];
-const HMPER=[['d','Gündəlik','Bu gün'],['w','Həftəlik','Son 7 gün'],['m','Aylıq','Son 30 gün'],['y','İllik','Son 1 il']];
-function hmFrom(p){const t=TODAY();return p==='d'?t:p==='w'?addDays(t,-6):p==='m'?addDays(t,-29):addDays(t,-364)}
-function hmTop(map,n){
-  const arr=[...map.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||az(a[0],b[0]));
-  const out=arr.slice(0,n).map(x=>({l:x[0],v:x[1]}));
-  const rest=arr.slice(n).reduce((a,x)=>a+x[1],0);
-  if(rest)out.push({l:'Digər',v:rest,grey:true});
-  return out;
-}
-function hmDonut(id,title,segs,cv,cl){
-  const R=44,C=2*Math.PI*R,tot=segs.reduce((a,x)=>a+x.v,0);
-  (window.__hmD=window.__hmD||{})[id]={segs,cv,cl,tot};
-  if(!tot)return `<div class="hmcard"><b class="hmt">${esc(title)}</b><div class="hmempty">Bu dövrdə məlumat yoxdur.</div></div>`;
-  const vis=segs.filter(x=>x.v>0).length,gap=vis>1?2.2:0;let off=0;
-  const arcs=segs.map((x,i)=>{
-    const frac=x.v/tot,len=Math.max(0,frac*C-gap),col=x.grey?'var(--grey)':(x.c||HMC[i%HMC.length]);x.col=col;
-    const o=off;off+=frac*C;
-    if(x.v<=0)return '';
-    return `<circle class="seg" data-act="hm-seg" data-d="${id}" data-i="${i}" data-idx="${i}" cx="60" cy="60" r="${R}" style="--i:${i};stroke:${col};stroke-dasharray:${len.toFixed(2)} ${(C-len).toFixed(2)};stroke-dashoffset:${(-o-gap/2).toFixed(2)}"/>`;
-  }).join('');
-  const leg=segs.map((x,i)=>`<button type="button" class="hmr" data-act="hm-seg" data-d="${id}" data-i="${i}"><i style="background:${x.col||'var(--grey)'}"></i><span class="hl">${esc(x.l)}</span><b data-cu="${x.v}">${x.v}</b><em>${Math.round(x.v/tot*100)}%</em></button>`).join('');
-  return `<div class="hmcard"><b class="hmt">${esc(title)}</b><div class="hmd" id="hmd-${id}" data-sel="-1"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(title)}"><circle class="bg" cx="60" cy="60" r="${R}"/>${arcs}</svg><div class="hmc"><b data-cu="${cv}">${cv}</b><span>${esc(cl)}</span></div></div><div class="hmleg">${leg}</div></div>`;
-}
-function hmPick(el){
-  const id=el.dataset.d,i=+el.dataset.i,w=document.getElementById('hmd-'+id),D=(window.__hmD||{})[id];
-  if(!w||!D||!D.segs[i])return;
-  const sel=+w.dataset.sel===i?-1:i;w.dataset.sel=sel;
-  w.classList.toggle('has-sel',sel>=0);
-  w.querySelectorAll('circle.seg').forEach(c=>c.classList.toggle('sel',+c.dataset.i===sel));
-  const card=w.closest('.hmcard');
-  card.querySelectorAll('.hmr').forEach(r=>r.classList.toggle('on',+r.dataset.i===sel));
-  const b=w.querySelector('.hmc b'),sp=w.querySelector('.hmc span');
-  if(sel>=0){const x=D.segs[sel];b.textContent=x.v;sp.textContent=x.l+' · '+Math.round(x.v/D.tot*100)+'%'}
-  else{b.textContent=D.cv;sp.textContent=D.cl}
-  b.removeAttribute('data-cu');
-}
-function hmCountUp(root){
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const els=[...root.querySelectorAll('[data-cu]')];if(!els.length)return;
-  const t0=performance.now(),D=900;
-  els.forEach(e=>{e.textContent='0'});
-  const step=now=>{
-    const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);
-    els.forEach(el=>{el.textContent=Math.round(+el.dataset.cu*e)});
-    if(k<1)requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-function hmAA1(P){
-  const t=TODAY(),from=hmFrom(P),R=S.recs,inR=d=>!!d&&d>=from&&d<=t;
-  const cin=R.filter(r=>inR(r.i)),cout=R.filter(r=>inR(r.o)),onNow=R.filter(isOn).length;
-  const mov=new Map();
-  cin.forEach(r=>{const c=r.c||'—';mov.set(c,(mov.get(c)||0)+1)});
-  cout.forEach(r=>{const c=r.c||'—';mov.set(c,(mov.get(c)||0)+1)});
-  const onBy=new Map();R.filter(isOn).forEach(r=>{const c=r.c||'—';onBy.set(c,(onBy.get(c)||0)+1)});
-  return hmDonut('a1m','Hərəkət',[{l:'Gələn',v:cin.length,c:'var(--blue)'},{l:'Gedən',v:cout.length,c:'var(--orange)'},{l:'İndi ərazidə',v:onNow,c:'var(--green)'}],onNow,'İndi ərazidə')
-    +hmDonut('a1c','Şirkətlər üzrə hərəkət (gələn + gedən)',hmTop(mov,5),cin.length+cout.length,'Cəmi hərəkət')
-    +hmDonut('a1o','İndi ərazidə — şirkətlər üzrə',hmTop(onBy,5),onNow,'İndi ərazidə');
-}
-function hmAA4(P){
-  const t=TODAY(),from=hmFrom(P),R=TX.items||[],inR=d=>!!d&&d>=from&&d<=t;
-  const st=R.filter(r=>inR(r.sd)),en=R.filter(r=>inR(r.ed)),on=R.filter(txIsOn);
-  const act=R.filter(r=>r.sd&&r.sd<=t&&(!r.ed||r.ed>=from));
-  const by=kf=>{const m=new Map();act.forEach(r=>{const l=(kf(r)||'—')+'';m.set(l,(m.get(l)||0)+1)});return hmTop(m,5)};
-  return hmDonut('a4m','Hərəkət',[{l:'Başlayan',v:st.length,c:'var(--blue)'},{l:'Bitirən',v:en.length,c:'var(--orange)'},{l:'İndi işləyir',v:on.length,c:'var(--green)'}],on.length,'İndi ərazidə')
-    +hmDonut('a4t','Texnika növü / marka üzrə',by(r=>r.type),act.length,'İş qeydi')
-    +hmDonut('a4c','Şirkət üzrə',by(r=>r.co),act.length,'İş qeydi')
-    +hmDonut('a4a','Ərazi üzrə',by(r=>r.area),act.length,'İş qeydi');
-}
+/* Əsas səhifə → Ümumi statistika: AA1 və ya AA4 */
 function vHmSt(){
   const o=[['aa1','AA1']];if(txRole())o.push(['aa4','AA4']);
   if(!o.some(x=>x[0]===ui.stSel))ui.stSel='aa1';
-  if(!HMPER.some(x=>x[0]===ui.hmP))ui.hmP='d';
-  const P=ui.hmP,pl=HMPER.find(x=>x[0]===P),t=TODAY(),from=hmFrom(P);
-  window.__hmD={};
-  const key=ui.stSel+'|'+P,same=ui.hmKey===key&&ui.tab==='hmSt'&&!!$('#hmwrap');ui.hmKey=key;
-  const body=ui.stSel==='aa4'?hmAA4(P):hmAA1(P);
-  $('#view').innerHTML=`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`
-    +(o.length>1?hmSeg('hm-st',ui.stSel,o):'')
-    +`<div class="hmwrap${same?' noanim':''}" id="hmwrap"><div class="hmper" role="tablist">${HMPER.map(x=>`<button type="button" class="${P===x[0]?'on':''}" data-act="hm-per" data-p="${x[0]}">${x[1]}</button>`).join('')}</div>`
-    +`<p class="sec-note" style="margin:0">${esc(ui.stSel==='aa4'?'AA4':'AA1')} · ${pl[2]}${P==='d'?' · '+fmt(t):' · '+fmt(from)+' – '+fmt(t)}. Ətraflı üçün diaqramın hissələrinə toxunun.</p>${body}</div>`;
-  if(!same)hmCountUp($('#hmwrap'));
+  ui.stSel==='aa4'?vTxSt():vSt();
+  $('#view').insertAdjacentHTML('afterbegin',`<h2 style="margin:4px 0 10px;font-size:20px"><span style="color:var(--orange)">Ümumi statistika</span></h2>`+(o.length>1?hmSeg('hm-st',ui.stSel,o):''));
 }
 function vHm(){go(pageHome())}
 
@@ -7282,7 +7193,7 @@ function txPlatesHTML(){
 }
 const txpName=(d,ext)=>'texnika-'+String(d.plate).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+TODAY()+'.'+ext;
 function txpRowTxt(r){const on=txIsOn(r);return {a:fmtT(r.sd,r.st),b:on?'işləyir':txEndTxt(r),d:on?txDur(r):(txDurMs(r)==null?'bilinmir':txDur(r)),ar:(r.area||'')+(r.earea&&r.earea!==r.area?' → '+r.earea:''),op:r.op||'',co:r.co||''}}
-function txPlateSheet(k){
+function txPlateSheet(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const d=txPlateData(k);if(!d)return;
   const cell=(a,b)=>`<div class="row" style="cursor:default;margin:0;min-width:0"><div class="who" style="min-width:0"><span class="note" style="display:block">${a}</span><b style="display:block;overflow-wrap:anywhere">${b?esc(b):'—'}</b></div></div>`;
   const ic=(p)=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -7293,7 +7204,7 @@ function txPlateSheet(k){
   <div class="card stack" style="margin:12px 0"><b>Paylaş</b><p class="note" style="margin:0">Şəkil: qısa xülasə. PDF və Excel: bütün qeydlərin ətraflı siyahısı.</p><div class="pkicons c3"><button type="button" class="btn pkic" data-act="tx-pimg" data-k="${esc(k)}" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş">${ic('<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>')}</button><button type="button" class="btn pkic" data-act="tx-pxl" data-k="${esc(k)}" aria-label="Excel kimi paylaş" title="Excel kimi paylaş">${ic('<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/>')}</button><button type="button" class="btn pkic" data-act="tx-ppdf" data-k="${esc(k)}" aria-label="PDF kimi paylaş" title="PDF kimi paylaş">${ic('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/>')}</button></div></div>
   <h3 style="margin:8px 0">İşlədiyi tarixlər (${d.L.length})</h3><div class="list">${rows}</div>`);
 }
-async function txPlateImage(k){
+async function txPlateImage(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const d=txPlateData(k);if(!d)return;
   const endBusy=shareBrandBusy('Şəkil hazırlanır…');
   try{await loadH2C()}catch(e){endBusy();toast('Şəkil kitabxanası yüklənmədi (internet lazımdır)');return}
@@ -7320,7 +7231,7 @@ async function txPlateImage(k){
   }catch(e){toast('Şəkil hazırlanmadı. Yenidən cəhd edin.')}
   finally{endBusy();el.remove()}
 }
-async function txPlatePdf(k){
+async function txPlatePdf(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const d=txPlateData(k);if(!d)return;
   const endBusy=shareBrandBusy('PDF hazırlanır…');
   try{
@@ -7360,7 +7271,7 @@ async function txPlatePdf(k){
     endBusy();shareOut(new File([out],txpName(d,'pdf'),{type:'application/pdf'}));
   }catch(e){endBusy();toast('PDF hazırlanmadı. Yenidən cəhd edin.')}
 }
-async function txPlateXlsx(k){
+async function txPlateXlsx(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const d=txPlateData(k);if(!d)return;
   const endBusy=shareBrandBusy('Excel hazırlanır…');
   const sum=[['Qeydiyyat nişanı',d.plate],['Marka / növ',d.types.join(', ')],['Şirkət',d.cos.join(', ')],['Operatorlar',d.ops.join(', ')],['Ərazilər',d.areas.join(', ')],['Qeyd sayı',d.L.length],['Cəmi iş vaxtı',hm(d.ms)],['Cəmi iş günü',d.days],['İlk tarix',fmt(d.first)],['Son tarix',fmt(d.lastD)]];
@@ -7653,9 +7564,9 @@ let CONF={list:[]},confDoc=null,CINIT=false,CS=null,CWL=null;
 const CF={view:null,shown:'',sig:'',err:'',clean:0,from:'',vs:'',focus:''};
 const CF_AUTO_JOINED=new Set();
 const confCfg=k=>{const c=CONF.cfg||{};return c[k]};
-const LK_URL0='wss://aa1-z8kwfgda.livekit.cloud',LK_LIB='https://cdnjs.cloudflare.com/ajax/libs/livekit-client/2.15.3/livekit-client.umd.min.js';
+const LK_URL0='',LK_LIB='https://cdnjs.cloudflare.com/ajax/libs/livekit-client/2.15.3/livekit-client.umd.min.js';
 const lkUrl=()=>String(confCfg('lkUrl')||LK_URL0).trim();
-const lkOn=()=>confCfg('lkOn')!==false&&/^wss?:\/\//.test(lkUrl());
+const lkOn=()=>false;   /* LiveKit ləğv edilib: yalnız standart yayım */
 const LK_LIBS=[LK_LIB,'https://cdn.jsdelivr.net/npm/livekit-client@2.15.3/dist/livekit-client.umd.js','https://unpkg.com/livekit-client@2.15.3/dist/livekit-client.umd.js'];
 function lkOne(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.async=true;e.crossOrigin='anonymous';e.onload=()=>window.LivekitClient?res():rej(new Error('lk-lib'));e.onerror=()=>{try{e.remove()}catch(x){}rej(new Error('lk-net'))};document.head.appendChild(e)})}
 async function lkLoad(){
@@ -8023,8 +7934,6 @@ function confCfgHTML(){
     <label>Söz növbəsi (✋ Danışmaq istəyirəm)${sel('cfp-hand',hd,[['on','Aktiv'],['off','Bağlı — yalnız aparıcı danışır']])}</label>
     <label>Aparıcı neçə dəqiqə əvvəl başlada bilər${sel('cfp-early',er,[['5','5 dəqiqə'],['10','10 dəqiqə'],['15','15 dəqiqə'],['30','30 dəqiqə']])}</label>
     <label>Tarixçə saxlanma müddəti${sel('cfp-hist',hs,[['7','7 gün'],['30','30 gün'],['90','90 gün'],['365','1 il']])}</label>
-    <label>Canlı yayım serveri (LiveKit)${sel('cfp-lkon',confCfg('lkOn')===false?'off':'on',[['on','Aktiv (alınmasa standart yayıma keçir)'],['off','Bağlı — standart yayım']])}</label>
-    <label>LiveKit ünvanı<input type="text" id="cfp-lkurl" autocomplete="off" placeholder="wss://…livekit.cloud" value="${esc(lkUrl())}"></label>
   </div>
   <div id="cfp-msg"></div>
   <button type="button" class="cf-big blue" data-act="cf-cfg-save">${cfIc('check')}Yadda saxla</button>`;
@@ -8035,17 +7944,10 @@ function confCfgSave(){
   const g=i=>($('#'+i)||{}).value,cap=g('cfp-cap')==='n'?'n':'auto',capN=Math.floor(+g('cfp-capn'));
   const m=$('#cfp-msg');
   if(cap==='n'&&!(capN>=2&&capN<=500)){if(m)m.innerHTML='<div class="msg err">Tutum 2 ilə 500 arasında olmalıdır.</div>';return}
-  CONF.cfg={cap:cap,capN:cap==='n'?capN:(+confCfg('capN')||0),full:g('cfp-full')==='oldest'?'oldest':'deny',hand:g('cfp-hand')==='off'?false:true,early:+g('cfp-early')||10,hist:+g('cfp-hist')||30,lkOn:g('cfp-lkon')!=='off',lkUrl:String(g('cfp-lkurl')||'').trim()};
+  CONF.cfg={cap:cap,capN:cap==='n'?capN:(+confCfg('capN')||0),full:g('cfp-full')==='oldest'?'oldest':'deny',hand:g('cfp-hand')==='off'?false:true,early:+g('cfp-early')||10,hist:+g('cfp-hist')||30,lkOn:false};
   confSave(L=>L);closeSheet();toast('Konfrans parametrləri saxlanıldı');CF.vs='';vConf(true);
 }
 function confHistClear(){confSave(L=>L.filter(x=>confState(x)!=='ended'));toast('Tarixçə təmizləndi')}
-function confSafe(){
-  try{vConf(true)}catch(e){
-    console.error('Konfrans xətası',e);
-    const h=$('#view');
-    if(h)h.innerHTML='<h2>📞 Konfrans</h2><div class="msg err">Konfrans bölməsi açılmadı: '+esc(String(e&&e.message||e))+'</div><button type="button" class="btn primary block" data-act="cf-retry">Yenidən yoxla</button>';
-  }
-}
 function vConf(force){
   const host=$('#view');if(!host||ui.tab!=='conf')return;
   const ae=document.activeElement;
@@ -8488,7 +8390,7 @@ async function confJoin(id){
   const a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');a.style.display='none';document.body.appendChild(a);
   CS={cid:id,role:'listen',stat:'Qoşulur…',peer:null,ctl:null,hostPid:c.pid,audio:a,stream:null,in:null,kids:new Set(),out:new Map(),muted:false,needTap:false,rt:0,hand:false,qpos:0,speaking:false,micStream:null,spkCall:null};
   const me=CS;CF.shown='';confUIPoke();confWake();
-  if(c.lk){confJoinLK(me,c);return}
+  if(c.lk&&lkOn()){confJoinLK(me,c);return}
   try{await confLoadLib()}catch(e){if(CS===me)confFail('İnternet bağlantısı və ya yayım kitabxanası yüklənmədi.');return}
   if(CS!==me)return;
   const peer=new Peer(confPeerOpts());me.peer=peer;
@@ -8629,7 +8531,93 @@ function confDevApply(){
   confBarDraw();
 }
 
-staffLoad();chatLoadLocal();secLoadLocal();notifInit();init();
+
+/* ---------- AVTOMATİK TAM YEDƏK (bütün tətbiq, səhifədən asılı deyil) ---------- */
+const BK_PER={h:36e5,d:864e5,w:6048e5},BK_KEEP=48,BK_SKIP=/^(tornado-(remember|tok|sid|role|backup|temporary-media)|aa1-bio|aa1-upd|aa1-seen|aa1-page)/;
+let BKBUSY=false;
+function bkStamp(){const d=new Date();return iso(d)+'_'+pad(d.getHours())+'-'+pad(d.getMinutes())}
+function bkFull(){
+  const ls={},skipped=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(!/^(tornado-|aa1-|tc1:|hd-)/.test(k)||BK_SKIP.test(k))continue;
+    const v=localStorage.getItem(k);if(v&&v.length>4e6){skipped.push(k);continue}ls[k]=v}}catch(e){}
+  const o={app:'tornado-aa',v:2,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',ls,skipped,recs:S.recs,cos:S.cos};
+  try{o.hr=HRDATA}catch(e){}try{o.contractor=CONTRACTOR}catch(e){}try{o.tech=TX.items}catch(e){}
+  return o;
+}
+async function bkLocal(name,blob,forceDl){
+  let ok=false;
+  try{const d=await navigator.storage.getDirectory(),dir=await d.getDirectoryHandle('yedek',{create:true}),fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();ok=true;
+    const ents=[];for await(const [n] of dir.entries())ents.push(n);ents.sort();while(ents.length>BK_KEEP)await dir.removeEntry(ents.shift())}catch(e){}
+  if(forceDl||BK.dl!==false){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);ok=true}catch(e){}}
+  return ok;
+}
+async function bkMail(name,txt){
+  if(!okMail(BK.mail))throw new Error('Gmail ünvanı yazılmayıb');
+  if(!SYNC||!SYNC.url)throw new Error('server qoşulmayıb');
+  const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'bkmail',tok:TOK,to:BK.mail,name:name,subj:'Tornado yedək '+name.replace('tornado-yedek-','').replace('.json',''),data:btoa(unescape(encodeURIComponent(txt)))})});
+  const j=await r.json();if(!j||j.ok!==true)throw new Error((j&&(j.error||j.e))||'serverdə «bkmail» əmri yoxdur');
+}
+async function bkRun(manual){
+  if(BKBUSY||ROLE!=='admin'||LOADING)return;
+  BKBUSY=true;const errs=[];let did=0;
+  try{
+    const txt=JSON.stringify(bkFull()),name='tornado-yedek-'+bkStamp()+'.json',blob=new Blob([txt],{type:'application/json'});
+    if(BK.loc!==false||!BK.gm){if(await bkLocal(name,blob,false))did++;else errs.push('telefona fayl yazılmadı')}
+    if(BK.gm!==false&&okMail(BK.mail)){try{await bkMail(name,txt);did++}catch(e){errs.push('Gmail: '+(e&&e.message||'xəta'))}}
+    else if(BK.gm!==false&&manual)errs.push('Gmail ünvanı yazılmayıb');
+    if(did){BK.ts=Date.now();BK.last=TODAY()}
+    BK.err=errs.join('; ');bkSave();
+    if(manual)toast(errs.length?'Yedək qismən alındı: '+BK.err:'Yedək hazırdır: '+name);
+  }catch(e){BK.err=(e&&e.message)||'xəta';bkSave();if(manual)toast('Yedək alınmadı: '+BK.err)}
+  BKBUSY=false;bkCheck();if($('#bkst'))$('#bkst').innerHTML=bkStatus();
+}
+async function bkDownloadFull(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
+  const txt=JSON.stringify(bkFull()),name='tornado-tam-yedek-'+bkStamp()+'.json';
+  if(await bkLocal(name,new Blob([txt],{type:'application/json'}),true))toast('Tam yedək yükləndi');else toast('Fayl yaradıla bilmədi');
+}
+const bkDue=()=>{const p=BK_PER[BK.mode];return !!p&&(Date.now()-(+BK.ts||0))>=p};
+function bkTick(){if(ROLE==='admin'&&!LOADING&&!BKBUSY&&bkDue())bkRun(false)}
+function bkAutoInit(){setInterval(bkTick,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkTick()});window.addEventListener('online',bkTick);setTimeout(bkTick,6000)}
+function bkStatus(){
+  const t=BK.ts?(()=>{const d=new Date(+BK.ts);return fmt(iso(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())})():'';
+  return (t?'Son yedək: '+t+'. ':'Hələ yedək alınmayıb. ')+(BK.err?'<b style="color:#b91c1c">Xəta: '+esc(BK.err)+'</b>':'')
+}
+function bkCardHTML(){
+  const M=[['off','Söndürülüb'],['h','Saatlıq'],['d','Gündəlik'],['w','Həftəlik']];
+  return `<div class="card stack" style="margin-bottom:12px"><b>Avtomatik yedəkləmə (bütün tətbiq)</b>
+  <label>Tezlik<select id="bk-mode">${M.map(x=>`<option value="${x[0]}"${BK.mode===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bk-loc" style="width:auto"${BK.loc!==false?' checked':''}> Telefona fayl yarat</label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bk-gm" style="width:auto"${BK.gm!==false?' checked':''}> Gmail hesabına göndər</label>
+  <label>Gmail ünvanı<input type="email" id="bk-mail" value="${esc(BK.mail)}" placeholder="ad@gmail.com" autocomplete="email" inputmode="email"></label>
+  <div class="btns"><button class="btn" id="bk-save">Ünvanı yadda saxla</button><button class="btn primary" data-act="bkauto">Yedəyi indi al</button></div>
+  <div class="btns"><button class="btn" data-act="bkdl">Tam yedək yüklə (.json)</button><button class="btn" data-act="bksend">Excel yedəyi göndər</button></div>
+  <label>Yedək faylından bərpa et<input type="file" id="bk-file" accept=".json,application/json"></label>
+  <p class="note" id="bkst" style="margin:0">${bkStatus()}</p>
+  <p class="note" style="margin:0">Yedək Admin hesabı ilə tətbiq açıq olanda alınır (brauzer tətbiq bağlı ikən işləyə bilmir). Açılışda vaxtı keçmiş yedək dərhal alınır. Fayl telefonun Yükləmələr qovluğuna və tətbiq yaddaşına (son ${BK_KEEP}) yazılır. Gmail üçün serverə «bkmail» əmri əlavə olunmalıdır.</p><div id="bkmsg"></div></div>`;
+}
+function bkBind(){
+  const sv=()=>{bkSave();const e=$('#bkst');if(e)e.innerHTML=bkStatus()};
+  if($('#bk-mode'))$('#bk-mode').onchange=e=>{BK.mode=e.target.value;sv();bkCheck();bkTick()};
+  if($('#bk-loc'))$('#bk-loc').onchange=e=>{BK.loc=e.target.checked;sv()};
+  if($('#bk-gm'))$('#bk-gm').onchange=e=>{BK.gm=e.target.checked;sv()};
+  if($('#bk-file'))$('#bk-file').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;const m=$('#bkmsg'),rd=new FileReader();
+    rd.onload=()=>{try{
+      const o=JSON.parse(rd.result);if(!o||(!o.ls&&!Array.isArray(o.recs)))throw 0;
+      m.innerHTML=`<div class="msg ok">Yedək oxundu: ${o.ts?esc(String(o.ts).slice(0,16).replace('T',' ')):''} · ${(o.recs||[]).length} qeyd.</div><button class="btn danger block" id="bk-do">Bərpa et</button>`;
+      $('#bk-do').onclick=ev=>arm(ev.target,async()=>{
+        try{if(o.ls){Object.keys(o.ls).forEach(k=>{try{localStorage.setItem(k,o.ls[k])}catch(x){}})}
+          if(col&&Array.isArray(o.recs))await importRecs(o.recs,'add',o.cos);
+          toast('Bərpa olundu, yenilənir…');setTimeout(()=>location.reload(),900)}
+        catch(x){m.innerHTML='<div class="msg err">Bərpa alınmadı: '+esc(x&&x.message||'xəta')+'</div>'}
+      },'Əminsiniz? Bərpa et');
+    }catch(x){m.innerHTML='<div class="msg err">Yedək faylı düzgün deyil.</div>'}};
+    rd.readAsText(f);
+  };
+}
+
+staffLoad();chatLoadLocal();secLoadLocal();notifInit();init();bkAutoInit();
 </script>
 
 </body></html>
