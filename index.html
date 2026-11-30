@@ -3260,7 +3260,7 @@ async function importRecs(recs,mode,cos){
 function settings(){if(ui.tab!=='pf')go('pf');else vPf()}
 function settingsHTML(){
   const bkc=ROLE==='admin'?bkCardHTML():'';
-  const syc=(ROLE==='admin'&&!inClaude())?`<div class="card stack" style="margin-bottom:12px"><b>Sinxronizasiya (başqa telefonlar)</b><p class="note" style="margin:0">${SYNC?'Server qoşulub: məlumatlar bütün cihazlarda eynidir.':'Server qoşulmayıb: məlumatlar yalnız bu cihazdadır.'}</p>${SYNC?`<button class="btn" data-act="synclink">Qoşulma linkini kopyala</button><textarea id="sy-paste" placeholder="Köhnə yedək mətnini (Yedək kopyala) bura yapışdırın"></textarea><button class="btn" data-act="syncimp">Yapışdırılan yedəyi serverə əlavə et</button><button class="btn" data-act="synclocal">Bu cihazdakı qeydləri serverə köçür</button>`:`<button class="btn primary" data-act="syncui">Server qoş</button>`}<div id="symsg"></div></div>`:'';
+  const syc=(ROLE==='admin'&&!inClaude())?`<div class="card stack" style="margin-bottom:12px"><b>Sinxronizasiya (başqa telefonlar)</b><p class="note" style="margin:0">${SYNC?'Server qoşulub: məlumatlar bütün cihazlarda eynidir.':'Server qoşulmayıb: məlumatlar yalnız bu cihazdadır.'}</p>${SYNC?`<textarea id="sy-paste" placeholder="Köhnə yedək mətnini (Yedək kopyala) bura yapışdırın"></textarea><button class="btn" data-act="syncimp">Yapışdırılan yedəyi serverə əlavə et</button><button class="btn" data-act="synclocal">Bu cihazdakı qeydləri serverə köçür</button>`:`<button class="btn primary" data-act="syncui">Server qoş</button>`}<div id="symsg"></div></div>`:'';
   if(ROLE!=='user')loadX().catch(()=>{});
   return (`${col?'<p class="note">Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.</p>':'<p class="note">Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.</p>'}
   ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard()+secCard()+bkc+syc+devCard():''}
@@ -4206,13 +4206,13 @@ const SKEY='tornado-sync-v1';
 let SYNC=null;
 (function(){try{
   const m=(location.hash||'').match(/[#&]sync=([^&]+)/);
-  if(m){const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+  if(m&&!SYNC_DEFAULT.url){const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
     if(o&&/^https:\/\/script\.google\.com\//.test(o.url||''))localStorage.setItem(SKEY,JSON.stringify({url:o.url,key:o.key||''}));
     history.replaceState(null,'',location.pathname+location.search)}
 }catch(e){}})();
 function syncCfg(){
-  try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&o.url)return {url:o.url}}catch(e){}
   if(SYNC_DEFAULT.url)return {url:SYNC_DEFAULT.url};
+  try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&o.url)return {url:o.url}}catch(e){}
   return null;
 }
 const inClaude=()=>!!(window.claude&&window.claude.use);
@@ -6101,8 +6101,7 @@ function fgtLinks(){
   return `<div class="stack" style="margin-top:16px">${p?`<div class="msg warn" style="margin:0">${p.k==='pass'?'Şifrə':'Loqin'} sorğunuz gözləmədədir. <button type="button" class="btn small" data-act="fgt-open" data-m="status">Cavaba bax</button></div>`:''}
   <button type="button" class="btn block" data-act="fgt-open" data-m="login">Loqinimi unutmuşam</button>
   <button type="button" class="btn block" data-act="fgt-open" data-m="pass">Şifrəmi unutmuşam</button>
-  <button type="button" class="btn block" data-act="fgt-open" data-m="contact">✉ Admin ilə əlaqə</button>
-  <button type="button" class="btn small" data-act="syncui" style="opacity:.75">⚙ Server ünvanı</button></div>`;
+  <button type="button" class="btn block" data-act="fgt-open" data-m="contact">✉ Admin ilə əlaqə</button></div>`;
 }
 function fgtView(m){
   if(m==='status'){setTimeout(fgtStatus,0);return '<h2>Sorğunun vəziyyəti</h2><div class="empty">Yüklənir…</div>'}
