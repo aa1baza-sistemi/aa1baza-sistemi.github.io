@@ -5872,8 +5872,12 @@ function tokBad(){if(!TOK)return;tokClear();location.reload()}
 /* server yenilənmiş (sürüşən) token göndərəndə saxla */
 function tokRenew(j){try{const n=j&&j.ntok;if(typeof n!=='string'||n.length<60||!TOK||n===TOK)return;const st=sessionStorage.getItem('tornado-tok'),lt=localStorage.getItem(TK),cur=st!==null?st:lt;if(cur===null){TOK=n;return}const i=cur.indexOf(':');TOK=n;const v=cur.slice(0,i)+':'+n;if(st!==null)sessionStorage.setItem('tornado-tok',v);else localStorage.setItem(TK,v)}catch(e){}}
 async function srv(b){
-  const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({tok:TOK},b))}),j=await r.json();
-  if(!j||j.error){if(j&&j.error==='auth')tokBad();throw new Error((j&&j.error)||'server')}
+  let r;
+  try{r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({tok:TOK},b))})}catch(fe){fe.dbg=b.a+' | fetch alınmadı';throw fe}
+  const raw=await r.text(),dbg=b.a+' | HTTP '+r.status+' | '+raw.slice(0,100).replace(/\s+/g,' ');
+  let j;
+  try{j=JSON.parse(raw)}catch(pe){pe.dbg=dbg;throw pe}
+  if(!j||j.error){if(j&&j.error==='auth')tokBad();const er=new Error((j&&j.error)||'server');er.dbg=dbg;throw er}
   tokRenew(j);return j;
 }
 function whoSave(j){try{localStorage.setItem(WHOK,JSON.stringify({role:roleKey(j.role),u:j.u||'',n:j.n||'',pos:j.pos||ACCT.pos||'',org:j.org||ACCT.org||''}))}catch(e){}}
@@ -5917,7 +5921,7 @@ async function syncLogin(f,say,enter){
     enter();if(SYNCGO)SYNCGO();
   }catch(e){
     ROLE=null;TOK='';const c=e&&e.message;
-    say(c==='wrong'?'Loqin və ya şifrə yanlışdır.':c==='off'?'Bu hesab admin tərəfindən bloklanıb.':c==='roleoff'?'Bu rol admin tərəfindən müvəqqəti deaktiv edilib.':c==='wait'?'Çox yanlış cəhd. 15 dəqiqədən sonra yenidən cəhd edin.':'Serverlə əlaqə alınmadı. İnterneti yoxlayın.'+(c?' [xəta kodu: '+String(c).slice(0,80)+']':''));
+    say(c==='wrong'?'Loqin və ya şifrə yanlışdır.':c==='off'?'Bu hesab admin tərəfindən bloklanıb.':c==='roleoff'?'Bu rol admin tərəfindən müvəqqəti deaktiv edilib.':c==='wait'?'Çox yanlış cəhd. 15 dəqiqədən sonra yenidən cəhd edin.':'Serverlə əlaqə alınmadı. İnterneti yoxlayın.'+(c?' [xəta kodu: '+String(c).slice(0,80)+']':'')+(e&&e.dbg?' {'+e.dbg+'}':''));
   }
 }
 
