@@ -751,6 +751,7 @@ const SEED=[];
 const COS0=["KBT (Körpü Bina)", "MGHŞ-Turan", "Əlzamin", "Yeməkxana (SeaPort)", "Amal Group", "İnversal", "Ar Group", "ANTT", "Setka çəkənlər (Azfens)", "Cortex", "Occon", "Qapı ustaları (Nexstoor)", "Uğur inşaat", "Enerji Group", "TTŞ", "İnversal-Fəxri", "Zamin XXI əsr", "Xan qapıları", "Protean", "İnversal-Xəqani", "Saqibət", "Betonzavod", "Ədiloğlu", "İnversal-Yamin", "Gülüstan-Yaşıllaşdırma", "Qonaq", "Cavidan Adəm", "Tornado-Ş QSC", "Ağalı-Zen", "Gülüstan"];
 const KEY='tornado-giris-cixis-v1';
 let TENANT_CODE='KBM';
+let SA_TENANT='',SA_DBS={},SA_DATA={},SA_TL=[];/* Super Admin: seçilmiş şirkət üzrə platforma parametrləri */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -793,10 +794,11 @@ const MEDIA_KEY='tornado-temporary-media-v1';
 let MEDIA_ENABLED=false,mediaDoc=null;
 try{MEDIA_ENABLED=localStorage.getItem(MEDIA_KEY)==='1'}catch(e){}
 function mediaToggle(){
-  if(ROLE!=='admin')return;
+  if(ROLE!=='admin'&&ROLE!=='superadmin')return;
   MEDIA_ENABLED=!MEDIA_ENABLED;
   try{localStorage.setItem(MEDIA_KEY,MEDIA_ENABLED?'1':'0')}catch(e){}
   if(mediaDoc)try{mediaDoc.set({on:MEDIA_ENABLED})}catch(e){}
+  if(ROLE==='superadmin'){saPlatDraw();return}
   settings();
 }
 const DEVKEY='tornado-dev-v1';let DEV={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',adminAs:false,apk:''},devDoc=null;
@@ -805,7 +807,7 @@ const devOn=k=>DEV[k]!==false;
 function devApply(){try{const c=document.body.classList;c.toggle('dv-nocam',!devOn('cam'));c.toggle('dv-nogal',!devOn('gal'))}catch(e){}try{bellUpdate()}catch(e){}try{confDevApply()}catch(e){}}
 try{if(navigator.vibrate){const _v=navigator.vibrate.bind(navigator);navigator.vibrate=function(p){return devOn('vib')?_v(p):false}}}catch(e){}
 function devSave(){devApply();try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}if(devDoc)try{devDoc.set(Object.assign({},DEV))}catch(e){}try{mailUpdate()}catch(e){}}
-function devToggle(k){if(ROLE!=='admin'||!(k in DEV)||typeof DEV[k]!=='boolean')return;DEV[k]=!DEV[k];devSave();if(k==='chat'&&!DEV.chat&&ui.tab==='chat')ui.tab='on';if(ui.tab==='pf'){vPf();if(k==='conf'||k==='bell')try{drawTabs()}catch(e){}}else draw()}
+function devToggle(k){if((ROLE!=='admin'&&ROLE!=='superadmin')||!(k in DEV)||typeof DEV[k]!=='boolean')return;DEV[k]=!DEV[k];devSave();if(k==='chat'&&!DEV.chat&&ui.tab==='chat')ui.tab='on';if(ui.tab==='pf'){vPf();if(k==='conf'||k==='bell')try{drawTabs()}catch(e){}}else draw()}
 function devRow(title,on,act,k,txtOn,txtOff){return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><b>${title}</b><p class="note" style="margin:4px 0 0">${on?txtOn:txtOff}</p></div><button class="btn ${on?'danger':'primary'}" data-act="${act}"${k?` data-k="${k}"`:''}>${on?'Deaktiv et':'Aktiv et'}</button></div>`}
 function devCard(){
   const app=[['cam','📷 Kamera (vəsiqə skan)'],['gal','🖼 Qalereyadan seçmə'],['snd','🔊 Səs effektləri'],['vib','📳 Titrəmə'],['bell','🔔 Bildirişlər (ikon)']];
@@ -3305,13 +3307,14 @@ async function importRecs(recs,mode,cos){
   return {added:fresh.length,skipped:recs.length-fresh.length};
 }
 function settings(){if(ui.tab!=='pf')go('pf');else vPf()}
+function syncCardHTML(){
+  return (!inClaude())?`<div class="card stack" style="margin-bottom:12px"><b>Sinxronizasiya (başqa telefonlar)</b><p class="note" style="margin:0">${SYNC?'Server qoşulub: məlumatlar bütün cihazlarda eynidir.':'Server qoşulmayıb: məlumatlar yalnız bu cihazdadır.'}</p>${SYNC?`<textarea id="sy-paste" placeholder="Köhnə yedək mətnini (Yedək kopyala) bura yapışdırın"></textarea><button class="btn" data-act="syncimp">Yapışdırılan yedəyi serverə əlavə et</button><button class="btn" data-act="synclocal">Bu cihazdakı qeydləri serverə köçür</button>`:`<button class="btn primary" data-act="syncui">Server qoş</button>`}<div id="symsg"></div></div>`:'';
+}
 function settingsHTML(){
   const bkc=ROLE==='admin'?bkCardHTML():'';
-  const syc=(ROLE==='admin'&&!inClaude())?`<div class="card stack" style="margin-bottom:12px"><b>Sinxronizasiya (başqa telefonlar)</b><p class="note" style="margin:0">${SYNC?'Server qoşulub: məlumatlar bütün cihazlarda eynidir.':'Server qoşulmayıb: məlumatlar yalnız bu cihazdadır.'}</p>${SYNC?`<textarea id="sy-paste" placeholder="Köhnə yedək mətnini (Yedək kopyala) bura yapışdırın"></textarea><button class="btn" data-act="syncimp">Yapışdırılan yedəyi serverə əlavə et</button><button class="btn" data-act="synclocal">Bu cihazdakı qeydləri serverə köçür</button>`:`<button class="btn primary" data-act="syncui">Server qoş</button>`}<div id="symsg"></div></div>`:'';
   if(ROLE!=='user')loadX().catch(()=>{});
   return (`${col?'<p class="note">Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.</p>':'<p class="note">Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.</p>'}
-  ${ROLE==='admin'?musicAdminCard():''}
-  ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard()+secCard()+bkc+syc+devCard():''}
+  ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard()+secCard()+bkc:''}
   ${(ROLE!=='admin')?(ROLE==='user'?'<p class="note">İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.</p>':''):`<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
     <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
     <button class="btn primary" id="s-pdf">PDF yüklə</button>
@@ -3538,14 +3541,56 @@ async function vSuperAdmin(){
   $('#view').innerHTML=`<div class="card stack" style="border:1px solid var(--line);padding:16px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:28px">♛</div><div><h2 style="margin:0">Super Admin paneli</h2><p class="note" style="margin:3px 0 0">KBM GROUP APPS · Platforma idarəetməsi</p></div></div>
   <div class="card stack"><b>Yeni müştəri şirkəti yarat</b><label>Şirkətin adı<input id="sa-name" maxlength="100" placeholder="Məsələn: ABC MMC"></label><label>Şirkət kodu<input id="sa-code" maxlength="20" autocapitalize="characters" placeholder="Məsələn: ABC"></label><label>Şirkət Admininin loqini<input id="sa-login" maxlength="60" autocapitalize="none" placeholder="abcadmin"></label><label>İlkin Admin şifrəsi<input id="sa-pass" type="password" autocomplete="new-password" placeholder="Ən azı 8 simvol"></label><div id="sa-msg"></div><button class="btn primary block" type="button" onclick="superCreateTenantUI()">Şirkəti və Admin hesabını yarat</button></div>
   <div class="card stack"><b>Super Admin şifrəsini dəyiş</b><label>Yeni şifrə<input id="sa-newpass" type="password" autocomplete="new-password" placeholder="Ən azı 8 simvol"></label><label>Şifrəni təkrarla<input id="sa-newpass2" type="password" autocomplete="new-password"></label><div id="sa-pwmsg"></div><button class="btn block" type="button" onclick="superChangePasswordUI()">Şifrəni yenilə</button></div>
+  <div class="card stack" id="sa-plat"><p class="note">Platforma parametrləri yüklənir…</p></div>
   <div class="card stack"><div style="display:flex;justify-content:space-between;align-items:center"><b>Müştəri şirkətləri</b><button class="btn small" type="button" onclick="superLoadTenants()">Yenilə</button></div><div id="sa-list"><p class="note">Şirkətlər yüklənir…</p></div></div>
   <p class="note">Hər şirkətin işçi qeydləri, hesabları və faylları ayrıca saxlanılır. Deaktiv edilən şirkətə giriş dayandırılır; məlumatları silinmir.</p><button class="btn block" data-act="logout">Hesabdan çıx</button></div>`;
   await superLoadTenants();
 }
 const saMsg=(t,c='err')=>{const e=$('#sa-msg');if(e)e.innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`:''};
+/* ---------- Super Admin: şirkət üzrə platforma parametrləri (Qurğular · Musiqi · Sinxronizasiya) ---------- */
+const SA_DEV0={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',adminAs:false,apk:''};
+const SA_MUS0={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};
+function saPlatDraw(){
+  const h=$('#sa-plat');if(!h)return;
+  const opts=SA_TL.map(t=>`<option value="${esc(t.code)}"${t.code===SA_TENANT?' selected':''}>${esc(t.name)} (${esc(t.code)})</option>`).join('');
+  const keep=h.querySelector('#sa-pmsg'),msg=keep?keep.innerHTML:'';
+  h.innerHTML=`<b>Platforma parametrləri</b><p class="note" style="margin:0">Qurğular, fon musiqisi və sinxronizasiya yalnız Super Admin tərəfindən idarə olunur. Seçdiyiniz şirkətin bütün hesablarına tətbiq olunur.</p>
+  <label>Şirkət<select id="sa-ptenant" onchange="saPickTenant(this.value)">${opts||'<option value="">Şirkət yoxdur</option>'}</select></label><div id="sa-pmsg">${msg}</div>
+  ${SA_TENANT?devCard()+musicAdminCard()+syncCardHTML():''}`;
+  const v=$('#music-volume');if(v)v.onchange=musicVolumeSave;
+}
+function saApply(code){
+  if(SA_TENANT!==code)return;
+  const d=SA_DATA[code]||{},dv=d.dev||{};
+  Object.assign(DEV,SA_DEV0);
+  Object.keys(SA_DEV0).forEach(k=>{if(typeof dv[k]===typeof SA_DEV0[k])DEV[k]=dv[k]});
+  MUSIC=Object.assign({},SA_MUS0,d.music||{});
+  MEDIA_ENABLED=!!(d.media&&d.media.on===true);
+  try{devApply()}catch(e){}
+  saPlatDraw();
+}
+function saPickTenant(code){
+  if(!code||!SYNC)return;
+  SA_TENANT=code;
+  let db=SA_DBS[code];
+  if(!db){
+    db=SA_DBS[code]=syncDb({url:SYNC.url,co:code,soft:true});
+    const fail=e=>{if(SA_TENANT!==code)return;const m=$('#sa-pmsg');if(m)m.innerHTML='<div class="msg err">Bu şirkətin parametrləri yüklənmədi ('+esc((e&&e.message)||'server')+'). Serverdə Super Admin tokeninə şirkət məlumatını oxumaq və yazmaq icazəsi verilməlidir.</div>'};
+    const put=(k,d)=>{SA_DATA[code]=SA_DATA[code]||{};SA_DATA[code][k]=d;if(SA_TENANT===code){const m=$('#sa-pmsg');if(m)m.innerHTML='';saApply(code)}};
+    db.doc('cfg/devs').onSnapshot(sn=>put('dev',sn.exists?sn.data():null),fail);
+    db.doc('cfg/music').onSnapshot(sn=>put('music',sn.exists?sn.data():null),fail);
+    db.doc('cfg/media').onSnapshot(sn=>put('media',sn.exists?sn.data():null),fail);
+  }
+  devDoc=db.doc('cfg/devs');musicDoc=db.doc('cfg/music');mediaDoc=db.doc('cfg/media');
+  col=db.collection('recs');cosDoc=db.doc('cfg/cos');
+  const m=$('#sa-pmsg');if(m)m.innerHTML='';
+  saApply(code);
+}
 async function superLoadTenants(){
   const host=$('#sa-list');if(!host)return;host.innerHTML='<p class="note">Yüklənir…</p>';
   try{const j=await srv({a:'superListTenants'});host.innerHTML=(j.tenants||[]).map(t=>`<div class="row" style="align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><div class="who"><b class="nm">${esc(t.name)}</b><span class="sub">${esc(t.code)} · ${t.legacy?'Əsas şirkət':'Müştəri şirkəti'}</span></div><span class="pill ${t.active?'on':'out'}">${t.active?'Aktiv':'Deaktiv'}</span>${t.code==='KBM'?'':`<button class="btn small ${t.active?'danger':'ok'}" type="button" onclick="superToggleTenant('${esc(t.code)}',${!t.active})">${t.active?'Deaktiv et':'Aktiv et'}</button>`}</div>`).join('')||'<p class="note">Şirkət yoxdur.</p>';
+    SA_TL=j.tenants||[];
+    if(!SA_TENANT||!SA_TL.some(t=>t.code===SA_TENANT)){const f=SA_TL.find(t=>t.code===TENANT_CODE)||SA_TL[0];if(f)saPickTenant(f.code);else saPlatDraw()}else saPlatDraw();
   }catch(e){host.innerHTML='<div class="msg err">Şirkət siyahısı yüklənmədi: '+esc(e.message||'server')+'</div>'}
 }
 async function superCreateTenantUI(){
@@ -3569,7 +3614,7 @@ async function superToggleTenant(code,active){
 
 function vPf(){
   if(!ROLE){$('#view').innerHTML='';return}
-  if(ROLE==='superadmin'){vSuperAdmin();return}
+  if(ROLE==='superadmin'){if($('#sa-plat'))saPlatDraw();else vSuperAdmin();return}
   $('#view').innerHTML=`<h2 style="margin:4px 0 12px;font-size:18px">Profil</h2><div id="pf-me">${pfMe()}</div>${bioCard()}${notifCard()}
   ${(ROLE==='admin'||ROLE==='sitem')?'':`<div style="margin-top:12px">${staffCard()}</div>`}
   <h2 style="font-size:16px">Parametrlər</h2>${settingsHTML()}
@@ -4308,14 +4353,14 @@ function syncDb(cfg){
   const subP=[],subR=[];
   const subC={},subD={};
   let q=[],busy=false,fails=0,ready=false;
-  const ckey=()=>'tc1:'+cfg.url.slice(-12)+(TOK||'').slice(0,20);
+  const ckey=()=>'tc1:'+cfg.url.slice(-12)+(cfg.co||'')+(TOK||'').slice(0,20);
   try{const c=JSON.parse(localStorage.getItem(ckey())||'null');if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
   const post=async b=>{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),25000);
     try{
-      const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({co:TENANT_CODE,tok:TOK},b)),signal:ctl&&ctl.signal});
+      const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({co:cfg.co||TENANT_CODE,tok:TOK},b)),signal:ctl&&ctl.signal});
       const j=await r.json();
-      if(j&&j.error==='auth')tokBad();
+      if(j&&j.error==='auth'&&!cfg.soft)tokBad();
       if(!j||j.error)throw new Error(j&&j.error||'server');
       tokRenew(j);return j;
     }finally{clearTimeout(to)}
@@ -4570,8 +4615,8 @@ let mBusy=false,mAgain=false;
 const mSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function mApi(b){
   const c=syncCfg();if(!c||!TOK)throw new Error('nosync');
-  const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({co:TENANT_CODE,tok:TOK},b))});
-  const j=await r.json();if(j&&j.error==='auth')tokBad();if(!j||j.error)throw new Error(j&&j.error||'server');tokRenew(j);return j;
+  const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({co:(ROLE==='superadmin'&&SA_TENANT)||TENANT_CODE,tok:TOK},b))});
+  const j=await r.json();if(j&&j.error==='auth'&&ROLE!=='superadmin')tokBad();if(!j||j.error)throw new Error(j&&j.error||'server');tokRenew(j);return j;
 }
 const blobB64=bl=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(fr.error);fr.readAsDataURL(bl)});
 function b64U8(t){const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
@@ -5309,6 +5354,7 @@ async function musicLoad(){
   try{await musicLoading}finally{musicLoading=null}
 }
 async function musicTryPlay(){
+  if(ROLE==='superadmin')return false;
   if(!MUSIC.enabled||!MUSIC.id)return false;
   if(musicSource&&musicSrcId===MUSIC.id){musicSetVolume();musicRender();return true}
   try{
@@ -5322,6 +5368,7 @@ async function musicTryPlay(){
 function musicStop(){if(musicSource){try{musicSource.stop()}catch(e){}musicSource=null;musicSrcId=''}musicRender()}
 function musicRender(){
   let el=document.getElementById('aa1-music-control');
+  if(ROLE==='superadmin'){if(el)el.remove();return}
   if(!MUSIC.enabled||!MUSIC.id){if(el)el.remove();return}
   if(!document.getElementById('music-blink-css')){const c=document.createElement('style');c.id='music-blink-css';c.textContent='@keyframes musicblink{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--mc)}50%{opacity:.35;box-shadow:0 0 0 5px transparent}}#aa1-music-control button{animation:musicblink 1.1s ease-in-out infinite}';document.head.appendChild(c)}
   if(!el){el=document.createElement('div');el.id='aa1-music-control';el.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2147482000';document.body.appendChild(el)}
@@ -5351,7 +5398,7 @@ async function musicBootCache(){
   }catch(e){}
 }
 async function musicUpload(){
-  if(ROLE!=='admin')return;
+  if(ROLE!=='admin'&&ROLE!=='superadmin')return;
   const f=document.getElementById('music-file')?.files?.[0];if(!f){musicMessage('Əvvəlcə audio fayl seçin.','err');return}
   if(!f.type.startsWith('audio/')){musicMessage('Yalnız audio fayl seçilə bilər.','err');return}
   if(f.size>30*1024*1024){musicMessage('Fayl 30 MB-dan böyükdür. Daha kiçik musiqi seçin.','err');return}
@@ -5367,9 +5414,9 @@ async function musicUpload(){
     musicMessage('Musiqi yükləndi və bütün cihazlar üçün aktiv edildi.');musicRender();if(ui.tab==='pf')vPf();
   }catch(e){musicMessage('Yükləmə alınmadı. Server bağlantısını yoxlayıb yenidən cəhd edin.','err')}
 }
-async function musicToggle(){if(ROLE!=='admin'||!musicDoc)return;const next=!MUSIC.enabled;try{await musicDoc.set(Object.assign({},MUSIC,{enabled:next,updated:Date.now()}));MUSIC.enabled=next;if(next)musicTryPlay();else musicStop();musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Parametr yadda saxlanmadı.','err')}}
-async function musicDelete(){if(ROLE!=='admin'||!musicDoc||!MUSIC.id)return;const old={id:MUSIC.id,total:MUSIC.total};try{await musicDoc.set({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35,updated:Date.now()});musicStop();musicReady=false;musicBuffer=null;MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};if(old.id&&old.total)mApi({a:'fdel',id:old.id,total:old.total}).catch(()=>{});musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Musiqi silinmədi.','err')}}
-function musicVolumeSave(){if(ROLE!=='admin'||!musicDoc)return;const raw=document.getElementById('music-volume')?.value;const v=Math.max(0,Math.min(1,Number(raw==null?35:raw)/100));MUSIC.volume=v;musicSetVolume();musicDoc.set(Object.assign({},MUSIC,{volume:v})).catch(()=>musicMessage('Səs səviyyəsi yadda saxlanmadı.','err'))}
+async function musicToggle(){if((ROLE!=='admin'&&ROLE!=='superadmin')||!musicDoc)return;const next=!MUSIC.enabled;try{await musicDoc.set(Object.assign({},MUSIC,{enabled:next,updated:Date.now()}));MUSIC.enabled=next;if(next)musicTryPlay();else musicStop();musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Parametr yadda saxlanmadı.','err')}}
+async function musicDelete(){if((ROLE!=='admin'&&ROLE!=='superadmin')||!musicDoc||!MUSIC.id)return;const old={id:MUSIC.id,total:MUSIC.total};try{await musicDoc.set({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35,updated:Date.now()});musicStop();musicReady=false;musicBuffer=null;MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};if(old.id&&old.total)mApi({a:'fdel',id:old.id,total:old.total}).catch(()=>{});musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Musiqi silinmədi.','err')}}
+function musicVolumeSave(){if((ROLE!=='admin'&&ROLE!=='superadmin')||!musicDoc)return;const raw=document.getElementById('music-volume')?.value;const v=Math.max(0,Math.min(1,Number(raw==null?35:raw)/100));MUSIC.volume=v;musicSetVolume();musicDoc.set(Object.assign({},MUSIC,{volume:v})).catch(()=>musicMessage('Səs səviyyəsi yadda saxlanmadı.','err'))}
 ['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(MUSIC.enabled&&MUSIC.id&&!musicSource){musicUnlock();musicTryPlay()}else if(musicCtx&&musicCtx.state==='suspended'){musicCtx.resume().catch(()=>{})}},{passive:true}));
 document.addEventListener('DOMContentLoaded',()=>{musicBootCache()});if(document.readyState!=='loading')musicBootCache();
 function notifCard(){
@@ -6762,7 +6809,7 @@ document.addEventListener('click',e=>{
     else if(el.dataset.armed)confHostEnd(CF.view);
     else{el.dataset.armed='1';el.classList.add('armed');el.innerHTML=cfIc('check');toast('Konfransı bitirmək üçün bir daha toxunun');setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove('armed');el.innerHTML=cfIc('end')}},4000)}}
   else if(a==='cf-cancel')arm(el,()=>confCancel(CF.view),'Plan ləğv edilsin?');
-  else if(a==='conf-net-save'&&ROLE==='admin'){DEV.tu=(($('#cf-tu')||{}).value||'').trim();DEV.tn=(($('#cf-tn')||{}).value||'').trim();DEV.tc=(($('#cf-tc')||{}).value||'').trim();devSave();toast('Saxlanıldı')}
+  else if(a==='conf-net-save'&&(ROLE==='admin'||ROLE==='superadmin')){DEV.tu=(($('#cf-tu')||{}).value||'').trim();DEV.tn=(($('#cf-tn')||{}).value||'').trim();DEV.tc=(($('#cf-tc')||{}).value||'').trim();devSave();toast('Saxlanıldı')}
   else if(a==='music-upload')musicUpload();
   else if(a==='music-toggle')musicToggle();
   else if(a==='music-delete')arm(el,musicDelete,'Musiqi faylı silinsin?');
@@ -7700,6 +7747,8 @@ async function init(){
   const sy=has?null:syncCfg();
   if(!has&&!sy){serverFirstRun();return}
   if(sy){SYNC=sy;await syncBoot()}
+  /* Super Admin şirkət bazasına qoşulmur (yalnız srv() ilə işləyir): yükləmə ekranında ilişməsin */
+  if(sy&&ROLE==='superadmin'){LOADING=false;WELPEND=false;S={recs:[],cos:COS0.slice(),next:1};banner('');try{draw()}catch(e){console.error(e)}return}
   LOADING=true;S={recs:[],cos:COS0.slice(),next:1};draw();
   let db=null;
   if(sy){SYNC=sy;db=syncDb(sy)}else{try{db=await window.claude.use('db')}catch(e){}}
@@ -7734,7 +7783,7 @@ async function init(){
     S.recs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));syncCos();
     banner(dbRO?'Yalnız baxış icazəniz var: qeyd əlavə etmək və dəyişmək olmaz.':'');
     if(LOADING){LOADING=false;draw();if(WELPEND){WELPEND=false;welcomeShow()}}else refresh();
-  },e=>banner('Baza ilə əlaqə kəsildi. Səhifəni yeniləyin.','err'));
+  },e=>{if(ROLE==='superadmin')return;banner('Baza ilə əlaqə kəsildi. Səhifəni yeniləyin.','err')});
 }
 /* ---------- Telefonun geri düyməsi: tətbiqdən çıxmaq əvəzinə bir addım geri ---------- */
 (function(){
