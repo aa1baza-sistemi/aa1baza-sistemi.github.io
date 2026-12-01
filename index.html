@@ -1032,13 +1032,13 @@ function regGuards(){
   const A=(AUTH&&AUTH.accts)||{};
   return Object.keys(A).filter(u=>{const a=A[u];return a&&!a.off&&accountRole(a)==='emp'}).map(u=>({u,n:A[u].n||u,pos:A[u].pos||''})).sort((x,y)=>az(x.n,y.n));
 }
-function regPickHTML(){
-  const g=regGuards();if(!g.length)return '';
-  return `<label>Qeydiyyatçı (Mühafizə hesabı)<select id="regsel"><option value="">Qeydiyyatçını seçin</option>${g.map(x=>`<option value="${esc(x.u)}">${esc((x.pos?x.pos+' ':'')+x.n)}</option>`).join('')}</select></label>`;
+function regPickHTML(id){
+  const g=regGuards();if(!g.length)return '';id=id||'regsel';
+  return `<label>Qeydiyyatçı (Mühafizə hesabı)<select id="${id}"><option value="">Qeydiyyatçını seçin</option>${g.map(x=>`<option value="${esc(x.u)}">${esc((x.pos?x.pos+' ':'')+x.n)}</option>`).join('')}</select></label>`;
 }
-function regPick(){
+function regPick(id){
   if(!regGuards().length)return {ok:true,u:''};
-  const e=document.getElementById('regsel'),v=e?e.value:'';
+  const e=document.getElementById(id||'regsel'),v=e?e.value:'';
   return {ok:!!v,u:v};
 }
 const REG_ERR='Qeydiyyatçını (Mühafizə hesabı) seçin.';
@@ -1046,6 +1046,10 @@ function regNow(pu){const adm=ROLE==='admin';if(adm&&pu){const g=(AUTH.accts||{}
 function regVal(g){return g&&g.n?(g.pos?g.pos+' ':'')+g.n+(g.via?' (admin '+(g.via==='Admin'?'':g.via+' ')+'tərəfindən)':''):''}
 function regText(g){const v=regVal(g);return v?'Qeydiyyatçı: '+v:''}
 function regLine(r){const a=regText(r&&r.reg),b=regText(r&&r.xreg);return (a?`<span class="meta" style="display:block">Giriş — ${esc(a)}</span>`:'')+(b?`<span class="meta" style="display:block">Çıxış — ${esc(b)}</span>`:'')}
+/* Qeydiyyatı aparan şəxsin adı: Admin başqa hesab seçibsə həmin şəxsin ad soyadı yazılır, Adminin adı yox */
+function regBy(pu){const g=regNow(pu);return(ROLE==='admin'&&g&&g.u!=='admin'&&g.n)?g.n:meN()}
+const txBy=r=>(r&&r.reg&&r.reg.n)||(r&&r.by)||'';
+const txEby=r=>(r&&r.xreg&&r.xreg.n)||(r&&r.eby)||'';
 // Giriş və çıxış üçün fərqli, qısa təsdiq səsləri
 function playStatusSound(kind){
   if(!devOn('snd'))return;
@@ -3159,7 +3163,7 @@ function gate(){
   const u=AUTH.users&&AUTH.users[ROLE];
   if(!u||u.h!==SESSH)logout();
 }
-function logout(){musicStop();try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
+function logout(){try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
 function showLogin(){showLogin0();const bx=document.querySelector('#login .lbox');if(bx&&!inClaude())void 0}
 function showLogin0(){
   closeSheet();
@@ -5231,7 +5235,7 @@ function notify(title,body){
   try{new Notification(title,o)}catch(e){}
 }
 /* ---------- Admin tərəfindən idarə olunan ümumi fon musiqisi ---------- */
-let musicDoc=null,MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},musicCtx=null,musicGain=null,musicSource=null,musicBuffer=null,musicLoading=null,musicReady=false;
+let musicDoc=null,MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},musicCtx=null,musicGain=null,musicSource=null,musicBuffer=null,musicLoading=null,musicReady=false,musicBufId='',musicSrcId='',musicMuted=(()=>{try{return localStorage.getItem('tornado-music-muted')==='1'}catch(e){return false}})();
 function musicUnlock(){
   try{
     const C=window.AudioContext||window.webkitAudioContext;
@@ -5241,7 +5245,7 @@ function musicUnlock(){
     return true;
   }catch(e){return false}
 }
-function musicSetVolume(){if(musicGain&&musicCtx)musicGain.gain.setTargetAtTime(Math.max(0,Math.min(1,Number(MUSIC.volume)||0)),musicCtx.currentTime,.03)}
+function musicSetVolume(){if(musicGain&&musicCtx)musicGain.gain.setTargetAtTime(musicMuted?0:Math.max(0,Math.min(1,Number(MUSIC.volume)||0)),musicCtx.currentTime,.03)}
 function musicAdminCard(){
   return `<div class="card stack" style="margin-bottom:12px"><b>🎵 Fon musiqisi</b>
   <p class="note" style="margin:0">Buradan seçdiyiniz musiqi bütün hesablarda istifadə olunur. Fayl serverdə saxlanılır.</p>
@@ -5253,8 +5257,8 @@ function musicAdminCard(){
 }
 function musicMessage(t,c){const e=document.getElementById('music-msg');if(e)e.innerHTML=`<div class="msg ${c||'ok'}">${esc(t)}</div>`;else toast(t)}
 async function musicLoad(){
+  if(musicReady&&musicBuffer&&musicBufId===MUSIC.id)return;
   if(!MUSIC.id||!MUSIC.total||!SYNC||!TOK)throw new Error('Musiqi serverdən yüklənə bilmədi.');
-  if(musicReady&&musicBuffer)return;
   if(musicLoading)return musicLoading;
   musicLoading=(async()=>{
     const parts=[];for(let i=0;i<MUSIC.total;i++){const j=await mApi({a:'fget',id:MUSIC.id,idx:i});parts.push(b64U8(j.data))}
@@ -5262,26 +5266,52 @@ async function musicLoad(){
     if(!musicCtx)musicUnlock();
     if(!musicCtx)throw new Error('AudioContext dəstəklənmir');
     await musicCtx.resume();
-    musicBuffer=await musicCtx.decodeAudioData(buf.slice(0));musicReady=true;musicSetVolume();musicRender();
+    musicBuffer=await musicCtx.decodeAudioData(buf.slice(0));musicBufId=MUSIC.id;musicReady=true;musicSetVolume();musicRender();
+    mcPut({id:MUSIC.id,name:MUSIC.name,type:MUSIC.type,total:MUSIC.total,size:MUSIC.size,volume:MUSIC.volume,enabled:true},buf).catch(()=>{});
   })();
   try{await musicLoading}finally{musicLoading=null}
 }
 async function musicTryPlay(){
   if(!MUSIC.enabled||!MUSIC.id)return false;
+  if(musicSource&&musicSrcId===MUSIC.id){musicSetVolume();musicRender();return true}
   try{
     musicUnlock();await musicLoad();
     if(!musicCtx||!musicBuffer)return false;
     if(musicSource){try{musicSource.stop()}catch(e){}musicSource=null}
-    const src=musicCtx.createBufferSource();src.buffer=musicBuffer;src.loop=true;src.connect(musicGain||musicCtx.destination);musicSource=src;
+    const src=musicCtx.createBufferSource();src.buffer=musicBuffer;src.loop=true;src.connect(musicGain||musicCtx.destination);musicSource=src;musicSrcId=MUSIC.id;
     musicSetVolume();await musicCtx.resume();src.start(0);musicRender();return true;
   }catch(e){musicRender();return false}
 }
-function musicStop(){if(musicSource){try{musicSource.stop()}catch(e){}musicSource=null}musicRender()}
+function musicStop(){if(musicSource){try{musicSource.stop()}catch(e){}musicSource=null;musicSrcId=''}musicRender()}
 function musicRender(){
   let el=document.getElementById('aa1-music-control');
-  if(!ROLE||!MUSIC.enabled||!MUSIC.id){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='aa1-music-control';el.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147482000;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);box-shadow:0 3px 12px #0003;font:600 12px system-ui';document.body.appendChild(el)}
-  const playing=!!musicSource;el.innerHTML=`<span style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎵 ${playing?'Musiqi səslənir':'Fon musiqisi'}</span><button type="button" data-act="music-play" style="border:0;border-radius:50%;width:32px;height:32px;background:var(--accent,#1d5fd1);color:white;font-weight:800">${playing?'Ⅱ':'▶'}</button>`;
+  if(!MUSIC.enabled||!MUSIC.id){if(el)el.remove();return}
+  if(!document.getElementById('music-blink-css')){const c=document.createElement('style');c.id='music-blink-css';c.textContent='@keyframes musicblink{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--mc)}50%{opacity:.35;box-shadow:0 0 0 5px transparent}}#aa1-music-control button{animation:musicblink 1.1s ease-in-out infinite}';document.head.appendChild(c)}
+  if(!el){el=document.createElement('div');el.id='aa1-music-control';el.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2147482000';document.body.appendChild(el)}
+  const col=musicMuted?'#dc2626':'#16a34a',t=musicMuted?'Səssiz (açmaq üçün toxunun)':'Musiqi açıqdır (səssiz etmək üçün toxunun)';
+  el.style.setProperty('--mc',col);
+  el.innerHTML=`<button type="button" data-act="music-mute" aria-label="${t}" title="${t}" style="width:28px;height:28px;padding:0;border-radius:50%;border:2px solid ${col};background:var(--surface,#fff);color:${col};display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/>${musicMuted?'<path d="m16 9 5 6M21 9l-5 6"/>':'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'}</svg></button>`;
+}
+function musicMuteToggle(){
+  musicMuted=!musicMuted;try{localStorage.setItem('tornado-music-muted',musicMuted?'1':'0')}catch(e){}
+  musicUnlock();musicSetVolume();musicRender();
+  if(!musicSource&&MUSIC.enabled&&MUSIC.id)musicTryPlay();
+}
+/* Musiqinin bu cihazda keşi: giriş ekranında (token olmadan) da səslənsin */
+function mcDb(){return new Promise((res,rej)=>{const q=indexedDB.open('tornado-music',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function mcPut(meta,buf){const d=await mcDb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put({meta,buf},'cur');t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function mcGet(){const d=await mcDb();return new Promise((res,rej)=>{const q=d.transaction('f').objectStore('f').get('cur');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function mcClear(){try{const d=await mcDb();d.transaction('f','readwrite').objectStore('f').delete('cur')}catch(e){}}
+async function musicBootCache(){
+  try{
+    if(MUSIC.id)return;
+    const c=await mcGet();if(!c||!c.meta||!c.buf||!c.meta.id)return;
+    if(MUSIC.id)return;
+    MUSIC=Object.assign({},MUSIC,c.meta,{enabled:true});
+    musicUnlock();if(!musicCtx)return;
+    musicBuffer=await musicCtx.decodeAudioData(c.buf.slice(0));musicBufId=c.meta.id;musicReady=true;
+    musicRender();musicTryPlay();
+  }catch(e){}
 }
 async function musicUpload(){
   if(ROLE!=='admin')return;
@@ -5303,7 +5333,8 @@ async function musicUpload(){
 async function musicToggle(){if(ROLE!=='admin'||!musicDoc)return;const next=!MUSIC.enabled;try{await musicDoc.set(Object.assign({},MUSIC,{enabled:next,updated:Date.now()}));MUSIC.enabled=next;if(next)musicTryPlay();else musicStop();musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Parametr yadda saxlanmadı.','err')}}
 async function musicDelete(){if(ROLE!=='admin'||!musicDoc||!MUSIC.id)return;const old={id:MUSIC.id,total:MUSIC.total};try{await musicDoc.set({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35,updated:Date.now()});musicStop();musicReady=false;musicBuffer=null;MUSIC={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};if(old.id&&old.total)mApi({a:'fdel',id:old.id,total:old.total}).catch(()=>{});musicRender();if(ui.tab==='pf')vPf()}catch(e){musicMessage('Musiqi silinmədi.','err')}}
 function musicVolumeSave(){if(ROLE!=='admin'||!musicDoc)return;const raw=document.getElementById('music-volume')?.value;const v=Math.max(0,Math.min(1,Number(raw==null?35:raw)/100));MUSIC.volume=v;musicSetVolume();musicDoc.set(Object.assign({},MUSIC,{volume:v})).catch(()=>musicMessage('Səs səviyyəsi yadda saxlanmadı.','err'))}
-document.addEventListener('pointerdown',()=>{if(MUSIC.enabled&&MUSIC.id&&!musicSource){musicUnlock();musicTryPlay()}},{passive:true});
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(MUSIC.enabled&&MUSIC.id&&!musicSource){musicUnlock();musicTryPlay()}else if(musicCtx&&musicCtx.state==='suspended'){musicCtx.resume().catch(()=>{})}},{passive:true}));
+document.addEventListener('DOMContentLoaded',()=>{musicBootCache()});if(document.readyState!=='loading')musicBootCache();
 function notifCard(){
   if(!ROLE)return '';
   const ok='Notification' in window,p=ok?Notification.permission:'none';
@@ -6695,7 +6726,7 @@ document.addEventListener('click',e=>{
   else if(a==='music-upload')musicUpload();
   else if(a==='music-toggle')musicToggle();
   else if(a==='music-delete')arm(el,musicDelete,'Musiqi faylı silinsin?');
-  else if(a==='music-play'){if(musicSource)musicStop();else musicTryPlay()}
+  else if(a==='music-mute'||a==='music-play')musicMuteToggle();
   else if(a==='sndpick')sndPick();
   else if(a==='sndreset')sndReset();
   else if(a==='sndtest'){if(!sndPlay())msgSound()}
@@ -6994,7 +7025,7 @@ function vTxIn(){
   ${mode==='close'?'':`<label>Aid olduğu şirkət<select id="tx-co">${txCoOptions(f['tx-co'])}</select></label>`}
   ${mode==='new'?`<label>İşlədiyi ərazi<input type="text" id="tx-area" list="tx-al" autocomplete="off" placeholder="İşlədiyi ərazi" value="${esc(f['tx-area']||'')}"></label>${txAreaList('tx-al')}`:''}
   <label>Xüsusi qeyd<textarea id="tx-note" rows="3" placeholder="İstəyə bağlıdır">${esc(f['tx-note']||'')}</textarea></label>
-  ${mode==='close'?'':txMediaBtns('s')}
+  ${txMediaBtns('s')}
   <div id="txmsg"></div>
   <button type="button" class="btn primary block" data-act="tx-add">${mode==='arrival'?'İlk gəlişi qeydə al':mode==='close'?'Birdəfəlik çıxış ver və bağla':'İşə başlamağı qeydə al'}</button></div>`;
   txAutoRestore();
@@ -7045,7 +7076,7 @@ async function txAdd(btn){
   let n=0;
   for(const file of TX.pend.s){try{await mediaSave(id,file,'m');n++}catch(e){}}
   if(n<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
-  const rec=Object.assign({},f,{kind:mode==='arrival'?'arrival':'work',by:meN(),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
+  const rec=Object.assign({},f,{kind:mode==='arrival'?'arrival':'work',by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
   toast(mode==='arrival'?'Texnikanın ilk gəlişi qeydə alındı':'İşə başlama qeydə alındı');
@@ -7063,7 +7094,12 @@ async function txAssetClose(plate,date,time,registrarUser,btn,msg){
   if(rows.some(r=>txIsOn(r)&&stamp<txStartMs(r))){msg.innerHTML='<div class="msg err">Çıxış vaxtı aktiv işin başlama vaxtından əvvəl ola bilməz.</div>';return}
   btn.disabled=true;
   try{
-    await Promise.all(rows.map(r=>{const rec=Object.assign({},r);delete rec.id;rec.assetClosed=true;rec.assetExitDate=date;rec.assetExitTime=time;rec.assetExitBy=meN();rec.assetExitReg=regNow(registrarUser);if(txIsOn(r)){rec.ed=date;rec.et=time;rec.etu=false;rec.earea=r.area||'';rec.eby=meN();rec.eu=meU();rec.fts=Date.now()}return TX.col.doc(r.id).set(rec)}));
+    const xr=regNow(registrarUser),xb=regBy(registrarUser);
+    const tgt=rows.find(r=>txIsOn(r))||rows.slice().sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)))[0];let mn=0;
+    for(const file of (TX.pend&&TX.pend.s)||[]){try{await mediaSave(tgt.id,file,'x');mn++}catch(e){}}
+    if(TX.pend&&TX.pend.s&&mn<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
+    await Promise.all(rows.map(r=>{const rec=Object.assign({},r);delete rec.id;rec.assetClosed=true;rec.assetExitDate=date;rec.assetExitTime=time;rec.assetExitBy=xb;rec.assetExitReg=xr;if(txIsOn(r)){rec.ed=date;rec.et=time;rec.etu=false;rec.earea=r.area||'';rec.eby=xb;rec.xreg=xr;rec.eu=meU();rec.fts=Date.now()}if(r.id===tgt.id&&mn)rec.em=(r.em||0)+mn;return TX.col.doc(r.id).set(rec)}));
+    TX.pend.s=[];
     closeSheet();toast('Texnikaya birdəfəlik çıxış verildi');if(ui.tab==='txSt')vTxSt();else if(ui.tab==='txIn')vTxIn();
   }catch(e){btn.disabled=false;msg.innerHTML='<div class="msg err">Çıxış qeydə alınmadı. Yenidən cəhd edin.</div>'}
 }
@@ -7079,6 +7115,7 @@ function txFinOpen(id){
   <label>Ərazi<input type="text" id="txe-area" list="tx-al2" autocomplete="off" value="${esc(r.area)}"></label>${txAreaList('tx-al2')}
   <label>Xüsusi qeyd<textarea id="txe-note" rows="3" placeholder="İstəyə bağlıdır"></textarea></label>
   ${txMediaBtns('e')}
+  ${regPickHTML('txe-reg')}
   <div id="txemsg"></div>
   <button type="button" class="btn primary block" data-act="tx-fin" data-id="${esc(id)}">İşi bitdi</button></div>`);
 }
@@ -7088,6 +7125,7 @@ async function txFin(id,btn){
   const unk=!!($('#txe-unk')&&$('#txe-unk').checked),ed=v('txe-d'),et=unk?'':v('txe-t'),area=v('txe-area'),note=v('txe-note');
   if(!ed)return err('İşi bitirmə tarixini seçin.');
   if(!area)return err('Ərazini yazın.');
+  const rp=regPick('txe-reg');if(!rp.ok)return err(REG_ERR);
   if(et){if(!(new Date(ed+'T'+et).getTime()>=txStartMs(r)))return err('Bitmə vaxtı başlama vaxtından əvvəl ola bilməz.')}
   else if(ed<(r.sd||''))return err('Bitmə tarixi başlama tarixindən əvvəl ola bilməz.');
   btn.disabled=true;
@@ -7095,7 +7133,7 @@ async function txFin(id,btn){
   for(const file of TX.pend.e){try{await mediaSave(id,file,'x');n++}catch(e){}}
   if(n<TX.pend.e.length)toast('Bəzi foto/video yadda saxlanmadı');
   const rec=Object.assign({},r);delete rec.id;
-  Object.assign(rec,{ed,et:et||'',etu:!et,earea:area,enote:note,eby:meN(),eu:meU(),fts:Date.now(),em:n});
+  Object.assign(rec,{ed,et:et||'',etu:!et,earea:area,enote:note,eby:regBy(rp.u),xreg:regNow(rp.u),eu:meU(),fts:Date.now(),em:n});
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.e=[];closeSheet();
   toast(et?'İş bitdi, jurnala yazıldı':'İş bitdi · saat: bilinmir');
@@ -7121,7 +7159,7 @@ function txOpen(id){
     pair('İşə başlama',fmtT(r.sd,r.st),'İşi bitirmə',on?'':txEndTxt(r)),
     pair('Başlama ərazisi',r.area,'Bitirmə ərazisi',on?'':r.earea),
     pair('Başlama zamanı qeyd',r.note,'Bitirmə zamanı qeyd',on?'':r.enote),
-    pair('Qeydə alan',r.by,'Bitirildi (qeyd edən)',on?'':r.eby)
+    pair('Qeydə alan',txBy(r),'Bitirildi (qeyd edən)',on?'':txEby(r))
   ].join('');
   sheet(`<div class="head"><h2><span aria-hidden="true" style="display:inline-flex;width:22px;height:22px;flex:none">${TX_TRUCK.replace('<svg ','<svg width="22" height="22" ')}</span>${esc(r.plate)}</h2><button class="btn small" data-act="tx-close">Bağla</button></div>
   <div style="margin-bottom:8px"><span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>
@@ -7486,7 +7524,7 @@ async function txPlateXlsx(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və 
   const endBusy=shareBrandBusy('Excel hazırlanır…');
   const sum=[['Qeydiyyat nişanı',d.plate],['Marka / növ',d.types.join(', ')],['Şirkət',d.cos.join(', ')],['Operatorlar',d.ops.join(', ')],['Ərazilər',d.areas.join(', ')],['Qeyd sayı',d.L.length],['Cəmi iş vaxtı',hm(d.ms)],['Cəmi iş günü',d.days],['İlk tarix',fmt(d.first)],['Son tarix',fmt(d.lastD)]];
   const hd=['№','Başlama','Bitmə','Müddət','Başlama ərazisi','Bitirmə ərazisi','Operator','Şirkət','Başlama qeydi','Bitirmə qeydi','Qeydə alan','Bitirdi (qeyd edən)'];
-  const body=d.L.slice().reverse().map((r,i)=>{const t=txpRowTxt(r);return [i+1,t.a,t.b,t.d,r.area||'',r.earea||'',r.op||'',r.co||'',r.note||'',r.enote||'',r.by||'',r.eby||'']});
+  const body=d.L.slice().reverse().map((r,i)=>{const t=txpRowTxt(r);return [i+1,t.a,t.b,t.d,r.area||'',r.earea||'',r.op||'',r.co||'',r.note||'',r.enote||'',txBy(r),txEby(r)]});
   try{
     try{await loadX()}catch(e){
       const csv='\ufeff'+[hd].concat(body).map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
@@ -7640,7 +7678,7 @@ async function init(){
   {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES))rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})},e=>{})}
   secDoc=db.doc('cfg/sec');secDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;SEC={empOff:!!(d&&d.empOff),off:objOf(d&&d.off),names:objOf(d&&d.names),del:objOf(d&&d.del),ips:(d&&Array.isArray(d.ips))?d.ips.slice():[]};applyNames();if(authReady)gate();if(ROLE&&ROLE!=='admin'&&SEC.off[ROLE]){roleOffOut();return}if(ROLE&&ROLE!=='admin'&&PS.ip&&ipBlocked(PS.ip)){blockOut();return}const ae=document.activeElement;if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(ui.tab!=='pf')refresh();else if(ROLE==='admin')vPf();else drawTabs()}},e=>{});
   infoDoc=db.doc('cfg/info');infoDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;INFO={text:(d&&d.text)||'',ts:(d&&d.ts)||0};if(INFOPEND&&ROLE){INFOPEND=false;infoShow()}},e=>{});
-  musicDoc=db.doc('cfg/music');musicDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;MUSIC=Object.assign({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},d||{});musicRender();if(MUSIC.enabled&&MUSIC.id)musicLoad().then(()=>musicTryPlay()).catch(()=>{});else musicStop();if(ROLE&&ui.tab==='pf'&&ROLE==='admin'&&!document.querySelector('#overlay .sheet'))vPf()},e=>{});
+  musicDoc=db.doc('cfg/music');musicDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;MUSIC=Object.assign({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},d||{});musicRender();if(MUSIC.enabled&&MUSIC.id)musicLoad().then(()=>musicTryPlay()).catch(()=>{});else{musicStop();mcClear()}if(ROLE&&ui.tab==='pf'&&ROLE==='admin'&&!document.querySelector('#overlay .sheet'))vPf()},e=>{});
   DMDB=(sy&&db.prefix)?db:null;
   if(DMDB){db.dir(d=>{DIR=d;dmRefresh()});db.prefix('dm/',dmSnap)}
   cdocs.in=db.doc('chat/in');cdocs.out=db.doc('chat/out');
