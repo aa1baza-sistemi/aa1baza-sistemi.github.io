@@ -3880,24 +3880,31 @@ function saContactDraw(){
       <button type="button" onclick="saThreadChoose('videoCam')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/></svg>Video çək</button>
       <button type="button" onclick="saThreadChoose('file')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Fayl göndər</button>
       <button type="button" onclick="saThreadChoose('audio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>Səs faylı seç</button></div></details>
-    </div><div class="sa-compose-actions"><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button></div>`;
+    </div><div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
   }
   h.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Müştəri Adminləri ilə əlaqə${tot?' ('+tot+' yeni)':''}</b><button class="btn small" type="button" onclick="saScan()">Yoxla</button></div><label>Şirkət<select onchange="saThreadOpen(this.value)">${opts}</select></label>${th}`;
   const t=$('#sa-tinp');if(t&&draft)t.value=draft;
   const b=$('#sa-tbox');if(b)b.scrollTop=b.scrollHeight;
   if(b)hydrateAtt(b);
 }
-let SA_REC=null,SA_REC_STREAM=null,SA_REC_CODE='';
+let SA_REC=null,SA_REC_STREAM=null,SA_REC_CODE='',SA_REC_TEXT='',SA_SEND_BUSY=false;
 async function saUploadFile(file,code){
-  if(!file||!code)throw new Error('file');
+  if(!file||!code)throw new Error('Fayl və şirkət seçilməyib');
   if(file.size>ATTMAX)throw new Error('Fayl 15 MB-dan böyükdür');
   file=await shrinkImg(file);
-  if(/^audio\//i.test(file.type||''))file=await audioToWav(file);
-  if(file.size>ATTMAX)throw new Error('Fayl 15 MB-dan böyükdür');
-  const id='sa'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type=file.type||'application/octet-stream',total=Math.max(1,Math.ceil(file.size/MCH)),name=file.name||'əlavə';
+  const isAudio=/^audio\//i.test(file.type||'');
+  if(isAudio){file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Səs faylı 15 MB-dan böyükdür')}
+  const id='sa'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type=file.type||'application/octet-stream',name=file.name||'əlavə';
+  /* Audio is sent in smaller pieces: Apps Script/WebView is more reliable with short base64 requests. */
+  const chunkSize=isAudio?262144:MCH,total=Math.max(1,Math.ceil(file.size/chunkSize));
   for(let i=0;i<total;i++){
-    const data=await blobB64(file.slice(i*MCH,(i+1)*MCH));let done=false;
-    for(let n=0;n<3&&!done;n++){try{await mApi({a:'fup',co:code,id,wid:'chat',name,type,created:Date.now(),size:file.size,idx:i,total,data});done=true}catch(e){if(n===2)throw e;await mSleep(700)}}
+    const data=await blobB64(file.slice(i*chunkSize,Math.min(file.size,(i+1)*chunkSize)));
+    let lastErr=null,done=false;
+    for(let n=0;n<4&&!done;n++){
+      try{await mApi({a:'fup',co:code,id,wid:'chat',name,type,created:Date.now(),size:file.size,idx:i,total,data});done=true}
+      catch(e){lastErr=e;if(n<3)await mSleep([700,1300,2200][n])}
+    }
+    if(!done)throw new Error('server-upload-'+((lastErr&&lastErr.message)||'xəta'));
   }
   ACACHE.set(id,Promise.resolve(file));
   return {id,name,type,size:file.size,total,k:attKind(type),co:code};
@@ -3905,39 +3912,52 @@ async function saUploadFile(file,code){
 function saThreadChoose(kind){
   const code=SA_TH.code;if(!code)return;
   const spec={gallery:['image/*,video/*',false,true],photoCam:['image/*','environment',false],videoCam:['video/*','environment',false],file:['*/*',false,false],audio:['audio/*',false,false]}[kind];if(!spec)return;
-  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)saThreadSendFile(fs[0])});
+  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)saThreadSendFile(fs[0],code)});
   const d=document.querySelector('.sa-pin-wrap');if(d)d.open=false;
 }
-async function saThreadSendFile(file,companyCode){
+async function saThreadSendFile(file,companyCode,textOverride){
   const code=companyCode||SA_TH.code;if(!code||!file)return;
-  const i=$('#sa-tinp'),msg=((i&&i.value)||'').trim();
+  if(SA_SEND_BUSY){toast('Əvvəlki faylın göndərilməsi tamamlanır…');return}
+  SA_SEND_BUSY=true;
+  const i=$('#sa-tinp'),msg=textOverride!==undefined?String(textOverride||'').trim():((i&&i.value)||'').trim();
+  const rec=$('#sa-rec-btn');if(rec)rec.disabled=true;
   try{
-    toast('Fayl yüklənir…');const att=await saUploadFile(file,code),d=await saThreadFetch(code);
+    toast(/^audio\//i.test(file.type||'')?'Səs göndərilir…':'Fayl yüklənir…');
+    const att=await saUploadFile(file,code),d=await saThreadFetch(code);
     const list=d.out.concat({id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,att}).slice(-100);
     await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});
-    if(SA_TH.code===code){SA_TH.in=d.in;SA_TH.out=list;if(i)i.value='';saContactDraw()}
-    toast('Əlavə göndərildi');
-  }catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'server'))}
+    if(SA_TH.code===code){SA_TH.in=d.in;SA_TH.out=list;if(i&&textOverride===undefined)i.value='';saContactDraw()}
+    toast(/^audio\//i.test(file.type||'')?'Səs göndərildi':'Əlavə göndərildi');
+  }catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'server xətası'))}
+  finally{SA_SEND_BUSY=false;const b=$('#sa-rec-btn');if(b)b.disabled=false}
 }
 async function saThreadRecordToggle(btn){
   if(SA_REC){try{SA_REC.stop()}catch(e){}return}
   const code=SA_TH.code;if(!code){toast('Əvvəlcə şirkət seçin');return}
+  if(SA_SEND_BUSY){toast('Əvvəlki göndərişin tamamlanmasını gözləyin');return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Mikrofon bu cihazda dəstəklənmir');return}
   try{
     SA_REC_STREAM=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    SA_REC_CODE=code;
-    /* Digər profillərdə işləyən PCM yazma üsulu: nəticə birbaşa WAV olur. */
-    const pcm=pcmRecorder(SA_REC_STREAM,file=>{
-      if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;
-      const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');
-      if(file&&file.size)saThreadSendFile(file,code);
-    });
+    /* Capture company and draft at record start so a later UI refresh/company switch cannot reroute the voice note. */
+    SA_REC_CODE=code;SA_REC_TEXT=(($('#sa-tinp')||{}).value||'').trim();
+    const started=Date.now();
+    const finish=async file=>{
+      const stream=SA_REC_STREAM;SA_REC_STREAM=null;SA_REC=null;
+      if(stream)stream.getTracks().forEach(t=>t.stop());
+      const b=$('#sa-rec-btn');if(b){b.classList.remove('recording');b.disabled=false}
+      if(Date.now()-started<500){toast('Səs çox qısadır. Ən azı yarım saniyə yazın.');return}
+      if(file&&file.size)await saThreadSendFile(file,SA_REC_CODE,SA_REC_TEXT);
+      else toast('Səs yazısı boş alındı. Yenidən cəhd edin.');
+    };
+    const pcm=pcmRecorder(SA_REC_STREAM,file=>{finish(file).catch(e=>toast('Səs göndərilmədi: '+((e&&e.message)||'xəta')))});
     if(pcm){SA_REC=pcm;if(btn)btn.classList.add('recording');toast('Səs yazılır. Bitirmək üçün mikrofon düyməsinə yenidən toxunun.');return}
-    if(!window.MediaRecorder)throw new Error('recording-unsupported');
-    const types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];let mt='';for(const t of types){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}}
+    if(!window.MediaRecorder)throw new Error('Bu cihazda səs yazısı dəstəklənmir');
+    const types=['audio/mp4','audio/webm;codecs=opus','audio/webm'];let mt='';
+    for(const t of types){try{if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}}catch(e){}}
     const mr=new MediaRecorder(SA_REC_STREAM,mt?{mimeType:mt}:undefined),chunks=[];SA_REC=mr;
     mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    mr.onstop=()=>{const blob=new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'}),f=new File([blob],'ses-'+Date.now()+'.webm',{type:blob.type||'audio/webm'});if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');if(blob.size)saThreadSendFile(f,code)};
+    mr.onerror=()=>{try{if(mr.state!=='inactive')mr.stop()}catch(e){}};
+    mr.onstop=()=>{const blob=new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'});const ext=/mp4/i.test(blob.type)?'m4a':'webm';const f=new File([blob],'ses-'+Date.now()+'.'+ext,{type:blob.type||'audio/webm'});finish(f).catch(e=>toast('Səs göndərilmədi: '+((e&&e.message)||'xəta')))};
     mr.start(250);if(btn)btn.classList.add('recording');toast('Səs yazılır. Bitirmək üçün mikrofon düyməsinə yenidən toxunun.');
   }catch(e){if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');toast('Mikrofon açılmadı: '+((e&&e.message)||'icazəni yoxlayın'))}
 }
@@ -3945,18 +3965,18 @@ async function saThreadOpen(code){
   clearInterval(SA_TIMER);SA_TH={code:code||'',in:[],out:[]};saContactDraw();
   if(!code)return;
   const el=$('#sa-contact');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});
-  let first=true;
+  let first=true,lastSig='';
   const load=async()=>{
     if(ROLE!=='superadmin'||SA_TH.code!==code||!$('#sa-contact')){clearInterval(SA_TIMER);return}
     try{
       const d=await saThreadFetch(code);if(SA_TH.code!==code)return;
-      const changed=first||(d.in.length+d.out.length)!==(SA_TH.in.length+SA_TH.out.length);first=false;
+      const sig=d.in.concat(d.out).map(m=>(m.id||'')+':'+(m.ts||0)).join('|');const changed=first||sig!==lastSig;lastSig=sig;first=false;
       SA_TH.in=d.in;SA_TH.out=d.out;
       SA_OSEEN[code]=d.in.reduce((a,m)=>Math.max(a,m.ts||0),SA_OSEEN[code]||0);saOSave();SA_UNREAD[code]=0;
       if(changed){saContactDraw();saListDraw()}
     }catch(e){if(first){first=false;toast('Yazışma yüklənmədi: '+((e&&e.message)||'server'))}}
   };
-  await load();SA_TIMER=setInterval(load,8000);
+  await load();SA_TIMER=setInterval(load,3000);
 }
 async function saThreadSend(){
   const code=SA_TH.code,i=$('#sa-tinp'),t=((i&&i.value)||'').trim().slice(0,2000);if(!code||!t)return;
