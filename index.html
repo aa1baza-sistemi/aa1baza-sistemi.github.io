@@ -350,6 +350,52 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .sa-broadcast-select{min-height:160px!important}
 @media(max-width:360px){.sa-grid{gap:8px}.sa-action{padding:12px;min-height:112px}}
 </style>
+<style id="pf-dash-style">
+/* Profil: Super Admin üslubunda parametr kartları */
+.pf-dash{max-width:900px;margin:0 auto;--pf-card:linear-gradient(155deg,#fff,#f8fbfd);--pf-line:#e4ebf1;--pf-ink:#203649;--pf-sub:#718294;--pf-shadow:0 5px 18px rgba(25,52,75,.055);--pf-ico:#244d68;--pf-icobg:color-mix(in srgb,var(--sa-tint,#e7eef5) 72%,#fff);--pf-cnt:#137c78;--pf-fade:.42}
+.pf-hero{position:relative;overflow:hidden;padding:23px 21px;border-radius:24px;color:#fff;background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.22),transparent 30%),linear-gradient(135deg,color-mix(in srgb,var(--rc,#0f766e) 40%,#0b1d2e),color-mix(in srgb,var(--rc,#0f766e) 88%,#0b1d2e));box-shadow:0 14px 34px rgba(16,43,70,.18)}
+.pf-hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff22;border-radius:50%;right:-70px;bottom:-120px;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff06;pointer-events:none}
+.pf-crown{width:52px;height:52px;border-radius:17px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:14px}
+.pf-crown svg{width:27px;height:27px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pf-kicker{font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.82);font-weight:800}
+.pf-hero h2{font-size:25px;margin:7px 0 5px;color:#fff}
+.pf-hero p{margin:0;color:rgba(255,255,255,.86);font-size:13px;line-height:1.55;max-width:560px}
+.pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.pf-tile{position:relative;min-height:132px;padding:16px;border:1px solid var(--pf-line);border-radius:20px;background:var(--pf-card);box-shadow:var(--pf-shadow);color:var(--pf-ink);text-align:left;display:flex;flex-direction:column;gap:9px;overflow:hidden;font:inherit;cursor:pointer}
+.pf-tile:after{content:"";position:absolute;width:86px;height:86px;border-radius:50%;right:-36px;bottom:-43px;background:var(--sa-tint,#e7eef5);opacity:var(--pf-fade);pointer-events:none}
+.pf-tile:active{transform:translateY(1px);box-shadow:0 2px 8px rgba(25,52,75,.08)}
+.pf-ico{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:var(--pf-icobg);color:var(--pf-ico);z-index:1}
+.pf-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pf-tile b,.pf-tile small,.pf-tile .pf-count{z-index:1}
+.pf-tile b{font-size:14px;letter-spacing:-.01em;color:var(--pf-ink)}
+.pf-tile small{font-size:12px;color:var(--pf-sub);line-height:1.4}
+.pf-tile .pf-count{font-size:11px;color:var(--pf-cnt);font-weight:700}
+.pf-note{margin:0 2px 14px;font-size:12.5px;line-height:1.5;color:var(--pf-sub)}
+.pf-dash>.card,.pf-dash #pf-me>.card{border:1px solid var(--pf-line);border-radius:20px;box-shadow:var(--pf-shadow);padding:17px}
+.pf-sheet .card{margin-top:0!important}
+.pf-sheet .btn.danger{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.pf-sheet .btn.armed{background:var(--red);color:#fff;border-color:var(--red)}
+@media(max-width:420px){.pf-tile{min-height:124px;padding:13px}.pf-hero{padding:20px 18px}}
+@media(prefers-reduced-motion:no-preference){.pf-tile{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pf-dash{--pf-card:var(--surface);--pf-line:var(--line);--pf-ink:var(--ink);--pf-sub:var(--muted);--pf-shadow:none;--pf-ico:var(--ink);--pf-icobg:color-mix(in srgb,var(--sa-tint,#27332f) 26%,var(--surface));--pf-cnt:var(--green);--pf-fade:.14}
+:root:not([data-theme="light"]) .sa-modern-sheet.pf-sheet{background:var(--surface)!important;border-color:var(--line)!important;box-shadow:0 24px 80px rgba(0,0,0,.6)!important}
+:root:not([data-theme="light"]) .pf-sheet .head{border-bottom-color:var(--line)}
+:root:not([data-theme="light"]) .pf-sheet .head h2{color:var(--ink)!important}
+:root:not([data-theme="light"]) .pf-sheet .head .btn{background:var(--bg);border-color:var(--line);color:var(--muted)}
+:root:not([data-theme="light"]) .pf-sheet label{color:var(--muted)}
+:root:not([data-theme="light"]) .pf-sheet input:not([type=checkbox]),:root:not([data-theme="light"]) .pf-sheet select,:root:not([data-theme="light"]) .pf-sheet textarea{background:var(--bg)!important;border-color:var(--line)!important;color:var(--ink)!important}
+:root:not([data-theme="light"]) .pf-sheet .btn:not(.primary):not(.danger){background:var(--bg);border-color:var(--line);color:var(--ink)}
+:root:not([data-theme="light"]) .pf-sheet .row{background:var(--bg);border-color:var(--line)}}
+:root[data-theme="dark"] .pf-dash{--pf-card:var(--surface);--pf-line:var(--line);--pf-ink:var(--ink);--pf-sub:var(--muted);--pf-shadow:none;--pf-ico:var(--ink);--pf-icobg:color-mix(in srgb,var(--sa-tint,#27332f) 26%,var(--surface));--pf-cnt:var(--green);--pf-fade:.14}
+:root[data-theme="dark"] .sa-modern-sheet.pf-sheet{background:var(--surface)!important;border-color:var(--line)!important;box-shadow:0 24px 80px rgba(0,0,0,.6)!important}
+:root[data-theme="dark"] .pf-sheet .head{border-bottom-color:var(--line)}
+:root[data-theme="dark"] .pf-sheet .head h2{color:var(--ink)!important}
+:root[data-theme="dark"] .pf-sheet .head .btn{background:var(--bg);border-color:var(--line);color:var(--muted)}
+:root[data-theme="dark"] .pf-sheet label{color:var(--muted)}
+:root[data-theme="dark"] .pf-sheet input:not([type=checkbox]),:root[data-theme="dark"] .pf-sheet select,:root[data-theme="dark"] .pf-sheet textarea{background:var(--bg)!important;border-color:var(--line)!important;color:var(--ink)!important}
+:root[data-theme="dark"] .pf-sheet .btn:not(.primary):not(.danger){background:var(--bg);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .pf-sheet .row{background:var(--bg);border-color:var(--line)}
+</style>
 
 <style id="sa-modern-design-v2">
 /* Super Admin: refined, consistent interface */
@@ -2435,8 +2481,8 @@ function vAn(){
 }
 
 /* ---------- sheets ---------- */
-function sheet(html){const modernSA=ROLE==='superadmin';$('#overlay').innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet${modernSA?' sa-modern-sheet':''}" role="dialog" aria-modal="true">${html}</div></div>`}
-function closeSheet(){try{SA_AOPEN=false}catch(e){}$('#overlay').innerHTML='';ui.ctx=ui.cur=null}
+function sheet(html){const modernSA=ROLE==='superadmin',pfS=String(html).indexOf('id="pf-panel-body"')>=0;$('#overlay').innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet${(modernSA||pfS)?' sa-modern-sheet':''}${pfS?' pf-sheet':''}" role="dialog" aria-modal="true">${html}</div></div>`}
+function closeSheet(){try{SA_AOPEN=false}catch(e){}$('#overlay').innerHTML='';ui.ctx=ui.cur=null;ui.pfPanel=null}
 function arm(btn,fn,txt){
   if(btn.dataset.armed){fn();return}
   btn.dataset.armed='1';const old=btn.innerHTML;btn.textContent=txt||'Əminsiniz? Təsdiq';btn.classList.add('armed');
@@ -3957,7 +4003,8 @@ function sessHTML(p,live){
   return `<div class="row" style="cursor:default;align-items:flex-start"><span class="dot${on?'':(live?' off':' idle')}" style="margin-top:6px"></span><div class="who"><span class="nm">${esc(p.dev||'Naməlum cihaz')}</span><span class="sub">${p.ip?'IP ünvanı: '+esc(p.ip):'IP ünvanı müəyyən edilmədi'}${p.loc?' · '+esc(p.loc):''}</span><span class="meta">Giriş: ${fmtDT(p.t0)} · ${on?'Onlayn':'Oflayn, son görünmə: '+fmtDT(p.seen)}</span></div>${(!live&&(ROLE==='admin'||ROLE==='superadmin')&&p.ip)?(ipBlocked(p.ip)?'<span class="pill out">Bloklu</span>':`<button class="btn small danger" data-act="ipadd2" data-ip="${esc(p.ip)}">Blokla</button>`):''}</div>`;
 }
 const presenceSelected=new Set();
-const pfMe=()=>`<div class="card stack"><div style="display:flex;gap:10px;align-items:center">${av({n:ROLES[ROLE]})}<div><b>${esc(ACCT.n||ROLES[ROLE])}</b><div class="note" style="margin:0">Profil rolu: ${ROLES[ROLE]}${ACCT.u?' · '+esc(ACCT.u):''}</div>${ACCT.pos?`<div class="note" style="margin:0">Vəzifəsi: ${esc(ACCT.pos)}</div>`:''}${ACCT.org?`<div class="note" style="margin:0">Şirkət/Qurum: ${esc(ACCT.org)}</div>`:''}</div></div>${ROLE==='admin'?sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true):''}</div>`;
+const pfMe=()=>{const rc=(typeof ROLE_RC!=='undefined'&&ROLE_RC[ROLE])||'#0f766e',rn=ROLES[ROLE]||'',bits=['Profil rolu: '+esc(rn)+(ACCT.u?' · '+esc(ACCT.u):'')];if(ACCT.pos)bits.push('Vəzifəsi: '+esc(ACCT.pos));if(ACCT.org)bits.push('Şirkət/Qurum: '+esc(ACCT.org));
+  return `<section class="pf-hero" style="--rc:${rc}"><div class="pf-crown"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><div class="pf-kicker">PROFİL · ${esc(rn.toLocaleUpperCase('az'))}</div><h2>${esc(ACCT.n||rn)}</h2><p>${bits.join('<br>')}</p></section>${ROLE==='admin'?`<div class="card pf-sess" style="margin-top:12px">${sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true)}</div>`:''}`};
 function pfSess(){
   if(ROLE!=='admin'&&ROLE!=='superadmin')return '';
   const lim=Date.now()-6048e5,visible=PRES.filter(p=>(p.seen||0)>lim&&!p._last&&p.id!==PS.id&&roleOn(p.role)),ids=visible.map(p=>p.id),all=ids.length>0&&ids.every(id=>presenceSelected.has(id));
@@ -4757,15 +4804,84 @@ async function superToggleTenant(code,active){
 function vPf(){
   if(!ROLE){$('#view').innerHTML='';return}
   if(ROLE==='superadmin'){vSuperAdmin();return}
-  $('#view').innerHTML=`<h2 style="margin:4px 0 12px;font-size:18px">Profil</h2><div id="pf-me">${pfMe()}</div>${bioCard()}${notifCard()}<div id="pf-brand" style="margin-top:12px">${brandCardHTML()}</div>
-  ${(ROLE==='admin'||ROLE==='sitem')?'':`<div style="margin-top:12px">${staffCard()}</div>`}
-  <h2 style="font-size:16px">Parametrlər</h2>${settingsHTML()}
-  <div class="stack" style="margin-top:12px">
-    <button class="btn block" data-act="appinfo">ℹ️ Proqram məlumatı · ${appVerLabel()}</button>
-    <button class="btn block" data-act="infoshow">Haqqında</button>
-    <button class="btn block" data-act="logout">Hesabdan çıx (${ROLES[ROLE]})</button>
-  </div>`;
+  if(ROLE!=='user')loadX().catch(()=>{});
+  const defs=pfPanelDefs(),tile=d=>`<button type="button" class="pf-tile" style="--sa-tint:${d.tint}" onclick="pfPanelOpen('${d.k}')"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${d.ic}</svg></span><b>${d.t}</b><small>${d.d}</small>${d.meta?`<span class="pf-count">${d.meta}</span>`:''}</button>`;
+  const note=ROLE==='user'?'İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.':(col?'Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.':'Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.');
+  $('#view').innerHTML=`<div class="pf-dash"><div id="pf-me">${pfMe()}</div>
+  <div class="pf-grid">${defs.map(tile).join('')}
+    <button type="button" class="pf-tile" style="--sa-tint:#e0f2fe" data-act="appinfo"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.info}</svg></span><b>Proqram məlumatı</b><small>Tətbiqin versiyası və yeniliklər</small><span class="pf-count">${appVerLabel()}</span></button>
+    <button type="button" class="pf-tile" style="--sa-tint:#ede9fe" data-act="infoshow"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.about}</svg></span><b>Haqqında</b><small>Tətbiq haqqında məlumat mətni</small></button>
+  </div>
+  <p class="pf-note">${note}</p>
+  <div class="card stack pf-foot"><b>Hesab</b><button class="btn block" data-act="logout">Hesabdan çıx (${esc(ROLES[ROLE])})</button></div></div>`;
   settingsBind();
+  if(ui.pfPanel&&$('#pf-panel-body'))pfPanelRefresh();
+}
+/* ---------- Profil parametrləri: Super Admin üslubunda ikonlu kartlar və açılan pəncərələr ---------- */
+const PF_IC={
+  bio:'<path d="M12 12v3a5 5 0 0 1-1 3"/><path d="M8 12a4 4 0 0 1 8 0v2.5"/><path d="M5 12a7 7 0 0 1 14 0v1"/><path d="M8 17c0 1.2-.3 2.4-.8 3.4M16 15.5c0 2-.5 3.9-1.4 5.5"/>',
+  bell:'<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16l-2-2Z"/><path d="M10 21h4"/>',
+  brand:'<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3"/>',
+  staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2 .7 3.5 2.6 3.5 5.6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  shield:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  cos:'<path d="M3 21V8l9-5 9 5v13M2 21h20M7 10h2m6 0h2M7 14h2m6 0h2M10 21v-4h4v4"/>',
+  area:'<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  exp:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',
+  del:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  sync:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  about:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.6M12 17h.01"/>'
+};
+const pfOpen=h=>String(h||'').replace('<details','<details open');
+function pfAdminProfHTML(){return `<div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div>`}
+function pfExportHTML(){return `<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
+    <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
+    <button class="btn primary" id="s-pdf">PDF yüklə</button>
+    <button class="btn" id="s-tsv">Cədvəli kopyala</button>
+    <button class="btn" id="s-json">Yedək kopyala</button></div>
+    <p class="note" style="margin:0">“Cədvəli kopyala” mətni Excel-də birbaşa yapışdırmaq üçündür. Yükləmə düyməsi brauzerdə işləməsə, kopyalama düymələrindən istifadə edin.</p></div>
+  <div class="card stack"><b>Excel faylını yerləşdir</b>
+    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, FİN kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
+    <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`}
+function pfDelHTML(){return `<div class="card stack"><b>Qeydləri sil</b><p class="note" style="margin:0">Qeydləri seçib silin və ya hamısını seçib birdəfəyə silin.</p><button class="btn danger" data-act="delwin">Qeydləri sil pəncərəsini aç</button></div>${pfOpen(satChecksCard())}`}
+function pfRestoreHTML(){return `<div class="card stack"><b>Yedəkdən bərpa et</b>
+    <textarea id="s-paste" placeholder="Kopyaladığınız yedək mətnini bura yapışdırın"></textarea>
+    <button class="btn" id="s-restore">Yapışdırılan yedəkdən bərpa et</button></div>
+  <div class="card stack"><b>Sıfırlama</b>
+    <button class="btn danger" id="s-seed">İlkin Excel məlumatlarını bərpa et</button></div>`}
+function pfPanelDefs(){
+  const adm=ROLE==='admin',D=[],add=(k,tint,ic,t,d,body,meta)=>D.push({k,tint,ic,t,d,body,meta:meta||''});
+  if(!ROLE)return D;
+  if(SYNC){let on=false,sup=false;try{sup=bioSupported();on=!!(ACCT.u&&bioHas(ACCT.u))}catch(e){}
+    add('bio','#dcfce7',PF_IC.bio,'Barmaq izi ilə giriş','Bu cihazda loqin və şifrəsiz giriş',bioCard,sup?(on?'Aktivdir':'Təyin edilməyib'):'Dəstəklənmir')}
+  {const ok='Notification' in window,pm=ok?Notification.permission:'none';
+    add('notif','#fef3c7',PF_IC.bell,'Bildirişlər','Mesaj bildirişi və bildiriş səsi',notifCard,!ok?'Dəstəklənmir':pm==='granted'?'Aktivdir':pm==='denied'?'Bloklanıb':'İcazə verilməyib')}
+  if(adm){
+    add('brand','#e0e7ff',PF_IC.brand,'Şirkət görünüşü','Ad, alt yazı, loqo və şirkət ID-si',()=>pfOpen(brandCardHTML()));
+    add('admprof','#fee2e2',PF_IC.user,'Admin profili','Ad, loqin və şifrə',pfAdminProfHTML);
+    add('roles','#dbeafe',PF_IC.shield,'Rollar və hesablar','Rolların və hesabların idarəsi',()=>pfOpen(rolesWindow()),String((typeof ROLE_LIST!=='undefined'?ROLE_LIST.filter(k=>!roleDel(k)).length:'')||'')+' rol');
+    add('cos','#fef3c7',PF_IC.cos,'Şirkətlər','Şirkət siyahısı və yeni şirkət',()=>pfOpen(coCard()),S.cos.length+' şirkət');
+    add('areas','#cffafe',PF_IC.area,'Ərazilər','Sətəm yoxlaması üçün ərazilər',()=>pfOpen(areaCard()),areaList().length+' ərazi');
+    add('export','#ecfccb',PF_IC.exp,'İxrac və idxal','Excel, PDF, yedək və fayl yükləmə',pfExportHTML);
+    add('del','#ffe4e6',PF_IC.del,'Qeydləri sil','Qeydlər və Sətəm yoxlamaları',pfDelHTML);
+    if(!col)add('restore','#e2e8f0',PF_IC.sync,'Bərpa və sıfırlama','Yedəkdən bərpa, ilkin məlumatlar',pfRestoreHTML);
+  }
+  if(!adm&&ROLE!=='sitem')add('staff','#ede9fe',PF_IC.staff,'Mühafizə xidməti əməkdaşları','Əməkdaşların siyahısı',()=>pfOpen(staffCard()),STAFF.length+' nəfər');
+  return D;
+}
+function pfPanelOpen(k){
+  const d=pfPanelDefs().find(x=>x.k===k);if(!d)return;
+  ui.pfPanel=k;
+  sheet(`<div class="head"><h2>${d.t}</h2><button class="btn small" data-act="close">Bağla</button></div><div id="pf-panel-body" class="sa-panel stack">${d.body()}</div>`);
+  try{settingsBind()}catch(e){console.error(e)}
+}
+function pfPanelRefresh(){
+  const b=$('#pf-panel-body'),d=pfPanelDefs().find(x=>x.k===ui.pfPanel);if(!b||!d)return;
+  const ae=document.activeElement;if(ae&&b.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+  const sc=b.closest('.sheet'),y=sc?sc.scrollTop:0;
+  b.innerHTML=d.body();try{settingsBind()}catch(e){console.error(e)}
+  if(sc)sc.scrollTop=y;
 }
 /* ---------- Mühafizə xidməti əməkdaşları ---------- */
 const STKEY='tornado-staff-v1';let STAFF=[],staffDoc=null;
