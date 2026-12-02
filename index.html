@@ -3847,8 +3847,12 @@ async function superRenameTenant(code){
 /* ---------- Super Admin ↔ müştəri Adminləri yazışması ---------- */
 let SA_OSEEN=(()=>{try{return JSON.parse(localStorage.getItem('aa1-sa-oseen')||'{}')||{}}catch(e){return{}}})(),SA_TH={code:'',in:[],out:[]},SA_TIMER=0,SA_UNREAD={},SA_SCANNING=false;
 const saOSave=()=>{try{localStorage.setItem('aa1-sa-oseen',JSON.stringify(SA_OSEEN))}catch(e){}};
-async function saThreadFetch(code){
-  const j=await mApi({a:'pull',co:code,sv:-1,pv:-1}),dd=(j.main&&j.main.docs)||{},i=dd['cfg/sa-in'],o=dd['cfg/sa-out'];
+const SA_THC={};
+async function saThreadFetch(code,force){
+  /* Server dəyişməyibsə (sv eynidir) böyük məlumat yenidən yüklənmir – yazışma xeyli sürətlənir */
+  const c=SA_THC[code],j=await mApi({a:'pull',co:code,sv:(!force&&c)?c.sv:-1,pv:-1});
+  if(j.main){SA_THC[code]={sv:j.sv,d:j.main.docs||{}}}else if(!c){return saThreadFetch(code,true)}
+  const dd=SA_THC[code].d,i=dd['cfg/sa-in'],o=dd['cfg/sa-out'];
   return {in:(i&&Array.isArray(i.list))?i.list:[],out:(o&&Array.isArray(o.list))?o.list:[]};
 }
 async function saScan(){
@@ -3896,7 +3900,7 @@ async function saUploadFile(file,code){
   if(isAudio){file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Səs faylı 15 MB-dan böyükdür')}
   const id='sa'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type=file.type||'application/octet-stream',name=file.name||'əlavə';
   /* Audio is sent in smaller pieces: Apps Script/WebView is more reliable with short base64 requests. */
-  const chunkSize=isAudio?262144:MCH,total=Math.max(1,Math.ceil(file.size/chunkSize));
+  const chunkSize=isAudio?786432:MCH,total=Math.max(1,Math.ceil(file.size/chunkSize));
   for(let i=0;i<total;i++){
     const data=await blobB64(file.slice(i*chunkSize,Math.min(file.size,(i+1)*chunkSize)));
     let lastErr=null,done=false;
@@ -3923,7 +3927,7 @@ async function saThreadSendFile(file,companyCode,textOverride){
   const rec=$('#sa-rec-btn');if(rec)rec.disabled=true;
   try{
     toast(/^audio\//i.test(file.type||'')?'Səs göndərilir…':'Fayl yüklənir…');
-    const att=await saUploadFile(file,code),d=await saThreadFetch(code);
+    const att=await saUploadFile(file,code),d=await saThreadFetch(code,true);
     const list=d.out.concat({id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,att}).slice(-100);
     await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});
     if(SA_TH.code===code){SA_TH.in=d.in;SA_TH.out=list;if(i&&textOverride===undefined)i.value='';saContactDraw()}
@@ -3981,7 +3985,7 @@ async function saThreadOpen(code){
 async function saThreadSend(){
   const code=SA_TH.code,i=$('#sa-tinp'),t=((i&&i.value)||'').trim().slice(0,2000);if(!code||!t)return;
   try{
-    const d=await saThreadFetch(code),list=d.out.concat({id:newId(),ts:Date.now(),n:'Platforma sahibi',t}).slice(-100);
+    const d=await saThreadFetch(code,true),list=d.out.concat({id:newId(),ts:Date.now(),n:'Platforma sahibi',t}).slice(-100);
     await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});
     SA_TH.in=d.in;SA_TH.out=list;if(i)i.value='';saContactDraw();toast('Göndərildi');
   }catch(e){toast('Göndərilmədi: '+((e&&e.message)||'server'))}
@@ -4058,7 +4062,7 @@ async function saBroadcastSend(){
   for(const code of codes){
     try{
       const att=file?await saUploadFile(file,code):null;
-      const d=await saThreadFetch(code),item={id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,kind:'broadcast'};if(att)item.att=att;
+      const d=await saThreadFetch(code,true),item={id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,kind:'broadcast'};if(att)item.att=att;
       const list=d.out.concat(item).slice(-100);
       await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});ok++;
     }catch(e){fail++}
@@ -4087,6 +4091,11 @@ function saLampList(wantOnline){
 function vSaStats(){
   $('#view').innerHTML='<div id="sa-st"></div>';saStatsDraw();
   if(!SA_TL.length)superLoadTenants().then(saStatsDraw);else if(Date.now()-SA_SCANT>15000)saScan();
+}
+function saFmtDate(ts){
+  if(!ts)return '—';
+  let n=typeof ts==='number'?ts:Date.parse(ts);if(!Number.isFinite(n))return '—';if(n<1e12)n*=1000;
+  const d=new Date(n);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
 }
 function saFmtDuration(ts){
   if(!ts)return 'Serverdə tarix məlumatı yoxdur';
@@ -4124,7 +4133,7 @@ function saStatsDraw(){
     const duration=i.usageDays?Number(i.usageDays)+' gün':saFmtDuration(created);
     return `<div class="sa-stat-row"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(t.name)}</b><div class="note" style="margin:2px 0 0">${esc(t.code)}</div></div><span class="pill ${t.active?'on':'out'}">${t.active?'Aktiv':'Deaktiv'}</span></div>
       <div style="height:7px;border-radius:6px;background:rgba(127,127,127,.18);margin:9px 0 7px"><div style="height:100%;width:${Math.round(dau/mx*100)}%;border-radius:6px;background:linear-gradient(90deg,#6366f1,#14b8a6)"></div></div>
-      <div class="note" style="margin:0;line-height:1.7">Hesab: <b>${users}</b> · Bu gün aktiv: <b>${dau}</b> · Onlayn: <b>${online}</b><br>Ümumi qeyd: <b>${recs}</b> · Son 7 gün: <b>${Number(i.wau)||0}</b><br>Tətbiqdən istifadə müddəti: <b>${esc(duration)}</b>${i.adminOn?' · Admin onlayndır':''}</div></div>`;
+      <div class="note" style="margin:0;line-height:1.7">Hesab: <b>${users}</b> · Bu gün aktiv: <b>${dau}</b> · Onlayn: <b>${online}</b><br>Ümumi qeyd: <b>${recs}</b> · Son 7 gün: <b>${Number(i.wau)||0}</b><br>Başlama tarixi: <b>${esc(saFmtDate(created))}</b><br>Tətbiqdən istifadə müddəti: <b>${esc(duration)}</b>${i.adminOn?' · Admin onlayndır':''}</div></div>`;
   }).join('');
   const checks=saSecurityChecks(),passed=checks.filter(x=>x[1]).length;
   const sec=checks.map(x=>`<div class="sa-security-row"><span>${esc(x[0])}<small style="display:block;color:var(--muted);margin-top:2px">${esc(x[2])}</small></span><span class="sa-security-status ${x[1]?'ok':'warn'}">${x[1]?'Uyğundur':'Yoxlanmalıdır'}</span></div>`).join('');
