@@ -380,6 +380,19 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .sa-modern-sheet input:focus,.sa-modern-sheet select:focus,.sa-modern-sheet textarea:focus{border-color:#4b9bb0!important;box-shadow:0 0 0 3px rgba(39,139,160,.12)!important}
 .sa-modern-sheet .sa-broadcast-select{min-height:180px!important;padding:9px!important}
 .sa-modern-sheet .sa-broadcast-select option{padding:9px;border-radius:7px}
+.sa-modern-sheet .sa-company-picker{display:grid;gap:10px;padding:13px;border:1px solid #dce7ee;border-radius:16px;background:#f7fafc}
+.sa-modern-sheet .sa-company-picker>label{margin:0;color:#27465b;font-size:13px}
+.sa-modern-sheet .sa-company-search{margin:0!important;background:#fff!important}
+.sa-modern-sheet .sa-company-list{display:grid;gap:7px;max-height:230px;overflow:auto;padding:2px}
+.sa-modern-sheet .sa-company-option{display:flex;align-items:center;gap:11px;min-height:54px;margin:0!important;padding:10px 12px;border:1px solid #e1eaf0;border-radius:12px;background:#fff;color:#29465a;cursor:pointer;letter-spacing:0}
+.sa-modern-sheet .sa-company-option:has(input:checked){border-color:#4b9b91;background:#eff9f6;box-shadow:0 0 0 2px rgba(32,137,119,.08)}
+.sa-modern-sheet .sa-company-option input{width:19px;height:19px;min-height:0;margin:0;accent-color:#16877e;flex:none}
+.sa-modern-sheet .sa-company-option .sa-company-name{display:block;font-size:13px;font-weight:750;color:#254358;line-height:1.35}
+.sa-modern-sheet .sa-company-option .sa-company-code{display:block;margin-top:2px;font-size:11px;color:#738797;font-weight:500}
+.sa-modern-sheet .sa-company-option .sa-company-state{margin-left:auto;font-size:10px;color:#a16207;white-space:nowrap}
+.sa-modern-sheet .sa-recipient-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sa-modern-sheet .sa-recipient-count{font-size:12px;font-weight:750;color:#176b68}
+.sa-modern-sheet .sa-company-empty{padding:12px;text-align:center;color:#7a8d9c;font-size:12px}
 .sa-modern-sheet .btn{min-height:42px;border-radius:12px;font-weight:650;letter-spacing:.005em}
 .sa-modern-sheet .btn.primary{border:0;background:linear-gradient(135deg,#176b83,#16877e);color:#fff;box-shadow:0 5px 13px rgba(22,116,128,.18)}
 .sa-modern-sheet .btn:not(.primary){border:1px solid #dce5ec;background:#f6f9fb;color:#486174}
@@ -3895,27 +3908,38 @@ function saThreadChoose(kind){
   pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)saThreadSendFile(fs[0])});
   const d=document.querySelector('.sa-pin-wrap');if(d)d.open=false;
 }
-async function saThreadSendFile(file){
-  const code=SA_TH.code;if(!code||!file)return;
+async function saThreadSendFile(file,companyCode){
+  const code=companyCode||SA_TH.code;if(!code||!file)return;
   const i=$('#sa-tinp'),msg=((i&&i.value)||'').trim();
   try{
     toast('Fayl yüklənir…');const att=await saUploadFile(file,code),d=await saThreadFetch(code);
     const list=d.out.concat({id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,att}).slice(-100);
     await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});
-    SA_TH.in=d.in;SA_TH.out=list;if(i)i.value='';saContactDraw();toast('Əlavə göndərildi');
+    if(SA_TH.code===code){SA_TH.in=d.in;SA_TH.out=list;if(i)i.value='';saContactDraw()}
+    toast('Əlavə göndərildi');
   }catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'server'))}
 }
 async function saThreadRecordToggle(btn){
   if(SA_REC){try{SA_REC.stop()}catch(e){}return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('Bu cihazda səs yazısı dəstəklənmir');return}
+  const code=SA_TH.code;if(!code){toast('Əvvəlcə şirkət seçin');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Mikrofon bu cihazda dəstəklənmir');return}
   try{
-    SA_REC_STREAM=await navigator.mediaDevices.getUserMedia({audio:true});
+    SA_REC_STREAM=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    SA_REC_CODE=code;
+    /* Digər profillərdə işləyən PCM yazma üsulu: nəticə birbaşa WAV olur. */
+    const pcm=pcmRecorder(SA_REC_STREAM,file=>{
+      if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;
+      const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');
+      if(file&&file.size)saThreadSendFile(file,code);
+    });
+    if(pcm){SA_REC=pcm;if(btn)btn.classList.add('recording');toast('Səs yazılır. Bitirmək üçün mikrofon düyməsinə yenidən toxunun.');return}
+    if(!window.MediaRecorder)throw new Error('recording-unsupported');
     const types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];let mt='';for(const t of types){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}}
-    SA_REC=new MediaRecorder(SA_REC_STREAM,mt?{mimeType:mt}:undefined);SA_REC_CODE=SA_TH.code;const chunks=[];
-    SA_REC.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    SA_REC.onstop=async()=>{const blob=new Blob(chunks,{type:SA_REC&&SA_REC.mimeType||mt||'audio/webm'}),f=new File([blob],'ses-'+Date.now()+'.webm',{type:blob.type||'audio/webm'});if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');if(blob.size)await saThreadSendFile(f)};
-    SA_REC.start();if(btn)btn.classList.add('recording');toast('Səs yazılır. Bitirmək üçün mikrofon düyməsinə yenidən toxunun.');
-  }catch(e){if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;toast('Mikrofon icazəsi verilmədi')}
+    const mr=new MediaRecorder(SA_REC_STREAM,mt?{mimeType:mt}:undefined),chunks=[];SA_REC=mr;
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    mr.onstop=()=>{const blob=new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'}),f=new File([blob],'ses-'+Date.now()+'.webm',{type:blob.type||'audio/webm'});if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');if(blob.size)saThreadSendFile(f,code)};
+    mr.start(250);if(btn)btn.classList.add('recording');toast('Səs yazılır. Bitirmək üçün mikrofon düyməsinə yenidən toxunun.');
+  }catch(e){if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');toast('Mikrofon açılmadı: '+((e&&e.message)||'icazəni yoxlayın'))}
 }
 async function saThreadOpen(code){
   clearInterval(SA_TIMER);SA_TH={code:code||'',in:[],out:[]};saContactDraw();
@@ -3989,24 +4013,24 @@ let SA_BCAST_FILE=null;
 async function saBroadcastSheet(){
   if(ROLE!=='superadmin')return;
   if(!SA_TL.length){try{const j=await srv({a:'superListTenants'});SA_TL=j.tenants||[]}catch(e){toast('Şirkət siyahısı yüklənmədi');return}}
-  const opts=SA_TL.map(t=>`<option value="${esc(t.code)}">${esc(t.name)} (${esc(t.code)})${t.active?'':' · Deaktiv'}</option>`).join('');
+  const opts=SA_TL.map(t=>`<label class="sa-company-option" data-sa-company-option data-search="${esc((t.name+' '+t.code).toLowerCase())}"><input type="checkbox" data-sa-bcast-code="${esc(t.code)}" onchange="saBroadcastCount()"><span><span class="sa-company-name">${esc(t.name)}</span><span class="sa-company-code">Kod: ${esc(t.code)}</span></span>${t.active?'':'<span class="sa-company-state">Deaktiv</span>'}</label>`).join('');
   SA_BCAST_FILE=null;
   sheet(`<div class="head"><h2>Bildiriş göndər</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="stack"><p class="sa-panel-intro">Bildiriş seçdiyiniz müştəri şirkətlərinin Adminlərinə çatdırılacaq.</p>
-  <div class="sa-company-picker"><label>Alıcı şirkətlər<select id="sa-bcast-target" multiple>${opts}</select></label><span class="sa-recipient-count" id="sa-bcast-count">0 şirkət seçilib</span><div class="stack" style="gap:6px"><button class="btn small" type="button" onclick="saBroadcastSelect(true)">Hamısını seç</button><button class="btn small" type="button" onclick="saBroadcastSelect(false)">Təmizlə</button></div></div>
+  <div class="sa-company-picker"><label>Alıcı şirkətlər</label><input class="sa-company-search" id="sa-bcast-search" type="search" placeholder="Şirkət adı və ya kodu ilə axtar…" oninput="saBroadcastFilter(this.value)"><div class="sa-recipient-tools"><span class="sa-recipient-count" id="sa-bcast-count">0 şirkət seçilib</span><div class="btns" style="margin:0"><button class="btn small" type="button" onclick="saBroadcastSelect(true)">Hamısını seç</button><button class="btn small" type="button" onclick="saBroadcastSelect(false)">Təmizlə</button></div></div><div class="sa-company-list" id="sa-bcast-list">${opts||'<div class="sa-company-empty">Şirkət tapılmadı.</div>'}</div></div>
   <label>Bildiriş mətni<textarea id="sa-bcast-text" rows="5" maxlength="2000" placeholder="Bildiriş mətnini yazın…"></textarea></label>
   <div class="row" style="justify-content:space-between;gap:8px;align-items:center"><b>Fayl əlavəsi</b><button class="btn small" type="button" onclick="saBroadcastPick()">Fayl seç</button></div><div id="sa-bcast-file" class="sa-file-chip"><span class="name">Fayl əlavə edilməyib</span></div>
   <div id="sa-bcast-msg"></div><button class="btn primary block" onclick="saBroadcastSend()">Seçilmiş şirkətlərə göndər</button></div>`);
-  const sel=$('#sa-bcast-target');if(sel)sel.addEventListener('change',saBroadcastCount);
   saBroadcastCount();
 }
-function saBroadcastCount(){const e=$('#sa-bcast-target'),o=$('#sa-bcast-count');if(e&&o)o.textContent=e.selectedOptions.length+' şirkət seçilib'}
-function saBroadcastSelect(on){const e=$('#sa-bcast-target');if(e)Array.from(e.options).forEach(o=>o.selected=on);saBroadcastCount()}
+function saBroadcastCount(){const e=$('#sa-bcast-list'),o=$('#sa-bcast-count');if(e&&o)o.textContent=e.querySelectorAll('input[data-sa-bcast-code]:checked').length+' şirkət seçilib'}
+function saBroadcastSelect(on){const e=$('#sa-bcast-list');if(e)e.querySelectorAll('input[data-sa-bcast-code]').forEach(x=>{if(x.closest('[data-sa-company-option]').style.display!=='none')x.checked=on});saBroadcastCount()}
+function saBroadcastFilter(q){const e=$('#sa-bcast-list');if(!e)return;const term=String(q||'').trim().toLocaleLowerCase('az');e.querySelectorAll('[data-sa-company-option]').forEach(x=>{x.style.display=!term||(x.dataset.search||'').includes(term)?'':'none'})}
 function saBroadcastPick(){pickMulti('*/*',false,false,fs=>{if(fs&&fs[0]){SA_BCAST_FILE=fs[0];const e=$('#sa-bcast-file');if(e)e.innerHTML=`<span class="name">${esc(SA_BCAST_FILE.name)} · ${attSz(SA_BCAST_FILE.size)}</span><button type="button" onclick="SA_BCAST_FILE=null;saBroadcastFileDraw()" aria-label="Əlavəni sil">×</button>`}})}
 function saBroadcastFileDraw(){const e=$('#sa-bcast-file');if(e)e.innerHTML=SA_BCAST_FILE?`<span class="name">${esc(SA_BCAST_FILE.name)} · ${attSz(SA_BCAST_FILE.size)}</span><button type="button" onclick="SA_BCAST_FILE=null;saBroadcastFileDraw()" aria-label="Əlavəni sil">×</button>`:'<span class="name">Fayl əlavə edilməyib</span>'}
 async function saBroadcastSend(){
-  const sel=$('#sa-bcast-target'),msg=(($('#sa-bcast-text')||{}).value||'').trim(),out=$('#sa-bcast-msg'),file=SA_BCAST_FILE;
-  const codes=sel?Array.from(sel.selectedOptions).map(o=>o.value):[];
+  const list=$('#sa-bcast-list'),msg=(($('#sa-bcast-text')||{}).value||'').trim(),out=$('#sa-bcast-msg'),file=SA_BCAST_FILE;
+  const codes=list?Array.from(list.querySelectorAll('input[data-sa-bcast-code]:checked')).map(o=>o.dataset.saBcastCode):[];
   if(!codes.length){if(out)out.innerHTML='<div class="msg err">Ən azı bir şirkət seçin.</div>';return}
   if(!msg&&!file){if(out)out.innerHTML='<div class="msg err">Bildiriş mətni yazın və ya fayl əlavə edin.</div>';return}
   const btn=document.querySelector('#overlay .sheet button[onclick="saBroadcastSend()"]');if(btn)btn.disabled=true;
