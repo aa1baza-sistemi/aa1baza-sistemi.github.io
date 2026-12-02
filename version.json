@@ -1,3 +1,15 @@
 {
-  "v": "v112"
+  "v": "v120",
+  "log": [
+    {
+      "v": "v120",
+      "d": "02.12.2026",
+      "items": [
+        "Profil bölməsi Super Admin üslubunda yeniləndi: rola uyğun rəngli başlıq, ikonlu parametr kartları və açılan pəncərələr.",
+        "Profil başlığına qələm (redaktə) ikonu əlavə edildi; Admin profili (ad, loqin, şifrə) ora köçürüldü.",
+        "«Hesabdan çıx» ikonlu oldu, yanında «Hesab əlavə et» düyməsi əlavə edildi: bir cihazda bir neçə hesab arasında keçid mümkündür.",
+        "«Proqram məlumatı» və «Haqqında» profil kartları arasında yerləşdirildi."
+      ]
+    }
+  ]
 }

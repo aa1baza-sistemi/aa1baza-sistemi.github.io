@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v119', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v120', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -395,6 +395,30 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 :root[data-theme="dark"] .pf-sheet input:not([type=checkbox]),:root[data-theme="dark"] .pf-sheet select,:root[data-theme="dark"] .pf-sheet textarea{background:var(--bg)!important;border-color:var(--line)!important;color:var(--ink)!important}
 :root[data-theme="dark"] .pf-sheet .btn:not(.primary):not(.danger){background:var(--bg);border-color:var(--line);color:var(--ink)}
 :root[data-theme="dark"] .pf-sheet .row{background:var(--bg);border-color:var(--line)}
+</style>
+<style id="pf-acc-style">
+.pf-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pf-edit{width:36px;height:36px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.pf-edit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pf-edit:active{background:rgba(255,255,255,.26)}
+.pf-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-acts .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;font-weight:650;white-space:nowrap;padding:10px 8px}
+.pf-acts .btn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-acts .pf-out{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.pf-acts .pf-add{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.pf-kv{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-bottom:1px solid #e8eef3}
+.pf-kv:last-of-type{border-bottom:0}
+.pf-kv small{font-size:11.5px;color:var(--muted);font-weight:700}
+.pf-kv b{font-size:14px}
+.pf-acclist{display:grid;gap:8px}
+.pf-accrow{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #e5edf2;border-radius:14px;background:#fff}
+.pf-accrow.cur{border-color:#4b9b91;background:#eff9f6}
+.pf-accav{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:#d9edf2;color:#17677a;font-weight:800}
+.pf-accwho{flex:1;min-width:0}
+.pf-accwho b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-accwho small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pf-accrow{background:var(--bg);border-color:var(--line)}:root:not([data-theme="light"]) .pf-accrow.cur{background:var(--green-bg)}:root:not([data-theme="light"]) .pf-kv{border-bottom-color:var(--line)}:root:not([data-theme="light"]) .pf-accav{background:var(--accent-soft);color:var(--accent)}}
+:root[data-theme="dark"] .pf-accrow{background:var(--bg);border-color:var(--line)}:root[data-theme="dark"] .pf-accrow.cur{background:var(--green-bg)}:root[data-theme="dark"] .pf-kv{border-bottom-color:var(--line)}:root[data-theme="dark"] .pf-accav{background:var(--accent-soft);color:var(--accent)}
 </style>
 
 <style id="sa-modern-design-v2">
@@ -2481,7 +2505,7 @@ function vAn(){
 }
 
 /* ---------- sheets ---------- */
-function sheet(html){const modernSA=ROLE==='superadmin',pfS=String(html).indexOf('id="pf-panel-body"')>=0;$('#overlay').innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet${(modernSA||pfS)?' sa-modern-sheet':''}${pfS?' pf-sheet':''}" role="dialog" aria-modal="true">${html}</div></div>`}
+function sheet(html){const modernSA=ROLE==='superadmin',pfS=/id="pf-(panel|acc)-body"/.test(html);$('#overlay').innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet${(modernSA||pfS)?' sa-modern-sheet':''}${pfS?' pf-sheet':''}" role="dialog" aria-modal="true">${html}</div></div>`}
 function closeSheet(){try{SA_AOPEN=false}catch(e){}$('#overlay').innerHTML='';ui.ctx=ui.cur=null;ui.pfPanel=null}
 function arm(btn,fn,txt){
   if(btn.dataset.armed){fn();return}
@@ -3640,7 +3664,7 @@ function gate(){
   const u=AUTH.users&&AUTH.users[ROLE];
   if(!u||u.h!==SESSH)logout();
 }
-function logout(){try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
+function logout(){try{accDrop()}catch(e){}try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
 function showLogin(){showLogin0();const bx=document.querySelector('#login .lbox');if(bx&&!inClaude())void 0}
 function showLogin0(){
   closeSheet();
@@ -4004,7 +4028,7 @@ function sessHTML(p,live){
 }
 const presenceSelected=new Set();
 const pfMe=()=>{const rc=(typeof ROLE_RC!=='undefined'&&ROLE_RC[ROLE])||'#0f766e',rn=ROLES[ROLE]||'',bits=['Profil rolu: '+esc(rn)+(ACCT.u?' · '+esc(ACCT.u):'')];if(ACCT.pos)bits.push('Vəzifəsi: '+esc(ACCT.pos));if(ACCT.org)bits.push('Şirkət/Qurum: '+esc(ACCT.org));
-  return `<section class="pf-hero" style="--rc:${rc}"><div class="pf-crown"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><div class="pf-kicker">PROFİL · ${esc(rn.toLocaleUpperCase('az'))}</div><h2>${esc(ACCT.n||rn)}</h2><p>${bits.join('<br>')}</p></section>${ROLE==='admin'?`<div class="card pf-sess" style="margin-top:12px">${sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true)}</div>`:''}`};
+  return `<section class="pf-hero" style="--rc:${rc}"><div class="pf-crown"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><div class="pf-top"><div class="pf-kicker">PROFİL · ${esc(rn.toLocaleUpperCase('az'))}</div><button type="button" class="pf-edit" aria-label="Profili redaktə et" title="Redaktə et" onclick="pfPanelOpen('myprof')"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.pencil}</svg></button></div><h2>${esc(ACCT.n||rn)}</h2><p>${bits.join('<br>')}</p></section>${ROLE==='admin'?`<div class="card pf-sess" style="margin-top:12px">${sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true)}</div>`:''}`};
 function pfSess(){
   if(ROLE!=='admin'&&ROLE!=='superadmin')return '';
   const lim=Date.now()-6048e5,visible=PRES.filter(p=>(p.seen||0)>lim&&!p._last&&p.id!==PS.id&&roleOn(p.role)),ids=visible.map(p=>p.id),all=ids.length>0&&ids.every(id=>presenceSelected.has(id));
@@ -4032,7 +4056,7 @@ async function vSuperAdmin(){
     <button class="sa-action wide" style="--sa-tint:#ecfccb" onclick="saOpenPanel('backup')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></span><b>Avtomatik yedəkləmə</b><small>Seçilmiş şirkətin bütün məlumatı: fayl və Gmail</small></button>
     <button class="sa-action wide" style="--sa-tint:#e2e8f0" onclick="go('sast')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/></svg></span><b>Platforma statistikası</b><small>Şirkətlər, hesablar, aktivlik və onlayn göstəricilər</small></button>
   </div>
-  <div class="card stack"><b>Qısa məlumat</b><div class="two"><div class="tile b"><b>${SA_TL.length}</b><span>Müştəri şirkətləri</span></div><div class="tile g"><b>${SA_TL.filter(t=>t.active).length}</b><span>Aktiv şirkətlər</span></div></div><button class="btn block" data-act="logout">Hesabdan çıx</button></div>`;
+  <div class="card stack"><b>Qısa məlumat</b><div class="two"><div class="tile b"><b>${SA_TL.length}</b><span>Müştəri şirkətləri</span></div><div class="tile g"><b>${SA_TL.filter(t=>t.active).length}</b><span>Aktiv şirkətlər</span></div></div>${pfAcctRow()}</div>`;
   try{mailUpdate()}catch(e){}
   await superLoadTenants();
 }
@@ -4808,12 +4832,12 @@ function vPf(){
   const defs=pfPanelDefs(),tile=d=>`<button type="button" class="pf-tile" style="--sa-tint:${d.tint}" onclick="pfPanelOpen('${d.k}')"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${d.ic}</svg></span><b>${d.t}</b><small>${d.d}</small>${d.meta?`<span class="pf-count">${d.meta}</span>`:''}</button>`;
   const note=ROLE==='user'?'İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.':(col?'Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.':'Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.');
   $('#view').innerHTML=`<div class="pf-dash"><div id="pf-me">${pfMe()}</div>
-  <div class="pf-grid">${defs.map(tile).join('')}
+  <div class="pf-grid">${defs.filter(d=>!d.hidden).map(tile).join('')}
     <button type="button" class="pf-tile" style="--sa-tint:#e0f2fe" data-act="appinfo"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.info}</svg></span><b>Proqram məlumatı</b><small>Tətbiqin versiyası və yeniliklər</small><span class="pf-count">${appVerLabel()}</span></button>
     <button type="button" class="pf-tile" style="--sa-tint:#ede9fe" data-act="infoshow"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.about}</svg></span><b>Haqqında</b><small>Tətbiq haqqında məlumat mətni</small></button>
   </div>
   <p class="pf-note">${note}</p>
-  <div class="card stack pf-foot"><b>Hesab</b><button class="btn block" data-act="logout">Hesabdan çıx (${esc(ROLES[ROLE])})</button></div></div>`;
+  <div class="card stack pf-foot"><b>Hesab</b>${pfAcctRow()}</div></div>`;
   settingsBind();
   if(ui.pfPanel&&$('#pf-panel-body'))pfPanelRefresh();
 }
@@ -4831,8 +4855,13 @@ const PF_IC={
   del:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   sync:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-  about:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.6M12 17h.01"/>'
+  about:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.6M12 17h.01"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  addu:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.1-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',
+  pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
 };
+const pfAcctRow=()=>`<div class="pf-acts"><button type="button" class="btn pf-out" data-act="logout"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.out}</svg>Hesabdan çıx</button><button type="button" class="btn pf-add" onclick="accAddOpen()"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.addu}</svg>Hesab əlavə et</button></div>`;
+function pfMyProfHTML(){const rows=[['Ad Soyad',ACCT.n],['Loqin',ACCT.u],['Profil rolu',ROLES[ROLE]],['Vəzifəsi',ACCT.pos],['Şirkət/Qurum',ACCT.org]].filter(x=>x[1]);return `<div class="card stack">${rows.map(([k,v])=>`<div class="pf-kv"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}<p class="note" style="margin:0">Ad, loqin və şifrənin dəyişdirilməsi Admin tərəfindən aparılır (Rollar və hesablar bölməsi).</p></div>`}
 const pfOpen=h=>String(h||'').replace('<details','<details open');
 function pfAdminProfHTML(){return `<div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div>`}
 function pfExportHTML(){return `<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
@@ -4853,13 +4882,13 @@ function pfRestoreHTML(){return `<div class="card stack"><b>Yedəkdən bərpa et
 function pfPanelDefs(){
   const adm=ROLE==='admin',D=[],add=(k,tint,ic,t,d,body,meta)=>D.push({k,tint,ic,t,d,body,meta:meta||''});
   if(!ROLE)return D;
+  D.push({k:'myprof',hidden:true,t:adm?'Admin profili':'Profilim',tint:'',ic:'',d:'',meta:'',body:adm?pfAdminProfHTML:pfMyProfHTML});
   if(SYNC){let on=false,sup=false;try{sup=bioSupported();on=!!(ACCT.u&&bioHas(ACCT.u))}catch(e){}
     add('bio','#dcfce7',PF_IC.bio,'Barmaq izi ilə giriş','Bu cihazda loqin və şifrəsiz giriş',bioCard,sup?(on?'Aktivdir':'Təyin edilməyib'):'Dəstəklənmir')}
   {const ok='Notification' in window,pm=ok?Notification.permission:'none';
     add('notif','#fef3c7',PF_IC.bell,'Bildirişlər','Mesaj bildirişi və bildiriş səsi',notifCard,!ok?'Dəstəklənmir':pm==='granted'?'Aktivdir':pm==='denied'?'Bloklanıb':'İcazə verilməyib')}
   if(adm){
     add('brand','#e0e7ff',PF_IC.brand,'Şirkət görünüşü','Ad, alt yazı, loqo və şirkət ID-si',()=>pfOpen(brandCardHTML()));
-    add('admprof','#fee2e2',PF_IC.user,'Admin profili','Ad, loqin və şifrə',pfAdminProfHTML);
     add('roles','#dbeafe',PF_IC.shield,'Rollar və hesablar','Rolların və hesabların idarəsi',()=>pfOpen(rolesWindow()),String((typeof ROLE_LIST!=='undefined'?ROLE_LIST.filter(k=>!roleDel(k)).length:'')||'')+' rol');
     add('cos','#fef3c7',PF_IC.cos,'Şirkətlər','Şirkət siyahısı və yeni şirkət',()=>pfOpen(coCard()),S.cos.length+' şirkət');
     add('areas','#cffafe',PF_IC.area,'Ərazilər','Sətəm yoxlaması üçün ərazilər',()=>pfOpen(areaCard()),areaList().length+' ərazi');
@@ -7423,6 +7452,63 @@ function tokClear(){TOK='';try{localStorage.removeItem(TK);localStorage.removeIt
 function tokBad(){if(!TOK)return;tokClear();location.reload()}
 /* server yenilənmiş (sürüşən) token göndərəndə saxla */
 function tokRenew(j){try{const n=j&&j.ntok;if(typeof n!=='string'||n.length<60||!TOK||n===TOK)return;const st=sessionStorage.getItem('tornado-tok'),lt=localStorage.getItem(TK),cur=st!==null?st:lt;if(cur===null){TOK=n;return}const i=cur.indexOf(':');TOK=n;const v=cur.slice(0,i)+':'+n;if(st!==null)sessionStorage.setItem('tornado-tok',v);else localStorage.setItem(TK,v)}catch(e){}}
+/* ---------- Bir cihazda bir neçə hesab: saxlanmış sessiyalar arasında keçid ---------- */
+const ACCK='aa1-accts-v1';
+function accList(){try{const a=JSON.parse(localStorage.getItem(ACCK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&x.tok):[]}catch(e){return[]}}
+function accPut(a){try{localStorage.setItem(ACCK,JSON.stringify(a.slice(0,8)))}catch(e){}}
+function accCur(){return (ROLE==='superadmin'?'':TENANT_CODE)+'|'+(ACCT.u||ROLE)}
+function accSnap(){
+  if(!SYNC||!TOK||!ROLE)return;
+  const id=accCur(),e={id,co:ROLE==='superadmin'?'':TENANT_CODE,u:ACCT.u||'',role:ROLE,n:ACCT.n||ROLES[ROLE]||'',tok:TOK,t:Date.now()},a=accList(),i=a.findIndex(x=>x.id===id);
+  if(i>=0)a[i]=e;else a.unshift(e);accPut(a);
+}
+function accDrop(){if(!ROLE)return;const id=accCur();accPut(accList().filter(x=>x.id!==id))}
+{const _tr=tokRenew;tokRenew=function(j){const o=TOK;_tr(j);if(TOK!==o){try{accSnap()}catch(e){}}}}
+async function accCall(b){const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(b)});const j=await r.json();if(!j||j.error)throw new Error((j&&j.error)||'server');return j}
+function accEnter(role,tok,who){
+  try{localStorage.setItem(TK,roleKey(role)+':'+tok);localStorage.setItem(WHOK,JSON.stringify(who));sessionStorage.removeItem('tornado-tok')}catch(e){}
+  location.reload();
+}
+async function accSwitch(id){
+  const a=accList().find(x=>x.id===id);if(!a||!SYNC)return;
+  try{
+    accSnap();
+    const j=await accCall({a:'whoami',co:a.co||TENANT_CODE,tok:a.tok});
+    const tok=(typeof j.ntok==='string'&&j.ntok.length>=60)?j.ntok:a.tok,role=roleKey(j.role||a.role);
+    accPut(accList().map(x=>x.id===id?Object.assign({},x,{tok}):x));
+    toast('Hesaba keçid edilir…');
+    accEnter(role,tok,{tenant:j.tenant||a.co,role,u:j.u||a.u,n:j.n||a.n,pos:j.pos||'',org:j.org||''});
+  }catch(e){
+    accPut(accList().filter(x=>x.id!==id));
+    toast('Bu hesabın sessiyası bitib. Loqin və şifrə ilə yenidən əlavə edin.');accAddOpen();
+  }
+}
+function accForget(id){if(id===accCur())return;accPut(accList().filter(x=>x.id!==id));accAddOpen()}
+async function accAddDo(){
+  const say=t=>{const m=$('#acc-msg');if(m)m.innerHTML=t?`<div class="msg err">${esc(t)}</div>`:''};
+  const co0=(($('#acc-co')||{}).value||'').trim().toUpperCase(),u=(($('#acc-u')||{}).value||'').trim().toLowerCase(),pw=($('#acc-p')||{}).value||'';
+  if(!u||!pw){say('Loqin və şifrəni yazın.');return}
+  const b=$('#acc-go');if(b)b.disabled=true;
+  try{
+    const sj=await accCall({a:'salt',co:co0,u});if(!sj||!sj.s)throw new Error('wrong');
+    const j=await accCall({a:'login',co:co0,u,h:await hashPw(pw,sj.s)});
+    const role=roleKey(j.role),co=role==='superadmin'?'':(j.tenant||co0),uu=j.u||u,id=co+'|'+(uu||role);
+    if(id===accCur()){try{fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',co:co0,tok:j.tok})}).catch(()=>{})}catch(e){}say('Bu hesab artıq daxil olub.');if(b)b.disabled=false;return}
+    accSnap();
+    const a=accList().filter(x=>x.id!==id);a.unshift({id,co,u:uu,role,n:j.n||uu,tok:j.tok,t:Date.now()});accPut(a);
+    accEnter(role,j.tok,{tenant:j.tenant||co0,role,u:uu,n:j.n||'',pos:j.pos||'',org:j.org||''});
+  }catch(e){
+    if(b)b.disabled=false;const c=e&&e.message;
+    say(c==='wrong'?'Loqin və ya şifrə yanlışdır.':c==='off'?'Bu hesab admin tərəfindən bloklanıb.':c==='roleoff'?'Bu rol admin tərəfindən müvəqqəti deaktiv edilib.':c==='wait'?'Çox yanlış cəhd. 15 dəqiqədən sonra yenidən cəhd edin.':c==='tenant'?'Şirkət kodu tapılmadı və ya deaktivdir.':'Serverlə əlaqə alınmadı. İnterneti yoxlayın.');
+  }
+}
+function accAddOpen(){
+  if(!SYNC){logout();return}
+  ui.pfPanel=null;accSnap();
+  const cur=accCur(),L=accList();
+  const rows=L.map(x=>`<div class="pf-accrow${x.id===cur?' cur':''}"><span class="pf-accav">${esc(String(x.n||x.u||'?').trim().charAt(0).toLocaleUpperCase('az'))}</span><div class="pf-accwho"><b>${esc(x.n||x.u)}</b><small>${esc(ROLES[x.role]||x.role)}${x.co?' · '+esc(x.co):''}${x.u?' · '+esc(x.u):''}</small></div>${x.id===cur?'<span class="pill on">Cari</span>':`<button type="button" class="btn small primary" data-id="${esc(x.id)}" onclick="accSwitch(this.dataset.id)">Keç</button><button type="button" class="btn small" aria-label="Siyahıdan çıxar" data-id="${esc(x.id)}" onclick="accForget(this.dataset.id)">✕</button>`}</div>`).join('');
+  sheet(`<div class="head"><h2>Hesablar</h2><button class="btn small" data-act="close">Bağla</button></div><div id="pf-acc-body" class="sa-panel stack">${rows?`<div class="pf-acclist">${rows}</div>`:''}<div class="card stack"><b>Yeni hesab əlavə et</b><p class="note" style="margin:0">Digər hesabın məlumatlarını daxil edin. Bundan sonra bu cihazda hesablar arasında bir toxunuşla keçid edə biləcəksiniz.</p><label>Şirkət kodu<input id="acc-co" type="text" autocapitalize="characters" autocomplete="off" value="${esc(ROLE==='superadmin'?'':TENANT_CODE)}"></label><label>Loqin<input id="acc-u" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label>Şifrə<input id="acc-p" type="password" autocomplete="current-password"></label><div id="acc-msg"></div><button class="btn primary block" id="acc-go" type="button" onclick="accAddDo()">Hesabı əlavə et və keç</button></div></div>`);
+}
 async function srv(b){
   let r;
   try{r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({co:TENANT_CODE,tok:TOK},b))})}catch(fe){fe.dbg=b.a+' | fetch alınmadı';throw fe}
@@ -7432,7 +7518,7 @@ async function srv(b){
   if(!j||j.error){if(j&&j.error==='auth')tokBad();const er=new Error((j&&j.error)||'server');er.dbg=dbg;throw er}
   tokRenew(j);return j;
 }
-function whoSave(j){try{if(j.tenant)TENANT_CODE=j.tenant;localStorage.setItem(WHOK,JSON.stringify({tenant:j.tenant||TENANT_CODE,role:roleKey(j.role),u:j.u||'',n:j.n||'',pos:j.pos||ACCT.pos||'',org:j.org||ACCT.org||''}))}catch(e){}}
+function whoSave(j){try{if(j.tenant)TENANT_CODE=j.tenant;localStorage.setItem(WHOK,JSON.stringify({tenant:j.tenant||TENANT_CODE,role:roleKey(j.role),u:j.u||'',n:j.n||'',pos:j.pos||ACCT.pos||'',org:j.org||ACCT.org||''}))}catch(e){}try{accSnap()}catch(e){}}
 function reserveAboutNotice(){
   try{
     const day=TODAY();
@@ -7599,6 +7685,12 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v120',d:'02.12.2026',items:[
+    'Profil bölməsi Super Admin üslubunda yeniləndi: rola uyğun rəngli başlıq, ikonlu parametr kartları və açılan pəncərələr (qaranlıq rejim dəstəklənir).',
+    'Profil başlığında «PROFİL · ROL» sətrinin yanına qələm (redaktə) ikonu əlavə edildi; Admin profili (ad, loqin, şifrə) ora köçürüldü.',
+    '«Hesabdan çıx» ikonlu oldu, yanında «Hesab əlavə et» düyməsi əlavə edildi: bir cihazda bir neçə hesab saxlamaq və onlar arasında keçid etmək mümkündür.',
+    '«Proqram məlumatı» və «Haqqında» profil kartları arasında yerləşdirildi.'
+  ]},
   {v:'v119',d:'30.11.2026',items:[
     'AA4 səhifəsinə keçid etdikdə birbaşa «Qeydiyyat» tabı açılır.',
     'AA1 Jurnalında bir neçə şirkəti eyni vaxtda seçmək və seçilmiş şirkətlərin işçilərini paylaşmaq mümkündür.',
@@ -7658,14 +7750,25 @@ const APP_CHANGELOG=[
     'Profil tabında «Proqram məlumatı» bölməsi əlavə edildi (son versiya və yeniliklər).'
   ]}
 ];
+/* Yeniliklər version.json-dakı "log" siyahısından avtomatik oxunur (index.html-i dəyişmək lazım deyil) */
+const appCur=()=>APP_CHANGELOG.find(x=>x.v===window.AA1_VERSION)||APP_CHANGELOG[0];
+async function appLogLoad(){
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const j=await r.json(),L=Array.isArray(j&&j.log)?j.log:[];
+    L.forEach(e=>{if(!e||!e.v||!Array.isArray(e.items))return;const o={v:String(e.v),d:String(e.d||''),items:e.items.map(String)},i=APP_CHANGELOG.findIndex(x=>x.v===o.v);if(i>=0)APP_CHANGELOG[i]=o;else APP_CHANGELOG.push(o)});
+    APP_CHANGELOG.sort((a,b)=>(parseInt(String(b.v).replace(/\D/g,''),10)||0)-(parseInt(String(a.v).replace(/\D/g,''),10)||0));
+  }catch(e){}
+}
+appLogLoad();
 function appVerLabel(v){return 'V. '+String(v||window.AA1_VERSION||'').replace(/^v/i,'')}
 function appInfoSheet(){
-  const c=APP_CHANGELOG[0];
+  const c=appCur();
   sheet(`<div class="head"><h2>Proqram məlumatı</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="card stack"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">Cari versiya ${esc(appVerLabel(window.AA1_VERSION))}</b><span class="note" style="margin:0">${esc(c.d)}</span></div>
-  <b>Yeniliklər</b><ul style="margin:0;padding-left:20px;display:grid;gap:6px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+  <b>Yeniliklər</b><ul style="margin:0;padding-left:20px;display:grid;gap:6px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${APP_CHANGELOG.length>1?`<details class="grp" style="margin-top:10px"><summary><span class="gn">Əvvəlki versiyalar</span><b class="cnt">${APP_CHANGELOG.length-1}</b></summary><div class="inner">${APP_CHANGELOG.filter(x=>x!==c).map(x=>`<div class="card stack"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(appVerLabel(x.v))}</b><span class="note" style="margin:0">${esc(x.d)}</span></div><ul style="margin:0;padding-left:20px;display:grid;gap:6px">${x.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></details>`:''}`);
 }
-function appBannerShow(){const c=APP_CHANGELOG[0];window.AA1_marquee('Proqram yeniləndi '+appVerLabel()+'. Yeniliklər: '+c.items.join('  •  ')+'  •  Ətraflı: Profil tabı, Haqqında.')}
+function appBannerShow(){const c=appCur();window.AA1_marquee('Proqram yeniləndi '+appVerLabel()+'. Yeniliklər: '+c.items.join('  •  ')+'  •  Ətraflı: Profil tabı, Haqqında.')}
 (function(){
   let n=0;
   const iv=setInterval(()=>{
