@@ -4331,7 +4331,7 @@ async function brCodeSave(){
   if(nc===TENANT_CODE){toast('ID eynidir');return}
   if(!confirm('Şirkət ID-si '+TENANT_CODE+' → '+nc+' dəyişdirilsin? Hesabların giriş kodu da dəyişəcək.'))return;
   try{const j=await srv({a:'adminChangeTenantCode',code:nc});TENANT_CODE=(j&&j.tenant)||nc;whoSave({tenant:TENANT_CODE,role:'admin',u:ACCT.u,n:ACCT.n,pos:ACCT.pos,org:ACCT.org});toast('Şirkət ID-si dəyişdirildi: '+TENANT_CODE);setTimeout(()=>location.reload(),1200)}
-  catch(e){const m=(e&&e.message)||'server',t={'tenant-exists':'Bu ID artıq istifadə olunur.','tenant-code':'ID düzgün deyil.'};toast(t[m]||('ID dəyişdirilmədi ('+m+'). Serverdə adminChangeTenantCode əməliyyatı olmalıdır.'))}
+  catch(e){const m=(e&&e.message)||'server',t={'tenant-exists':'Bu ID artıq istifadə olunur.','tenant-code':'ID düzgün deyil.','tenant-main':'Əsas şirkətin ID-si dəyişdirilə bilməz.','tenant-same':'ID eynidir.'};toast(t[m]||('ID dəyişdirilmədi ('+m+'). Serverdə adminChangeTenantCode əməliyyatı olmalıdır.'))}
 }
 let SA_LG=null;
 function saLogoPick(inp){
@@ -10114,8 +10114,8 @@ async function bkMail(name,txt){
 }
 async function bkFullSA(){
   const code=SA_TENANT;if(!code)throw new Error('şirkət seçilməyib');
-  const j=await mApi({a:'pull',co:code,sv:-1,pv:-1});
-  return {app:'tornado-aa',v:3,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',company:code,main:j.main||null};
+  const j=await mApi({a:'superBackup',co:code});
+  return {app:'tornado-aa',v:3,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',company:code,main:j.main||null,pres:j.pres||null,reqs:j.reqs||null};
 }
 const bkData=async()=>ROLE==='superadmin'?await bkFullSA():bkFull();
 async function bkRun(manual){
