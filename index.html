@@ -452,6 +452,33 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .sa-chat-bubble .att{margin-top:8px;max-width:min(100%,360px)}
 .sa-chat-bubble .att img,.sa-chat-bubble .att video{display:block;max-width:100%;max-height:280px;border-radius:12px;object-fit:contain;background:#0f172a}
 .sa-chat-bubble .att .voice-player{min-width:210px}
+.sm-sec{margin:14px 0 8px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.sm-nlist{max-height:34dvh;overflow:auto}
+.sm-list{display:grid;gap:9px}
+.sm-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 2px 9px rgba(15,23,42,.05);cursor:pointer}
+.sm-card:active{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.sm-av{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#6366f1,#14b8a6)}
+.sm-nm{font-weight:750;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.sm-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sm-pv{font-size:12px;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.sm-wr{position:relative;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);display:grid;place-items:center;flex:none;padding:0}
+.sm-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.sm-th{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sm-back{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;flex:none;padding:0}
+.sb-box{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:10px}
+.sb-top{display:flex;gap:8px;align-items:center}
+.sb-search{flex:1;min-width:0;margin:0!important}
+.sb-count{font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}
+.sb-tools{display:flex;gap:8px;margin:8px 0}
+.sb-list{display:grid;gap:6px;max-height:210px;overflow:auto}
+.sb-row,.sa-modern-sheet .sb-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px;margin:0!important;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.sb-row:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.sb-row input,.sa-modern-sheet .sb-row input{width:19px!important;height:19px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none;accent-color:var(--accent)}
+.sb-tx{min-width:0;flex:1}
+.sb-tx b{display:block;font-size:13.5px;font-weight:750;line-height:1.3}
+.sb-tx small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.sa-file-chip[hidden]{display:none}
+
 .sa-chat-text{overflow-wrap:anywhere;white-space:pre-wrap}
 .sa-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .sa-stat-card{padding:14px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:0 3px 12px rgba(15,23,42,.055);min-width:0}
@@ -3869,38 +3896,49 @@ async function saScan(){
   if(!first&&(Object.values(SA_UNREAD).reduce((a,v)=>a+v,0)>unBefore||saNoteUnread()>nBefore))toast('Yeni bildiriş: müştəri məktubu və ya mesajı');
   }finally{SA_SCANNING=false;SA_SCANT=Date.now();try{mailUpdate();if(ui.tab==='sast')saStatsDraw()}catch(e){}}
 }
+const SA_PEN='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const saInitials=n=>{const w=String(n||'?').trim().split(/\s+/);return ((w[0]||'?').charAt(0)+(w[1]?w[1].charAt(0):'')).toUpperCase()};
+/* Qoşma (sancaq) menyusu – yazı çərçivəsinin içində; fn: seçim funksiyasının adı */
+function saPinHTML(fn){
+  const I=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  return `<details class="sa-pin-wrap"><summary class="sa-pin" aria-label="Qoşma əlavə et" title="Qoşma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg></summary>
+  <div class="sa-pin-menu"><button type="button" onclick="${fn}('gallery')">${I('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>')}Şəkil / video seç</button>
+  <button type="button" onclick="${fn}('photoCam')">${I('<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/>')}Foto çək</button>
+  <button type="button" onclick="${fn}('videoCam')">${I('<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/>')}Video çək</button>
+  <button type="button" onclick="${fn}('audio')">${I('<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>')}Səs faylı seç</button>
+  <button type="button" onclick="${fn}('file')">${I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>')}Fayl göndər</button></div></details>`;
+}
+const SA_PICK={gallery:['image/*,video/*',false,true],photoCam:['image/*','environment',false],videoCam:['video/*','environment',false],file:['*/*',false,false],audio:['audio/*',false,false]};
+function saThreadBack(){clearInterval(SA_TIMER);SA_TH={code:'',in:[],out:[]};saContactDraw()}
+function saMailFilter(q){const t=String(q||'').trim().toLocaleLowerCase('az');document.querySelectorAll('#sm-list .sm-card').forEach(c=>{c.style.display=!t||(c.dataset.s||'').includes(t)?'':'none'})}
 function saContactDraw(){
   const h=$('#sa-contact');if(!h)return;
-  const keep=$('#sa-tinp'),draft=keep?keep.value:'',tot=Object.values(SA_UNREAD).reduce((a,b)=>a+b,0);
-  const opts='<option value="">Şirkət seçin…</option>'+SA_TL.map(t=>`<option value="${esc(t.code)}"${t.code===SA_TH.code?' selected':''}>${esc(t.name)} (${esc(t.code)})${SA_UNREAD[t.code]?' · '+SA_UNREAD[t.code]+' yeni':''}</option>`).join('');
-  let th='';
-  if(SA_TH.code){
-    const all=SA_TH.in.map(m=>Object.assign({},m,{o:0})).concat(SA_TH.out.map(m=>Object.assign({},m,{o:1}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
-    th=`<div id="sa-tbox" class="sa-chat-log">${all.length?all.map(m=>{const a=m.att?Object.assign({},m.att,{co:m.att.co||SA_TH.code}):null;return `<div class="sa-chat-bubble ${m.o?'is-out':'is-in'}"><div class="sa-chat-meta">${m.o?'Siz':esc(m.n||'Admin')} · ${esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attHTML(a):''}</div></div>`}).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div>
-    <div class="sa-compose-field"><textarea id="sa-tinp" rows="2" maxlength="2000" placeholder="Mesajınızı yazın…"></textarea>
-      <details class="sa-pin-wrap"><summary class="sa-pin" aria-label="Qoşma əlavə et" title="Qoşma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg></summary>
-      <div class="sa-pin-menu"><button type="button" onclick="saThreadChoose('gallery')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Şəkil / video seç</button>
-      <button type="button" onclick="saThreadChoose('photoCam')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/></svg>Foto çək</button>
-      <button type="button" onclick="saThreadChoose('videoCam')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/></svg>Video çək</button>
-      <button type="button" onclick="saThreadChoose('file')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>Fayl göndər</button>
-      <button type="button" onclick="saThreadChoose('audio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>Səs faylı seç</button></div></details>
-    </div><div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
+  if(!SA_TH.code){
+    const srch=($('#sm-search')||{}).value||'',foc=document.activeElement&&document.activeElement.id==='sm-search';
+    const rows=SA_TL.slice().sort((a,b)=>((SA_UNREAD[b.code]||0)>0)-((SA_UNREAD[a.code]||0)>0)||String(a.name).localeCompare(String(b.name),'az'));
+    const card=t=>{const u=SA_UNREAD[t.code]||0,ib=SA_INBOX[t.code]||[],last=ib.length?ib[ib.length-1]:null;
+      return `<div class="sm-card" data-s="${esc((t.name+' '+t.code).toLocaleLowerCase('az'))}" onclick="saThreadOpen('${esc(t.code)}')"><div class="sm-av">${esc(saInitials(t.name))}</div><div style="min-width:0;flex:1"><div class="sm-nm">${esc(t.name)}</div><div class="sm-sub">${esc(t.code)}${t.active?'':' · Deaktiv'}</div>${last?`<div class="sm-pv">${esc(last.t||'Əlavə göndərildi')}</div>`:''}</div><button type="button" class="sm-wr" aria-label="Mesaj yaz" title="Mesaj yaz" onclick="event.stopPropagation();saThreadOpen('${esc(t.code)}')">${SA_PEN}${u?`<span class="sm-badge">${u>9?'9+':u}</span>`:''}</button></div>`};
+    h.innerHTML=(rows.length>6?`<input id="sm-search" class="sb-search" type="search" placeholder="Şirkət axtar…" value="${esc(srch)}" oninput="saMailFilter(this.value)" style="margin-bottom:10px">`:'')+`<div class="sm-list" id="sm-list">${rows.map(card).join('')||'<p class="note">Bazada şirkət yoxdur.</p>'}</div>`;
+    if(srch)saMailFilter(srch);const s=$('#sm-search');if(s&&foc)s.focus();
+    return;
   }
-  const inb=SA_TL.filter(t=>(SA_INBOX[t.code]||[]).length);
-  const inHTML=`<details class="sa-inbox" open style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)"><summary style="cursor:pointer;font-weight:800">Gələnlər${tot?' ('+tot+' yeni)':''}</summary><div id="sa-inbox-box" class="stack" style="margin-top:10px">${inb.length?inb.map(t=>`<div class="stack" style="gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)"><div class="sa-chat-meta"><b>${esc(t.name)}</b> · ${esc(t.code)}</div>${SA_INBOX[t.code].map(m=>{const a=m.att?Object.assign({},m.att,{co:m.att.co||t.code}):null;return `<div class="sa-chat-bubble is-in"><div class="sa-chat-meta">${esc(m.n||'Admin')} · ${esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attHTML(a):''}</div></div>`}).join('')}<button class="btn small primary" type="button" onclick="saReplyTo('${esc(t.code)}')">Cavabla</button></div>`).join(''):'<p class="note" style="margin:0">Yeni mesaj yoxdur.</p>'}</div></details>`;
-  h.innerHTML=`${inHTML}<b style="margin-top:4px">Müştəri Adminləri ilə yazışma</b><label>Şirkət<select onchange="saThreadOpen(this.value)">${opts}</select></label>${th}`;
-  const ib=$('#sa-inbox-box');if(ib)hydrateAtt(ib);
+  const keep=$('#sa-tinp'),draft=keep?keep.value:'',tt=SA_TL.find(t=>t.code===SA_TH.code)||{name:SA_TH.code,code:SA_TH.code};
+  const all=SA_TH.in.map(m=>Object.assign({},m,{o:0})).concat(SA_TH.out.map(m=>Object.assign({},m,{o:1}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const log=SA_TH.ld?'<p class="note" style="margin:0">Yüklənir…</p>':(all.length?all.map(m=>{const a=m.att?Object.assign({},m.att,{co:m.att.co||SA_TH.code}):null;return `<div class="sa-chat-bubble ${m.o?'is-out':'is-in'}"><div class="sa-chat-meta">${m.o?'Siz':esc(m.n||'Admin')} · ${esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attHTML(a):''}</div></div>`}).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>');
+  h.innerHTML=`<div class="sm-th"><button type="button" class="sm-back" onclick="saThreadBack()" aria-label="Geri">←</button><div class="sm-av">${esc(saInitials(tt.name))}</div><div style="min-width:0"><div class="sm-nm">${esc(tt.name)}</div><div class="sm-sub">${esc(tt.code)} · Şirkət Admini</div></div></div>
+  <div id="sa-tbox" class="sa-chat-log">${log}</div>
+  <div class="sa-compose-field"><textarea id="sa-tinp" rows="2" maxlength="2000" placeholder="Mesajınızı yazın…"></textarea>${saPinHTML('saThreadChoose')}</div>
+  <div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
   const t=$('#sa-tinp');if(t&&draft)t.value=draft;
-  const b=$('#sa-tbox');if(b)b.scrollTop=b.scrollHeight;
-  if(b)hydrateAtt(b);
+  const b=$('#sa-tbox');if(b){b.scrollTop=b.scrollHeight;hydrateAtt(b)}
 }
 let SA_REC=null,SA_REC_STREAM=null,SA_REC_CODE='',SA_REC_TEXT='',SA_SEND_BUSY=false;
-async function saUploadFile(file,code){
+async function saUploadFile(file,code,prepared){
   if(!file||!code)throw new Error('Fayl və şirkət seçilməyib');
   if(file.size>ATTMAX)throw new Error('Fayl 15 MB-dan böyükdür');
-  file=await shrinkImg(file);
+  if(!prepared)file=await shrinkImg(file);
   const isAudio=/^audio\//i.test(file.type||'');
-  if(isAudio){file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Səs faylı 15 MB-dan böyükdür')}
+  if(isAudio&&!prepared){file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Səs faylı 15 MB-dan böyükdür')}
   const id='sa'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type=file.type||'application/octet-stream',name=file.name||'əlavə';
   /* Audio is sent in smaller pieces: Apps Script/WebView is more reliable with short base64 requests. */
   const chunkSize=isAudio?786432:MCH,total=Math.max(1,Math.ceil(file.size/chunkSize));
@@ -3918,9 +3956,9 @@ async function saUploadFile(file,code){
 }
 function saThreadChoose(kind){
   const code=SA_TH.code;if(!code)return;
-  const spec={gallery:['image/*,video/*',false,true],photoCam:['image/*','environment',false],videoCam:['video/*','environment',false],file:['*/*',false,false],audio:['audio/*',false,false]}[kind];if(!spec)return;
+  const spec=SA_PICK[kind];if(!spec)return;
   pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)saThreadSendFile(fs[0],code)});
-  const d=document.querySelector('.sa-pin-wrap');if(d)d.open=false;
+  document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
 async function saThreadSendFile(file,companyCode,textOverride){
   const code=companyCode||SA_TH.code;if(!code||!file)return;
@@ -3969,7 +4007,7 @@ async function saThreadRecordToggle(btn){
   }catch(e){if(SA_REC_STREAM)SA_REC_STREAM.getTracks().forEach(t=>t.stop());SA_REC_STREAM=null;SA_REC=null;const b=$('#sa-rec-btn');if(b)b.classList.remove('recording');toast('Mikrofon açılmadı: '+((e&&e.message)||'icazəni yoxlayın'))}
 }
 async function saThreadOpen(code){
-  clearInterval(SA_TIMER);SA_TH={code:code||'',in:[],out:[]};saContactDraw();
+  clearInterval(SA_TIMER);SA_TH={code:code||'',in:[],out:[],ld:1};saContactDraw();
   if(!code)return;
   const el=$('#sa-contact');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});
   let first=true,lastSig='';
@@ -3978,10 +4016,10 @@ async function saThreadOpen(code){
     try{
       const d=await saThreadFetch(code);if(SA_TH.code!==code)return;
       const sig=d.in.concat(d.out).map(m=>(m.id||'')+':'+(m.ts||0)).join('|');const changed=first||sig!==lastSig;lastSig=sig;first=false;
-      SA_TH.in=d.in;SA_TH.out=d.out;
+      SA_TH.in=d.in;SA_TH.out=d.out;SA_TH.ld=0;
       SA_OSEEN[code]=d.in.reduce((a,m)=>Math.max(a,m.ts||0),SA_OSEEN[code]||0);saOSave();SA_UNREAD[code]=0;SA_INBOX[code]=[];
       if(changed){saContactDraw();saListDraw()}
-    }catch(e){if(first){first=false;toast('Yazışma yüklənmədi: '+((e&&e.message)||'server'))}}
+    }catch(e){if(first){first=false;SA_TH.ld=0;saContactDraw();toast('Yazışma yüklənmədi: '+((e&&e.message)||'server'))}}
   };
   await load();SA_TIMER=setInterval(load,3000);
 }
@@ -4029,65 +4067,76 @@ let SA_NOTES={},SA_NSEEN=(()=>{try{return Number(localStorage.getItem('aa1-sa-ns
 const saNoteList=()=>Object.values(SA_NOTES).sort((a,b)=>b.ts-a.ts);
 const saNoteUnread=()=>saNoteList().filter(n=>n.ts>SA_NSEEN).length;
 function saBellSheet(){
-  const L=saNoteList(),seen=SA_NSEEN;
+  const L=saNoteList(),seen=SA_NSEEN,nw=L.filter(n=>n.ts>seen).length;
   sheet(`<div class="head"><h2>Bildirişlər</h2><button class="btn small" data-act="close">Bağla</button></div>
-  <button class="nb-top" type="button" onclick="saBroadcastSheet()"><span class="nb-ic"><svg viewBox="0 0 24 24"><path d="M4 13V9l15-5v14L4 13Z"/><path d="m7 14 2 6h4l-2-5M19 9h2v4h-2"/></svg></span><div class="nb-tx"><small>SUPER ADMIN</small><b>Bildiriş göndər</b><span class="nb-pv">Seçilmiş şirkət Adminlərinə və ya bütün şirkətlərə mesaj göndər</span></div></button>
-  ${L.length?'<div class="list">'+L.map(n=>`<div class="row" style="cursor:default;align-items:flex-start"><span class="dot${n.ts>seen?'':' off'}" style="margin-top:6px"></span><div class="who"><span class="nm">${n.title?esc(n.title):esc(n.name||n.code)+' ('+esc(n.code)+')'}</span><span class="sub" style="white-space:normal">${esc(n.t)}</span><span class="meta">${esc(fmtDT(n.ts))}</span></div>${n.contact?(n.phone?`<a class="btn small" href="tel:${esc(n.phone.replace(/[^0-9+]/g,''))}">Zəng</a>`:''):`<button type="button" class="btn small" onclick="saMailSheet('${esc(n.code)}')">Yaz</button>`}</div>`).join('')+'</div>':'<p class="note">Hələ bildiriş yoxdur. Giriş ekranından gələn məktublar və Adminlərin sistem bildirişləri burada görünəcək.</p>'}`);
+  <div class="sm-sec">Gələn bildirişlər${nw?' · '+nw+' yeni':''}</div>
+  ${L.length?'<div class="list sm-nlist">'+L.map(n=>`<div class="row" style="cursor:default;align-items:flex-start"><span class="dot${n.ts>seen?'':' off'}" style="margin-top:6px"></span><div class="who"><span class="nm">${n.title?esc(n.title):esc(n.name||n.code)+' ('+esc(n.code)+')'}</span><span class="sub" style="white-space:normal">${esc(n.t)}</span><span class="meta">${esc(fmtDT(n.ts))}</span></div>${(n.contact&&n.phone)?`<a class="btn small" href="tel:${esc(n.phone.replace(/[^0-9+]/g,''))}">Zəng</a>`:''}</div>`).join('')+'</div>':'<p class="note" style="margin:0">Hələ bildiriş yoxdur. Giriş ekranından gələn məktublar və Adminlərin sistem bildirişləri burada görünəcək.</p>'}
+  <div class="sm-sec" style="margin-top:18px">Bildiriş göndər</div>
+  <div id="sa-bc" class="stack"><p class="note">Yüklənir…</p></div>`);
   const mx=L.reduce((a,n)=>Math.max(a,n.ts),SA_NSEEN);if(mx!==SA_NSEEN){SA_NSEEN=mx;try{localStorage.setItem('aa1-sa-nseen',String(mx))}catch(e){}}
-  bellUpdate();
+  bellUpdate();saBroadcastDraw();
 }
 let SA_BCAST_FILE=null;
-async function saBroadcastSheet(){
-  if(ROLE!=='superadmin')return;
-  if(!SA_TL.length){try{const j=await srv({a:'superListTenants'});SA_TL=j.tenants||[]}catch(e){toast('Şirkət siyahısı yüklənmədi');return}}
-  const opts=SA_TL.map(t=>`<label class="sa-company-option" data-sa-company-option data-search="${esc((t.name+' '+t.code).toLowerCase())}"><input type="checkbox" data-sa-bcast-code="${esc(t.code)}" onchange="saBroadcastCount()"><span><span class="sa-company-name">${esc(t.name)}</span><span class="sa-company-code">Kod: ${esc(t.code)}</span></span>${t.active?'':'<span class="sa-company-state">Deaktiv</span>'}</label>`).join('');
+const saBroadcastSheet=saBellSheet;
+async function saBroadcastDraw(){
+  let h=$('#sa-bc');if(!h)return;
+  if(!SA_TL.length){try{const j=await srv({a:'superListTenants'});SA_TL=j.tenants||[]}catch(e){h=$('#sa-bc');if(h)h.innerHTML='<div class="msg err">Şirkət siyahısı yüklənmədi</div>';return}}
+  h=$('#sa-bc');if(!h)return;
   SA_BCAST_FILE=null;
-  sheet(`<div class="head"><h2>Bildiriş göndər</h2><button class="btn small" data-act="close">Bağla</button></div>
-  <div class="stack"><p class="sa-panel-intro">Bildiriş seçdiyiniz müştəri şirkətlərinin Adminlərinə çatdırılacaq.</p>
-  <div class="sa-company-picker"><label>Alıcı şirkətlər</label><input class="sa-company-search" id="sa-bcast-search" type="search" placeholder="Şirkət adı və ya kodu ilə axtar…" oninput="saBroadcastFilter(this.value)"><div class="sa-recipient-tools"><span class="sa-recipient-count" id="sa-bcast-count">0 şirkət seçilib</span><div class="btns" style="margin:0"><button class="btn small" type="button" onclick="saBroadcastSelect(true)">Hamısını seç</button><button class="btn small" type="button" onclick="saBroadcastSelect(false)">Təmizlə</button></div></div><div class="sa-company-list" id="sa-bcast-list">${opts||'<div class="sa-company-empty">Şirkət tapılmadı.</div>'}</div></div>
-  <label>Bildiriş mətni<textarea id="sa-bcast-text" rows="5" maxlength="2000" placeholder="Bildiriş mətnini yazın…"></textarea></label>
-  <div class="row" style="justify-content:space-between;gap:8px;align-items:center"><b>Fayl əlavəsi</b><button class="btn small" type="button" onclick="saBroadcastPick()">Fayl seç</button></div><div id="sa-bcast-file" class="sa-file-chip"><span class="name">Fayl əlavə edilməyib</span></div>
-  <div id="sa-bcast-msg"></div><button class="btn primary block" onclick="saBroadcastSend()">Seçilmiş şirkətlərə göndər</button></div>`);
-  saBroadcastCount();
+  const rows=SA_TL.map(t=>`<label class="sb-row" data-s="${esc((t.name+' '+t.code).toLocaleLowerCase('az'))}"><input type="checkbox" data-sa-bcast-code="${esc(t.code)}" onchange="saBroadcastCount()"><span class="sb-tx"><b>${esc(t.name)}</b><small>${esc(t.code)}${t.active?'':' · Deaktiv'}</small></span></label>`).join('');
+  h.innerHTML=`<div class="sb-box"><div class="sb-top"><input class="sb-search" id="sa-bcast-search" type="search" placeholder="Alıcı şirkət axtar…" oninput="saBroadcastFilter(this.value)"><span class="sb-count" id="sa-bcast-count">0 seçilib</span></div>
+  <div class="sb-tools"><button class="btn small" type="button" onclick="saBroadcastSelect(true)">Hamısını seç</button><button class="btn small" type="button" onclick="saBroadcastSelect(false)">Təmizlə</button></div>
+  <div class="sb-list" id="sa-bcast-list">${rows||'<p class="note" style="margin:0">Bazada şirkət yoxdur.</p>'}</div></div>
+  <div class="sa-compose-field"><textarea id="sa-bcast-text" rows="4" maxlength="2000" placeholder="Bildiriş mətnini yazın…"></textarea>${saPinHTML('saBcChoose')}</div>
+  <div id="sa-bcast-file" class="sa-file-chip" hidden></div>
+  <div id="sa-bcast-msg"></div>
+  <button class="btn primary block" type="button" id="sa-bcast-send" onclick="saBroadcastSend()">Seçilmiş şirkətlərə göndər</button>`;
 }
-function saBroadcastCount(){const e=$('#sa-bcast-list'),o=$('#sa-bcast-count');if(e&&o)o.textContent=e.querySelectorAll('input[data-sa-bcast-code]:checked').length+' şirkət seçilib'}
-function saBroadcastSelect(on){const e=$('#sa-bcast-list');if(e)e.querySelectorAll('input[data-sa-bcast-code]').forEach(x=>{if(x.closest('[data-sa-company-option]').style.display!=='none')x.checked=on});saBroadcastCount()}
-function saBroadcastFilter(q){const e=$('#sa-bcast-list');if(!e)return;const term=String(q||'').trim().toLocaleLowerCase('az');e.querySelectorAll('[data-sa-company-option]').forEach(x=>{x.style.display=!term||(x.dataset.search||'').includes(term)?'':'none'})}
-function saBroadcastPick(){pickMulti('*/*',false,false,fs=>{if(fs&&fs[0]){SA_BCAST_FILE=fs[0];const e=$('#sa-bcast-file');if(e)e.innerHTML=`<span class="name">${esc(SA_BCAST_FILE.name)} · ${attSz(SA_BCAST_FILE.size)}</span><button type="button" onclick="SA_BCAST_FILE=null;saBroadcastFileDraw()" aria-label="Əlavəni sil">×</button>`}})}
-function saBroadcastFileDraw(){const e=$('#sa-bcast-file');if(e)e.innerHTML=SA_BCAST_FILE?`<span class="name">${esc(SA_BCAST_FILE.name)} · ${attSz(SA_BCAST_FILE.size)}</span><button type="button" onclick="SA_BCAST_FILE=null;saBroadcastFileDraw()" aria-label="Əlavəni sil">×</button>`:'<span class="name">Fayl əlavə edilməyib</span>'}
+function saBroadcastCount(){const e=$('#sa-bcast-list'),o=$('#sa-bcast-count');if(e&&o)o.textContent=e.querySelectorAll('input[data-sa-bcast-code]:checked').length+' seçilib'}
+function saBroadcastSelect(on){const e=$('#sa-bcast-list');if(e)e.querySelectorAll('.sb-row').forEach(r=>{if(r.style.display!=='none'){const i=r.querySelector('input');if(i)i.checked=on}});saBroadcastCount()}
+function saBroadcastFilter(q){const e=$('#sa-bcast-list');if(!e)return;const t=String(q||'').trim().toLocaleLowerCase('az');e.querySelectorAll('.sb-row').forEach(r=>{r.style.display=!t||(r.dataset.s||'').includes(t)?'':'none'})}
+function saBcChoose(kind){
+  const spec=SA_PICK[kind];if(!spec)return;
+  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs[0]){SA_BCAST_FILE=fs[0];saBroadcastFileDraw()}});
+  document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
+}
+function saBroadcastFileDraw(){const e=$('#sa-bcast-file');if(!e)return;const f=SA_BCAST_FILE;e.hidden=!f;e.innerHTML=f?`<span class="name">📎 ${esc(f.name||'əlavə')} · ${attSz(f.size)}</span><button type="button" onclick="SA_BCAST_FILE=null;saBroadcastFileDraw()" aria-label="Əlavəni sil">×</button>`:''}
 async function saBroadcastSend(){
-  const list=$('#sa-bcast-list'),msg=(($('#sa-bcast-text')||{}).value||'').trim(),out=$('#sa-bcast-msg'),file=SA_BCAST_FILE;
+  const list=$('#sa-bcast-list'),msg=(($('#sa-bcast-text')||{}).value||'').trim(),out=$('#sa-bcast-msg');let file=SA_BCAST_FILE;
   const codes=list?Array.from(list.querySelectorAll('input[data-sa-bcast-code]:checked')).map(o=>o.dataset.saBcastCode):[];
   if(!codes.length){if(out)out.innerHTML='<div class="msg err">Ən azı bir şirkət seçin.</div>';return}
-  if(!msg&&!file){if(out)out.innerHTML='<div class="msg err">Bildiriş mətni yazın və ya fayl əlavə edin.</div>';return}
-  const btn=document.querySelector('#overlay .sheet button[onclick="saBroadcastSend()"]');if(btn)btn.disabled=true;
+  if(!msg&&!file){if(out)out.innerHTML='<div class="msg err">Mətn yazın və ya fayl əlavə edin.</div>';return}
+  const btn=$('#sa-bcast-send');if(btn)btn.disabled=true;
+  try{
+    if(file){if(out)out.innerHTML='<div class="msg">Fayl hazırlanır…</div>';file=await shrinkImg(file);if(/^audio\//i.test(file.type||''))file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Fayl 15 MB-dan böyükdür')}
+  }catch(e){if(out)out.innerHTML='<div class="msg err">'+esc((e&&e.message)||'Fayl hazırlanmadı')+'</div>';if(btn)btn.disabled=false;return}
   let ok=0,fail=0;
   for(const code of codes){
+    if(out)out.innerHTML=`<div class="msg">Göndərilir… ${ok+fail+1}/${codes.length}</div>`;
     try{
-      const att=file?await saUploadFile(file,code):null;
+      const att=file?await saUploadFile(file,code,true):null;
       const d=await saThreadFetch(code,true),item={id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,kind:'broadcast'};if(att)item.att=att;
-      const list=d.out.concat(item).slice(-100);
-      await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});ok++;
+      await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list:d.out.concat(item).slice(-100)}}]});ok++;
     }catch(e){fail++}
-    if(out)out.innerHTML=`<div class="msg">Göndərilir… ${ok+fail}/${codes.length}</div>`;
   }
-  if(out)out.innerHTML=`<div class="msg ${fail?'warn':'ok'}">Göndərildi: ${ok}. Uğursuz: ${fail}.</div>`;
+  if(out)out.innerHTML=`<div class="msg ${fail?'warn':'ok'}">Göndərildi: ${ok}${fail?'. Uğursuz: '+fail:''}</div>`;
   if(btn)btn.disabled=false;
-  if(ok)toast(ok+' şirkətə bildiriş göndərildi');
-}
-async function saReplyTo(code){
-  await saThreadOpen(code);
-  const t=$('#sa-tinp');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus()}
+  if(ok){const t=$('#sa-bcast-text');if(t)t.value='';SA_BCAST_FILE=null;saBroadcastFileDraw();toast(ok+' şirkətə bildiriş göndərildi')}
 }
 let SA_INBOX_TIMER=0;
+/* Mesaj qutusu: şirkət kartları; oxunmamış mesaj varsa həmin yazışma avtomatik açılır (bir dəfə) */
 async function saMailSheet(code){
   if(ROLE!=='superadmin')return;
-  clearInterval(SA_INBOX_TIMER);
+  clearInterval(SA_INBOX_TIMER);clearInterval(SA_TIMER);SA_TH={code:'',in:[],out:[]};
   SA_INBOX_TIMER=setInterval(()=>{if(ROLE!=='superadmin'||!$('#sa-contact')){clearInterval(SA_INBOX_TIMER);return}if(document.visibilityState!=='hidden')saScan()},15000);
-  sheet('<div class="head"><h2>Müştəri Adminləri ilə yazışma</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-contact" class="stack"></div>');
+  sheet('<div class="head"><h2>Mesaj qutusu</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-contact" class="stack"></div>');
   if(!SA_TL.length){try{SA_TL=(await srv({a:'superListTenants'})).tenants||[]}catch(e){toast('Şirkət siyahısı yüklənmədi')}}
   saContactDraw();
-  if(code)saThreadOpen(code);else saScan();
+  if(code){saThreadOpen(code);return}
+  const pick=()=>Object.keys(SA_INBOX).filter(k=>(SA_INBOX[k]||[]).length).sort((x,y)=>{const a=SA_INBOX[x],b=SA_INBOX[y];return (b[b.length-1].ts||0)-(a[a.length-1].ts||0)})[0];
+  let c=pick();if(c){saThreadOpen(c);return}
+  await saScan();
+  if($('#sa-contact')&&!SA_TH.code){c=pick();if(c)saThreadOpen(c)}
 }
 function saAMailSheet(){
   SA_AOPEN=true;saASeen();
