@@ -651,6 +651,58 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .st2-foot{margin:10px 2px 0;color:var(--muted);font-size:11.5px;line-height:1.5}
 .st2>.st2-foot{margin-top:0}
 .st2-empty{margin:0;padding:14px;text-align:center;color:var(--muted);font-size:13px}
+
+/* v88: müştəri Admin profilində Platforma sahibi (Super Admin) yazışması */
+.sa-ahead{align-items:center!important}
+.sa-ah-t{display:flex;align-items:center;gap:12px;min-width:0}
+.sa-ah-t h2{margin:0!important}
+.sa-ah-t small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:500}
+.sa-am-crown{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#f5c542,#e0962b);color:#4a2f00;box-shadow:0 3px 9px rgba(224,150,43,.4)}
+.sa-am-crown svg{width:17px;height:17px}
+.sa-am-crown.big{width:44px;height:44px;border-radius:14px}
+.sa-am-crown.big svg{width:23px;height:23px}
+.sa-abox{max-height:52dvh;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:13px;border-radius:18px;border:1px solid color-mix(in srgb,#14566b 28%,var(--line));background:radial-gradient(circle at 100% 0,rgba(20,184,166,.16),transparent 46%),radial-gradient(circle at 0 100%,rgba(245,197,66,.1),transparent 40%),linear-gradient(180deg,color-mix(in srgb,#14566b 10%,var(--surface)),color-mix(in srgb,#14566b 4%,var(--surface)))}
+.sa-am{max-width:88%;min-width:0;overflow-wrap:anywhere}
+.sa-am.me{align-self:flex-end;padding:9px 12px;border-radius:16px 16px 5px 16px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 28%,transparent)}
+.sa-am.me .sa-am-meta{margin-bottom:3px;color:var(--muted);font-size:11px;font-weight:650}
+.sa-am-t{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
+.sa-am.own{align-self:flex-start;padding:11px 13px 12px;border-radius:5px 18px 18px 18px;color:#fff;background:linear-gradient(135deg,#0f2f4a,#14566b 62%,#167b78);border:1px solid rgba(245,197,66,.55);box-shadow:0 6px 18px rgba(15,47,74,.28),inset 0 0 0 1px rgba(255,255,255,.05)}
+.sa-am-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.sa-am-hd .sa-am-crown{width:24px;height:24px;border-radius:8px}
+.sa-am-hd .sa-am-crown svg{width:14px;height:14px}
+.sa-am-hd b{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#ffe29a}
+.sa-am-hd i{font-style:normal;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em}
+.sa-am-hd time{margin-left:auto;color:rgba(255,255,255,.7);font-size:10.5px;font-weight:600}
+.sa-am.own .sa-am-t{color:#fff}
+.sa-am-att{margin-top:8px;max-width:min(100%,340px)}
+.sa-am-att .att{max-width:100%}
+.sa-am-att .att img,.sa-am-att .att video{display:block;max-width:100%;max-height:260px;border-radius:12px;object-fit:contain;background:rgba(0,0,0,.35)}
+.sa-am-att .note{color:rgba(255,255,255,.8)}
+.sa-am-att .btn{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important}
+.sa-am.own .voice-player{background:rgba(255,255,255,.14);box-shadow:none;min-width:210px}
+.sa-am.own .voice-player .voice-play{background:#fff!important;border:0!important;box-shadow:0 3px 9px rgba(0,0,0,.3)!important}
+.sa-am.own .voice-player .voice-play::before{background:#14566b!important}
+.sa-am.own .voice-player .vp-wave i{background:#ffe29a!important}
+.sa-am.own .voice-player .voice-time{color:rgba(255,255,255,.9)}
+
+/* v89: Platforma sahibinin bildirişi və mesaj kartı (müştəri Admin) */
+.nr-card.sa{color:#fff;background:linear-gradient(135deg,#0f2f4a,#14566b 62%,#167b78)!important;border:1px solid rgba(245,197,66,.6)!important;box-shadow:0 6px 18px rgba(15,47,74,.28)}
+.nr-card.sa .nr-t b,.nr-card.sa .nr-txt{color:#fff!important}
+.nr-card.sa .nr-role{color:#ffe29a!important}
+.nr-card.sa .nr-time{color:rgba(255,255,255,.72)!important}
+.nr-card.sa .nr-new{background:#f5c542;color:#4a2f00}
+.nr-card.sa .att img,.nr-card.sa .att video{max-width:100%;max-height:260px;border-radius:12px;object-fit:contain;background:rgba(0,0,0,.35)}
+.nr-card.sa .att .note{color:rgba(255,255,255,.8)}
+.nr-card.sa .att .btn{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important}
+.nr-card.sa .voice-player{background:rgba(255,255,255,.14);box-shadow:none}
+.nr-card.sa .voice-player .voice-play{background:#fff!important;border:0!important;box-shadow:0 3px 9px rgba(0,0,0,.3)!important}
+.nr-card.sa .voice-player .voice-play::before{background:#14566b!important}
+.nr-card.sa .voice-player .vp-wave i{background:#ffe29a!important}
+.nr-card.sa .voice-player .voice-time{color:rgba(255,255,255,.9)}
+.sa-owner-row{cursor:pointer;color:#fff!important;background:linear-gradient(135deg,#0f2f4a,#14566b 62%,#167b78)!important;border:1px solid rgba(245,197,66,.6)!important;box-shadow:0 5px 16px rgba(15,47,74,.25)}
+.sa-owner-row .nm{color:#fff!important}
+.sa-owner-row .meta{color:rgba(255,255,255,.78)!important}
+.sa-owner-row .dm-lead-tag{background:#f5c542;color:#4a2f00}
 </style></head><body>
 <title>AA0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -4392,7 +4444,8 @@ async function saMailSheet(code){
 }
 function saAMailSheet(){
   SA_AOPEN=true;saASeen();
-  sheet(`<div class="head"><h2>Platforma sahibi</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-awrap">${saAHTML()}</div>`);
+  sheet(`<div class="head sa-ahead"><div class="sa-ah-t"><span class="sa-am-crown big">${SA_CROWN}</span><div><h2>Platforma sahibi</h2><small>Super Admin ilə rəsmi yazışma</small></div></div><button class="btn small" data-act="close">Bağla</button></div><div id="sa-awrap">${saAHTML()}</div>`);
+  try{hydrateAtt(document.getElementById('sa-awrap'))}catch(e){}
   const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight;mailUpdate();
 }
 function saLampList(wantOnline){
@@ -4493,20 +4546,40 @@ function brSave(){
 }
 /* ---------- Admin: platforma sahibi ilə əlaqə ---------- */
 let SAIN=[],SAOUT=[],saInDoc=null,SAOK=false,SA_AOPEN=false,SA_ASEEN=(()=>{try{return Number(localStorage.getItem('aa1-sa-aseen'))||0}catch(e){return 0}})();
-const saAUnread=()=>SAOUT.filter(m=>(m.ts||0)>SA_ASEEN).length;
+const saIsBc=m=>!!m&&m.kind==='broadcast';
+const saOwnerMsgs=()=>SAOUT.filter(m=>!saIsBc(m));
+const saOwnerWrote=()=>saOwnerMsgs().length>0;
+const saAUnread=()=>saOwnerMsgs().filter(m=>(m.ts||0)>SA_ASEEN).length;
+/* Platforma sahibinin bildirişləri (Bildiriş göndər) müştəri Adminin Bildirişlər bölməsinə düşür, mesaj qutusuna yox */
+function saBcastNotices(){
+  if(ROLE!=='admin')return [];
+  return SAOUT.filter(saIsBc).map(m=>({id:'sa-'+(m.id||m.ts),ts:m.ts||0,f:'Platforma sahibi',r:'superadmin',u:'__sa',text:m.t||'',att:m.att?Object.assign({},m.att,{co:m.att.co||TENANT_CODE}):null,sa:1}));
+}
+const nAll=()=>NOT.list.concat(saBcastNotices());
+function saOwnerCardHTML(){
+  const L=saOwnerMsgs().slice().sort((a,b)=>(a.ts||0)-(b.ts||0)),last=L[L.length-1],u=saAUnread();
+  const pv=last?(last.t||(last.att?(last.att.k==='aud'?'🎤 Səs mesajı':last.att.k==='img'?'🖼 Şəkil':last.att.k==='vid'?'🎬 Video':'📎 '+(last.att.name||'Fayl')):'')):'';
+  return `<div class="row dm-row sa-owner-row" onclick="saAMailSheet()"><span class="sa-am-crown big">${SA_CROWN}</span><div class="who"><span class="nm">Platforma sahibi <span class="dm-lead-tag">SUPER ADMIN</span></span><span class="meta">${esc(pv).slice(0,48)}${last?' · '+ctm(last.ts):''}</span></div>${u?`<span class="pill on">${u} yeni</span>`:''}</div>`;
+}
 function saASeen(){const mx=SAOUT.reduce((a,m)=>Math.max(a,m.ts||0),SA_ASEEN);if(mx!==SA_ASEEN){SA_ASEEN=mx;try{localStorage.setItem('aa1-sa-aseen',String(mx))}catch(e){}}}
+const SA_CROWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.2 3.2L12 4l4.8 7.2L21 8l-2 11H5L3 8Z"/><path d="M5 22h14"/></svg>';
+function saAMsgHTML(m){
+  if(m.me)return `<div class="sa-am me"><div class="sa-am-meta">${esc(m.n||'Siz')} · ${esc(fmtDT(m.ts))}</div>${m.t?`<div class="sa-am-t">${esc(m.t)}</div>`:''}</div>`;
+  const a=m.att?Object.assign({},m.att,{co:m.att.co||TENANT_CODE}):null;
+  return `<div class="sa-am own"><div class="sa-am-hd"><span class="sa-am-crown">${SA_CROWN}</span><b>Platforma sahibi</b>${m.kind==='broadcast'?'<i>Bildiriş</i>':''}<time>${esc(fmtDT(m.ts))}</time></div>${m.t?`<div class="sa-am-t">${esc(m.t)}</div>`:''}${a?`<div class="sa-am-att">${attHTML(a)}</div>`:''}</div>`;
+}
 function saAHTML(){
   if(ROLE!=='admin')return '';
-  const u=saAUnread(),all=SAIN.map(m=>Object.assign({},m,{me:1})).concat(SAOUT.map(m=>Object.assign({},m,{me:0}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  return `<details class="grp" ${SA_AOPEN?'open':''} ontoggle="saAToggle(this)"><summary><span class="gn">Platforma sahibi ilə əlaqə</span><b class="cnt">${u?u+' yeni':all.length}</b></summary><div class="inner stack"><p class="note" style="margin:0">Yazdığınız mesajı yalnız platformanın sahibi (Super Admin) görür.</p><div id="sa-abox" style="max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px">${all.length?all.map(m=>`<div style="align-self:${m.me?'flex-end':'flex-start'};max-width:86%;background:${m.me?'rgba(15,118,110,.2)':'rgba(127,127,127,.16)'};border-radius:12px;padding:7px 10px"><div class="note" style="margin:0;font-size:11px">${m.me?esc(m.n||'Siz'):'Platforma sahibi'} · ${esc(fmtDT(m.ts))}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(m.t)}</div></div>`).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div><textarea id="sa-ainp" rows="2" maxlength="1000" placeholder="Platforma sahibinə mesaj yazın…"></textarea><button class="btn primary block" type="button" onclick="saASend()">Göndər</button></div></details>`;
+  const u=saAUnread(),all=SAIN.map(m=>Object.assign({},m,{me:1})).concat(saOwnerMsgs().map(m=>Object.assign({},m,{me:0}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  return `<details class="grp" ${SA_AOPEN?'open':''} ontoggle="saAToggle(this)"><summary><span class="gn">Platforma sahibi ilə əlaqə</span><b class="cnt">${u?u+' yeni':all.length}</b></summary><div class="inner stack"><p class="note" style="margin:0">Yazdığınız mesajı yalnız platformanın sahibi (Super Admin) görür.</p><div id="sa-abox" class="sa-abox">${all.length?all.map(saAMsgHTML).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div><textarea id="sa-ainp" rows="2" maxlength="1000" placeholder="Platforma sahibinə mesaj yazın…"></textarea><button class="btn primary block" type="button" onclick="saASend()">Göndər</button></div></details>`;
 }
-function saAToggle(d){SA_AOPEN=d.open;if(d.open){saASeen();const c=d.querySelector('.cnt');if(c)c.textContent=SAIN.length+SAOUT.length;const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight}}
+function saAToggle(d){SA_AOPEN=d.open;if(d.open){saASeen();const c=d.querySelector('.cnt');if(c)c.textContent=SAIN.length+saOwnerMsgs().length;const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight}}
 function saARefresh(){
   try{mailUpdate()}catch(e){}
   const h=document.getElementById('sa-awrap');if(!h||ROLE!=='admin')return;
   if(SA_AOPEN)saASeen();
   const i=document.getElementById('sa-ainp'),dr=i?i.value:'',foc=!!(i&&document.activeElement===i);
-  h.innerHTML=saAHTML();
+  h.innerHTML=saAHTML();try{hydrateAtt(h)}catch(e){}
   const n=document.getElementById('sa-ainp');if(n&&dr){n.value=dr;if(foc)n.focus()}
   const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight;
 }
@@ -5978,7 +6051,7 @@ const nMine=n=>!!n&&!!ROLE&&n.u===meU()&&n.r===ROLE;
 const nCanSend=()=>ROLE==='admin'||ROLE==='lead'||ROLE==='hr';
 const nFresh=n=>(n.ts||0)>Date.now()-864e5;
 function nUnread(){return nUnreadN()+(ROLE==='admin'&&typeof reqPending==='function'?reqPending():0)}
-function nUnreadN(){const t=nRead();return NOT.list.filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')&&n.ts>t&&!nMine(n)).length+(typeof confUnreadN==='function'?confUnreadN():0)}
+function nUnreadN(){const t=nRead();return nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')&&n.ts>t&&!nMine(n)).length+(typeof confUnreadN==='function'?confUnreadN():0)}
 function noticeSave(){try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(noticeDoc)return noticeDoc.set({list:NOT.list.slice()}).catch(dbFail);return Promise.resolve()}
 function bellUpdate(){
   const b=document.getElementById('bellbtn');if(!b)return;
@@ -5988,7 +6061,7 @@ function bellUpdate(){
   b.classList.toggle('new',n>0);if(c){c.hidden=!n;c.textContent=n>9?'9+':String(n||'')}
   b.title=n?'Yeni bildiriş: '+n:'Bildirişlər';
 }
-function nLatest(){return NOT.list.filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')).sort((a,b)=>b.ts-a.ts)[0]||null}
+function nLatest(){return nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')).sort((a,b)=>b.ts-a.ts)[0]||null}
 function nTopHTML(){
   const n=nLatest(),un=nUnreadN();
   if(!n)return `<div class="nb-top" style="cursor:default"><span class="nb-ic">🔔</span><div class="nb-tx"><small>Ən son bildiriş</small><b>Hələ bildiriş yoxdur</b></div></div>`;
@@ -6041,16 +6114,16 @@ async function noticeGo(){
 }
 function noticeReadHTML(){return (ROLE==='hr'?hrPendingHTML():'')+confNoticeHTML(noticeReadHTML0())}
 function noticeReadHTML0(){
-  const L=NOT.list.filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')).sort((a,b)=>b.ts-a.ts),rd=nRead();
+  const L=nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')).sort((a,b)=>b.ts-a.ts),rd=nRead();
   if(!L.length)return '<div class="rq-empty"><span class="big">🔔</span>Hələ bildiriş yoxdur.<br><small>Bildirişlər 24 saatdan sonra avtomatik silinir.</small></div>';
-  return L.map(n=>{const del=ROLE==='admin'||(ROLE==='lead'&&nMine(n)),fresh=n.ts>rd&&!nMine(n),nm=n.f||ROLES[n.r]||'?';
-    return `<div class="nr-card${fresh?' fresh':''}" style="--kc:${ROLE_RC[n.r]||'#6366f1'}"><div class="nr-top">${av({n:nm})}<div class="nr-t"><b>${esc(nm)}${fresh?'<span class="nr-new">YENİ</span>':''}</b><span class="nr-role">${esc(ROLES[n.r]||'')}</span></div><span class="nr-time">${ctm(n.ts)}</span></div>${n.text?`<div class="nr-txt">${esc(n.text)}</div>`:''}${n.att?attHTML(n.att):''}${del?`<button type="button" class="btn small danger xic nr-del" data-act="ntdel" data-id="${esc(n.id)}" aria-label="Sil" title="Sil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}</div>`}).join('');
+  return L.map(n=>{const del=!n.sa&&(ROLE==='admin'||(ROLE==='lead'&&nMine(n))),fresh=n.ts>rd&&!nMine(n),nm=n.f||ROLES[n.r]||'?';
+    return `<div class="nr-card${fresh?' fresh':''}${n.sa?' sa':''}" style="--kc:${ROLE_RC[n.r]||'#6366f1'}"><div class="nr-top">${av({n:nm})}<div class="nr-t"><b>${esc(nm)}${fresh?'<span class="nr-new">YENİ</span>':''}</b><span class="nr-role">${esc(ROLES[n.r]||'')}</span></div><span class="nr-time">${ctm(n.ts)}</span></div>${n.text?`<div class="nr-txt">${esc(n.text)}</div>`:''}${n.att?attHTML(n.att):''}${del?`<button type="button" class="btn small danger xic nr-del" data-act="ntdel" data-id="${esc(n.id)}" aria-label="Sil" title="Sil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}</div>`}).join('');
 }
 function noticeReadDraw(){const b=$('#nread');if(!b)return;b.innerHTML=noticeReadHTML();hydrateAtt(b)}
 function noticeRead(){
   sheet(`<div class="head"><h2>📨 Bildirişlər</h2>${nCanSend()?'<button type="button" class="btn small xic bk" data-act="bell" aria-label="Geri" title="Geri"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'<button type="button" class="btn small xic" data-act="close" aria-label="Bağla" title="Bağla"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</div><div id="nread"></div>`);
   noticeReadDraw();
-  const mx=NOT.list.reduce((a,x)=>Math.max(a,x.ts||0),0);try{localStorage.setItem(NRKEY,String(mx))}catch(e){}
+  const mx=nAll().reduce((a,x)=>Math.max(a,x.ts||0),0);try{localStorage.setItem(NRKEY,String(mx))}catch(e){}
   try{confMarkRead()}catch(e){}
   bellUpdate();
 }
@@ -6062,8 +6135,9 @@ function noticeDel(id){
 function mailSheet(){
   if(ROLE==='superadmin'){saMailSheet();return}
   if(ROLE==='admin'){
-    const u=saAUnread(),ch=devOn('chat'),cu=ch?dmUnreadTotal():0;
-    sheet(`<div class="head"><h2>Mesaj qutusu</h2><button class="btn small" data-act="close">Bağla</button></div><div class="stack"><button class="btn block" type="button" onclick="saAMailSheet()">👑 Platforma sahibi (Super Admin)${u?' · '+u+' yeni':''}</button>${ch?`<button class="btn block" type="button" onclick="closeSheet();go('chat')">💬 Daxili mesajlar${cu?' · '+cu+' yeni':''}</button>`:''}</div>`);return}
+    if(devOn('chat')){ui.mt=null;go('chat');return}
+    if(saOwnerWrote()){saAMailSheet();return}
+    toast('Çat deaktiv edilib');return}
   if(!devOn('chat')){toast('Çat deaktiv edilib');return}go('chat')}
 function dmRefresh(){
   try{mailUpdate()}catch(e){}
@@ -6090,7 +6164,8 @@ function dmDrawList(root){
     const x=th.get(d.u),last=x&&x.msgs.length?x.msgs[x.msgs.length-1]:null;return {d,last,u:un[d.u]||0};
   }).sort((a,b)=>(b.last?b.last.ts:0)-(a.last?a.last.ts:0)||a.d.n.localeCompare(b.d.n,'az'));
   const el=document.getElementById('dmlist');if(!el)return;
-  el.innerHTML=rows.length?`<div class="list">${rows.map(({d,last,u})=>{const lead=roleKey(d.r)==='lead';return `<div class="row dm-row ${lead?'dm-lead-row':''}" style="--rc:${ROLE_RC[d.r]||'#6b7f7a'}" data-act="dmopen" data-u="${esc(d.u)}">${av({n:d.n})}<div class="who"><span class="nm">${esc(d.n)} ${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}</span><span class="meta">${esc(ROLES[d.r]||'')}${last?' · '+(last.mine?'Siz: ':'')+esc(prevTxt(last)).slice(0,40)+' · '+ctm(last.ts):''}</span></div>${u?`<span class="pill on">${u} yeni</span>`:''}</div>`}).join('')}</div>`:'<div class="empty">Başqa hesab tapılmadı.</div>';
+  const owner=(ROLE==='admin'&&saOwnerWrote()&&(!q||norm('platforma sahibi super admin').includes(q)))?saOwnerCardHTML():'';
+  el.innerHTML=(owner||rows.length)?`<div class="list">${owner}${rows.map(({d,last,u})=>{const lead=roleKey(d.r)==='lead';return `<div class="row dm-row ${lead?'dm-lead-row':''}" style="--rc:${ROLE_RC[d.r]||'#6b7f7a'}" data-act="dmopen" data-u="${esc(d.u)}">${av({n:d.n})}<div class="who"><span class="nm">${esc(d.n)} ${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}</span><span class="meta">${esc(ROLES[d.r]||'')}${last?' · '+(last.mine?'Siz: ':'')+esc(prevTxt(last)).slice(0,40)+' · '+ctm(last.ts):''}</span></div>${u?`<span class="pill on">${u} yeni</span>`:''}</div>`}).join('')}</div>`:'<div class="empty">Başqa hesab tapılmadı.</div>';
 }
 function dmDrawThread(root){
   const peer=ui.mt;if(!dmAllowed(peer)){ui.mt=null;toast('Bu rolla yazışmağa icazə yoxdur');dmDrawList(root);return}
@@ -8761,7 +8836,12 @@ async function init(){
   {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES))rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})},e=>{})}
   secDoc=db.doc('cfg/sec');secDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;SEC={empOff:!!(d&&d.empOff),off:objOf(d&&d.off),names:objOf(d&&d.names),del:objOf(d&&d.del),ips:(d&&Array.isArray(d.ips))?d.ips.slice():[]};applyNames();if(authReady)gate();if(ROLE&&ROLE!=='admin'&&SEC.off[ROLE]){roleOffOut();return}if(ROLE&&ROLE!=='admin'&&PS.ip&&ipBlocked(PS.ip)){blockOut();return}const ae=document.activeElement;if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(ui.tab!=='pf')refresh();else if(ROLE==='admin')vPf();else drawTabs()}},e=>{});
   saInDoc=db.doc('cfg/sa-in');saInDoc.onSnapshot(sn=>{const d=sn.exists?sn.data():null;SAIN=(d&&Array.isArray(d.list))?d.list:[];if(ROLE==='admin')saARefresh()},e=>{});
-  db.doc('cfg/sa-out').onSnapshot(sn=>{const d=sn.exists?sn.data():null,L=(d&&Array.isArray(d.list))?d.list:[],prev=SAOUT.reduce((a,m)=>Math.max(a,m.ts||0),0),first=!SAOK;SAOUT=L;SAOK=true;if(ROLE==='admin'){const mx=L.reduce((a,m)=>Math.max(a,m.ts||0),0);if(!first&&mx>prev&&!SA_AOPEN)toast('Platforma sahibindən yeni mesaj');saARefresh()}},e=>{});
+  db.doc('cfg/sa-out').onSnapshot(sn=>{const d=sn.exists?sn.data():null,L=(d&&Array.isArray(d.list))?d.list:[],prev=SAOUT.reduce((a,m)=>Math.max(a,m.ts||0),0),first=!SAOK;SAOUT=L;SAOK=true;if(ROLE==='admin'){const nb=L.filter(m=>saIsBc(m)&&(m.ts||0)>prev).pop(),nc=L.filter(m=>!saIsBc(m)&&(m.ts||0)>prev).pop();
+      if(!first&&nc&&!SA_AOPEN){toast('Platforma sahibindən yeni mesaj');try{notify('Platforma sahibi',nc.t||'Yeni mesaj')}catch(e){}}
+      if(!first&&nb){toast('Platforma sahibindən yeni bildiriş');try{notify('📢 Platforma sahibi',nb.t||'Yeni bildiriş')}catch(e){}}
+      saARefresh();try{bellUpdate()}catch(e){}
+      if(document.getElementById('nread'))noticeReadDraw();
+      if(ui.tab==='chat'&&document.getElementById('dmroot'))dmDraw()}},e=>{});
   brandDoc=db.doc('cfg/brand');brandDoc.onSnapshot(sn=>{const d=sn.exists?sn.data():null;brandSet(d);try{localStorage.setItem('aa1-brand-'+TENANT_CODE,JSON.stringify(BR))}catch(e){}if(ROLE!=='superadmin')brandApply()},e=>{});
   infoDoc=db.doc('cfg/info');infoDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;INFO={text:(d&&d.text)||'',ts:(d&&d.ts)||0};if(INFOPEND&&ROLE){INFOPEND=false;infoShow()}},e=>{});
   musicDoc=db.doc('cfg/music');musicDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;MUSIC=Object.assign({enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35},d||{});musicRender();if(MUSIC.enabled&&MUSIC.id)musicLoad().then(()=>musicTryPlay()).catch(()=>{});else{musicStop();mcClear()}if(ROLE&&ui.tab==='pf'&&ROLE==='admin'&&!document.querySelector('#overlay .sheet'))vPf()},e=>{});
