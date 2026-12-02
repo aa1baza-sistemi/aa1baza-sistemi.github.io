@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v120', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v121', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1583,10 +1583,20 @@ function tilesOn(){
 }
 function vOn(){
   $('#view').innerHTML=`<div class="tiles" id="tiles">${tilesOn()}</div>
-  <div class="tools"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkətlər" multiple size="3" style="min-height:82px">${coOptions("",true)}</select><p class="note" style="grid-column:1/-1;margin:-4px 0 0">Bir neçə şirkət seçmək üçün siyahıda şirkətlərin üzərinə toxunun. Seçimi təmizlədikdə bütün şirkətlər göstərilir.</p></div><div id="pkhead"></div><div id="list"></div>`;
+  <div class="tools"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkətlər" multiple size="3" style="min-height:82px">${coOptions("",true)}</select><p class="note" style="grid-column:1/-1;margin:-4px 0 0">Bir neçə şirkət seçmək üçün şirkətlərin üzərinə ardıcıl toxunun (təkrar toxunsanız seçim götürülür). «Bütün şirkətlər»ə toxunsanız seçim təmizlənir.</p></div><div id="pkhead"></div><div id="list"></div>`;
+  {const co=$('#co');if(co){const sl=Array.isArray(ui.cos)?ui.cos:[];Array.from(co.options).forEach(o=>{o.selected=sl.length?sl.includes(o.value):o.value===''})}}
   drawOn();
 }
-function onRows(){return S.recs.filter(r=>isOn(r)&&(!ui.co||r.c===ui.co)&&match(r,ui.q)).sort((a,b)=>az(a.n,b.n))}
+function coPick(sel){
+  const opts=Array.from(sel.options),vals=opts.filter(o=>o.selected).map(o=>o.value),prev=Array.isArray(ui.cos)?ui.cos:[];
+  let out=vals.filter(Boolean);
+  if(sel.multiple){
+    if(vals.includes('')&&out.length&&prev.length)out=[];/* «Bütün şirkətlər» seçilib: konkret seçim təmizlənir */
+    opts.forEach(o=>{o.selected=out.length?out.includes(o.value):o.value===''});
+  }
+  return out;
+}
+function onRows(){const sel=Array.isArray(ui.cos)?ui.cos:[];return S.recs.filter(r=>isOn(r)&&(!sel.length||sel.includes(r.c))&&(!ui.co||r.c===ui.co)&&match(r,ui.q)).sort((a,b)=>az(a.n,b.n))}
 function drawOn(){
   const rows=onRows();
   const el=$('#list');
@@ -4050,6 +4060,7 @@ async function vSuperAdmin(){
     <button class="sa-action" style="--sa-tint:#fce7f3" onclick="saOpenPanel('music')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Zm12-2a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/></svg></span><b>Fon musiqisi</b><small>Musiqi yüklə və şirkətlərə təyin et</small></button>
     <button class="sa-action" style="--sa-tint:#cffafe" onclick="saOpenPanel('sync')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3"/></svg></span><b>Sinxronizasiya</b><small>Server bağlantısı və məlumat köçürmə</small></button>
     <button class="sa-action" style="--sa-tint:#e0e7ff" onclick="saOpenPanel('platform')"><span class="sa-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><b>Platforma parametrləri</b><small>Ümumi tətbiq adı və giriş loqosu</small></button>
+    <button class="sa-action" style="--sa-tint:#dcfce7" onclick="saBioSheet()"><span class="sa-ico"><svg viewBox="0 0 24 24">${PF_IC.bio}</svg></span><b>Barmaq izi ilə giriş</b><small>${(()=>{try{return bioSupported()?(ACCT.u&&bioHas(ACCT.u)?'Aktivdir · bu cihazda şifrəsiz giriş':'Bu cihazda şifrəsiz giriş'):'Bu cihaz dəstəkləmir'}catch(e){return ''}})()}</small></button>
     <button class="sa-action" style="--sa-tint:#fee2e2" onclick="saPasswordSheet()"><span class="sa-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg></span><b>Şifrəni dəyiş</b><small>Super Admin hesabının təhlükəsizliyi</small></button>
     <button class="sa-action" style="--sa-tint:#ffe4e6" onclick="saOpenPanel('security')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>IP blokla · Haqqında</b><small>IP bloku və giriş mətni (şirkət üzrə)</small></button>
     <button class="sa-action" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('sessions')"><span class="sa-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><b>Hesabların girişləri</b><small>Şirkətin giriş tarixçəsi və sessiyaları</small></button>
@@ -6540,7 +6551,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 document.addEventListener('change',e=>{if(e.target&&e.target.name==='prof'){const w=$('#admin-login-wrap');if(w)w.hidden=e.target.value!=='admin'}});
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='co'){
-    ui.cos=Array.from(e.target.selectedOptions).map(o=>o.value).filter(Boolean);
+    ui.cos=coPick(e.target);
     ui.co='';ui.lim=60;ui.tab==='on'?drawOn():drawLog();
   }
 });
@@ -7589,7 +7600,8 @@ async function syncLogin(f,say,enter){
 function bioSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.crypto&&crypto.subtle&&window.indexedDB&&window.isSecureContext)}
 function bioList(){try{const o=JSON.parse(localStorage.getItem('aa1-bio-v1')||'{}');return Array.isArray(o.a)?o.a:[]}catch(e){return[]}}
 function bioSaveList(a){try{localStorage.setItem('aa1-bio-v1',JSON.stringify({a}))}catch(e){}}
-function bioHas(u){return bioList().some(x=>x.u===u&&x.co===TENANT_CODE)}
+const bioCo=()=>ROLE==='superadmin'?'':TENANT_CODE;/* Super Admin şirkətsiz (boş kodla) daxil olur */
+function bioHas(u){const c=bioCo();return bioList().some(x=>x.u===u&&(x.co||'')===c)}
 function bioD(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 function bioU(b){return b64(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function bioIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('aa1-bio',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -7603,7 +7615,7 @@ async function bioKey(create){
 }
 /* Profil tabında: şifrəni təsdiqləyir, barmaq izi (cihaz biometrikası) yaradır, giriş məlumatını cihazda şifrələyib saxlayır */
 async function bioEnroll(u,pw){
-  const co=TENANT_CODE;const j0=await srv({a:'salt',co,u});
+  const co=bioCo();const j0=await srv({a:'salt',co,u});
   if(!j0.s)throw new Error('wrong');
   const h=await hashPw(pw,j0.s);
   await srv({a:'login',co,u,h});
@@ -7611,7 +7623,7 @@ async function bioEnroll(u,pw){
   const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Giriş-Çıxış Sistemi',id:location.hostname},user:{id:new TextEncoder().encode('aa1:'+co+':'+u),name:u,displayName:ACCT.n||u},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({u,h})));
-  const a=bioList().filter(x=>!(x.u===u&&x.co===co));a.push({u,co,n:ACCT.n||u,cid:b64(cred.rawId),iv:b64(iv),ct:b64(ct)});
+  const a=bioList().filter(x=>!(x.u===u&&(x.co||'')===co));a.push({u,co,n:ACCT.n||u,cid:b64(cred.rawId),iv:b64(iv),ct:b64(ct)});
   bioSaveList(a);
 }
 /* Giriş ekranında: barmaq izi təsdiqlənir, saxlanmış məlumatla serverə daxil olunur */
@@ -7630,13 +7642,15 @@ async function bioLogin(f,say,enter){
     const key=await bioKey(false);
     if(!key){bioSaveList([]);say('Barmaq izi məlumatı itib. Loqin və şifrə ilə daxil olub yenidən təyin edin.');return}
     const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bioD(acc.iv)},key,bioD(acc.ct))));
-    const j=await srv({a:'login',co:acc.co||TENANT_CODE,u:d.u,h:d.h});
+    const bco=typeof acc.co==='string'?acc.co:TENANT_CODE;
+    if(bco)TENANT_CODE=bco;
+    const j=await srv({a:'login',co:bco,u:d.u,h:d.h});
     TOK=j.tok;ROLE=roleKey(j.role);acctApply(j);whoSave(j);appNameSet(j.appName);
     try{localStorage.setItem(TK,ROLE+':'+TOK)}catch(e){}
     enter();if(SYNCGO)SYNCGO();
   }catch(e){
     ROLE=null;TOK='';const c=e&&e.message,nm=e&&e.name;
-    if(c==='wrong'&&acc){bioSaveList(bioList().filter(x=>!(x.u===acc.u&&x.co===acc.co)));say('Şifrə dəyişdirilib. Loqin və şifrə ilə daxil olub barmaq izini yenidən təyin edin.')}
+    if(c==='wrong'&&acc){bioSaveList(bioList().filter(x=>!(x.u===acc.u&&(x.co||'')===(acc.co||''))));say('Şifrə dəyişdirilib. Loqin və şifrə ilə daxil olub barmaq izini yenidən təyin edin.')}
     else if(nm==='NotAllowedError'||nm==='AbortError')say('Barmaq izi ləğv edildi və ya təsdiqlənmədi.');
     else if(c==='off')say('Bu hesab admin tərəfindən bloklanıb.');
     else if(c==='roleoff')say('Bu rol admin tərəfindən müvəqqəti deaktiv edilib.');
@@ -7666,6 +7680,8 @@ function bioCard(){
   <div id="bio-msg"></div>
   <div class="btns" id="bio-btns"><button type="button" class="btn primary" data-act="bio-open">${on?'Barmaq izini yenidən təyin et':'Barmaq izi təyin et'}</button>${on?'<button type="button" class="btn danger" data-act="bio-remove">Barmaq izini söndür</button>':''}</div></div>`;
 }
+function bioRefresh(){const b=$('#bio-sa-body');if(b){b.innerHTML=bioCard();return}if(ui.tab==='pf'&&ROLE)vPf()}
+function saBioSheet(){sheet(`<div class="head"><h2>Barmaq izi ilə giriş</h2><button class="btn small" data-act="close">Bağla</button></div><div id="bio-sa-body" class="sa-panel stack">${bioCard()}</div>`)}
 async function bioEnableUI(){
   const m=$('#bio-msg'),say=(t,c)=>{if(m)m.innerHTML=t?`<div class="msg ${c||'err'}">${t}</div>`:''};
   const u=(($('#bio-u')||{value:''}).value||'').trim().toLowerCase(),pw=($('#bio-pw')||{value:''}).value||'';
@@ -7676,7 +7692,7 @@ async function bioEnableUI(){
     say('Barmaq izinizi təsdiqləyin…','ok');
     await bioEnroll(u,pw);
     toast('Barmaq izi aktivləşdirildi');
-    if(ui.tab==='pf'&&ROLE)vPf();
+    bioRefresh();
   }catch(e){
     const c=e&&e.message,nm=e&&e.name;
     say(c==='wrong'?'Loqin və ya şifrə yanlışdır.':c==='wait'?'Çox yanlış cəhd. 15 dəqiqədən sonra yenidən cəhd edin.':(nm==='NotAllowedError'||nm==='AbortError')?'Barmaq izi təsdiqlənmədi və ya ləğv edildi. Telefonda barmaq izinin qurulduğunu yoxlayın.':nm==='InvalidStateError'?'Bu cihazda barmaq izi artıq qeydə alınıb. «Barmaq izini söndür» edib yenidən cəhd edin.':'Barmaq izi təyin edilmədi. İnterneti və telefonun barmaq izi ayarlarını yoxlayın.');
@@ -7685,6 +7701,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v121',d:'02.12.2026',items:[
+    '«Ərazidə» tabında bir neçə şirkət seçimi düzgün işləyir: siyahı seçilmiş şirkətlərə görə süzülür.',
+    'Barmaq izi ilə giriş Super Admin profilinə də əlavə edildi; bütün hesablarda mövcuddur.'
+  ]},
   {v:'v120',d:'02.12.2026',items:[
     'Profil bölməsi Super Admin üslubunda yeniləndi: rola uyğun rəngli başlıq, ikonlu parametr kartları və açılan pəncərələr (qaranlıq rejim dəstəklənir).',
     'Profil başlığında «PROFİL · ROL» sətrinin yanına qələm (redaktə) ikonu əlavə edildi; Admin profili (ad, loqin, şifrə) ora köçürüldü.',
@@ -8126,7 +8146,7 @@ document.addEventListener('click',e=>{
   else if(a==='bio-open'){const fm=$('#bio-form'),bt=$('#bio-btns');if(fm){fm.hidden=false;if(bt)bt.hidden=true;const i=$('#bio-pw');if(i)i.focus()}}
   else if(a==='bio-cancel'){const fm=$('#bio-form'),bt=$('#bio-btns');if(fm)fm.hidden=true;if(bt)bt.hidden=false;const m=$('#bio-msg');if(m)m.innerHTML=''}
   else if(a==='bio-enable')bioEnableUI();
-  else if(a==='bio-remove'){bioSaveList(bioList().filter(x=>x.u!==(ACCT.u||'')));toast('Barmaq izi söndürüldü');if(ui.tab==='pf'&&ROLE)vPf()}
+  else if(a==='bio-remove'){const bu=ACCT.u||'',bc=bioCo();bioSaveList(bioList().filter(x=>!((!bu||x.u===bu)&&(x.co||'')===bc)));toast('Barmaq izi söndürüldü');bioRefresh()}
   else if(a==='appinfo')appInfoSheet();
   else if(a==='logout')logout();
   else if(a==='bksend')bkSend();
@@ -8286,7 +8306,7 @@ document.addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='xfq'){xfDraw();return}
   if(id==='q'){ui.q=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
-  else if(id==='co'){ui.cos=Array.from(e.target.selectedOptions).map(o=>o.value).filter(Boolean);ui.co='';ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
+  else if(id==='co'){ui.cos=coPick(e.target);ui.co='';ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
   else if(id==='st'){ui.st=e.target.value;ui.lim=60;drawLog()}
   else if(id==='df'||id==='dt'){ui[id]=e.target.value;ui.lim=60;drawLog()}
   else if(id==='fn'||id==='ff'||id==='fc'||id==='fd'||id==='ft'||id==='fq'){
