@@ -1146,7 +1146,7 @@ const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',s
 const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
 function drawTabs(){
   txHeaderSync();
-  if(ROLE==='superadmin'){if(!['pf','sast'].includes(ui.tab))ui.tab='pf';const n=$('#tabs');if(n){n.dataset.role=ROLE;n.style.setProperty('--rc',ROLE_RC.superadmin);const b=(k,t,ic)=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc)" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</button>`;$('#tabs .in').innerHTML=b('pf','Super Admin','<path d="M3 18h18M4 7l4 4 4-6 4 6 4-4-2 11H6z"/>')+b('sast','Statistika','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}return;}
+  if(ROLE==='superadmin'){if(!['pf','sast'].includes(ui.tab))ui.tab='pf';const n=$('#tabs');if(n){n.dataset.role=ROLE;n.style.setProperty('--rc',ROLE_RC.superadmin);const b=(k,t,ic)=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc)" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</button>`;$('#tabs .in').innerHTML=b('pf','Super Admin','<path d="M3 18h18M4 7l4 4 4-6 4 6 4-4-2 11H6z"/>')+b('sast','Platforma statistikası','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}return;}
   if(ui.tab==='conf'&&!confTabOn())ui.tab=pageHome();
   {const n=$('#tabs');if(n){n.dataset.role=ROLE||'';ROLE&&ROLE_RC[ROLE]?n.style.setProperty('--rc',ROLE_RC[ROLE]):n.style.removeProperty('--rc')}}
   if(ui.tab==='hr'&&ROLE==='admin'&&!roleOn('hr'))ui.tab='on';
@@ -3845,7 +3845,7 @@ async function superRenameTenant(code){
   t.name=nn;saListDraw();saPlatDraw();saContactDraw();toast('Şirkətin adı dəyişdirildi');
 }
 /* ---------- Super Admin ↔ müştəri Adminləri yazışması ---------- */
-let SA_OSEEN=(()=>{try{return JSON.parse(localStorage.getItem('aa1-sa-oseen')||'{}')||{}}catch(e){return{}}})(),SA_TH={code:'',in:[],out:[]},SA_TIMER=0,SA_UNREAD={},SA_SCANNING=false;
+let SA_OSEEN=(()=>{try{return JSON.parse(localStorage.getItem('aa1-sa-oseen')||'{}')||{}}catch(e){return{}}})(),SA_TH={code:'',in:[],out:[]},SA_TIMER=0,SA_UNREAD={},SA_INBOX={},SA_SCANNING=false;
 const saOSave=()=>{try{localStorage.setItem('aa1-sa-oseen',JSON.stringify(SA_OSEEN))}catch(e){}};
 const SA_THC={};
 async function saThreadFetch(code,force){
@@ -3863,7 +3863,7 @@ async function saScan(){
   try{await saStatsFetch()}catch(e){if(ui.tab==='sast')toast('Statistika yüklənmədi ('+((e&&e.message)||'server')+'). Serveri v86-ya yeniləyin.')}try{mailUpdate();if(ui.tab==='sast')saStatsDraw()}catch(e){}
   for(const t of SA_TL.slice()){
     if(ROLE!=='superadmin')break;
-    try{const d=await saThreadFetch(t.code);d.in.forEach(m=>{if(m.sys&&m.id)SA_NOTES[m.id]={id:m.id,code:t.code,name:t.name,ts:m.ts||0,t:m.t}});SA_UNREAD[t.code]=d.in.filter(m=>(m.ts||0)>(SA_OSEEN[t.code]||0)).length;if(SA_TH.code===t.code&&(d.in.length+d.out.length)!==(SA_TH.in.length+SA_TH.out.length)){SA_TH.in=d.in;SA_TH.out=d.out}}catch(e){}
+    try{const d=await saThreadFetch(t.code);d.in.forEach(m=>{if(m.sys&&m.id)SA_NOTES[m.id]={id:m.id,code:t.code,name:t.name,ts:m.ts||0,t:m.t}});SA_UNREAD[t.code]=d.in.filter(m=>(m.ts||0)>(SA_OSEEN[t.code]||0)).length;SA_INBOX[t.code]=d.in.filter(m=>!m.sys&&(m.ts||0)>(SA_OSEEN[t.code]||0)).slice(-5);if(SA_TH.code===t.code&&(d.in.length+d.out.length)!==(SA_TH.in.length+SA_TH.out.length)){SA_TH.in=d.in;SA_TH.out=d.out}}catch(e){}
     saListDraw();saContactDraw();try{mailUpdate();if(ui.tab==='sast')saStatsDraw()}catch(e){}
   }
   if(!first&&(Object.values(SA_UNREAD).reduce((a,v)=>a+v,0)>unBefore||saNoteUnread()>nBefore))toast('Yeni bildiriş: müştəri məktubu və ya mesajı');
@@ -3886,7 +3886,10 @@ function saContactDraw(){
       <button type="button" onclick="saThreadChoose('audio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>Səs faylı seç</button></div></details>
     </div><div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
   }
-  h.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Müştəri Adminləri ilə əlaqə${tot?' ('+tot+' yeni)':''}</b><button class="btn small" type="button" onclick="saScan()">Yoxla</button></div><label>Şirkət<select onchange="saThreadOpen(this.value)">${opts}</select></label>${th}`;
+  const inb=SA_TL.filter(t=>(SA_INBOX[t.code]||[]).length);
+  const inHTML=`<details class="sa-inbox" open style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)"><summary style="cursor:pointer;font-weight:800">Gələnlər${tot?' ('+tot+' yeni)':''}</summary><div id="sa-inbox-box" class="stack" style="margin-top:10px">${inb.length?inb.map(t=>`<div class="stack" style="gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)"><div class="sa-chat-meta"><b>${esc(t.name)}</b> · ${esc(t.code)}</div>${SA_INBOX[t.code].map(m=>{const a=m.att?Object.assign({},m.att,{co:m.att.co||t.code}):null;return `<div class="sa-chat-bubble is-in"><div class="sa-chat-meta">${esc(m.n||'Admin')} · ${esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attHTML(a):''}</div></div>`}).join('')}<button class="btn small primary" type="button" onclick="saReplyTo('${esc(t.code)}')">Cavabla</button></div>`).join(''):'<p class="note" style="margin:0">Yeni mesaj yoxdur.</p>'}</div></details>`;
+  h.innerHTML=`${inHTML}<b style="margin-top:4px">Müştəri Adminləri ilə yazışma</b><label>Şirkət<select onchange="saThreadOpen(this.value)">${opts}</select></label>${th}`;
+  const ib=$('#sa-inbox-box');if(ib)hydrateAtt(ib);
   const t=$('#sa-tinp');if(t&&draft)t.value=draft;
   const b=$('#sa-tbox');if(b)b.scrollTop=b.scrollHeight;
   if(b)hydrateAtt(b);
@@ -3976,7 +3979,7 @@ async function saThreadOpen(code){
       const d=await saThreadFetch(code);if(SA_TH.code!==code)return;
       const sig=d.in.concat(d.out).map(m=>(m.id||'')+':'+(m.ts||0)).join('|');const changed=first||sig!==lastSig;lastSig=sig;first=false;
       SA_TH.in=d.in;SA_TH.out=d.out;
-      SA_OSEEN[code]=d.in.reduce((a,m)=>Math.max(a,m.ts||0),SA_OSEEN[code]||0);saOSave();SA_UNREAD[code]=0;
+      SA_OSEEN[code]=d.in.reduce((a,m)=>Math.max(a,m.ts||0),SA_OSEEN[code]||0);saOSave();SA_UNREAD[code]=0;SA_INBOX[code]=[];
       if(changed){saContactDraw();saListDraw()}
     }catch(e){if(first){first=false;toast('Yazışma yüklənmədi: '+((e&&e.message)||'server'))}}
   };
@@ -4072,8 +4075,15 @@ async function saBroadcastSend(){
   if(btn)btn.disabled=false;
   if(ok)toast(ok+' şirkətə bildiriş göndərildi');
 }
+async function saReplyTo(code){
+  await saThreadOpen(code);
+  const t=$('#sa-tinp');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus()}
+}
+let SA_INBOX_TIMER=0;
 async function saMailSheet(code){
   if(ROLE!=='superadmin')return;
+  clearInterval(SA_INBOX_TIMER);
+  SA_INBOX_TIMER=setInterval(()=>{if(ROLE!=='superadmin'||!$('#sa-contact')){clearInterval(SA_INBOX_TIMER);return}if(document.visibilityState!=='hidden')saScan()},15000);
   sheet('<div class="head"><h2>Müştəri Adminləri ilə yazışma</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-contact" class="stack"></div>');
   if(!SA_TL.length){try{SA_TL=(await srv({a:'superListTenants'})).tenants||[]}catch(e){toast('Şirkət siyahısı yüklənmədi')}}
   saContactDraw();
@@ -7594,7 +7604,7 @@ function txHeaderSync(){
   if(lb){lb.hidden=!nx;lb.textContent=pg.name;lb.dataset.page=pg.id}
   if(h)h.classList.toggle('hasSw',!!nx);
   window.__txOn=txMode();
-  if(ui.tab!=='chat'&&!pageHas(pg,ui.tab))ui.tab=pageHome(pg);
+  if(ROLE!=='superadmin'&&ui.tab!=='chat'&&!pageHas(pg,ui.tab))ui.tab=pageHome(pg);
 }
 let __txTap=0,__txTapT=null;
 function txMenuClose(){const m=document.getElementById('txmenu');if(m)m.remove()}
