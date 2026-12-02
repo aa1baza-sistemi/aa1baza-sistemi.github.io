@@ -447,6 +447,20 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .sa-pin-menu svg{width:18px;height:18px;flex:none}
 .sa-compose-actions{display:flex;align-items:center;gap:9px;margin-top:9px}
 .sa-record-btn{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center}
+/* Super Admin: ikonlu funksiya kartları (Parametrlər dizaynı) */
+.sa-feat{border:1px solid #e4ebf1;border-radius:20px;background:linear-gradient(155deg,#fff,#f8fbfd);box-shadow:0 5px 18px rgba(25,52,75,.055);padding:15px;position:relative;overflow:hidden}
+.sa-feat:after{content:"";position:absolute;width:96px;height:96px;border-radius:50%;right:-40px;top:-48px;background:var(--sa-tint,#e7eef5);opacity:.45;pointer-events:none}
+.sa-feat-h{display:flex;align-items:center;gap:12px;margin-bottom:13px;position:relative;z-index:1}
+.sa-feat-h .sa-fico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--sa-tint,#e0f2fe)}
+.sa-feat-h .sa-fico svg{width:22px;height:22px;fill:none;stroke:#27465b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sa-feat-h b{display:block;font-size:14.5px;color:#1e4055}
+.sa-feat-h small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.sa-feat-b{position:relative;z-index:1;display:flex;flex-direction:column;gap:11px}
+.sa-feat-b .card{border:0;box-shadow:none;padding:0;background:transparent;margin:0!important}
+.sa-ipchip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid #fecdd3;border-radius:12px;background:#fff1f2;color:#9f1239;font-weight:650;font-size:13px}
+.sa-feat-b .login-history{margin:0}
+#sa-awrap details.grp,#sa-awrap details.grp .inner{overflow:visible}
+#sa-awrap .sa-pin-menu{top:auto;bottom:46px;z-index:30;max-height:60dvh;overflow:auto}
 .sa-record-btn.recording{background:#fee2e2;color:#b91c1c;border-color:#fecaca;animation:saPulse 1.1s infinite}
 @keyframes saPulse{50%{box-shadow:0 0 0 5px rgba(239,68,68,.12)}}
 .sa-chat-bubble .att{margin-top:8px;max-width:min(100%,360px)}
@@ -3717,10 +3731,9 @@ function syncCardHTML(){
   return (!inClaude())?`<div class="card stack" style="margin-bottom:12px"><b>Sinxronizasiya (başqa telefonlar)</b><p class="note" style="margin:0">${SYNC?'Server qoşulub: məlumatlar bütün cihazlarda eynidir.':'Server qoşulmayıb: məlumatlar yalnız bu cihazdadır.'}</p>${SYNC?`<textarea id="sy-paste" placeholder="Köhnə yedək mətnini (Yedək kopyala) bura yapışdırın"></textarea><button class="btn" data-act="syncimp">Yapışdırılan yedəyi serverə əlavə et</button><button class="btn" data-act="synclocal">Bu cihazdakı qeydləri serverə köçür</button>`:`<button class="btn primary" data-act="syncui">Server qoş</button>`}<div id="symsg"></div></div>`:'';
 }
 function settingsHTML(){
-  const bkc=ROLE==='admin'?bkCardHTML():'';
   if(ROLE!=='user')loadX().catch(()=>{});
   return (`${col?'<p class="note">Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.</p>':'<p class="note">Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.</p>'}
-  ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard()+secCard()+bkc:''}
+  ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard():''}
   ${(ROLE!=='admin')?(ROLE==='user'?'<p class="note">İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.</p>':''):`<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
     <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
     <button class="btn primary" id="s-pdf">PDF yüklə</button>
@@ -3933,19 +3946,19 @@ setInterval(()=>{if(ROLE){try{if(!pcol)presLoadLocal();lampDraw()}catch(e){}}},1
 
 function sessHTML(p,live){
   const on=live?navigator.onLine!==false:isOnlineP(p);
-  return `<div class="row" style="cursor:default;align-items:flex-start"><span class="dot${on?'':(live?' off':' idle')}" style="margin-top:6px"></span><div class="who"><span class="nm">${esc(p.dev||'Naməlum cihaz')}</span><span class="sub">${p.ip?'IP ünvanı: '+esc(p.ip):'IP ünvanı müəyyən edilmədi'}${p.loc?' · '+esc(p.loc):''}</span><span class="meta">Giriş: ${fmtDT(p.t0)} · ${on?'Onlayn':'Oflayn, son görünmə: '+fmtDT(p.seen)}</span></div>${(!live&&ROLE==='admin'&&p.ip)?(ipBlocked(p.ip)?'<span class="pill out">Bloklu</span>':`<button class="btn small danger" data-act="ipadd2" data-ip="${esc(p.ip)}">Blokla</button>`):''}</div>`;
+  return `<div class="row" style="cursor:default;align-items:flex-start"><span class="dot${on?'':(live?' off':' idle')}" style="margin-top:6px"></span><div class="who"><span class="nm">${esc(p.dev||'Naməlum cihaz')}</span><span class="sub">${p.ip?'IP ünvanı: '+esc(p.ip):'IP ünvanı müəyyən edilmədi'}${p.loc?' · '+esc(p.loc):''}</span><span class="meta">Giriş: ${fmtDT(p.t0)} · ${on?'Onlayn':'Oflayn, son görünmə: '+fmtDT(p.seen)}</span></div>${(!live&&(ROLE==='admin'||ROLE==='superadmin')&&p.ip)?(ipBlocked(p.ip)?'<span class="pill out">Bloklu</span>':`<button class="btn small danger" data-act="ipadd2" data-ip="${esc(p.ip)}">Blokla</button>`):''}</div>`;
 }
 const presenceSelected=new Set();
 const pfMe=()=>`<div class="card stack"><div style="display:flex;gap:10px;align-items:center">${av({n:ROLES[ROLE]})}<div><b>${esc(ACCT.n||ROLES[ROLE])}</b><div class="note" style="margin:0">Profil rolu: ${ROLES[ROLE]}${ACCT.u?' · '+esc(ACCT.u):''}</div>${ACCT.pos?`<div class="note" style="margin:0">Vəzifəsi: ${esc(ACCT.pos)}</div>`:''}${ACCT.org?`<div class="note" style="margin:0">Şirkət/Qurum: ${esc(ACCT.org)}</div>`:''}</div></div>${ROLE==='admin'?sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true):''}</div>`;
 function pfSess(){
-  if(ROLE!=='admin')return '';
+  if(ROLE!=='admin'&&ROLE!=='superadmin')return '';
   const lim=Date.now()-6048e5,visible=PRES.filter(p=>(p.seen||0)>lim&&!p._last&&p.id!==PS.id&&roleOn(p.role)),ids=visible.map(p=>p.id),all=ids.length>0&&ids.every(id=>presenceSelected.has(id));
   return `<details class="grp login-history"><summary><span class="gn">Hesabların girişləri</span><b class="cnt">${PRES.filter(p=>(p.seen||0)>lim&&roleOn(p.role)).length}</b></summary><div class="inner"><div class="btns" style="margin:4px 0 10px"><button class="btn small" data-act="presall">${all?'Seçimi ləğv et':'Hamısını seç'}</button><button class="btn small danger" data-act="presbulkdel" ${presenceSelected.size?'':'disabled'}>Seçilmişləri sil (${presenceSelected.size})</button></div>${['admin','emp','hr','sitem','contractor','lead','user'].filter(roleOn).map(k=>{
     const ss=PRES.filter(p=>roleKey(p.role)===k&&(p.seen||0)>lim).sort((a,b)=>(b.seen||0)-(a.seen||0)),n=ss.filter(isOnlineP).length,ls=ss.length?ss:(LAST[k]?[Object.assign({_last:true},LAST[k])]:[]);
     return `<div class="card stack" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${ROLES[k]}</b><span class="pill ${n?'on':'out'}">${n?'Onlayn ('+n+')':'Oflayn'}</span></div>${ls.length?ls.map(p=>`<div class="stack" style="gap:4px">${!p._last&&p.id!==PS.id?`<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" class="pres-check" data-id="${esc(p.id||'')}" ${presenceSelected.has(p.id)?'checked':''} style="width:19px;height:19px"> <span class="note" style="margin:0">Bu girişi seç</span></label>`:''}${sessHTML(p)+(!p._last&&p.id!==PS.id?`<button class="btn small danger session-delete" data-act="presdel" data-id="${esc(p.id||'')}" data-role="${esc(k)}">Girişi sil</button>`:'')}</div>`).join(''):'<p class="note" style="margin:0">Hələ giriş olmayıb.</p>'}</div>`;
   }).join('')}<p class="note">${pcol?'Giriş məlumatları ortaq bazadan gəlir. Onlayn hesab: son 2,5 dəqiqədə siqnal verən cihazdır.':'Bu görünüşdə yalnız bu brauzerdəki girişlər görünür.'} Öz cari girişiniz təhlükəsizlik üçün silinmə siyahısına daxil edilmir.</p></div></details>`;
 }
-function pfRefresh(){const m=$('#pf-me');if(m){m.innerHTML=pfMe();const host=$('#pf-sess'),was=!!(host&&host.querySelector('details')&&host.querySelector('details').open);if(host){host.innerHTML=pfSess();const d=host.querySelector('details');if(d&&was)d.open=true}}else if(ROLE&&ui.tab==='pf')vPf()}
+function pfRefresh(){if(ROLE==='superadmin'&&$('#sa-plat')){if(SA_PANEL==='sessions')saPlatDraw();return}const m=$('#pf-me');if(m){m.innerHTML=pfMe();const host=$('#pf-sess'),was=!!(host&&host.querySelector('details')&&host.querySelector('details').open);if(host){host.innerHTML=pfSess();const d=host.querySelector('details');if(d&&was)d.open=true}}else if(ROLE&&ui.tab==='pf')vPf()}
 async function vSuperAdmin(){
   const unread=Object.values(SA_UNREAD).reduce((a,b)=>a+b,0),notes=saNoteUnread();
   $('#view').classList.add('sa-dashboard');
@@ -3959,6 +3972,9 @@ async function vSuperAdmin(){
     <button class="sa-action" style="--sa-tint:#cffafe" onclick="saOpenPanel('sync')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3"/></svg></span><b>Sinxronizasiya</b><small>Server bağlantısı və məlumat köçürmə</small></button>
     <button class="sa-action" style="--sa-tint:#e0e7ff" onclick="saOpenPanel('platform')"><span class="sa-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><b>Platforma parametrləri</b><small>Ümumi tətbiq adı və giriş loqosu</small></button>
     <button class="sa-action" style="--sa-tint:#fee2e2" onclick="saPasswordSheet()"><span class="sa-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg></span><b>Şifrəni dəyiş</b><small>Super Admin hesabının təhlükəsizliyi</small></button>
+    <button class="sa-action" style="--sa-tint:#ffe4e6" onclick="saOpenPanel('security')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>IP blokla · Haqqında</b><small>IP bloku və giriş mətni (şirkət üzrə)</small></button>
+    <button class="sa-action" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('sessions')"><span class="sa-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><b>Hesabların girişləri</b><small>Şirkətin giriş tarixçəsi və sessiyaları</small></button>
+    <button class="sa-action wide" style="--sa-tint:#ecfccb" onclick="saOpenPanel('backup')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></span><b>Avtomatik yedəkləmə</b><small>Seçilmiş şirkətin bütün məlumatı: fayl və Gmail</small></button>
     <button class="sa-action wide" style="--sa-tint:#e2e8f0" onclick="go('sast')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/></svg></span><b>Platforma statistikası</b><small>Şirkətlər, hesablar, aktivlik və onlayn göstəricilər</small></button>
   </div>
   <div class="card stack"><b>Qısa məlumat</b><div class="two"><div class="tile b"><b>${SA_TL.length}</b><span>Müştəri şirkətləri</span></div><div class="tile g"><b>${SA_TL.filter(t=>t.active).length}</b><span>Aktiv şirkətlər</span></div></div><button class="btn block" data-act="logout">Hesabdan çıx</button></div>`;
@@ -3981,9 +3997,9 @@ function saOpenPanel(panel){
   if(ROLE!=='superadmin')return;
   if(panel==='mail'){saMailSheet();return}
   SA_PANEL=panel;
-  const titles={devices:'Qurğular',chat:'Çat qurğuları',music:'Fon musiqisi',sync:'Sinxronizasiya',platform:'Platforma parametrləri'};
+  const titles={devices:'Qurğular',chat:'Çat qurğuları',music:'Fon musiqisi',sync:'Sinxronizasiya',platform:'Platforma parametrləri',security:'IP blokla və Haqqında',sessions:'Hesabların girişləri',backup:'Avtomatik yedəkləmə'};
   sheet(`<div class="head"><h2>${titles[panel]||'Parametrlər'}</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-plat" class="sa-panel stack"><p class="note">Yüklənir…</p></div>`);
-  if(['devices','chat','music','sync'].includes(panel)&&!SA_TENANT){
+  if(['devices','chat','music','sync','security','sessions','backup'].includes(panel)&&!SA_TENANT){
     if(SA_TL.length){const f=SA_TL.find(t=>t.code===TENANT_CODE)||SA_TL[0];if(f)saPickTenant(f.code)}
     else superLoadTenants().then(()=>saPlatDraw());
   }
@@ -3993,6 +4009,21 @@ const saMsg=(t,c='err')=>{const e=$('#sa-msg');if(e)e.innerHTML=t?`<div class="m
 /* ---------- Super Admin: şirkət üzrə platforma parametrləri (Qurğular · Musiqi · Sinxronizasiya) ---------- */
 const SA_DEV0={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',adminAs:false,apk:''};
 const SA_MUS0={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};
+function saFeat(tint,ic,title,desc,inner){
+  return `<div class="sa-feat" style="--sa-tint:${tint}"><div class="sa-feat-h"><span class="sa-fico"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><div><b>${title}</b><small>${desc}</small></div></div><div class="sa-feat-b">${inner}</div></div>`;
+}
+function saSecurityHTML(){
+  const ips=SEC.ips.length?SEC.ips.map(ip=>`<div class="sa-ipchip"><span>${esc(ip)}</span><button class="btn small" data-act="ipdel" data-ip="${esc(ip)}">Aç</button></div>`).join(''):'<p class="note" style="margin:0">Bloklanmış IP yoxdur.</p>';
+  const ip=saFeat('#ffe4e6','<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>','IP ünvanı blokla','Əməkdaş və İstifadəçi bu IP ilə daxil ola bilməz. Admin bloklanmır.',`<div class="pwrow"><input type="text" id="ip-in" placeholder="məs. 85.132.10.5" autocomplete="off" inputmode="decimal"><button class="btn small danger" data-act="ipadd">Blokla</button></div>${ips}`);
+  const ab=saFeat('#ede9fe','<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>','Haqqında','Bütün profillər daxil olanda bu mətni görəcək.',`<textarea id="info-t" class="cta" placeholder="Haqqında mətni">${esc(INFO.text)}</textarea><button class="btn primary block" data-act="infosave">Yadda saxla</button>`);
+  return ip+ab;
+}
+function saSessionsHTML(){
+  return saFeat('#e0f2fe','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>','Hesabların girişləri','Şirkətin son 7 gündəki giriş tarixçəsi və sessiyaları.','<div id="pf-sess">'+pfSess()+'</div>');
+}
+function saBackupHTML(){
+  return saFeat('#ecfccb','<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>','Avtomatik yedəkləmə','Seçilmiş şirkətin bütün məlumatı fayl kimi və Gmail-ə yazılır.',bkCardHTML(true));
+}
 function saPlatDraw(){
   const h=$('#sa-plat');if(!h)return;
   const titles={devices:'Qurğular',chat:'Çat qurğuları',music:'Fon musiqisi',sync:'Sinxronizasiya'};
@@ -4010,8 +4041,14 @@ function saPlatDraw(){
     else if(SA_PANEL==='chat')body=`<div class="card stack"><b>Çat</b>${devChatPanelHTML()}</div>`;
     else if(SA_PANEL==='music')body=musicAdminCard();
     else if(SA_PANEL==='sync')body=syncCardHTML();
+    else if(SA_PANEL==='security'){const d=SA_DATA[SA_TENANT]||{};body=('sec' in d&&'info' in d)?saSecurityHTML():'<p class="note">Yüklənir…</p>'}
+    else if(SA_PANEL==='sessions'){body=saSessionsHTML()}
+    else if(SA_PANEL==='backup')body=saBackupHTML();
   }
+  const wasOpen=!!(h.querySelector('details.login-history')||{}).open;
   h.innerHTML=selector+body;
+  if(wasOpen){const dd=h.querySelector('details.login-history');if(dd)dd.open=true}
+  if(SA_PANEL==='backup'&&SA_TENANT){try{bkBind()}catch(e){}const sv=$('#bk-save');if(sv)sv.onclick=()=>{const v=$('#bk-mail').value.trim();if(!okMail(v)){$('#bkmsg').innerHTML='<div class="msg err">Gmail ünvanı düzgün deyil.</div>';return}BK.mail=v;bkSave();$('#bkmsg').innerHTML='<div class="msg ok">Ünvan yadda saxlanıldı.</div>'}}
   const v=$('#music-volume');if(v)v.onchange=musicVolumeSave;
 }
 function devAppPanelHTML(){
@@ -4035,6 +4072,9 @@ function saApply(code){
   Object.keys(SA_DEV0).forEach(k=>{if(typeof dv[k]===typeof SA_DEV0[k])DEV[k]=dv[k]});
   MUSIC=Object.assign({},SA_MUS0,d.music||{});
   MEDIA_ENABLED=!!(d.media&&d.media.on===true);
+  const sc=d.sec;SEC={empOff:!!(sc&&sc.empOff),off:objOf(sc&&sc.off),names:objOf(sc&&sc.names),del:objOf(sc&&sc.del),ips:(sc&&Array.isArray(sc.ips))?sc.ips.slice():[]};
+  INFO={text:(d.info&&d.info.text)||'',ts:(d.info&&d.info.ts)||0};
+  PRES=Array.isArray(d.pres)?d.pres:[];
   try{devApply()}catch(e){}
   saPlatDraw();
 }
@@ -4049,7 +4089,11 @@ function saPickTenant(code){
     db.doc('cfg/devs').onSnapshot(sn=>put('dev',sn.exists?sn.data():null),fail);
     db.doc('cfg/music').onSnapshot(sn=>put('music',sn.exists?sn.data():null),fail);
     db.doc('cfg/media').onSnapshot(sn=>put('media',sn.exists?sn.data():null),fail);
+    db.doc('cfg/sec').onSnapshot(sn=>put('sec',sn.exists?sn.data():null),fail);
+    db.doc('cfg/info').onSnapshot(sn=>put('info',sn.exists?sn.data():null),fail);
+    db.collection('presence').onSnapshot(snap=>{SA_DATA[code]=SA_DATA[code]||{};SA_DATA[code].pres=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(SA_TENANT===code){PRES=SA_DATA[code].pres;if($('#sa-plat')&&SA_PANEL==='sessions')saPlatDraw()}},e=>{});
   }
+  secDoc=db.doc('cfg/sec');infoDoc=db.doc('cfg/info');pcol=db.collection('presence');LASTD=r=>db.doc('last/'+r);LAST={};
   devDoc=db.doc('cfg/devs');musicDoc=db.doc('cfg/music');mediaDoc=db.doc('cfg/media');
   col=db.collection('recs');cosDoc=db.doc('cfg/cos');
   const m=$('#sa-pmsg');if(m)m.innerHTML='';
@@ -4669,7 +4713,6 @@ function vPf(){
   $('#view').innerHTML=`<h2 style="margin:4px 0 12px;font-size:18px">Profil</h2><div id="pf-me">${pfMe()}</div>${bioCard()}${notifCard()}<div id="pf-brand" style="margin-top:12px">${brandCardHTML()}</div>
   ${(ROLE==='admin'||ROLE==='sitem')?'':`<div style="margin-top:12px">${staffCard()}</div>`}
   <h2 style="font-size:16px">Parametrlər</h2>${settingsHTML()}
-  <div id="pf-sess">${pfSess()}</div>
   <div class="stack" style="margin-top:12px">
     <button class="btn block" data-act="appinfo">ℹ️ Proqram məlumatı · ${appVerLabel()}</button>
     <button class="btn block" data-act="infoshow">Haqqında</button>
@@ -5341,12 +5384,7 @@ function bkSave(){try{localStorage.setItem(BKEY,JSON.stringify(BK))}catch(e){}}
 const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 function bkCheck(){
   const el=$('#bk');if(!el)return;
-  if(ROLE==='admin'&&!LOADING&&okMail(BK.mail)&&BK.mode==='off'&&BK.last!==TODAY()){
-    el.innerHTML='<div class="msg warn bkbar"><span>Bu günün yedəyi hələ göndərilməyib.</span><button class="btn small primary" data-act="bksend">İndi göndər</button></div>';
-    loadX().catch(()=>{});
-  }else if(ROLE==='admin'&&BK.err&&BK.mode!=='off'){
-    el.innerHTML='<div class="msg warn bkbar"><span>Yedək tam alınmadı: '+esc(BK.err)+'</span><button class="btn small primary" data-act="bkauto">Yenidən cəhd et</button></div>';
-  }else el.innerHTML='';
+  el.innerHTML='';/* yedəkləmə Super Admin profilinə köçürülüb */
 }
 async function bkSend(){
   if(ROLE!=='admin')return;
@@ -6334,8 +6372,9 @@ function blockOut(){tokClear();ROLE=null;SESSH='';applyRole();$('#login').hidden
 function ipAdd(v){
   v=String(v||'').trim();
   if(!/^[0-9a-fA-F:.]{3,45}$/.test(v)){toast('IP ünvanı düzgün deyil');return}
+  if(ROLE==='superadmin'&&!SA_TENANT){toast('Əvvəl şirkət seçin');return}
   if(v===PS.ip){toast('Öz IP ünvanınızı blok etmək olmaz');return}
-  if(!SEC.ips.includes(v))SEC.ips.push(v);secPut();if(ui.tab==='pf')vPf();toast('IP bloklandı: '+v)
+  if(!SEC.ips.includes(v))SEC.ips.push(v);secPut();if(ROLE==='superadmin')saPlatDraw();else if(ui.tab==='pf')vPf();toast('IP bloklandı: '+v)
 }
 function secCard(){
   return `<div class="card stack" style="margin-bottom:12px"><b>IP ünvanı blokla</b>
@@ -7806,9 +7845,9 @@ document.addEventListener('click',e=>{
   else if(a==='more'){ui.lim+=60;ui.tab==='on'?drawOn():drawLog()}
   else if(a==='close')closeSheet();
   else if(a==='settings')go('pf');
-  else if(a==='presdel'&&ROLE==='admin'){const sid=el.dataset.id,rr=el.dataset.role;if(!sid)return;arm(el,()=>{PRES=PRES.filter(p=>p.id!==sid);if(pcol){pcol.doc(sid).delete().catch(()=>toast('Giriş silinmədi'));if(LAST[rr]&&LAST[rr].id===sid&&LASTD){LASTD(rr).delete().catch(()=>{});LAST[rr]=null}}else{try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');delete o[sid];localStorage.setItem(PKEY,JSON.stringify(o))}catch(e){}}pfRefresh();toast('Giriş silindi')},'Bu giriş silinsin?');}
-  else if(a==='presall'&&ROLE==='admin'){const ids=PRES.filter(p=>(p.seen||0)>Date.now()-6048e5&&!p._last&&p.id!==PS.id&&roleOn(p.role)).map(p=>p.id);if(ids.length&&ids.every(x=>presenceSelected.has(x)))ids.forEach(x=>presenceSelected.delete(x));else ids.forEach(x=>presenceSelected.add(x));pfRefresh()}
-  else if(a==='presbulkdel'&&ROLE==='admin'){const ids=[...presenceSelected].filter(x=>x!==PS.id&&PRES.some(p=>p.id===x&&roleOn(p.role)));if(!ids.length)return;arm(el,async()=>{for(const sid of ids){const rec=PRES.find(p=>p.id===sid);if(pcol){try{await pcol.doc(sid).delete()}catch(e){}}else{try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');delete o[sid];localStorage.setItem(PKEY,JSON.stringify(o))}catch(e){}}if(rec&&LAST[rec.role]&&LAST[rec.role].id===sid){if(LASTD)try{await LASTD(rec.role).delete()}catch(e){}LAST[rec.role]=null}}PRES=PRES.filter(p=>!ids.includes(p.id));ids.forEach(x=>presenceSelected.delete(x));pfRefresh();toast('Seçilmiş girişlər silindi')},'Seçilmiş girişləri sil?');}
+  else if(a==='presdel'&&(ROLE==='admin'||ROLE==='superadmin')){const sid=el.dataset.id,rr=el.dataset.role;if(!sid)return;arm(el,()=>{PRES=PRES.filter(p=>p.id!==sid);if(pcol){pcol.doc(sid).delete().catch(()=>toast('Giriş silinmədi'));if(LAST[rr]&&LAST[rr].id===sid&&LASTD){LASTD(rr).delete().catch(()=>{});LAST[rr]=null}}else{try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');delete o[sid];localStorage.setItem(PKEY,JSON.stringify(o))}catch(e){}}pfRefresh();toast('Giriş silindi')},'Bu giriş silinsin?');}
+  else if(a==='presall'&&(ROLE==='admin'||ROLE==='superadmin')){const ids=PRES.filter(p=>(p.seen||0)>Date.now()-6048e5&&!p._last&&p.id!==PS.id&&roleOn(p.role)).map(p=>p.id);if(ids.length&&ids.every(x=>presenceSelected.has(x)))ids.forEach(x=>presenceSelected.delete(x));else ids.forEach(x=>presenceSelected.add(x));pfRefresh()}
+  else if(a==='presbulkdel'&&(ROLE==='admin'||ROLE==='superadmin')){const ids=[...presenceSelected].filter(x=>x!==PS.id&&PRES.some(p=>p.id===x&&roleOn(p.role)));if(!ids.length)return;arm(el,async()=>{for(const sid of ids){const rec=PRES.find(p=>p.id===sid);if(pcol){try{await pcol.doc(sid).delete()}catch(e){}}else{try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');delete o[sid];localStorage.setItem(PKEY,JSON.stringify(o))}catch(e){}}if(rec&&LAST[rec.role]&&LAST[rec.role].id===sid){if(LASTD)try{await LASTD(rec.role).delete()}catch(e){}LAST[rec.role]=null}}PRES=PRES.filter(p=>!ids.includes(p.id));ids.forEach(x=>presenceSelected.delete(x));pfRefresh();toast('Seçilmiş girişlər silindi')},'Seçilmiş girişləri sil?');}
 
   else if(a==='media-toggle')mediaToggle();
   else if(a==='media')mediaSheet(id);
@@ -7953,10 +7992,10 @@ document.addEventListener('click',e=>{
   else if(a==='roledel'&&ROLE==='admin'){const r=el.dataset.r;arm(el,()=>roleRemove(r),'Əminsiniz? Rolu sil')}
   else if(a==='rolerestore'&&ROLE==='admin')roleRemove(el.dataset.r,true);
   else if(a==='acsave'&&ROLE==='admin')acctEdit(el.dataset.u);
-  else if(a==='ipadd'&&ROLE==='admin')ipAdd(($('#ip-in')||{}).value);
-  else if(a==='ipadd2'&&ROLE==='admin')ipAdd(el.dataset.ip);
-  else if(a==='ipdel'&&ROLE==='admin'){SEC.ips=SEC.ips.filter(x=>x!==el.dataset.ip);secPut();vPf()}
-  else if(a==='infosave'&&ROLE==='admin'){INFO={text:($('#info-t')||{value:''}).value.trim(),ts:Date.now()};infoPut();toast('Proqram məlumatı yadda saxlanıldı')}
+  else if(a==='ipadd'&&(ROLE==='admin'||ROLE==='superadmin'))ipAdd(($('#ip-in')||{}).value);
+  else if(a==='ipadd2'&&(ROLE==='admin'||ROLE==='superadmin'))ipAdd(el.dataset.ip);
+  else if((a==='ipdel')&&(ROLE==='admin'||ROLE==='superadmin')){SEC.ips=SEC.ips.filter(x=>x!==el.dataset.ip);secPut();if(ROLE==='superadmin')saPlatDraw();else vPf()}
+  else if(a==='infosave'&&(ROLE==='admin'||ROLE==='superadmin')){INFO={text:($('#info-t')||{value:''}).value.trim(),ts:Date.now()};infoPut();toast('Proqram məlumatı yadda saxlanıldı')}
   else if(a==='infoshow')infoShow();
   else if(a==='dmopen'){if(!dmAllowed(el.dataset.u)){toast('Bu hesabla yazışmağa icazə yoxdur');return}ui.mt=el.dataset.u;dmDraw();window.scrollTo(0,0)}
   else if(a==='dmback'){ui.mt=null;dmDraw()}
@@ -10026,11 +10065,17 @@ async function bkMail(name,txt){
   const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'bkmail',tok:TOK,to:BK.mail,name:name,subj:'Tornado yedək '+name.replace('tornado-yedek-','').replace('.json',''),data:btoa(unescape(encodeURIComponent(txt)))})});
   const j=await r.json();if(!j||j.ok!==true)throw new Error((j&&(j.error||j.e))||'serverdə «bkmail» əmri yoxdur');
 }
+async function bkFullSA(){
+  const code=SA_TENANT;if(!code)throw new Error('şirkət seçilməyib');
+  const j=await mApi({a:'pull',co:code,sv:-1,pv:-1});
+  return {app:'tornado-aa',v:3,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',company:code,main:j.main||null};
+}
+const bkData=async()=>ROLE==='superadmin'?await bkFullSA():bkFull();
 async function bkRun(manual){
-  if(BKBUSY||ROLE!=='admin'||LOADING)return;
+  if(BKBUSY||ROLE!=='superadmin'||!SA_TENANT||LOADING)return;
   BKBUSY=true;const errs=[];let did=0;
   try{
-    const txt=JSON.stringify(bkFull()),name='tornado-yedek-'+bkStamp()+'.json',blob=new Blob([txt],{type:'application/json'});
+    const txt=JSON.stringify(await bkData()),name='tornado-yedek-'+SA_TENANT+'_'+bkStamp()+'.json',blob=new Blob([txt],{type:'application/json'});
     if(BK.loc!==false||!BK.gm){if(await bkLocal(name,blob,false))did++;else errs.push('telefona fayl yazılmadı')}
     if(BK.gm!==false&&okMail(BK.mail)){try{await bkMail(name,txt);did++}catch(e){errs.push('Gmail: '+(e&&e.message||'xəta'))}}
     else if(BK.gm!==false&&manual)errs.push('Gmail ünvanı yazılmayıb');
@@ -10040,29 +10085,30 @@ async function bkRun(manual){
   }catch(e){BK.err=(e&&e.message)||'xəta';bkSave();if(manual)toast('Yedək alınmadı: '+BK.err)}
   BKBUSY=false;bkCheck();if($('#bkst'))$('#bkst').innerHTML=bkStatus();
 }
-async function bkDownloadFull(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
-  const txt=JSON.stringify(bkFull()),name='tornado-tam-yedek-'+bkStamp()+'.json';
+async function bkDownloadFull(){if(ROLE!=='superadmin'||!SA_TENANT){toast('Yalnız Super Admin şirkət seçib yedək ala bilər');return}
+  let txt;try{txt=JSON.stringify(await bkData())}catch(e){toast('Yedək alınmadı: '+((e&&e.message)||'server'));return}
+  const name='tornado-tam-yedek-'+SA_TENANT+'_'+bkStamp()+'.json';
   if(await bkLocal(name,new Blob([txt],{type:'application/json'}),true))toast('Tam yedək yükləndi');else toast('Fayl yaradıla bilmədi');
 }
 const bkDue=()=>{const p=BK_PER[BK.mode];return !!p&&(Date.now()-(+BK.ts||0))>=p};
-function bkTick(){if(ROLE==='admin'&&!LOADING&&!BKBUSY&&bkDue())bkRun(false)}
+function bkTick(){if(ROLE==='superadmin'&&SA_TENANT&&!LOADING&&!BKBUSY&&bkDue())bkRun(false)}
 function bkAutoInit(){setInterval(bkTick,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkTick()});window.addEventListener('online',bkTick);setTimeout(bkTick,6000)}
 function bkStatus(){
   const t=BK.ts?(()=>{const d=new Date(+BK.ts);return fmt(iso(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())})():'';
   return (t?'Son yedək: '+t+'. ':'Hələ yedək alınmayıb. ')+(BK.err?'<b style="color:#b91c1c">Xəta: '+esc(BK.err)+'</b>':'')
 }
-function bkCardHTML(){
+function bkCardHTML(bare){
   const M=[['off','Söndürülüb'],['h','Saatlıq'],['d','Gündəlik'],['w','Həftəlik']];
-  return `<div class="card stack" style="margin-bottom:12px"><b>Avtomatik yedəkləmə (bütün tətbiq)</b>
+  return `${bare?'':'<div class="card stack" style="margin-bottom:12px"><b>Avtomatik yedəkləmə (bütün tətbiq)</b>'}
+  <p class="note" style="margin:0">Seçilmiş şirkət: <b>${esc(SA_TENANT||'—')}</b>. Yedək həmin şirkətin serverdəki bütün məlumatından alınır.</p>
   <label>Tezlik<select id="bk-mode">${M.map(x=>`<option value="${x[0]}"${BK.mode===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bk-loc" style="width:auto"${BK.loc!==false?' checked':''}> Telefona fayl yarat</label>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bk-gm" style="width:auto"${BK.gm!==false?' checked':''}> Gmail hesabına göndər</label>
   <label>Gmail ünvanı<input type="email" id="bk-mail" value="${esc(BK.mail)}" placeholder="ad@gmail.com" autocomplete="email" inputmode="email"></label>
   <div class="btns"><button class="btn" id="bk-save">Ünvanı yadda saxla</button><button class="btn primary" data-act="bkauto">Yedəyi indi al</button></div>
-  <div class="btns"><button class="btn" data-act="bkdl">Tam yedək yüklə (.json)</button><button class="btn" data-act="bksend">Excel yedəyi göndər</button></div>
-  <label>Yedək faylından bərpa et<input type="file" id="bk-file" accept=".json,application/json"></label>
+  <div class="btns"><button class="btn" data-act="bkdl">Tam yedək yüklə (.json)</button></div>
   <p class="note" id="bkst" style="margin:0">${bkStatus()}</p>
-  <p class="note" style="margin:0">Yedək Admin hesabı ilə tətbiq açıq olanda alınır (brauzer tətbiq bağlı ikən işləyə bilmir). Açılışda vaxtı keçmiş yedək dərhal alınır. Fayl telefonun Yükləmələr qovluğuna və tətbiq yaddaşına (son ${BK_KEEP}) yazılır. Gmail üçün serverə «bkmail» əmri əlavə olunmalıdır.</p><div id="bkmsg"></div></div>`;
+  <p class="note" style="margin:0">Yedək Super Admin hesabı ilə tətbiq açıq olanda alınır (brauzer tətbiq bağlı ikən işləyə bilmir). Açılışda vaxtı keçmiş yedək dərhal alınır. Fayl telefonun Yükləmələr qovluğuna və tətbiq yaddaşına (son ${BK_KEEP}) yazılır. Gmail üçün serverə «bkmail» əmri əlavə olunmalıdır.</p><div id="bkmsg"></div>${bare?'':'</div>'}`;
 }
 function bkBind(){
   const sv=()=>{bkSave();const e=$('#bkst');if(e)e.innerHTML=bkStatus()};
