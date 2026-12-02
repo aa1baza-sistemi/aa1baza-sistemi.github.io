@@ -651,6 +651,14 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .st2-meta b{color:var(--ink);font-weight:700}
 .st2-prog{height:8px;margin-bottom:12px;border-radius:4px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden}
 .st2-prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#16a34a,#14b8a6)}
+@keyframes chkspin{to{transform:rotate(360deg)}}
+.st2-si.run{background:#e0f2fe;color:#0369a1}.st2-si.run svg{animation:chkspin .9s linear infinite}
+.st2-si.pend{background:#f1f5f9;color:#94a3b8}
+.st2-sb.run{background:#e0f2fe;color:#0369a1}.st2-sb.pend{background:#f1f5f9;color:#64748b}
+.chk-sum{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:#f2f8fc;border:1px solid #dceaf2;margin-bottom:12px}
+.chk-sum .ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:900;font-size:15px;color:#1e4055;background:conic-gradient(var(--c,#16a34a) calc(var(--p,0)*1%),#e2e8f0 0)}
+.chk-sum .ring span{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.chk-sum b{display:block;font-size:14.5px;color:#1e4055}.chk-sum small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 .st2-slist{display:grid}
 .st2-sr{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
 .st2-sr:last-child{border-bottom:0}
@@ -4529,6 +4537,48 @@ function saSecurityChecks(){
     ['Tətbiq rejimi',standalone,standalone?'Quraşdırılmış tətbiq rejimi':'Brauzer/WebView rejimi']
   ];
 }
+let SA_CHK_ID=0;
+async function saCheckRun(){
+  const id=++SA_CHK_ID;
+  const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC={ok:'<path d="m5 12 5 5 9-10"/>',warn:'<path d="M12 8v5m0 3.5v.01M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',run:'<path d="M12 3a9 9 0 1 0 9 9"/>',pend:'<circle cx="12" cy="12" r="1.5"/>'};
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const ckList=[
+    ['Təhlükəsiz bağlantı (HTTPS)',async()=>{const ok=location.protocol==='https:'||location.hostname==='localhost';return[ok,ok?'Bağlantı şifrələnib':'Sayt HTTPS ilə açılmayıb']}],
+    ['Təhlükəsiz kontekst',async()=>{const ok=window.isSecureContext===true;return[ok,ok?'Brauzer təhlükəsiz kontekst verir':'Təhlükəsiz kontekst yoxdur']}],
+    ['Kriptoqrafik API',async()=>{try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tornado'));return[d.byteLength===32,'SHA-256 sınağı uğurlu keçdi']}catch(e){return[false,'Brauzer dəstəkləmir']}}],
+    ['Yerli yaddaş',async()=>{try{const k='__chk__'+Date.now();localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return[ok,ok?'Yazma və oxuma işləyir':'Oxuma xətası']}catch(e){return[false,'Yaddaşa giriş mümkün deyil']}}],
+    ['Yaddaş həcmi',async()=>{try{const e=await navigator.storage.estimate();const u=e.usage||0,q=e.quota||1,pc=Math.round(u/q*100);return[pc<80,'İstifadə: '+(u/1048576).toFixed(1)+' MB ('+pc+'%)']}catch(e){return[true,'Brauzer ölçmə vermir']}}],
+    ['Service Worker',async()=>{try{const r=await navigator.serviceWorker.getRegistration();return[!!r,r?'Qeydiyyatdadır və işləyir':'Qeydiyyat tapılmadı']}catch(e){return[false,'Dəstək yoxdur']}}],
+    ['Keş yaddaşı',async()=>{try{const k=await caches.keys();return[true,k.length+' keş qrupu']}catch(e){return[false,'Dəstək yoxdur']}}],
+    ['Şəbəkə bağlantısı',async()=>{const ok=navigator.onLine!==false;return[ok,ok?'Onlayn':'Oflayn']}],
+    ['Server bağlantısı',async()=>{try{const t=performance.now();await srv({a:'superStats'});const ms=Math.round(performance.now()-t);return[ms<2500,'Cavab müddəti: '+ms+' ms']}catch(e){return[false,'Server cavab vermədi']}}],
+    ['Şirkət məlumatları',async()=>{const T=SA_TL||[],got=T.filter(t=>SA_INFO[t.code]).length;return[T.length===0||got===T.length,got+'/'+T.length+' şirkət üzrə statistika alınıb']}],
+    ['Bildiriş icazəsi',async()=>{if(!('Notification' in window))return[false,'Brauzer dəstəkləmir'];const p=Notification.permission;return[p==='granted',p==='granted'?'İcazə verilib':p==='denied'?'İcazə rədd edilib':'İcazə hələ verilməyib']}],
+    ['Mikrofon və kamera',async()=>{const ok=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);return[ok,ok?'Səs/video yazısı dəstəklənir':'Dəstək yoxdur']}],
+    ['Tətbiq rejimi',async()=>{const ok=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;return[ok,ok?'Quraşdırılmış tətbiq rejimi':'Brauzer/WebView rejimi']}]
+  ];
+  const st=ckList.map(()=>({s:'pend'}));
+  const draw=(done)=>{
+    const h=document.getElementById('sa-chk');if(!h)return false;
+    const n=ckList.length,fin=st.filter(x=>x.s==='ok'||x.s==='warn').length,ok=st.filter(x=>x.s==='ok').length,pc=Math.round(fin/n*100);
+    const sum=done?`<div class="chk-sum"><div class="ring" style="--p:${Math.round(ok/n*100)};--c:${ok===n?'#16a34a':'#d97706'}"><span>${ok}/${n}</span></div><div><b>${ok===n?'Hər şey qaydasındadır':(n-ok)+' məsələ yoxlanmalıdır'}</b><small>Yoxlama tamamlandı · ${esc(fmtDT(Date.now()))}</small></div></div>`:`<div class="st2-prog"><i style="width:${pc}%"></i></div>`;
+    const rows=ckList.map((c,i)=>{const x=st[i],lab=x.s==='ok'?'Uyğundur':x.s==='warn'?'Yoxlanmalıdır':x.s==='run'?'Yoxlanır…':'Gözləyir';return `<div class="st2-sr"><span class="st2-si ${x.s}">${I(IC[x.s]||IC.pend)}</span><div class="st2-st"><b>${esc(c[0])}</b><small>${esc(x.d||(x.s==='run'?'Yoxlanılır…':'Növbədədir'))}</small></div><span class="st2-sb ${x.s}">${lab}</span></div>`}).join('');
+    h.innerHTML=sum+`<div class="st2-slist">${rows}</div>`+(done?`<div class="btns" style="margin-top:12px"><button class="btn primary block" type="button" onclick="saCheckRun()">Yenidən yoxla</button></div><p class="st2-foot">Cihaz, brauzer və server bağlantısı üzrə real yoxlamadır; serverin və kodun tam təhlükəsizlik auditi deyil.</p>`:'');
+    return true;
+  };
+  sheet(`<div class="head"><h2>Təhlükəsizlik və texniki yoxlama</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-chk"></div>`);
+  if(!draw(false))return;
+  for(let i=0;i<ckList.length;i++){
+    if(id!==SA_CHK_ID)return;
+    st[i]={s:'run'};if(!draw(false))return;
+    await wait(260);
+    let r;try{r=await ckList[i][1]()}catch(e){r=[false,'Yoxlama alınmadı']}
+    if(id!==SA_CHK_ID)return;
+    st[i]={s:r[0]?'ok':'warn',d:r[1]};if(!draw(false))return;
+  }
+  draw(true);
+}
 function saStatsDraw(){
   const h=$('#sa-st');if(!h)return;
   const T=SA_TL,got=T.map(t=>SA_INFO[t.code]).filter(Boolean),sm=k=>got.reduce((a,i)=>a+(Number(i[k])||0),0);
@@ -4560,14 +4610,11 @@ function saStatsDraw(){
       <div class="st2-cells">${cell(users,'Hesab')}${cell(dau,'Bu gün')}${cell(online,'Onlayn',online?'live':'')}${cell(wau,'7 gün')}${cell(recs,'Qeyd')}${cell(i.adminOn?'Onlayn':'Oflayn','Admin',i.adminOn?'live':'')}</div>
       <div class="st2-meta"><span>${I(P.cal)}Başlama: <b>${esc(saFmtDate(created))}</b></span><span>${I(P.act)}İstifadə: <b>${esc(duration)}</b></span></div></article>`;
   }).join('');
-  const checks=saSecurityChecks(),passed=checks.filter(x=>x[1]).length,sp=checks.length?Math.round(passed/checks.length*100):0;
-  const sec=checks.map(x=>`<div class="st2-sr"><span class="st2-si ${x[1]?'ok':'warn'}">${I(x[1]?P.ok:P.warn)}</span><div class="st2-st"><b>${esc(x[0])}</b><small>${esc(x[2])}</small></div><span class="st2-sb ${x[1]?'ok':'warn'}">${x[1]?'Uyğundur':'Yoxlanmalıdır'}</span></div>`).join('');
   h.innerHTML=`<div class="st2">
-    <div class="st2-head"><div class="st2-ht"><span class="st2-hic">${I(P.chart)}</span><div><h2>Platforma statistikası</h2><small>Şirkətlər, hesablar və texniki vəziyyət</small></div></div><button type="button" class="st2-ref" onclick="saScan()" aria-label="Yenilə" title="Yenilə">${I(P.ref)}</button></div>
+    <div class="st2-head"><div class="st2-ht"><span class="st2-hic">${I(P.chart)}</span><div><h2>Platforma statistikası</h2><small>Şirkətlər, hesablar və texniki vəziyyət</small></div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="st2-ref" onclick="saCheckRun()" aria-label="Təhlükəsizlik və texniki yoxlama" title="Təhlükəsizlik və texniki yoxlama">${I(P.shd)}</button><button type="button" class="st2-ref" onclick="saScan()" aria-label="Yenilə" title="Yenilə">${I(P.ref)}</button></div></div>
     <div class="st2-status"><span class="st2-dot${wait?' load':''}"></span>${wait?'Məlumat toplanır… '+got.length+'/'+T.length:'Son yenilənmə: '+esc(fmtDT(SA_SCANT||Date.now()))}</div>
     <div class="st2-kpis">${kpi('#2563eb','bld',T.length,'Müştəri şirkətləri',act+' aktiv · '+(T.length-act)+' deaktiv')}${kpi('#7c3aed','usr',sm('users'),'Şirkət hesabları','Bütün şirkətlər üzrə')}${kpi('#059669','act',sm('dau'),'Bu gün aktiv','Gündəlik aktivlik')}${kpi('#0891b2','on',sm('on'),'Hazırda onlayn','Aktiv sessiyalar')}${kpi('#d97706','cal',sm('wau'),'Son 7 gündə aktiv','Həftəlik istifadə')}${kpi('#db2777','rec',sm('recs'),'Ümumi qeydlər','Giriş-çıxış qeydiyyatı')}${kpi('#4f46e5','shd',adOn,'Onlayn Adminlər','Müştəri şirkətləri üzrə')}${kpi('#dc2626','msg',un,'Oxunmamış mesajlar','Super Admin yazışması')}</div>
     <section class="st2-sec"><div class="st2-sh"><h3>Şirkətlər üzrə istifadə</h3><span class="st2-cnt">${T.length}</span></div><div class="st2-list">${rows||'<p class="st2-empty">Şirkət məlumatı yoxdur.</p>'}</div></section>
-    <section class="st2-sec"><div class="st2-sh"><h3>Təhlükəsizlik və texniki yoxlama</h3><span class="st2-sb ${passed===checks.length?'ok':'warn'}">${passed}/${checks.length} uyğun</span></div><div class="st2-prog"><i style="width:${sp}%"></i></div><div class="st2-slist">${sec}</div><p class="st2-foot">Cihaz/brauzer səviyyəsində ilkin yoxlamadır; serverin, hesabların və kodun tam təhlükəsizlik auditi deyil.</p></section>
     <p class="st2-foot">Hesab və aktivlik rəqəmləri serverin <code>superStats</code> cavabından götürülür.</p></div>`;
 }
 /* ---------- Admin: şirkət görünüşü (ad, alt yazı, loqo) ---------- */
