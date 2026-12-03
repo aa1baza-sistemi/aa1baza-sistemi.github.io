@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v128', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v129', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -965,11 +965,15 @@ h2{color:var(--ink)}
 .seg button{min-height:46px;padding:6px 4px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.2;cursor:pointer}
 .seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tblwrap.tall{max-height:340px;overflow-y:auto}
-.co-tbl{table-layout:auto;min-width:100%}
-.co-tbl th,.co-tbl td{padding:9px 8px;text-align:center}
-.co-tbl th:first-child,.co-tbl td.co-n{text-align:left;white-space:normal;word-break:break-word;min-width:110px;max-width:42vw;position:sticky;left:0;background:var(--surface);z-index:1}
-.co-tbl td b+.tr{margin-left:3px;vertical-align:middle}
-.co-tbl .co-sum td{border-top:2px solid var(--line);background:color-mix(in srgb,var(--line) 30%,var(--surface))}
+.co-grid{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.co-r{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:center;gap:2px;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
+.co-r>span{text-align:center;min-width:0;white-space:nowrap}
+.co-r>.co-n{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding-right:4px}
+.co-r:nth-child(even){background:color-mix(in srgb,var(--line) 22%,transparent)}
+.co-h{background:color-mix(in srgb,var(--line) 30%,var(--surface))!important;font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.co-r .tr{margin-left:3px;vertical-align:middle;font-size:10px}
+.co-sum{border-bottom:0;border-top:2px solid var(--line);background:color-mix(in srgb,var(--line) 30%,var(--surface))!important}
+.co-r.clk:hover{background:var(--accent-soft)}
 .tblwrap.tall th{position:sticky;top:0;z-index:1}
 .tr{display:inline-block;font-style:normal;font-size:12px;line-height:1;font-weight:700}
 .tr.up{color:var(--green)}.tr.dn{color:var(--red)}.tr.eq{color:var(--muted)}
@@ -2491,7 +2495,7 @@ function vSt(){
   });
   const cs=Object.values(by).filter(c=>c.in||c.out||c.pd||c.on).sort((a,b)=>(b.in+b.out)-(a.in+a.out)||b.pd-a.pd||az(a.c,b.c));
   const sum=k=>cs.reduce((a,c)=>a+c[k],0);
-  const coTbl=cs.length?`<div class="tblwrap"><table class="co-tbl"><thead><tr><th>Şirkət</th><th>Gələn</th><th>Gedən</th><th>Ərazidə</th><th>Adam-gün</th></tr></thead><tbody>${cs.map(c=>`<tr class="clk" data-act="co" data-c="${esc(c.c)}"><td class="co-n">${esc(c.c)}</td><td>${c.in}</td><td>${c.out}</td><td><b>${c.on}</b> ${trI(c.on-(startBy[c.k]||0))}</td><td>${c.pd}</td></tr>`).join('')}<tr class="co-sum"><td class="co-n"><b>Cəmi</b></td><td><b>${sum('in')}</b></td><td><b>${sum('out')}</b></td><td><b>${sum('on')}</b> ${trI(dOn)}</td><td><b>${sum('pd')}</b></td></tr></tbody></table></div>`:'<div class="empty">Bu dövrdə hərkət yoxdur.</div>';
+  const coTbl=cs.length?`<div class="co-grid"><div class="co-r co-h"><span>Şirkət</span><span>Gələn</span><span>Gedən</span><span>Ərazidə</span><span>Adam-gün</span></div>${cs.map(c=>`<div class="co-r clk" data-act="co" data-c="${esc(c.c)}"><span class="co-n">${esc(c.c)}</span><span>${c.in}</span><span>${c.out}</span><span><b>${c.on}</b>${trI(c.on-(startBy[c.k]||0))}</span><span>${c.pd}</span></div>`).join('')}<div class="co-r co-sum"><span class="co-n"><b>Cəmi</b></span><span><b>${sum('in')}</b></span><span><b>${sum('out')}</b></span><span><b>${sum('on')}</b>${trI(dOn)}</span><span><b>${sum('pd')}</b></span></div></div>`:'<div class="empty">Bu dövrdə hərkət yoxdur.</div>';
 
   const prevTxt=P.p==='d'?fmt(pFrom):fmt(pFrom)+' – '+fmt(pTo);
   const hk=`<details class="grp hk" id="hk"${ui.hkOpen?' open':''}><summary><span class="gn">Hərkət</span>${trI(dOn)}<b class="cnt" style="min-width:0;color:var(--${dOn>0?'green':dOn<0?'red':'muted'})">${sgn(dOn)}</b></summary><div class="inner">
@@ -7725,6 +7729,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v129',d:'03.12.2026',items:[
+    'Statistika → «Şirkətlər üzrə hərkət»: cədvəl yenidən quruldu, başlıqlar və rəqəmlər düz sütunlarda durur, yana sürüşmə tələb olunmur.'
+  ]},
   {v:'v128',d:'03.12.2026',items:[
     'Statistika → «Şirkətlər üzrə hərkət» cədvəli düzəldildi: eyni şirkətin fərqli yazılışları (böyük/kiçik hərf, artıq boşluq) bir sətirdə birləşir, rəqəmlər uyğun gəlir.',
     'Cədvəlin görünüşü sahə daxilində səliqəli oldu: şirkət adı solda, rəqəmlər ortada, «Cəmi» sətri seçilir.'
