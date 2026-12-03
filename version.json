@@ -1,6 +1,13 @@
 {
-  "v": "v132",
+  "v": "v133",
   "log": [
+    {
+      "v": "v133",
+      "d": "03.12.2026",
+      "items": [
+        "Statistika → «Şirkətlər üzrə hərkət» → «Paylaş»: Excel faylı menyu açılan kimi hazırlanır və «Paylaş» düyməsi birbaşa telefonun paylaşma panelini açır. «Mətn kimi paylaş» və «Excel-i cihaza yüklə» seçimləri əlavə edildi."
+      ]
+    },
     {
       "v": "v132",
       "d": "03.12.2026",
