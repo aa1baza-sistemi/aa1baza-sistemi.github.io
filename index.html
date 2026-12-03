@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v124', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v125', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1279,7 +1279,7 @@ function av(r){
   if(r&&r.f!==undefined){
     const showPhoto=['admin','lead','emp'].includes(roleKey(ROLE));
     const ph=showPhoto?(r.ph||phFor(r.n,r.f)):'';
-    if(ph)return `<span class="av" data-act="avzoom" data-nm="${esc(r.n||'')}"><img src="${ph}" alt=""></span>`;
+    if(ph)return `<span class="av"><img src="${ph}" alt=""></span>`;
   }
   let h=0;const k=String(r.c||r.n||'');for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%360;
   const ini=String(r.n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('az');
@@ -1626,7 +1626,7 @@ function entryCoOptions(sel){
 function setEntryCo(v){const el=$('#fc');if(!el)return;el.innerHTML=entryCoOptions(v);ui.form.c=el.value}
 function phBoxHTML(){
   const ph=ui.form&&ui.form.ph;
-  return ph?`<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><img src="${ph}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none"><span class="note" style="margin:0;flex:1">Profil şəkli seçildi (vəsiqədən)</span><button type="button" class="btn small" data-act="phdel">Sil</button></div>`:'';
+  return ph?`<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><img data-zoom src="${ph}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none"><span class="note" style="margin:0;flex:1">Profil şəkli seçildi (vəsiqədən)</span><button type="button" class="btn small" data-act="phdel">Sil</button></div>`:'';
 }
 function phDraw(){const b=$('#phbox');if(b)b.innerHTML=phBoxHTML()}
 function entrySheet(){
@@ -2583,7 +2583,7 @@ function editSheet(id){
   <label>Qeyd<input type="text" id="eq" value="${esc(r.q)}"></label><label>Çıxış qeydi<input type="text" id="exq" value="${esc(r.xq||'')}"></label>${RO?'':'<div class="card stack" style="margin:10px 0"><b>Üz tanıma şəkili</b><div id="eph"></div><button type="button" class="act a-gal" id="ephbtn">'+ICON_IMG+'<span>Üz tanıma şəkili əlavə et</span></button></div>'}<div id="emsg"></div>
   ${RO?'<div class="msg warn">Yalnız baxış icazəniz var.</div>':'<div class="btns"><button class="btn primary" id="esave">Yadda saxla</button>'+(ROLE==='admin'?'<button class="btn danger" id="edel">Sil</button>':'')+'</div>'}`);
   let newPh=null;
-  const drawEph=()=>{const e=$('#eph');if(!e)return;const ph=newPh||r.ph||phFor(r.n,r.f);e.innerHTML=ph?`<div style="display:flex;align-items:center;gap:10px"><img src="${ph}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none"><span class="note" style="margin:0">${newPh?'Yeni şəkil seçildi. «Yadda saxla» düyməsini basın.':'Cari profil şəkli'}</span></div>`:'<span class="note">Şəkil əlavə edilməyib.</span>'};
+  const drawEph=()=>{const e=$('#eph');if(!e)return;const ph=newPh||r.ph||phFor(r.n,r.f);e.innerHTML=ph?`<div style="display:flex;align-items:center;gap:10px"><img data-zoom src="${ph}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none"><span class="note" style="margin:0">${newPh?'Yeni şəkil seçildi. «Yadda saxla» düyməsini basın.':'Cari profil şəkli'}</span></div>`:'<span class="note">Şəkil əlavə edilməyib.</span>'};
   drawEph();
   if($('#ephbtn'))$('#ephbtn').onclick=()=>idPhotoWin(newPh||r.ph||phFor(r.n,r.f)||'',v=>{newPh=v;drawEph()});
   if($('#esave'))$('#esave').onclick=()=>{
@@ -3488,7 +3488,7 @@ async function faceSearch(file,sel,onPick){
   if(!hits.length){
     say('<div class="msg warn">Etibarlı üz uyğunluğu tapılmadı. Zəif uyğunluqlar əlaqəsiz şəxsləri göstərməmək üçün gizlədildi. Profil şəkli olmayan işçilər ad/FİN axtarışı ilə tapılmalıdır.</div>'+info);return;
   }
-  say('<b>Ən yaxın üz uyğunluqları</b><p class="note" style="margin:2px 0 8px">Namizədlər məsafəyə görə sıralanıb. Zəif oxşarlıq da göstərilir; düzgün işçini şəkillə əl ilə yoxlayın.</p><div class="list">'+hits.map((h,i)=>`<div class="row" data-fi="${i}" style="cursor:pointer"><span class="av"><img src="${h.p.ph}" alt=""></span><div class="who"><span class="nm">${esc(h.p.n)}</span><span class="sub">${esc(h.p.f||'FİN yoxdur')}${h.p.c?' · '+esc(h.p.c):''}${h.p.statuses&&h.p.statuses.length?' · '+esc(h.p.statuses.join(', ')):''}</span><span class="meta">${h.d<=FD_STRONG?'Güclü oxşarlıq':h.d<=FD_MAYBE?'Mümkün oxşarlıq':'Zəif oxşarlıq — əl ilə yoxlayın'} · məsafə ${h.d.toFixed(2)}</span></div></div>`).join('')+'</div>'+info);
+  say('<b>Ən yaxın üz uyğunluqları</b><p class="note" style="margin:2px 0 8px">Namizədlər məsafəyə görə sıralanıb. Zəif oxşarlıq da göstərilir; düzgün işçini şəkillə əl ilə yoxlayın.</p><div class="list">'+hits.map((h,i)=>`<div class="row" data-fi="${i}" style="cursor:pointer"><span class="av"><img data-zoom src="${h.p.ph}" alt=""></span><div class="who"><span class="nm">${esc(h.p.n)}</span><span class="sub">${esc(h.p.f||'FİN yoxdur')}${h.p.c?' · '+esc(h.p.c):''}${h.p.statuses&&h.p.statuses.length?' · '+esc(h.p.statuses.join(', ')):''}</span><span class="meta">${h.d<=FD_STRONG?'Güclü oxşarlıq':h.d<=FD_MAYBE?'Mümkün oxşarlıq':'Zəif oxşarlıq — əl ilə yoxlayın'} · məsafə ${h.d.toFixed(2)}</span></div></div>`).join('')+'</div>'+info);
   document.querySelectorAll(sel+' [data-fi]').forEach(el=>{el.onclick=()=>onPick(hits[+el.dataset.fi].p)});
 }
 /* Axtarış zamanı da vəsiqə fotosunu istifadəçi özü kəsə bilər.
@@ -7718,6 +7718,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v125',d:'03.12.2026',items:[
+    'Üz şəklinə toxunduqda şəkil orta ölçüdə açılır: bütün siyahı və kartlarda, redaktə və axtarış pəncərələrində işləyir.'
+  ]},
   {v:'v124',d:'03.12.2026',items:[
     'Konfrans: zəif və mobil internetdə qoşulma yaxşılaşdırıldı (ehtiyat relay serverlər, avtomatik təkrar cəhd).',
     'Konfrans səsi az trafik işlədir (aşağı bitreyt, itkiyə qarşı qoruma), zəif internetdə də səs gedib-gəlir.'
@@ -8106,6 +8109,24 @@ function acctEdit(u){
   acctUpd(u,a=>Object.assign({},a,{n,pos,org,r})).then(()=>toast('Hesab yeniləndi'));
 }
 document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.ok;if(k){if(e.target.open)ui.open.add(k);else ui.open.delete(k)}},true);
+/* ---------- şəkil böyütmə (orta ölçü) ---------- */
+function avZoom(src,name){
+  if(!src)return;
+  const old=document.getElementById('avz');if(old)old.remove();
+  const d=document.createElement('div');d.id='avz';
+  d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;cursor:pointer';
+  d.innerHTML='<div style="text-align:center;max-width:min(320px,88vw)"><img style="width:min(300px,80vw);height:min(300px,80vw);object-fit:cover;border-radius:18px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff" alt=""><div style="color:#fff;font:600 14px system-ui,sans-serif;margin-top:10px"></div></div>';
+  d.querySelector('img').src=src;d.querySelector('div div').textContent=name||'';
+  d.onclick=()=>d.remove();document.body.appendChild(d);
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(!t||t.tagName!=='IMG'||!(t.closest('.av')||t.hasAttribute('data-zoom')))return;
+  if(t.closest('#avz')||(typeof ui!=='undefined'&&ui.pickMode)||t.closest('[data-act="isug"],[data-act="pkpick"],[role="checkbox"]'))return;
+  const row=t.closest('.row'),nm=row&&row.querySelector('.nm');
+  e.preventDefault();e.stopPropagation();
+  avZoom(t.currentSrc||t.src,(nm&&nm.textContent)||'');
+},true);
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -8204,17 +8225,6 @@ document.addEventListener('click',e=>{
   else if(a==='pkpdf')pkDoc('pdf');
   else if(a==='pkppt')pkDoc('ppt');
   else if(a==='pkxls')pkDoc('xls');
-  else if(a==='avzoom'){
-    const row=el.closest('.row[data-act]');
-    if(ui.pickMode&&row&&row.dataset.act==='pkpick'){pkToggle(row,row.dataset.id);return}
-    const im=el.querySelector('img');if(!im)return;
-    const old=document.getElementById('avz');if(old)old.remove();
-    const d=document.createElement('div');d.id='avz';
-    d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px';
-    d.innerHTML='<div style="text-align:center;max-width:min(320px,88vw)"><img style="width:min(300px,80vw);height:min(300px,80vw);object-fit:cover;border-radius:18px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff" alt=""><div style="color:#fff;font:600 14px system-ui,sans-serif;margin-top:10px"></div></div>';
-    d.querySelector('img').src=im.src;d.querySelector('div div').textContent=el.dataset.nm||'';
-    d.onclick=()=>d.remove();document.body.appendChild(d);
-  }
   else if(a==='person'){ui.ctx=ui.cur;personSheet(id)}
   else if(a==='back'){const f=ui.ctx;ui.ctx=null;if(f)f()}
   else if(a==='stat')statDetail(el.dataset.k);
