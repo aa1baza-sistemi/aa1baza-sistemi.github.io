@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v125', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v127', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7718,6 +7718,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v127',d:'03.12.2026',items:[
+    'Üz şəklini böyütmə düzəldildi: şəkil indi ad ilə birlikdə orta ölçüdə görünür.'
+  ]},
   {v:'v125',d:'03.12.2026',items:[
     'Üz şəklinə toxunduqda şəkil orta ölçüdə açılır: bütün siyahı və kartlarda, redaktə və axtarış pəncərələrində işləyir.'
   ]},
@@ -8115,8 +8118,8 @@ function avZoom(src,name){
   const old=document.getElementById('avz');if(old)old.remove();
   const d=document.createElement('div');d.id='avz';
   d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;cursor:pointer';
-  d.innerHTML='<div style="text-align:center;max-width:min(320px,88vw)"><img style="width:min(300px,80vw);height:min(300px,80vw);object-fit:cover;border-radius:18px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff" alt=""><div style="color:#fff;font:600 14px system-ui,sans-serif;margin-top:10px"></div></div>';
-  d.querySelector('img').src=src;d.querySelector('div div').textContent=name||'';
+  d.innerHTML='<div style="text-align:center;width:min(300px,80vw)"><img style="display:block;width:min(300px,80vw);max-width:none;min-width:200px;height:min(300px,80vw);min-height:200px;object-fit:cover;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff;margin:0 auto" alt=""><div style="color:#fff;font:600 14px system-ui,sans-serif;margin-top:10px"></div></div>';
+  const zi=d.querySelector('img');zi.onerror=()=>{zi.style.display='none'};zi.src=src;d.firstChild.lastChild.textContent=name||'';
   d.onclick=()=>d.remove();document.body.appendChild(d);
 }
 document.addEventListener('click',e=>{
