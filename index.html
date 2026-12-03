@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v121', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v122', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1583,8 +1583,8 @@ function tilesOn(){
 }
 function vOn(){
   $('#view').innerHTML=`<div class="tiles" id="tiles">${tilesOn()}</div>
-  <div class="tools"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkətlər" multiple size="3" style="min-height:82px">${coOptions("",true)}</select><p class="note" style="grid-column:1/-1;margin:-4px 0 0">Bir neçə şirkət seçmək üçün şirkətlərin üzərinə ardıcıl toxunun (təkrar toxunsanız seçim götürülür). «Bütün şirkətlər»ə toxunsanız seçim təmizlənir.</p></div><div id="pkhead"></div><div id="list"></div>`;
-  {const co=$('#co');if(co){const sl=Array.isArray(ui.cos)?ui.cos:[];Array.from(co.options).forEach(o=>{o.selected=sl.length?sl.includes(o.value):o.value===''})}}
+  <div class="tools"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div><div id="pkhead"></div><div id="list"></div>`;
+  {const co=$('#co');if(co&&Array.isArray(ui.cos))Array.from(co.options).forEach(o=>o.selected=ui.cos.includes(o.value))}
   drawOn();
 }
 function coPick(sel){
@@ -7701,6 +7701,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v122',d:'03.12.2026',items:[
+    '«Ərazidə» tabında şirkət seçimi Jurnal tabındakı kimi sadə siyahı oldu; seçimlər qarışmır.',
+    'Yeniliklər haqqında məlumat yenilənmədən sonra yuxarıda sağdan sola axan zolaqla göstərilir.'
+  ]},
   {v:'v121',d:'02.12.2026',items:[
     '«Ərazidə» tabında bir neçə şirkət seçimi düzgün işləyir: siyahı seçilmiş şirkətlərə görə süzülür.',
     'Barmaq izi ilə giriş Super Admin profilinə də əlavə edildi; bütün hesablarda mövcuddur.'
