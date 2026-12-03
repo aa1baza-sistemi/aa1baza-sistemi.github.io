@@ -1,6 +1,14 @@
 {
-  "v": "v127",
+  "v": "v128",
   "log": [
+    {
+      "v": "v128",
+      "d": "03.12.2026",
+      "items": [
+        "Statistika → «Şirkətlər üzrə hərkət» cədvəli düzəldildi: eyni şirkətin fərqli yazılışları (böyük/kiçik hərf, artıq boşluq) bir sətirdə birləşir, rəqəmlər uyğun gəlir.",
+        "Cədvəlin görünüşü sahə daxilində səliqəli oldu: şirkət adı solda, rəqəmlər ortada, «Cəmi» sətri seçilir."
+      ]
+    },
     {
       "v": "v127",
       "d": "03.12.2026",
