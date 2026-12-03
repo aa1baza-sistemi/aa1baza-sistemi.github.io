@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v129', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v130', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -966,7 +966,7 @@ h2{color:var(--ink)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tblwrap.tall{max-height:340px;overflow-y:auto}
 .co-grid{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.co-r{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:center;gap:2px;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
+.co-r,.co-r.clk{display:grid!important;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:center;gap:2px!important;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
 .co-r>span{text-align:center;min-width:0;white-space:nowrap}
 .co-r>.co-n{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding-right:4px}
 .co-r:nth-child(even){background:color-mix(in srgb,var(--line) 22%,transparent)}
@@ -7729,6 +7729,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v130',d:'03.12.2026',items:[
+    'Statistika → «Şirkətlər üzrə hərkət»: rəqəmlər indi öz başlıqlarının (Gələn, Gedən, Ərazidə, Adam-gün) düz altında yerləşir.'
+  ]},
   {v:'v129',d:'03.12.2026',items:[
     'Statistika → «Şirkətlər üzrə hərkət»: cədvəl yenidən quruldu, başlıqlar və rəqəmlər düz sütunlarda durur, yana sürüşmə tələb olunmur.'
   ]},
