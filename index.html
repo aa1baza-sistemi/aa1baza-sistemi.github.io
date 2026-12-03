@@ -38,6 +38,7 @@ textarea.cta{min-height:48px;height:48px;max-height:100px;resize:vertical;paddin
 .pkic[data-act="sharelink"]{background:linear-gradient(135deg,#2dd4bf,#0e7490)}
 #shgo.pkic{background:linear-gradient(135deg,#34d399,#059669)}
 #shdl.pkic{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+.pkic.co-img{background:linear-gradient(135deg,#a855f7,#6366f1)}.pkic.co-pdf{background:linear-gradient(135deg,#fb7185,#dc2626)}
 .pkic:disabled{opacity:.35;filter:grayscale(.6)}
 .xic{background:#fee2e2;color:#dc2626;border-color:transparent}
 nav.tabs button.act svg{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 70%,#fff),var(--tc));box-shadow:0 4px 10px color-mix(in srgb,var(--tc) 45%,transparent);transform:translateY(-2px)}
@@ -227,7 +228,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v133', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v134', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1982,11 +1983,12 @@ async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
 
 /* ---------- Statistika → «Şirkətlər üzrə hərkət»: loqo və başlıqlı şəkil kimi paylaşım ---------- */
 let CO_SHARE=null;
-async function coShareImg(){
+async function coShareImg(kind){
+  const isPdf=kind==='pdf';
   if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const D=CO_SHARE;
   if(!D||!D.rows.length){toast('Paylaşılacaq hərkət yoxdur');return}
-  const endBusy=shareBrandBusy('Şəkil hazırlanır…');
+  const endBusy=shareBrandBusy(isPdf?'PDF hazırlanır…':'Şəkil hazırlanır…');
   try{
     const W=1080,M=40,F='Arial,"Segoe UI",Roboto,sans-serif',G=0;
     const mc=document.createElement('canvas').getContext('2d');
@@ -2055,73 +2057,32 @@ async function coShareImg(){
     x.restore();
     x.textAlign='center';x.fillStyle='#5a6a66';x.font='20px '+F;
     x.fillText(fmt(TODAY())+' '+nowHM()+' · Giriş-Çıxış Sistemi AA0',W/2,H-34);x.textAlign='left';
+    if(isPdf){
+      /* cədvəl bir səhifədə: səhifənin hündürlüyü cədvələ uyğun seçilir */
+      const bin=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      const pw=595,ph=Math.round(pw*cv.height/cv.width);
+      const pdf=pdfFromJpegs([{bytes,w:cv.width,h:cv.height}],pw,ph);
+      endBusy();
+      shareOut(new File([pdf],'sirketler-hercket-'+TODAY()+'-'+nowHM().replace(':','')+'.pdf',{type:'application/pdf'}));
+      return;
+    }
     const blob=await new Promise(r=>{try{cv.toBlob(r,'image/png')}catch(e){r(null)}});
     if(!blob)throw new Error('blob');
     endBusy();
     shareOut(new File([blob],'sirketler-hercket-'+TODAY()+'-'+nowHM().replace(':','')+'.png',{type:'image/png'}));
-  }catch(e){toast('Şəkil hazırlanmadı. Yenidən cəhd edin.')}
+  }catch(e){toast(isPdf?'PDF hazırlanmadı. Yenidən cəhd edin.':'Şəkil hazırlanmadı. Yenidən cəhd edin.')}
   finally{endBusy()}
 }
 
-/* ---------- Statistika → «Şirkətlər üzrə hərkət»: Excel (.xlsx) kimi paylaşım ---------- */
-let CO_XL_FILE=null;
+/* ---------- Statistika → «Şirkətlər üzrə hərkət»: şəkil və PDF kimi paylaşım ---------- */
 function coShareMenu(){
   if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
   const D=CO_SHARE;
   if(!D||!D.rows.length){toast('Paylaşılacaq hərkət yoxdur');return}
-  CO_XL_FILE=null;
-  const period=D.from===D.to?fmt(D.to):fmt(D.from)+' – '+fmt(D.to);
-  const txt=[coName(),'Şirkətlər üzrə hərkət · '+D.short+' · '+period,''].concat(D.rows.map(o=>o.c+': gələn '+o.in+', gedən '+o.out),['','Cəmi: gələn '+D.sum.in+', gedən '+D.sum.out]).join('\n');
-  sheet(`<div class="head"><h2>Paylaş</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><p class="note" style="margin:0 0 10px">Şirkətlər üzrə hərkət · ${esc(D.short)}. Seçdiyiniz format telefonun paylaşma panelində açılır (WhatsApp, Telegram, E-poçt və s.).</p><div class="stack"><button type="button" class="btn primary block" id="coxl" disabled>Excel hazırlanır…</button><button type="button" class="btn block" id="coimg">Şəkil kimi paylaş</button><button type="button" class="btn block" id="cotxt">Mətn kimi paylaş</button><button type="button" class="btn block" id="codl" disabled>Excel-i cihaza yüklə</button></div>`);
-  const xl=$('#coxl'),dl=$('#codl');
-  coXlsxBuild(D).then(d=>{
-    CO_XL_FILE=new File([d],'sirketler-hercket-'+TODAY()+'-'+nowHM().replace(':','')+'.xlsx',{type:XLSX_MIME});
-    if(xl){xl.disabled=false;xl.textContent='Excel (.xlsx) kimi paylaş'}
-    if(dl)dl.disabled=false;
-  }).catch(()=>{if(xl)xl.textContent='Excel hazırlanmadı'});
-  /* Paylaşma düyməyə toxunuşun içində, gözləmədən çağırılır: fayl menyu açılanda əvvəlcədən hazırlanır */
-  if(xl)xl.onclick=()=>{
-    const f=CO_XL_FILE;if(!f)return;
-    try{
-      if(!navigator.share){toast('Bu brauzer paylaşmanı dəstəkləmir. «Excel-i cihaza yüklə» seçin.');return}
-      if(navigator.canShare&&!navigator.canShare({files:[f]})){toast('Bu cihaz Excel faylını birbaşa paylaşa bilmir. «Excel-i cihaza yüklə» və ya «Mətn kimi paylaş» seçin.');return}
-      navigator.share({files:[f],title:f.name}).then(()=>closeSheet()).catch(err=>{
-        if(err&&err.name==='AbortError')return;
-        toast('Paylaşmaq alınmadı ('+((err&&err.name)||'xəta')+'). «Excel-i cihaza yüklə» və ya «Mətn kimi paylaş» seçin.');
-      });
-    }catch(err){toast('Paylaşmaq alınmadı ('+((err&&err.name)||'xəta')+')')}
-  };
-  if(dl)dl.onclick=async()=>{const f=CO_XL_FILE;if(!f)return;try{const r=await saveFile(f.name,f,f.type);toast(r==='cancel'?'Yükləmə ləğv edildi':'Excel faylı cihaza yükləndi')}catch(e){toast('Yükləmək alınmadı')}};
-  const ti=$('#coimg');if(ti)ti.onclick=()=>{closeSheet();coShareImg()};
-  const tt=$('#cotxt');if(tt)tt.onclick=()=>{
-    try{
-      if(navigator.share){navigator.share({title:'Şirkətlər üzrə hərkət',text:txt}).then(()=>closeSheet()).catch(err=>{if(err&&err.name==='AbortError')return;copyText(txt,'Mətn')});return}
-    }catch(e){}
-    copyText(txt,'Mətn');
-  };
-}
-async function coXlsxBuild(D){
-  const period=D.from===D.to?fmt(D.to):fmt(D.from)+' – '+fmt(D.to);
-  const rows=[];let r=1;
-  rows.push(`<row r="${r}">${xS('A'+r,1,coName())}</row>`);r++;
-  rows.push(`<row r="${r}">${xS('A'+r,7,'Şirkətlər üzrə hərkət')}</row>`);r++;
-  rows.push(`<row r="${r}">${xS('A'+r,0,D.short+' · '+period)}</row>`);r++;
-  r++;
-  rows.push(`<row r="${r}">${xS('A'+r,2,'Şirkət')}${xS('B'+r,2,'Gələn')}${xS('C'+r,2,'Gedən')}</row>`);r++;
-  D.rows.forEach(o=>{rows.push(`<row r="${r}">${xS('A'+r,3,o.c)}${xN('B'+r,4,o.in)}${xN('C'+r,4,o.out)}</row>`);r++});
-  rows.push(`<row r="${r}">${xS('A'+r,5,'Cəmi')}${xN('B'+r,6,D.sum.in)}${xN('C'+r,6,D.sum.out)}</row>`);
-  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  const sheetXml=H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="48" customWidth="1"/><col min="2" max="3" width="14" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData></worksheet>';
-  const styles=H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6ECEA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9D3D0"/></left><right style="thin"><color rgb="FFC9D3D0"/></right><top style="thin"><color rgb="FFC9D3D0"/></top><bottom style="thin"><color rgb="FFC9D3D0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
-  const files=[
-    {name:'[Content_Types].xml',data:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
-    {name:'_rels/.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
-    {name:'xl/workbook.xml',data:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Hərkət" sheetId="1" r:id="rId1"/></sheets></workbook>'},
-    {name:'xl/_rels/workbook.xml.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
-    {name:'xl/styles.xml',data:styles},
-    {name:'xl/worksheets/sheet1.xml',data:sheetXml}
-  ];
-  return await zipWrite(files);
+  sheet(`<div class="head"><h2>Paylaş</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><p class="note" style="margin:0 0 10px">Şirkətlər üzrə hərkət · ${esc(D.short)}. Format telefonun paylaşma panelində açılır (WhatsApp, Telegram, E-poçt və s.).</p><div class="pkicons c2"><button type="button" class="btn pkic co-img" id="coimg" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></button><button type="button" class="btn pkic co-pdf" id="copdf" aria-label="PDF kimi paylaş" title="PDF kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/></svg></button></div><div class="pkicons c2" style="margin:-6px 0 4px;text-align:center;font-size:13px;color:var(--muted,#5a6a66)"><span>Şəkil</span><span>PDF</span></div>`);
+  const ti=$('#coimg');if(ti)ti.onclick=()=>{closeSheet();coShareImg('img')};
+  const tp=$('#copdf');if(tp)tp.onclick=()=>{closeSheet();coShareImg('pdf')};
 }
 /* ---------- ZIP (kitabxanasız) və Excel şablonu ---------- */
 const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -7590,11 +7551,37 @@ function shareSection(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
   const nm=(TABS.find(t=>t[0]===ui.tab)||[])[1]||'Bölmə',can=ui.tab!=='pf';
   const scoped=sectionShareRows(),scopeName=ui.tab==='in'?'Bu günün giriş və çıxış qeydləri':ui.tab==='log'&&(ui.df||ui.dt)?'Təqvim üzrə seçilmiş jurnal':'Ümumi jurnal';
   sheet(`<div class="head"><h2>Paylaş</h2><button type="button" class="btn small xic" data-act="close" aria-label="Bağla" title="Bağla"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="card stack" style="margin-bottom:10px"><b>${esc(nm)} bölməsini paylaş</b><p class="note" style="margin:0">${esc(scopeName)} · ${scoped.length} qeyd. Şəkil və mətn kimi paylaşım.</p>
-  <div class="pkicons"><button type="button" class="btn pkic pri" data-act="sharepic" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></button>${guardShare?'':'<button type="button" class="btn pkic" data-act="sharexl" aria-label="Excel kimi paylaş" title="Excel kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/></svg></button><button type="button" class="btn pkic" data-act="sharepdf" aria-label="PDF kimi paylaş" title="PDF kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/></svg></button>'}<button type="button" class="btn pkic" data-act="sharesec"${can?'':' disabled'} aria-label="Mətn kimi paylaş" title="Mətn kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg></button></div></div>
+  <div class="card stack" style="margin-bottom:10px"><b>${esc(nm)} bölməsini paylaş</b><p class="note" style="margin:0">${esc(scopeName)} · ${scoped.length} qeyd. Şəkil, Excel və PDF kimi paylaşım.</p>
+  <div class="pkicons"><button type="button" class="btn pkic pri" data-act="sharepic" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></button>${guardShare?'':'<button type="button" class="btn pkic" id="shxl" data-act="sharexl" disabled aria-label="Excel kimi paylaş" title="Excel kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/></svg></button><button type="button" class="btn pkic" data-act="sharepdf" aria-label="PDF kimi paylaş" title="PDF kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/></svg></button>'}<button type="button" class="btn pkic" data-act="sharesec"${can?'':' disabled'} aria-label="Mətn kimi paylaş" title="Mətn kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg></button></div></div>
   ${guardShare?'':`<div class="card stack"><b>Tətbiqi paylaş (APK)</b>
   <label>APK yükləmə linki<input type="url" id="apk-url" value="${esc(DEV.apk||'')}" placeholder="https://…" autocomplete="off"></label>
   <div class="pkicons c3"><button type="button" class="btn pkic" data-act="apksave" aria-label="Linki yadda saxla" title="Linki yadda saxla"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button type="button" class="btn pkic pri" data-act="shareapp" aria-label="Tətbiqi (APK) paylaş" title="Tətbiqi (APK) paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></button><button type="button" class="btn pkic" data-act="sharelink" aria-label="Veb tətbiq linkini paylaş" title="Veb tətbiq linkini paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button></div><div id="shmsg"></div></div>`}`);
+  shXlPrep();
+}
+/* Excel: fayl menyu açılan kimi hazırlanır, düyməyə toxunanda dərhal paylaşma paneli açılır */
+let SH_XL=null,SH_XL_KEY=0;
+function shXlPrep(){
+  const key=++SH_XL_KEY;SH_XL=null;
+  (async()=>{
+    try{
+      const d=await xlsxBuild(sectionShareRows(),S.cos);
+      if(key!==SH_XL_KEY)return;
+      SH_XL=new File([d],'giris-cixis-'+TODAY()+'-'+nowHM().replace(':','')+'.xlsx',{type:XLSX_MIME});
+    }catch(e){SH_XL=null}
+    if(key!==SH_XL_KEY)return;
+    const b=document.getElementById('shxl');if(b)b.disabled=false;
+  })();
+}
+function shareXl(){
+  const f=SH_XL;
+  if(!f){closeSheet();exportXlsx(shOut,sectionShareRows());return}
+  try{
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}))){
+      navigator.share({files:[f],title:f.name}).then(()=>closeSheet()).catch(err=>{if(err&&err.name==='AbortError')return;closeSheet();shareOut(f)});
+      return;
+    }
+  }catch(e){}
+  closeSheet();shareOut(f);
 }
 function apkSave(){
   const v=(($('#apk-url')||{}).value||'').trim(),m=$('#shmsg');
@@ -7873,6 +7860,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v134',d:'03.12.2026',items:[
+    'Statistika → «Şirkətlər üzrə hərkət» → «Paylaş»: yalnız ikonlu iki düymə qaldı — Şəkil və PDF. Cədvəl loqo və başlıqla şəkil və ya PDF faylı kimi paylaşılır.',
+    'Yuxarıdakı «Paylaş» düyməsi: Excel (.xlsx) faylı menyu açılan kimi hazırlanır və Excel ikonuna toxunanda birbaşa telefonun paylaşma paneli açılır.'
+  ]},
   {v:'v133',d:'03.12.2026',items:[
     'Statistika → «Şirkətlər üzrə hərkət» → «Paylaş»: Excel faylı menyu açılan kimi hazırlanır və «Paylaş» düyməsi birbaşa telefonun paylaşma panelini açır. «Mətn kimi paylaş» və «Excel-i cihaza yüklə» seçimləri əlavə edildi.'
   ]},
@@ -8451,7 +8442,7 @@ document.addEventListener('click',e=>{
   else if(a==='ntdel')noticeDel(id);
   else if(a==='sharesec'){closeSheet();shareSectionText()}
   else if(a==='sharepic'){closeSheet();shareTabImage()}
-  else if(a==='sharexl'){closeSheet();exportXlsx(shOut,sectionShareRows())}
+  else if(a==='sharexl')shareXl();
   else if(a==='sharepdf'){closeSheet();exportPdf(shOut,sectionShareRows())}
   else if(a==='apksave')apkSave();
   else if(a==='shareapp')shareApp(false);

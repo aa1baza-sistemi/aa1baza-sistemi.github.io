@@ -1,6 +1,14 @@
 {
-  "v": "v133",
+  "v": "v134",
   "log": [
+    {
+      "v": "v134",
+      "d": "03.12.2026",
+      "items": [
+        "Statistika → «Şirkətlər üzrə hərkət» → «Paylaş»: yalnız ikonlu iki düymə qaldı — Şəkil və PDF. Cədvəl loqo və başlıqla şəkil və ya PDF faylı kimi paylaşılır.",
+        "Yuxarıdakı «Paylaş» düyməsi: Excel (.xlsx) faylı menyu açılan kimi hazırlanır və Excel ikonuna toxunanda birbaşa telefonun paylaşma paneli açılır."
+      ]
+    },
     {
       "v": "v133",
       "d": "03.12.2026",
