@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v131', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v132', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -966,7 +966,7 @@ h2{color:var(--ink)}
 .seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tblwrap.tall{max-height:340px;overflow-y:auto}
 .co-grid{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.co-r,.co-r.clk{display:grid!important;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:center;gap:2px!important;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
+.co-r,.co-r.clk{display:grid!important;grid-template-columns:minmax(0,2.2fr) repeat(2,minmax(0,1fr));align-items:center;gap:2px!important;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}
 .co-r>span{text-align:center;min-width:0;white-space:nowrap}
 .co-r>.co-n{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding-right:4px}
 .co-r:nth-child(even){background:color-mix(in srgb,var(--line) 22%,transparent)}
@@ -1998,7 +1998,7 @@ async function coShareImg(){
       if(out.length>maxL){const rest=out.slice(maxL-1).join(' ');out.length=maxL-1;out.push(fit(rest))}
       return out.map(l=>mc.measureText(l).width>maxW?fit(l):l);
     };
-    const tableW=W-2*M,nameW=400,numW=(tableW-nameW)/4,padX=18;
+    const tableW=W-2*M,nameW=520,numW=(tableW-nameW)/2,padX=18;
     const colX=i=>M+nameW+numW*i+numW/2;
     const NF='700 30px '+F,CF='600 27px '+F;
     const rows=D.rows.map(r=>{const l=wrap(CF,r.c,nameW-padX-8,2);return {r,l,h:Math.max(68,l.length*34+28)}});
@@ -2025,7 +2025,7 @@ async function coShareImg(){
     x.save();rr(M,y,tableW,tH,22);x.clip();
     x.fillStyle='#e6ecea';x.fillRect(M,y,tableW,colH);
     x.fillStyle='#5a6a66';x.font='700 22px '+F;x.textAlign='left';x.fillText('ŞİRKƏT',M+padX,y+colH/2+8);
-    x.textAlign='center';['GƏLƏN','GEDƏN','ƏRAZİDƏ','ADAM-GÜN'].forEach((h,i)=>x.fillText(h,colX(i),y+colH/2+8));
+    x.textAlign='center';['GƏLƏN','GEDƏN'].forEach((h,i)=>x.fillText(h,colX(i),y+colH/2+8));
     let ry=y+colH;
     const drawNums=(vals,delta,by,color,font)=>{
       x.textAlign='center';x.fillStyle=color;x.font=font;
@@ -2046,12 +2046,12 @@ async function coShareImg(){
       x.fillStyle='#e3e9e7';x.fillRect(M,ry+o.h-1,tableW,1);
       const th=o.l.length*34,t0=ry+(o.h-th)/2;
       x.textAlign='left';x.fillStyle='#13201e';x.font=CF;o.l.forEach((t,i)=>x.fillText(t,M+padX,t0+i*34+26));
-      drawNums([o.r.in,o.r.out,o.r.on,o.r.pd],o.r.d,ry+o.h/2+10,'#13201e','600 28px '+F);
+      drawNums([o.r.in,o.r.out],0,ry+o.h/2+10,'#13201e','600 28px '+F);
       ry+=o.h;
     });
     x.fillStyle='#e6ecea';x.fillRect(M,ry,tableW,sumH);x.fillStyle='#c9d3d0';x.fillRect(M,ry,tableW,2);
     x.textAlign='left';x.fillStyle='#13201e';x.font=NF;x.fillText('Cəmi',M+padX,ry+sumH/2+11);
-    drawNums([D.sum.in,D.sum.out,D.sum.on,D.sum.pd],D.sum.d,ry+sumH/2+11,'#13201e',NF);
+    drawNums([D.sum.in,D.sum.out],0,ry+sumH/2+11,'#13201e',NF);
     x.restore();
     x.textAlign='center';x.fillStyle='#5a6a66';x.font='20px '+F;
     x.fillText(fmt(TODAY())+' '+nowHM()+' · Giriş-Çıxış Sistemi AA0',W/2,H-34);x.textAlign='left';
@@ -2060,6 +2060,49 @@ async function coShareImg(){
     endBusy();
     shareOut(new File([blob],'sirketler-hercket-'+TODAY()+'-'+nowHM().replace(':','')+'.png',{type:'image/png'}));
   }catch(e){toast('Şəkil hazırlanmadı. Yenidən cəhd edin.')}
+  finally{endBusy()}
+}
+
+/* ---------- Statistika → «Şirkətlər üzrə hərkət»: Excel (.xlsx) kimi paylaşım ---------- */
+function coShareMenu(){
+  if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
+  const D=CO_SHARE;
+  if(!D||!D.rows.length){toast('Paylaşılacaq hərkət yoxdur');return}
+  sheet(`<div class="head"><h2>Paylaş</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><p class="note" style="margin:0 0 10px">Şirkətlər üzrə hərkət · ${esc(D.short)}. Fayl telefonun paylaşma panelində açılır: WhatsApp, Telegram, E-poçt və digər tətbiqlərə göndərə bilərsiniz.</p><div class="stack"><button type="button" class="btn primary block" data-act="coshare-xl">Excel (.xlsx) kimi paylaş</button><button type="button" class="btn block" data-act="coshareimg">Şəkil kimi paylaş</button></div>`);
+}
+async function coXlsxBuild(D){
+  const period=D.from===D.to?fmt(D.to):fmt(D.from)+' – '+fmt(D.to);
+  const rows=[];let r=1;
+  rows.push(`<row r="${r}">${xS('A'+r,1,coName())}</row>`);r++;
+  rows.push(`<row r="${r}">${xS('A'+r,7,'Şirkətlər üzrə hərkət')}</row>`);r++;
+  rows.push(`<row r="${r}">${xS('A'+r,0,D.short+' · '+period)}</row>`);r++;
+  r++;
+  rows.push(`<row r="${r}">${xS('A'+r,2,'Şirkət')}${xS('B'+r,2,'Gələn')}${xS('C'+r,2,'Gedən')}</row>`);r++;
+  D.rows.forEach(o=>{rows.push(`<row r="${r}">${xS('A'+r,3,o.c)}${xN('B'+r,4,o.in)}${xN('C'+r,4,o.out)}</row>`);r++});
+  rows.push(`<row r="${r}">${xS('A'+r,5,'Cəmi')}${xN('B'+r,6,D.sum.in)}${xN('C'+r,6,D.sum.out)}</row>`);
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const sheetXml=H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="48" customWidth="1"/><col min="2" max="3" width="14" customWidth="1"/></cols><sheetData>'+rows.join('')+'</sheetData></worksheet>';
+  const styles=H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6ECEA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9D3D0"/></left><right style="thin"><color rgb="FFC9D3D0"/></right><top style="thin"><color rgb="FFC9D3D0"/></top><bottom style="thin"><color rgb="FFC9D3D0"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const files=[
+    {name:'[Content_Types].xml',data:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Hərkət" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:styles},
+    {name:'xl/worksheets/sheet1.xml',data:sheetXml}
+  ];
+  return await zipWrite(files);
+}
+async function coShareXlsx(){
+  if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
+  const D=CO_SHARE;
+  if(!D||!D.rows.length){toast('Paylaşılacaq hərkət yoxdur');return}
+  const endBusy=shareBrandBusy('Excel hazırlanır…');
+  try{
+    const data=await coXlsxBuild(D);
+    endBusy();
+    shareOut(new File([data],'sirketler-hercket-'+TODAY()+'-'+nowHM().replace(':','')+'.xlsx',{type:XLSX_MIME}));
+  }catch(e){toast('Excel hazırlanmadı. Yenidən cəhd edin.')}
   finally{endBusy()}
 }
 
@@ -2576,11 +2619,11 @@ function vSt(){
     const k=coKey(r.c);const o=by[k]||(by[k]={k,c:coCanon(r.c),in:0,out:0,on:0,pd:0});
     if(inR(r.i))o.in++;if(inR(r.o))o.out++;if(isOn(r))o.on++;o.pd+=overlap(r,from,t);
   });
-  const cs=Object.values(by).filter(c=>c.in||c.out||c.pd||c.on).sort((a,b)=>(b.in+b.out)-(a.in+a.out)||b.pd-a.pd||az(a.c,b.c));
+  const cs=Object.values(by).filter(c=>c.in||c.out).sort((a,b)=>(b.in+b.out)-(a.in+a.out)||az(a.c,b.c));
   const sum=k=>cs.reduce((a,c)=>a+c[k],0);
-  const coTbl=cs.length?`<div class="co-grid"><div class="co-r co-h"><span>Şirkət</span><span>Gələn</span><span>Gedən</span><span>Ərazidə</span><span>Adam-gün</span></div>${cs.map(c=>`<div class="co-r clk" data-act="co" data-c="${esc(c.c)}"><span class="co-n">${esc(c.c)}</span><span>${c.in}</span><span>${c.out}</span><span><b>${c.on}</b>${trI(c.on-(startBy[c.k]||0))}</span><span>${c.pd}</span></div>`).join('')}<div class="co-r co-sum"><span class="co-n"><b>Cəmi</b></span><span><b>${sum('in')}</b></span><span><b>${sum('out')}</b></span><span><b>${sum('on')}</b>${trI(dOn)}</span><span><b>${sum('pd')}</b></span></div></div>`:'<div class="empty">Bu dövrdə hərkət yoxdur.</div>';
+  const coTbl=cs.length?`<div class="co-grid"><div class="co-r co-h"><span>Şirkət</span><span>Gələn</span><span>Gedən</span></div>${cs.map(c=>`<div class="co-r clk" data-act="co" data-c="${esc(c.c)}"><span class="co-n">${esc(c.c)}</span><span>${c.in}</span><span>${c.out}</span></div>`).join('')}<div class="co-r co-sum"><span class="co-n"><b>Cəmi</b></span><span><b>${sum('in')}</b></span><span><b>${sum('out')}</b></span></div></div>`:'<div class="empty">Bu dövrdə hərkət yoxdur.</div>';
 
-  CO_SHARE={rows:cs.map(c=>({c:c.c,in:c.in,out:c.out,on:c.on,pd:c.pd,d:c.on-(startBy[c.k]||0)})),sum:{in:sum('in'),out:sum('out'),on:sum('on'),pd:sum('pd'),d:dOn},from:P.p==='d'?t:from,to:t,short:P.short};
+  CO_SHARE={rows:cs.map(c=>({c:c.c,in:c.in,out:c.out})),sum:{in:sum('in'),out:sum('out')},from:P.p==='d'?t:from,to:t,short:P.short};
   const prevTxt=P.p==='d'?fmt(pFrom):fmt(pFrom)+' – '+fmt(pTo);
   const hk=`<details class="grp hk" id="hk"${ui.hkOpen?' open':''}><summary><span class="gn">Hərkət</span>${trI(dOn)}<b class="cnt" style="min-width:0;color:var(--${dOn>0?'green':dOn<0?'red':'muted'})">${sgn(dOn)}</b></summary><div class="inner">
   <div class="seg">${[['d','Bugün hərkət'],['w','Son 7 gün hərkət'],['m','Son 1 ay hərkət']].map(([k,l])=>`<button type="button" class="${P.p===k?'on':''}" data-act="per" data-p="${k}">${l}</button>`).join('')}</div>
@@ -7813,6 +7856,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v132',d:'03.12.2026',items:[
+    'Statistika → «Şirkətlər üzrə hərkət»: «Ərazidə» və «Adam-gün» sayları cədvəldən çıxarıldı; yalnız «Gələn» və «Gedən» göstərilir.',
+    '«Paylaş» düyməsi indi seçim təklif edir: cədvəli şəkil və ya Excel (.xlsx) faylı kimi telefonun paylaşma panelindən WhatsApp, Telegram, e-poçt və digər tətbiqlərə göndərmək olar.'
+  ]},
   {v:'v131',d:'03.12.2026',items:[
     'Statistika → «Şirkətlər üzrə hərkət»: «Paylaş» düyməsi əlavə edildi. Cədvəl loqo və başlıqla (təşkilat adı, bölmə adı, dövr, tarix) şəkil kimi paylaşılır.'
   ]},
@@ -8312,7 +8359,7 @@ document.addEventListener('click',e=>{
   else if(a==='appinfo')appInfoSheet();
   else if(a==='logout')logout();
   else if(a==='bksend')bkSend();
-  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
+  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|coshareimg|coshare-xl|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
   else if(a==='bkauto')bkRun(true);
   else if(a==='bkdl')bkDownloadFull();
   else if(a==='syncui')syncUI();
@@ -8340,7 +8387,9 @@ document.addEventListener('click',e=>{
   else if(a==='back'){const f=ui.ctx;ui.ctx=null;if(f)f()}
   else if(a==='stat')statDetail(el.dataset.k);
   else if(a==='co')coSheet(el.dataset.c);
-  else if(a==='coshare')coShareImg();
+  else if(a==='coshare')coShareMenu();
+  else if(a==='coshareimg'){closeSheet();coShareImg()}
+  else if(a==='coshare-xl'){closeSheet();coShareXlsx()}
   else if(a==='day')daySheet(el.dataset.d);
   else if(a==='xdo'){
     const r=S.recs.find(x=>x.id===id);if(!r)return;

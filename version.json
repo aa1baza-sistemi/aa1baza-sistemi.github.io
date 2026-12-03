@@ -1,6 +1,14 @@
 {
-  "v": "v131",
+  "v": "v132",
   "log": [
+    {
+      "v": "v132",
+      "d": "03.12.2026",
+      "items": [
+        "Statistika → «Şirkətlər üzrə hərkət»: «Ərazidə» və «Adam-gün» sayları cədvəldən çıxarıldı; yalnız «Gələn» və «Gedən» göstərilir.",
+        "«Paylaş» düyməsi indi seçim təklif edir: cədvəli şəkil və ya Excel (.xlsx) faylı kimi telefonun paylaşma panelindən WhatsApp, Telegram, e-poçt və digər tətbiqlərə göndərmək olar."
+      ]
+    },
     {
       "v": "v131",
       "d": "03.12.2026",
