@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v122', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v124', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1279,7 +1279,7 @@ function av(r){
   if(r&&r.f!==undefined){
     const showPhoto=['admin','lead','emp'].includes(roleKey(ROLE));
     const ph=showPhoto?(r.ph||phFor(r.n,r.f)):'';
-    if(ph)return `<span class="av"><img src="${ph}" alt=""></span>`;
+    if(ph)return `<span class="av" data-act="avzoom" data-nm="${esc(r.n||'')}"><img src="${ph}" alt=""></span>`;
   }
   let h=0;const k=String(r.c||r.n||'');for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%360;
   const ini=String(r.n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('az');
@@ -2395,6 +2395,13 @@ function detailedStatsSheet(){
   const exited=R.filter(r=>!!r.o),errors=R.filter(r=>check(r).length);
   const noExit=R.filter(r=>r.i&&!r.o&&isOn(r));
   const todayIn=R.filter(r=>r.i===t),todayOut=R.filter(r=>r.o===t);
+  const anR=R.filter(r=>r.m==='Araşdırma'),anS=R.filter(r=>r.m==='Şübhəli hal'),anAll=anR.concat(anS);
+  const anBy={};anAll.forEach(r=>{const c=r.c||'—';const o=anBy[c]||(anBy[c]={c,a:0,s:0});if(r.m==='Araşdırma')o.a++;else o.s++});
+  const anCo=Object.values(anBy).sort((a,b)=>(b.a+b.s)-(a.a+a.s)||az(a.c,b.c));
+  const anOld=anAll.filter(r=>r.md).sort((a,b)=>a.md.localeCompare(b.md))[0];
+  const anHTML=`<h3>Anormal vəziyyət statistikası (${anAll.length})</h3>
+    <div class="tiles" style="grid-template-columns:repeat(2,1fr)"><div class="tile o"><b>${anR.length}</b><span>Araşdırma</span></div><div class="tile r"><b>${anS.length}</b><span>Şübhəli hal</span></div><div class="tile b"><b>${anAll.length}</b><span>Cəmi anormal</span></div><div class="tile v"><b>${anOld?(dnum(t)-dnum(anOld.md)+1)+' gün':'—'}</b><span>Ən köhnə anormal hal</span></div></div>
+    ${anCo.length?`<div class="tblwrap"><table><thead><tr><th>Şirkət</th><th>Araşdırma</th><th>Şübhəli</th><th>Cəmi</th></tr></thead><tbody>${anCo.map(c=>`<tr><td>${esc(c.c)}</td><td>${c.a}</td><td>${c.s}</td><td><b>${c.a+c.s}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Anormal vəziyyətdə qeyd yoxdur.</div>'}`;
   const rows=inactive.length?`<div class="list">${inactive.map(r=>{
     const days=Math.max(0,dnum(t)-dnum(r.i));
     return `<div class="row" data-act="person" data-id="${r.id}"><div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${esc(r.c||'—')}</span><span class="meta">Son giriş: ${fmtT(r.i,r.it)} · ${days} gündür giriş etməyib</span></div><span class="pill out">Fasilə</span></div>`;
@@ -2410,6 +2417,7 @@ function detailedStatsSheet(){
       <div class="tile r"><b>${errors.length}</b><span>Yoxlama xətalı qeydlər</span></div>
       <div class="tile g"><b>${noExit.length}</b><span>Çıxışı olmayan aktiv qeydlər</span></div>
     </div>
+    ${anHTML}
     <h3>Uzun müddət giriş etməyənlər · 30+ gün (${inactive.length})</h3>
     <p class="note">Son girişindən ən azı 30 gün keçmiş və hazırda ərazidə görünməyən işçilər.</p>${rows}
     <h3>Yoxlama xətaları (${errors.length})</h3>
@@ -2505,13 +2513,22 @@ function vSt(){
 }
 
 /* ---------- Anormal ---------- */
-function vAn(){
-  const t=TODAY();
+function anRows(st){
+  return S.recs.filter(r=>r.m===st&&(!ui.st||ui.st===st)&&(!Array.isArray(ui.cos)||!ui.cos.length||ui.cos.includes(r.c))&&match(r,ui.q)).sort((a,b)=>(a.md||'').localeCompare(b.md||''));
+}
+function drawAn(){
+  const t=TODAY(),el=$('#list');if(!el)return;
   const sec=(st,title,txt)=>{
-    const rows=S.recs.filter(r=>r.m===st).sort((a,b)=>(a.md||'').localeCompare(b.md||''));
+    const rows=anRows(st);
     return `<h2>${title} (${rows.length})</h2><p class="sec-note">${txt}</p>`+(rows.length?'<div class="list">'+rows.map(r=>`<div class="row" data-act="person" data-id="${r.id}">${av(r)}<div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${finTxt(r)} · ${esc(r.c)}</span><span class="meta">Status tarixi ${fmt(r.md)}${r.md?' · '+(dnum(t)-dnum(r.md)+1)+' gün':''}${r.q?' · '+esc(r.q):''}</span></div>${pill(r)}</div>`).join('')+'</div>':'<div class="empty">Yoxdur.</div>');
   };
-  $('#view').innerHTML=sec('Araşdırma','Araşdırma','Şəxs ərazidə deyil, amma siyahıda görünür və çıxışı verilməyib. Ərazidə sayına daxil deyil.')+sec('Şübhəli hal','Şübhəli hal','Şəxs ərazidədir, amma qeydiyyatdan keçməyib. Ərazidə sayına daxildir.')+`<p class="note">Status təyin etmək üçün Jurnalda qeyd üzərinə basın və “Status” sahəsindən seçin.</p>`;
+  el.innerHTML=(ui.st&&ui.st!=='Araşdırma'?'':sec('Araşdırma','Araşdırma','Şəxs ərazidə deyil, amma siyahıda görünür və çıxışı verilməyib. Ərazidə sayına daxil deyil.'))+(ui.st&&ui.st!=='Şübhəli hal'?'':sec('Şübhəli hal','Şübhəli hal','Şəxs ərazidədir, amma qeydiyyatdan keçməyib. Ərazidə sayına daxildir.'))+`<p class="note">Status təyin etmək üçün Jurnalda qeyd üzərinə basın və “Status” sahəsindən seçin.</p>`;
+}
+function vAn(){
+  $('#view').innerHTML=`<div class="tools three"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="st" aria-label="Status">${[['','Bütün anormal statuslar'],['Araşdırma','Araşdırma'],['Şübhəli hal','Şübhəli hal']].map(([v,t])=>`<option value="${v}"${v===ui.st?' selected':''}>${t}</option>`).join('')}</select><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div><div id="list"></div>`;
+  const co=$('#co');
+  if(co&&Array.isArray(ui.cos))Array.from(co.options).forEach(o=>o.selected=ui.cos.includes(o.value));
+  drawAn();
 }
 
 /* ---------- sheets ---------- */
@@ -6552,7 +6569,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.name==='prof'){cons
 document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='co'){
     ui.cos=coPick(e.target);
-    ui.co='';ui.lim=60;ui.tab==='on'?drawOn():drawLog();
+    ui.co='';ui.lim=60;ui.tab==='on'?drawOn():ui.tab==='an'?drawAn():drawLog();
   }
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='dmq'){ui.mq=e.target.value;const r=document.getElementById('dmroot');if(r&&ui.mt==null)dmDrawList(r)}});
@@ -7701,6 +7718,15 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v124',d:'03.12.2026',items:[
+    'Konfrans: zəif və mobil internetdə qoşulma yaxşılaşdırıldı (ehtiyat relay serverlər, avtomatik təkrar cəhd).',
+    'Konfrans səsi az trafik işlədir (aşağı bitreyt, itkiyə qarşı qoruma), zəif internetdə də səs gedib-gəlir.'
+  ]},
+  {v:'v123',d:'03.12.2026',items:[
+    '«Anormal» tabına axtarış, status və şirkət seçimi əlavə edildi.',
+    '«Ətraflı statistika» pəncərəsində anormal vəziyyət statistikası göstərilir (araşdırma, şübhəli hal, şirkətlər üzrə).',
+    'İşçi kartlarında üz şəklinə toxunduqda şəkil orta ölçüdə açılır.'
+  ]},
   {v:'v122',d:'03.12.2026',items:[
     '«Ərazidə» tabında şirkət seçimi Jurnal tabındakı kimi sadə siyahı oldu; seçimlər qarışmır.',
     'Yeniliklər haqqında məlumat yenilənmədən sonra yuxarıda sağdan sola axan zolaqla göstərilir.'
@@ -8178,6 +8204,17 @@ document.addEventListener('click',e=>{
   else if(a==='pkpdf')pkDoc('pdf');
   else if(a==='pkppt')pkDoc('ppt');
   else if(a==='pkxls')pkDoc('xls');
+  else if(a==='avzoom'){
+    const row=el.closest('.row[data-act]');
+    if(ui.pickMode&&row&&row.dataset.act==='pkpick'){pkToggle(row,row.dataset.id);return}
+    const im=el.querySelector('img');if(!im)return;
+    const old=document.getElementById('avz');if(old)old.remove();
+    const d=document.createElement('div');d.id='avz';
+    d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px';
+    d.innerHTML='<div style="text-align:center;max-width:min(320px,88vw)"><img style="width:min(300px,80vw);height:min(300px,80vw);object-fit:cover;border-radius:18px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff" alt=""><div style="color:#fff;font:600 14px system-ui,sans-serif;margin-top:10px"></div></div>';
+    d.querySelector('img').src=im.src;d.querySelector('div div').textContent=el.dataset.nm||'';
+    d.onclick=()=>d.remove();document.body.appendChild(d);
+  }
   else if(a==='person'){ui.ctx=ui.cur;personSheet(id)}
   else if(a==='back'){const f=ui.ctx;ui.ctx=null;if(f)f()}
   else if(a==='stat')statDetail(el.dataset.k);
@@ -8309,9 +8346,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='xfq'){xfDraw();return}
-  if(id==='q'){ui.q=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
-  else if(id==='co'){ui.cos=coPick(e.target);ui.co='';ui.lim=60;ui.tab==='on'?drawOn():drawLog()}
-  else if(id==='st'){ui.st=e.target.value;ui.lim=60;drawLog()}
+  if(id==='q'){ui.q=e.target.value;ui.lim=60;ui.tab==='on'?drawOn():ui.tab==='an'?drawAn():drawLog()}
+  else if(id==='co'){ui.cos=coPick(e.target);ui.co='';ui.lim=60;ui.tab==='on'?drawOn():ui.tab==='an'?drawAn():drawLog()}
+  else if(id==='st'){ui.st=e.target.value;ui.lim=60;ui.tab==='an'?drawAn():drawLog()}
   else if(id==='df'||id==='dt'){ui[id]=e.target.value;ui.lim=60;drawLog()}
   else if(id==='fn'||id==='ff'||id==='fc'||id==='fd'||id==='ft'||id==='fq'){
     const k={fn:'n',ff:'f',fc:'c',fd:'d',ft:'t',fq:'q'}[id];
@@ -9938,20 +9975,31 @@ function confLoadLib(){
     document.head.appendChild(s);
   });
 }
+/* zəif/mobil internet: STUN + ehtiyat TURN (relay) serverləri həmişə qoşulur, WhatsApp kimi birbaşa yol alınmayanda relay işləyir */
+const CF_ICE=[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:global.stun.twilio.com:3478']},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
+];
 function confPeerOpts(){
   const o={debug:0};
+  const ice=[];
   if(DEV.tu){
     const t={urls:String(DEV.tu).split(',').map(x=>x.trim()).filter(Boolean)};
     if(DEV.tn)t.username=DEV.tn;if(DEV.tc)t.credential=DEV.tc;
-    o.config={iceServers:[{urls:'stun:stun.l.google.com:19302'},t]};
+    ice.push(t);
   }
+  o.config={iceServers:ice.concat(CF_ICE),iceCandidatePoolSize:4,sdpSemantics:'unified-plan'};
   return o;
+}
+/* səs az trafiklə getsin: Opus ~24 kbit/s, mono, itkiyə qarşı FEC və DTX */
+function confCallOpts(){
+  return {sdpTransform:sdp=>{try{return String(sdp).replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,par)=>{if(!/minptime|useinbandfec|opus/i.test(par))return m;let x=par.replace(/;?(maxaveragebitrate|useinbandfec|usedtx|stereo|sprop-stereo|cbr)=\d+/g,'');return 'a=fmtp:'+pt+' '+x+';maxaveragebitrate=24000;useinbandfec=1;usedtx=1;stereo=0;sprop-stereo=0;cbr=0'})}catch(e){return sdp}}};
 }
 async function confWake(){try{if(navigator.wakeLock&&!CWL)CWL=await navigator.wakeLock.request('screen')}catch(e){}}
 function confSend(conn,m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
 function confTeardown(delay,endMsg){
   const s=CS;CS=null;if(!s)return;
-  clearTimeout(s.rt);
+  clearTimeout(s.rt);clearTimeout(s.wd);
   if(s.role==='host'&&endMsg){try{s.tree.forEach(n=>confSend(n.conn,{t:'end'}))}catch(e){}}
   const fin=()=>{try{s.mic&&s.mic.getTracks().forEach(t=>t.stop())}catch(e){}try{s.peer&&s.peer.destroy()}catch(e){}try{s.room&&s.room.disconnect()}catch(e){}};
   if(delay)setTimeout(fin,delay);else fin();
@@ -10069,7 +10117,7 @@ function confDetach(nd){
 }
 function confHostCall(id){
   if(!CS||!CS.peer||!CS.out)return;
-  const me=CS,call=me.peer.call(id,me.out);if(!call)return;
+  const me=CS,call=me.peer.call(id,me.out,confCallOpts());if(!call)return;
   me.calls.set(id,call);
   call.on('close',()=>{if(me.calls.get(id)===call)me.calls.delete(id)});
 }
@@ -10216,6 +10264,7 @@ function confListenConnect(pid){
   me.hostPid=pid;clearTimeout(me.rt);
   try{me.ctl&&me.ctl.close()}catch(e){}
   me.stat='Qoşulur…';confUIPoke();
+  clearTimeout(me.wd);me.wd=setTimeout(()=>{if(CS===me&&me.role==='listen'&&!me.stream&&me.peer&&!me.peer.destroyed){me.stat='Zəif şəbəkə, yenidən cəhd edilir…';confUIPoke();const x=CONF.list.find(y=>y.id===me.cid);confListenConnect(x&&x.pid?x.pid:me.hostPid)}},22000);
   const conn=me.peer.connect(pid,{reliable:true,serialization:'json'});
   me.ctl=conn;
   conn.on('open',()=>{if(CS===me&&me.ctl===conn)confSend(conn,{t:'hi',n:meN(),r:ROLE,q:confNetQuality()})});
@@ -10255,7 +10304,7 @@ async function confSpeakStart(me){
   me.micStream=ms;
   try{me.audio.muted=true}catch(e){}
   if(me.lk){try{ms.getTracks().forEach(t=>t.stop())}catch(e){}me.micStream=null;try{(me.lkEls||[]).forEach(e=>e.muted=true);await me.room.localParticipant.setMicrophoneEnabled(true)}catch(e){me.speaking=false;toast('Mikrofon açılmadı');confSend(me.ctl,{t:'spk_end'});confUIPoke();return}toast('🎙 İndi danışa bilərsiniz');confUIPoke();return}
-  const call=me.peer.call(me.hostPid,ms);me.spkCall=call;
+  const call=me.peer.call(me.hostPid,ms,confCallOpts());me.spkCall=call;
   if(call)call.on('close',()=>{if(CS===me&&me.spkCall===call&&me.speaking)confSpeakStop(me,true)});
   toast('🎙 İndi danışa bilərsiniz');confUIPoke();
 }
@@ -10278,7 +10327,7 @@ function confListenSpkHTML(){
 function confRelayCall(me,id){
   if(!me.peer||!me.stream)return;
   const old=me.out.get(id);if(old){try{old.close()}catch(e){}}
-  const call=me.peer.call(id,me.stream);if(!call)return;
+  const call=me.peer.call(id,me.stream,confCallOpts());if(!call)return;
   me.out.set(id,call);
   call.on('close',()=>{if(me.out.get(id)===call)me.out.delete(id)});
 }
@@ -10291,7 +10340,7 @@ function confPlay(){
 }
 function confGotStream(me,st){
   if(CS!==me||me.stream===st)return;
-  me.stream=st;me.audio.srcObject=st;confPlay();
+  me.stream=st;clearTimeout(me.wd);me.audio.srcObject=st;confPlay();
   me.stat='Canlı dinləyirsiniz';
   confSend(me.ctl,{t:'live'});
   me.kids.forEach(k=>confRelayCall(me,k));

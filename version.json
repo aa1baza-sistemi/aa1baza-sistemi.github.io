@@ -1,6 +1,23 @@
 {
-  "v": "v122",
+  "v": "v124",
   "log": [
+    {
+      "v": "v124",
+      "d": "03.12.2026",
+      "items": [
+        "Konfrans: zəif və mobil internetdə qoşulma yaxşılaşdırıldı (ehtiyat relay serverlər, avtomatik təkrar cəhd).",
+        "Konfrans səsi az trafik işlədir (aşağı bitreyt, itkiyə qarşı qoruma), zəif internetdə də səs gedib-gəlir."
+      ]
+    },
+    {
+      "v": "v123",
+      "d": "03.12.2026",
+      "items": [
+        "«Anormal» tabına axtarış, status və şirkət seçimi əlavə edildi.",
+        "«Ətraflı statistika» pəncərəsində anormal vəziyyət statistikası göstərilir (araşdırma, şübhəli hal, şirkətlər üzrə).",
+        "İşçi kartlarında üz şəklinə toxunduqda şəkil orta ölçüdə açılır."
+      ]
+    },
     {
       "v": "v122",
       "d": "03.12.2026",
