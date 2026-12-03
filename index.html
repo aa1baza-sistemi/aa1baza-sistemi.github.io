@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v130', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v131', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1980,6 +1980,89 @@ async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
   shareOut(new File([blob],'isci-melumati-'+TODAY()+'-'+nowHM().replace(':','')+'.png',{type:'image/png'}));
 }
 
+/* ---------- Statistika → «Şirkətlər üzrə hərkət»: loqo və başlıqlı şəkil kimi paylaşım ---------- */
+let CO_SHARE=null;
+async function coShareImg(){
+  if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
+  const D=CO_SHARE;
+  if(!D||!D.rows.length){toast('Paylaşılacaq hərkət yoxdur');return}
+  const endBusy=shareBrandBusy('Şəkil hazırlanır…');
+  try{
+    const W=1080,M=40,F='Arial,"Segoe UI",Roboto,sans-serif',G=0;
+    const mc=document.createElement('canvas').getContext('2d');
+    const wrap=(font,text,maxW,maxL)=>{
+      mc.font=font;const words=String(text||'').split(/\s+/).filter(Boolean),out=[];let cur='';
+      const fit=t=>{if(mc.measureText(t).width<=maxW)return t;while(t.length>1&&mc.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'};
+      for(const w of words){const t=cur?cur+' '+w:w;if(mc.measureText(t).width<=maxW||!cur)cur=t;else{out.push(cur);cur=w}}
+      if(cur)out.push(cur);
+      if(out.length>maxL){const rest=out.slice(maxL-1).join(' ');out.length=maxL-1;out.push(fit(rest))}
+      return out.map(l=>mc.measureText(l).width>maxW?fit(l):l);
+    };
+    const tableW=W-2*M,nameW=400,numW=(tableW-nameW)/4,padX=18;
+    const colX=i=>M+nameW+numW*i+numW/2;
+    const NF='700 30px '+F,CF='600 27px '+F;
+    const rows=D.rows.map(r=>{const l=wrap(CF,r.c,nameW-padX-8,2);return {r,l,h:Math.max(68,l.length*34+28)}});
+    const period=D.from===D.to?fmt(D.to):fmt(D.from)+' – '+fmt(D.to);
+    const headH=190,colH=62,sumH=72,footH=84,gap=26;
+    const H=headH+gap+colH+rows.reduce((s,r)=>s+r.h,0)+sumH+gap+footH;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    const rr=(px,py,w,h,r)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
+    x.fillStyle='#eef2f1';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
+    /* başlıq: loqo + təşkilat adı + bölmə adı + dövr */
+    const g=x.createLinearGradient(0,0,W,headH);g.addColorStop(0,'#13403a');g.addColorStop(1,'#1d5fd1');x.fillStyle=g;x.fillRect(0,0,W,headH);
+    const lg=brandLogoEl(),lgS=96,tx=lg?M+lgS+22:M;
+    if(lg){x.save();x.fillStyle='rgba(255,255,255,.95)';rr(M,22,lgS,lgS,20);x.fill();x.clip();try{x.drawImage(lg,M+6,28,lgS-12,lgS-12)}catch(e){}x.restore()}
+    x.fillStyle='#fff';
+    const nl=wrap('700 36px '+F,coName(),W-M-tx,2);
+    nl.forEach((t,i)=>{x.font='700 36px '+F;x.fillText(t,tx,64+i*42)});
+    x.fillStyle='rgba(255,255,255,.35)';x.fillRect(M,128,W-2*M,2);
+    x.fillStyle='#fff';x.font='700 34px '+F;x.fillText('Şirkətlər üzrə hərkət',M,170);
+    x.textAlign='right';x.fillStyle='rgba(255,255,255,.88)';x.font='24px '+F;x.fillText(D.short+' · '+period,W-M,170);x.textAlign='left';
+    /* cədvəl */
+    let y=headH+gap;
+    const tH=colH+rows.reduce((s,r)=>s+r.h,0)+sumH;
+    x.save();x.shadowColor='rgba(19,32,30,.10)';x.shadowBlur=14;x.shadowOffsetY=3;x.fillStyle='#fff';rr(M,y,tableW,tH,22);x.fill();x.restore();
+    x.save();rr(M,y,tableW,tH,22);x.clip();
+    x.fillStyle='#e6ecea';x.fillRect(M,y,tableW,colH);
+    x.fillStyle='#5a6a66';x.font='700 22px '+F;x.textAlign='left';x.fillText('ŞİRKƏT',M+padX,y+colH/2+8);
+    x.textAlign='center';['GƏLƏN','GEDƏN','ƏRAZİDƏ','ADAM-GÜN'].forEach((h,i)=>x.fillText(h,colX(i),y+colH/2+8));
+    let ry=y+colH;
+    const drawNums=(vals,delta,by,color,font)=>{
+      x.textAlign='center';x.fillStyle=color;x.font=font;
+      vals.forEach((v,i)=>{
+        if(i===2&&delta){
+          const t=String(v);mc.font=font;const tw=mc.measureText(t).width;
+          const ar=delta>0?'▲':'▼',ac=delta>0?'#1c7c54':'#b3372c',at=ar+Math.abs(delta);
+          mc.font='700 18px '+F;const aw=mc.measureText(at).width;
+          const sx=colX(i)-(tw+6+aw)/2;
+          x.textAlign='left';x.fillStyle=color;x.font=font;x.fillText(t,sx,by);
+          x.fillStyle=ac;x.font='700 18px '+F;x.fillText(at,sx+tw+6,by-2);
+          x.textAlign='center';
+        }else{x.fillStyle=color;x.font=font;x.fillText(String(v),colX(i),by)}
+      });
+    };
+    rows.forEach((o,k)=>{
+      if(k%2===1){x.fillStyle='#f5f8f7';x.fillRect(M,ry,tableW,o.h)}
+      x.fillStyle='#e3e9e7';x.fillRect(M,ry+o.h-1,tableW,1);
+      const th=o.l.length*34,t0=ry+(o.h-th)/2;
+      x.textAlign='left';x.fillStyle='#13201e';x.font=CF;o.l.forEach((t,i)=>x.fillText(t,M+padX,t0+i*34+26));
+      drawNums([o.r.in,o.r.out,o.r.on,o.r.pd],o.r.d,ry+o.h/2+10,'#13201e','600 28px '+F);
+      ry+=o.h;
+    });
+    x.fillStyle='#e6ecea';x.fillRect(M,ry,tableW,sumH);x.fillStyle='#c9d3d0';x.fillRect(M,ry,tableW,2);
+    x.textAlign='left';x.fillStyle='#13201e';x.font=NF;x.fillText('Cəmi',M+padX,ry+sumH/2+11);
+    drawNums([D.sum.in,D.sum.out,D.sum.on,D.sum.pd],D.sum.d,ry+sumH/2+11,'#13201e',NF);
+    x.restore();
+    x.textAlign='center';x.fillStyle='#5a6a66';x.font='20px '+F;
+    x.fillText(fmt(TODAY())+' '+nowHM()+' · Giriş-Çıxış Sistemi AA0',W/2,H-34);x.textAlign='left';
+    const blob=await new Promise(r=>{try{cv.toBlob(r,'image/png')}catch(e){r(null)}});
+    if(!blob)throw new Error('blob');
+    endBusy();
+    shareOut(new File([blob],'sirketler-hercket-'+TODAY()+'-'+nowHM().replace(':','')+'.png',{type:'image/png'}));
+  }catch(e){toast('Şəkil hazırlanmadı. Yenidən cəhd edin.')}
+  finally{endBusy()}
+}
+
 /* ---------- ZIP (kitabxanasız) və Excel şablonu ---------- */
 const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -2497,6 +2580,7 @@ function vSt(){
   const sum=k=>cs.reduce((a,c)=>a+c[k],0);
   const coTbl=cs.length?`<div class="co-grid"><div class="co-r co-h"><span>Şirkət</span><span>Gələn</span><span>Gedən</span><span>Ərazidə</span><span>Adam-gün</span></div>${cs.map(c=>`<div class="co-r clk" data-act="co" data-c="${esc(c.c)}"><span class="co-n">${esc(c.c)}</span><span>${c.in}</span><span>${c.out}</span><span><b>${c.on}</b>${trI(c.on-(startBy[c.k]||0))}</span><span>${c.pd}</span></div>`).join('')}<div class="co-r co-sum"><span class="co-n"><b>Cəmi</b></span><span><b>${sum('in')}</b></span><span><b>${sum('out')}</b></span><span><b>${sum('on')}</b>${trI(dOn)}</span><span><b>${sum('pd')}</b></span></div></div>`:'<div class="empty">Bu dövrdə hərkət yoxdur.</div>';
 
+  CO_SHARE={rows:cs.map(c=>({c:c.c,in:c.in,out:c.out,on:c.on,pd:c.pd,d:c.on-(startBy[c.k]||0)})),sum:{in:sum('in'),out:sum('out'),on:sum('on'),pd:sum('pd'),d:dOn},from:P.p==='d'?t:from,to:t,short:P.short};
   const prevTxt=P.p==='d'?fmt(pFrom):fmt(pFrom)+' – '+fmt(pTo);
   const hk=`<details class="grp hk" id="hk"${ui.hkOpen?' open':''}><summary><span class="gn">Hərkət</span>${trI(dOn)}<b class="cnt" style="min-width:0;color:var(--${dOn>0?'green':dOn<0?'red':'muted'})">${sgn(dOn)}</b></summary><div class="inner">
   <div class="seg">${[['d','Bugün hərkət'],['w','Son 7 gün hərkət'],['m','Son 1 ay hərkət']].map(([k,l])=>`<button type="button" class="${P.p===k?'on':''}" data-act="per" data-p="${k}">${l}</button>`).join('')}</div>
@@ -2506,7 +2590,7 @@ function vSt(){
   <p class="note" style="margin:0">${trI(1)} artım · ${trI(-1)} azalma · ${trI(0)} dəyişməyib. Müqayisə əvvəlki eyni müddətlə aparılır (${prevTxt}). Detal üçün kartlara toxunun.</p>
   <div class="card" style="padding:10px 8px 8px"><b style="font-size:13px">${P.p==='d'?'Saat üzrə hərkət':'Günlər üzrə hərkət'}</b><div style="margin-top:6px">${chartSVG(rows,withLine)}</div>${legend}${note}</div>
   ${dayTbl}
-  <h3>Şirkətlər üzrə hərkət</h3>${coTbl}
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">Şirkətlər üzrə hərkət</h3>${ROLE==='admin'&&cs.length?'<button type="button" class="btn small" data-act="coshare" aria-label="Şirkətlər üzrə hərkəti paylaş" title="Şirkətlər üzrə hərkəti paylaş" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Paylaş</button>':''}</div><div style="height:8px"></div>${coTbl}
   </div></details>`;
 
   /* vacib: ən uzun müddətdir çıxışı verilməyənlər */
@@ -7729,6 +7813,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v131',d:'03.12.2026',items:[
+    'Statistika → «Şirkətlər üzrə hərkət»: «Paylaş» düyməsi əlavə edildi. Cədvəl loqo və başlıqla (təşkilat adı, bölmə adı, dövr, tarix) şəkil kimi paylaşılır.'
+  ]},
   {v:'v130',d:'03.12.2026',items:[
     'Statistika → «Şirkətlər üzrə hərkət»: rəqəmlər indi öz başlıqlarının (Gələn, Gedən, Ərazidə, Adam-gün) düz altında yerləşir.'
   ]},
@@ -8225,7 +8312,7 @@ document.addEventListener('click',e=>{
   else if(a==='appinfo')appInfoSheet();
   else if(a==='logout')logout();
   else if(a==='bksend')bkSend();
-  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|sharesec|tx-pimg|tx-ppdf|tx-pxl|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
+  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
   else if(a==='bkauto')bkRun(true);
   else if(a==='bkdl')bkDownloadFull();
   else if(a==='syncui')syncUI();
@@ -8253,6 +8340,7 @@ document.addEventListener('click',e=>{
   else if(a==='back'){const f=ui.ctx;ui.ctx=null;if(f)f()}
   else if(a==='stat')statDetail(el.dataset.k);
   else if(a==='co')coSheet(el.dataset.c);
+  else if(a==='coshare')coShareImg();
   else if(a==='day')daySheet(el.dataset.d);
   else if(a==='xdo'){
     const r=S.recs.find(x=>x.id===id);if(!r)return;
