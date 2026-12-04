@@ -3,10 +3,9 @@
   "log": [
     {
       "v": "v134",
-      "d": "03.12.2026",
+      "d": "04.12.2026",
       "items": [
-        "Statistika → «Şirkətlər üzrə hərkət» → «Paylaş»: yalnız ikonlu iki düymə qaldı — Şəkil və PDF. Cədvəl loqo və başlıqla şəkil və ya PDF faylı kimi paylaşılır.",
-        "Yuxarıdakı «Paylaş» düyməsi: Excel (.xlsx) faylı menyu açılan kimi hazırlanır və Excel ikonuna toxunanda birbaşa telefonun paylaşma paneli açılır."
+        "AA4 → Jurnal → «Qeydə alınmış texnikalar»: gəliş qeydiyyatı edilmiş hər bir texnika siyahıda göstərilir (əvvəllər yalnız 3 və daha çox qeydi olanlar görünürdü)."
       ]
     },
     {
