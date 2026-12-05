@@ -1,6 +1,24 @@
 {
-  "v": "v134",
+  "v": "v136",
   "log": [
+    {
+      "v": "v136",
+      "d": "05.12.2026",
+      "items": [
+        "AA4 → Giriş-Çıxış qeydiyyatı: «Çıxış ver» pəncərəsinə «Yük aparır» işarəsi əlavə edildi (toxunduqda yük apardığı, toxunulmayanda boş çıxdığı qeyd olunur).",
+        "Giriş zamanı ərazi, çıxış zamanı isə «hansı əraziyə gedir» seçimi əlavə edildi; ərazilər bazada olan ərazilərdən götürülür."
+      ]
+    },
+    {
+      "v": "v135",
+      "d": "05.12.2026",
+      "items": [
+        "AA4 → Qeydiyyat: yeni «Giriş-Çıxış qeydiyyatı» növü əlavə edildi. Texnika və ya yük nəqliyyat vasitəsinin hansı şirkətə aid olduğu, hansı şirkət üçün işlədiyi, hansı şirkətə yük gətirdiyi və yükün foto/video görüntüləri qeyd olunur.",
+        "Qeydiyyatçı seçiminin yanında «Yük gətirib» işarəsi var: üzərinə toxunduqda yük gətirdiyi qeyd olunur, toxunulmayanda nəqliyyat vasitəsi boş sayılır.",
+        "Qeydiyyat nişanı əvvəl qeydə alınıbsa, seçimlər kimi çıxır və sürücü ilə şirkətlər avtomatik doldurulur. Sürücünün adı AA1 işçi bazasından seçimlər kimi təklif olunur.",
+        "İçəridə olan nəqliyyat vasitələri siyahısı və «Çıxış ver» düyməsi əlavə edildi."
+      ]
+    },
     {
       "v": "v134",
       "d": "04.12.2026",

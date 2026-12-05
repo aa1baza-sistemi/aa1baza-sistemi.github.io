@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v134', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v136', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7873,6 +7873,16 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v136',d:'05.12.2026',items:[
+    'AA4 → Giriş-Çıxış qeydiyyatı: «Çıxış ver» pəncərəsinə «Yük aparır» işarəsi əlavə edildi (toxunduqda yük apardığı, toxunulmayanda boş çıxdığı qeyd olunur).',
+    'Giriş zamanı ərazi, çıxış zamanı isə «hansı əraziyə gedir» seçimi əlavə edildi; ərazilər bazada olan ərazilərdən götürülür.'
+  ]},
+  {v:'v135',d:'05.12.2026',items:[
+    'AA4 → Qeydiyyat: yeni «Giriş-Çıxış qeydiyyatı» növü əlavə edildi. Texnika və ya yük nəqliyyat vasitəsinin hansı şirkətə aid olduğu, hansı şirkət üçün işlədiyi, hansı şirkətə yük gətirdiyi və yükün foto/video görüntüləri qeyd olunur.',
+    'Qeydiyyatçı seçiminin yanında «Yük gətirib» işarəsi var: üzərinə toxunduqda yük gətirdiyi qeyd olunur, toxunulmayanda nəqliyyat vasitəsi boş sayılır.',
+    'Qeydiyyat nişanı əvvəl qeydə alınıbsa, seçimlər kimi çıxır və sürücü ilə şirkətlər avtomatik doldurulur. Sürücünün adı AA1 işçi bazasından seçimlər kimi təklif olunur.',
+    'İçəridə olan nəqliyyat vasitələri siyahısı və «Çıxış ver» düyməsi əlavə edildi.'
+  ]},
   {v:'v134',d:'04.12.2026',items:[
     'AA4 → Jurnal → «Qeydə alınmış texnikalar»: gəliş qeydiyyatı edilmiş hər bir texnika siyahıda göstərilir (əvvəllər yalnız 3 və daha çox qeydi olanlar görünürdü).'
   ]},
@@ -8569,7 +8579,7 @@ document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hk')ui.hkOpen
    Ayrıca "tech" kolleksiyasında saxlanılır; əsas versiyanın məlumatlarına toxunmur.
    Foto/video mövcud media sistemi ilə (IndexedDB + server) ötürülür. */
 const TXK='aa1-page';
-const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt:'',lim:60,urls:[],sel:'',plates:[],auto:{},ops:[],known:0};
+const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt:'',lim:60,urls:[],sel:'',plates:[],auto:{},ops:[],known:0,gate:[],gauto:{},gcargo:false,gdrvs:[],gdrv:[],gq:'',glim:30};
 /* ---- SƏHİFƏLƏR (AA1, AA4, ...) ----
    Yeni səhifə əlavə etmək üçün PAGES siyahısına bir sətir əlavə etmək kifayətdir:
    id, name (başlıqda görünən ad), home (açılış tabı), own (yalnız bu səhifəyə aid tablar), tabs (səhifənin tabları; null = standart),
@@ -8650,18 +8660,19 @@ function txSwitch(to){
 function txInit(db){
   if(db){
     TX.col=db.collection('tech');
-    TX.col.onSnapshot(s=>{TX.items=s.docs.map(d=>Object.assign({id:d.id},d.data()));txOnData()},e=>{});
+    TX.col.onSnapshot(s=>{const a=s.docs.map(d=>Object.assign({id:d.id},d.data()));TX.items=a.filter(r=>r.kind!=='gate');TX.gate=a.filter(r=>r.kind==='gate');txOnData()},e=>{});
     return;
   }
   const K='aa1-tx-local';let o={};
   try{o=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
-  const flush=()=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}TX.items=Object.keys(o).map(i=>Object.assign({id:i},o[i]));txOnData()};
+  const flush=()=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}const a=Object.keys(o).map(i=>Object.assign({id:i},o[i]));TX.items=a.filter(r=>r.kind!=='gate');TX.gate=a.filter(r=>r.kind==='gate');txOnData()};
   TX.col={doc:id=>({set:d=>{o[id]=d;flush();return Promise.resolve()},delete:()=>{delete o[id];flush();return Promise.resolve()}})};
   flush();
 }
 function txOnData(){
   const recent=Date.now()-3*864e5;
   window.__txIds=TX.items.filter(r=>(r.sm||r.em)&&(txIsOn(r)||(r.fts||r.t||0)>recent)).map(r=>r.id);
+  TX.gate.forEach(r=>{if((r.sm||r.em)&&(!r.ed||(r.fts||r.t||0)>recent))window.__txIds.push(r.id)});
   if(window.__txOpen&&!window.__txIds.includes(window.__txOpen))window.__txIds.push(window.__txOpen);
   if(!txMode()||LOADING)return;
   const ae=document.activeElement;
@@ -8674,7 +8685,7 @@ function txRefresh(){
   else if(ui.tab==='txLog'){$('#txlist')?txDrawLog():vTxLog()}
   else if(ui.tab==='txSt')vTxSt();
   else if(ui.tab==='txLead')vTxLead();
-  else if(ui.tab==='txIn'&&!$('#tx-plate'))vTxIn();
+  else if(ui.tab==='txIn'){if(TX.formMode==='gate')txgDrawList();else if(!$('#tx-plate'))vTxIn()}
 }
 
 /* ---- yardımçılar ---- */
@@ -8695,7 +8706,7 @@ const txHeadHTML=()=>`<h2 style="margin:4px 0 10px;font-size:19px"><span style="
 function txAreaList(id){
   const s=new Set();
   (HRDATA.areas||[]).forEach(a=>{const n=a&&a.name||a;if(n&&typeof n==='string')s.add(n)});
-  TX.items.forEach(r=>{if(r.area)s.add(r.area);if(r.earea)s.add(r.earea)});
+  TX.items.concat(TX.gate||[]).forEach(r=>{if(r.area)s.add(r.area);if(r.earea)s.add(r.earea)});
   return `<datalist id="${id}">${[...s].sort(az).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 }
 function txCoOptions(sel){
@@ -8708,8 +8719,8 @@ function txTypeList(){
   TX.items.forEach(r=>{if(r.type)s.add(r.type)});
   return `<datalist id="tx-tl">${[...s].sort(az).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 }
-function txMediaBtns(k){
-  return `<div class="card stack" style="margin:0"><b style="font-size:13px">Foto / video <span class="note">(məcburi deyil)</span></b>
+function txMediaBtns(k,ttl){
+  return `<div class="card stack" style="margin:0"><b style="font-size:13px">${ttl||'Foto / video'} <span class="note">(məcburi deyil)</span></b>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="act a-scan mini" data-act="tx-pick" data-k="${k}" data-m="cam">${ICON_CAM}<span>Foto çək</span></button><button type="button" class="act a-out mini" data-act="tx-pick" data-k="${k}" data-m="vid">${ICON_CAM}<span>Video çək</span></button></div>
   <button type="button" class="btn block" data-act="tx-pick" data-k="${k}" data-m="gal">Qalereyadan seç</button>
   <div id="tx-pend-${k}">${txPendHTML(k)}</div></div>`;
@@ -8768,14 +8779,11 @@ function txActivePlateOptions(selected){
 /* ---- Qeydiyyat (yeni texnika) ---- */
 function vTxIn(){
   const f=TX.form,now=new Date(),mode=TX.formMode||'new';
+  if(mode==='gate')return vTxGate();
   $('#view').innerHTML=`${txHeadHTML()}
   <div class="card stack" style="margin-bottom:12px">
     <b>Qeydiyyat növünü seçin</b>
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">
-      <button type="button" class="btn ${mode==='new'?'primary':''}" data-act="tx-regmode" data-mode="new">＋ İşə başlama qeydiyyatı</button>
-      <button type="button" class="btn ${mode==='arrival'?'primary':''}" data-act="tx-regmode" data-mode="arrival">🚚 Gəliş qeydiyyatı</button>
-      <button type="button" class="btn ${mode==='close'?'primary':''}" data-act="tx-regmode" data-mode="close">⛔ Çıxış ver bağla</button>
-    </div>
+    ${txModeBtns(mode)}
     <p class="note" style="margin:0">${mode==='arrival'?'Bu, texnikanın ilk giriş qeydidir. İşə başlama və ərazidə işləmə vaxtları ayrıca qeyd olunur.':mode==='close'?'Texnikaya birdəfəlik çıxış verilir və artıq aktiv texnika sayılmır.':'Texnikanın konkret ərazidə işə başladığı vaxtı qeyd edin. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
   </div>
   <div class="card stack">
@@ -8846,6 +8854,201 @@ async function txAdd(btn){
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
   toast(mode==='arrival'?'Texnikanın ilk gəlişi qeydə alındı':'İşə başlama qeydə alındı');
   go(mode==='arrival'?'txSt':'txOn');
+}
+
+
+/* ================= v135 · GİRİŞ-ÇIXIŞ QEYDİYYATI (texnika / yük nəqliyyat vasitəsi) =================
+   Qeydlər eyni "tech" kolleksiyasında kind:'gate' ilə saxlanılır, lakin TX.gate massivində ayrıdır:
+   «İşə başlama» və statistika hesablamalarına qarışmır. */
+function txModeBtns(mode){
+  const b=(m,t)=>`<button type="button" class="btn ${mode===m?'primary':''}" data-act="tx-regmode" data-mode="${m}">${t}</button>`;
+  return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">${b('new','＋ İşə başlama qeydiyyatı')}${b('arrival','🚚 Gəliş qeydiyyatı')}${b('close','⛔ Çıxış ver bağla')}${b('gate','🚪 Giriş-Çıxış qeydiyyatı')}</div>`;
+}
+const txgDur=r=>{const e=r.ed?(new Date(r.ed+'T'+(r.et||'00:00')).getTime()||0):Date.now();return hm(Math.max(0,e-txStartMs(r)))};
+function txgPlates(){
+  const m=new Map();
+  TX.gate.slice().sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r.plate)});
+  return [...m.values()].sort(az);
+}
+function txgKnown(plate){
+  const k=txPlateKey(plate);if(k.length<3)return [];
+  return TX.gate.filter(r=>txPlateKey(r.plate)===k).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
+}
+function txgCargoBtn(){
+  const on=!!TX.gcargo;
+  return `<button type="button" id="txg-cargo" class="btn block" data-act="tx-gcargo" aria-pressed="${on}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:700;${on?'background:#16a34a;border-color:#16a34a;color:#fff':''}"><span aria-hidden="true" style="font-size:20px">📦</span><span>${on?'Yük gətirib ✓':'Yük gətirməyib (boş)'}</span></button><p class="note" style="margin:6px 0 0">Yük gətiribsə işarəyə toxunun. Toxunmasanız nəqliyyat vasitəsi boş sayılır.</p>`;
+}
+function txgCargo(){
+  TX.gcargo=!TX.gcargo;
+  const h=$('#txg-cargo-box');if(h)h.innerHTML=txgCargoBtn();
+  const w=$('#txg-dco-wrap');if(w)w.style.display=TX.gcargo?'block':'none';
+}
+function vTxGate(){
+  const f=TX.form,now=new Date(),vt=f['txg-vt']==='tech'?'tech':'truck';
+  $('#view').innerHTML=`${txHeadHTML()}
+  <div class="card stack" style="margin-bottom:12px">
+    <b>Qeydiyyat növünü seçin</b>
+    ${txModeBtns('gate')}
+    <p class="note" style="margin:0">Texnika və ya yük nəqliyyat vasitəsinin ərazidən giriş və çıxışı. Hansı şirkətə aid olduğu, hansı şirkət üçün işlədiyi, yük gətiribsə hansı şirkətə gətirdiyi və yükün foto/video görüntüsü qeyd olunur.</p>
+  </div>
+  <div class="card stack">
+  <b>Giriş-Çıxış qeydiyyatı · giriş</b>
+  <div class="two"><label>Giriş tarixi<input type="date" id="txg-sd" value="${esc(f['txg-sd']||iso(now))}"></label><label>Saat<input type="time" id="txg-tm" value="${esc(f['txg-tm']||nowHM())}"></label></div>
+  <label>Nəqliyyat növü<select id="txg-vt"><option value="truck"${vt==='truck'?' selected':''}>Yük nəqliyyat vasitəsi</option><option value="tech"${vt==='tech'?' selected':''}>Texnika</option></select></label>
+  <label>Qeydiyyat nişanı<input type="text" id="txg-plate" list="txg-pl" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Seçin və ya yazın, məs. 90-AB-123" value="${esc(f['txg-plate']||'')}"></label>
+  <datalist id="txg-pl">${txgPlates().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <div id="txg-auto"></div>
+  <label>Sürücünün adı və soyadı<input type="text" id="txg-drv" autocomplete="off" placeholder="Ad yazın, AA1 bazasından seçimlər çıxsın" value="${esc(f['txg-drv']||'')}"></label>
+  <div id="txg-drvopts"></div>
+  <label>Aid olduğu şirkət<select id="txg-co">${txCoOptions(f['txg-co'])}</select></label>
+  <label>Hansı şirkət üçün işləyir<select id="txg-wco">${txCoOptions(f['txg-wco'])}</select></label>
+  <label>Giriş ərazisi<input type="text" id="txg-area" list="txg-al" autocomplete="off" placeholder="Ərazini seçin və ya yazın" value="${esc(f['txg-area']||'')}"></label>${txAreaList('txg-al')}
+  <div id="txg-cargo-box" style="margin:0">${txgCargoBtn()}</div>
+  <div id="txg-dco-wrap" style="display:${TX.gcargo?'block':'none'}"><label>Hansı şirkətə yük gətirib<select id="txg-dco">${txCoOptions(f['txg-dco'])}</select></label></div>
+  <label>Xüsusi qeyd<textarea id="txg-note" rows="3" placeholder="İstəyə bağlıdır">${esc(f['txg-note']||'')}</textarea></label>
+  ${txMediaBtns('s','Yükün / nəqliyyatın foto və videosu')}
+  ${regPickHTML()}
+  <div id="txmsg"></div>
+  <button type="button" class="btn primary block" data-act="tx-gadd">Girişi qeydə al</button></div>
+  <h3>İçəridə olan nəqliyyat vasitələri</h3><div id="txg-in"></div>
+  <h3>Son giriş-çıxışlar</h3>
+  <div class="tools"><input type="text" id="txg-q" enterkeyhint="search" placeholder="Nişan, sürücü və ya şirkət axtar" value="${esc(TX.gq)}" autocomplete="off"></div>
+  <div id="txg-list"></div>`;
+  txgAutoRestore();txgDrawList();
+}
+function txgAutoRestore(){TX.gdrvs=txgDrvsOf(txgKnown((TX.form||{})['txg-plate']));txgAutoDraw()}
+function txgDrvsOf(L){const seen=new Set(),o=[];L.forEach(r=>{const n=String(r.drv||'').trim(),k=norm(n);if(n&&!seen.has(k)){seen.add(k);o.push(n)}});return o}
+function txgAutoDraw(){
+  const m=$('#txg-auto'),pl=(($('#txg-plate')||{}).value||''),n=txgKnown(pl).length;
+  if(m)m.innerHTML=n?`<div class="msg ok" style="margin:0 0 4px">Bu nişan giriş-çıxış qeydlərində var (${n} qeyd). Sürücü və şirkətlər avtomatik seçildi, istəsəniz dəyişə bilərsiniz.</div>`:'';
+  txgDrvDraw();
+}
+/* sürücü: AA1 işçi bazasından seçimlər (ad yazdıqca uyğunlar çıxır, toxunanda seçilir) */
+function txgDrvDraw(){
+  const o=$('#txg-drvopts');if(!o)return;
+  const q=norm((($('#txg-drv')||{}).value||'').trim()),known=TX.gdrvs||[];let L=[];
+  if(q.length<2)L=known.slice(0,6);
+  else{const seen=new Set();[...known,...inBase().map(x=>x.n)].forEach(n=>{const k=norm(n);if(k.includes(q)&&k!==q&&!seen.has(k)){seen.add(k);L.push(n)}});L=L.slice(0,6)}
+  TX.gdrv=L;
+  o.innerHTML=L.length?`<div style="margin:-4px 0 4px"><div class="note" style="margin:0 0 6px">${q.length<2?'Bu nişanla əvvəl qeyd olunmuş sürücülər:':'AA1 bazasından uyğun adlar:'}</div><div class="btns" style="gap:6px;flex-wrap:wrap">${L.map((n,i)=>`<button type="button" class="btn small" data-act="tx-gpickdrv" data-i="${i}">${esc(n)}</button>`).join('')}</div></div>`:'';
+}
+function txgPickDrv(i){const v=TX.gdrv[i],e=$('#txg-drv');if(v&&e){e.value=v;TX.form['txg-drv']=v;TX.gauto.drv=false;txgDrvDraw()}}
+function txgAutoApply(){
+  const pl=(($('#txg-plate')||{}).value||''),L=txgKnown(pl),A=TX.gauto,r=L[0];
+  TX.gdrvs=txgDrvsOf(L);
+  const put=(id,val)=>{
+    const el=$('#'+id);if(!el)return;const key=id.slice(4),cur=(el.value||'').trim();
+    if(val&&(!cur||A[key])){
+      if(el.tagName==='SELECT'&&!Array.from(el.options).some(o=>o.value===val)){const o=document.createElement('option');o.value=val;o.textContent=val;el.appendChild(o)}
+      el.value=val;A[key]=true;TX.form[id]=val;
+    }else if(!val&&A[key]){el.value='';A[key]=false;TX.form[id]=''}
+  };
+  if(r){put('txg-drv',TX.gdrvs[0]||'');put('txg-co',r.co||'');put('txg-wco',r.wco||'');put('txg-vt',r.vt==='tech'?'tech':'truck')}
+  else{['txg-drv','txg-co','txg-wco'].forEach(id=>put(id,''))}
+  txgAutoDraw();
+}
+async function txgAdd(btn){
+  const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#txmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
+  const cargo=!!TX.gcargo;
+  const f={sd:v('txg-sd'),st:v('txg-tm'),plate:v('txg-plate').toUpperCase(),vt:v('txg-vt')==='tech'?'tech':'truck',drv:v('txg-drv'),area:v('txg-area'),co:v('txg-co'),wco:v('txg-wco'),cargo:cargo,dco:cargo?v('txg-dco'):'',note:v('txg-note')};
+  if(!f.sd||!f.st)return err('Giriş tarixini və saatını seçin.');
+  if(!f.plate)return err('Qeydiyyat nişanını yazın və ya seçin.');
+  if(f.drv.split(/\s+/).filter(Boolean).length<2)return err('Sürücünün adını və soyadını tam yazın.');
+  if(!f.area)return err('Giriş ərazisini seçin və ya yazın.');
+  if(!f.co)return err('Nəqliyyat vasitəsinin aid olduğu şirkəti seçin.');
+  if(!f.wco)return err('Hansı şirkət üçün işlədiyini seçin.');
+  if(cargo&&!f.dco)return err('Yük gətirdiyi şirkəti seçin.');
+  const rp=regPick();if(!rp.ok)return err(REG_ERR);
+  if(TX.gate.some(r=>!r.ed&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu nişanlı nəqliyyat vasitəsi artıq içəridədir. Əvvəlcə ona çıxış verin.');
+  if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
+  btn.disabled=true;
+  const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  let n=0;
+  for(const file of TX.pend.s){try{await mediaSave(id,file,'m');n++}catch(e){}}
+  if(n<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
+  const rec=Object.assign({},f,{kind:'gate',by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
+  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  TX.pend.s=[];TX.form={};TX.gauto={};TX.gcargo=false;TX.gdrvs=[];
+  toast('Giriş qeydə alındı');
+  vTxGate();
+}
+function txgRow(r){
+  const on=!r.ed,mc=(r.sm||0)+(r.em||0);
+  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(r.wco)}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
+}
+function txgDrawList(){
+  const a=$('#txg-in'),b=$('#txg-list');if(!a&&!b)return;
+  const q=TX.gq||'',k=norm(q),pk=txPlateKey(q);
+  const match=r=>!q||[r.plate,r.drv,r.co,r.wco,r.dco,r.note].some(x=>norm(x).includes(k))||(!!pk&&txPlateKey(r.plate).includes(pk));
+  const all=TX.gate.slice().sort((x,y)=>(txStartMs(y)-txStartMs(x))||((y.t||0)-(x.t||0)));
+  const inn=all.filter(r=>!r.ed&&match(r)),out=all.filter(r=>r.ed&&match(r));
+  if(a)a.innerHTML=inn.length?`<div class="count">${inn.length} nəqliyyat vasitəsi içəridə</div><div class="list">${inn.map(txgRow).join('')}</div>`:`<div class="empty">${q?'Axtarışa uyğun nəqliyyat tapılmadı.':'İçəridə nəqliyyat vasitəsi yoxdur.'}</div>`;
+  if(b)b.innerHTML=out.length?`<div class="count">${out.length} qeyd</div><div class="list">${out.slice(0,TX.glim).map(txgRow).join('')}</div>${more(out.length,TX.glim).replace('data-act="more"','data-act="tx-gmore"')}`:`<div class="empty">${q?'Axtarışa uyğun qeyd tapılmadı.':'Çıxış qeydi yoxdur.'}</div>`;
+}
+function txgOpen(id){
+  const r=TX.gate.find(x=>x.id===id);if(!r)return;
+  window.__txOpen=id;window.__txMid=id;
+  if(window.__txIds&&!window.__txIds.includes(id))window.__txIds.push(id);
+  const on=!r.ed;
+  const cell=(a,b)=>`<div class="row" style="cursor:default;margin:0;min-width:0"><div class="who" style="min-width:0"><span class="note" style="display:block">${a}</span><b style="display:block;overflow-wrap:anywhere">${b?esc(b):'—'}</b></div></div>`;
+  const grid=[
+    cell('Nəqliyyat növü',r.vt==='tech'?'Texnika':'Yük nəqliyyat vasitəsi'),cell('Sürücü',r.drv),
+    cell('Aid olduğu şirkət',r.co),cell('İşlədiyi şirkət',r.wco),
+    cell('Yük',r.cargo?'📦 Yük gətirib':'Boş (yük gətirməyib)'),cell('Yük gətirdiyi şirkət',r.cargo?r.dco:''),
+    cell('Giriş',fmtT(r.sd,r.st)),cell('Çıxış',on?'':fmtT(r.ed,r.et)),
+    cell('Giriş ərazisi',r.area),cell('Çıxışdan sonra gedəcəyi ərazi',on?'':r.earea),
+    cell('Çıxışda yük',on?'':(r.xcargo?'📦 Yük aparıb':'Boş çıxıb')),cell('',''),
+    cell(on?'İçəridə olma müddəti':'İçəridə qalma müddəti',txgDur(r)),cell('Statusu',on?'İçəridə':'Çıxıb'),
+    r.note?cell('Giriş zamanı qeyd',r.note):'',r.enote?cell('Çıxış zamanı qeyd',r.enote):'',
+    cell('Girişi qeydə alan',txBy(r)),on?'':cell('Çıxışı qeydə alan',txEby(r))
+  ].join('');
+  sheet(`<div class="head"><h2><span aria-hidden="true" style="display:inline-flex;width:22px;height:22px;flex:none">${TX_TRUCK.replace('<svg ','<svg width="22" height="22" ')}</span>${esc(r.plate)}</h2><button class="btn small" data-act="tx-close">Bağla</button></div>
+  <div style="margin-bottom:8px"><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${grid}</div>
+  <div id="tx-media" style="margin-top:6px"><div class="empty">Foto/video yüklənir…</div></div>
+  ${txWrite()?`<div class="stack" style="margin-top:12px">${on?`<button type="button" class="btn primary block" data-act="tx-gexit-open" data-id="${esc(id)}">Çıxış ver</button>`:''}
+  <button type="button" class="btn danger block" data-act="tx-del" data-id="${esc(id)}">Qeydi sil</button></div>`:''}`);
+  txMediaRender(id);
+  if(typeof mediaSyncRun==='function')mediaSyncRun(mWids());
+}
+function txgXCargoBtn(){
+  const on=!!TX.gxcargo;
+  return `<button type="button" id="txgx-cargo" class="btn block" data-act="tx-gxcargo" aria-pressed="${on}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:700;${on?'background:#16a34a;border-color:#16a34a;color:#fff':''}"><span aria-hidden="true" style="font-size:20px">📦</span><span>${on?'Yük aparır ✓':'Yük aparmır (boş çıxır)'}</span></button><p class="note" style="margin:6px 0 0">Çıxarkən yük aparırsa işarəyə toxunun. Toxunmasanız boş çıxır.</p>`;
+}
+function txgXCargo(){TX.gxcargo=!TX.gxcargo;const h=$('#txgx-cargo-box');if(h)h.innerHTML=txgXCargoBtn()}
+function txgExitOpen(id){
+  const r=TX.gate.find(x=>x.id===id);if(!r||r.ed)return;
+  TX.pend.e=[];TX.gxcargo=false;
+  sheet(`<div class="head"><h2>Çıxış ver</h2><button class="btn small" data-act="close">Bağla</button></div>
+  <div class="card" style="margin-bottom:10px"><b>${esc(r.plate)} · ${esc(r.drv)}</b><div class="note" style="margin:3px 0 0">${esc(r.co)} · ${esc(r.wco)}${r.cargo?'<br>📦 Yük gətirib: '+esc(r.dco):''}<br>Giriş: ${fmtT(r.sd,r.st)} · içəridə ${txgDur(r)}</div></div>
+  <div class="stack">
+  <div class="two"><label>Çıxış tarixi<input type="date" id="txgx-d" value="${TODAY()}"></label><label>Saat<input type="time" id="txgx-t" value="${nowHM()}"></label></div>
+  <label>Hansı əraziyə gedir<input type="text" id="txgx-area" list="txg-al2" autocomplete="off" placeholder="Gedəcəyi ərazini seçin və ya yazın" value=""></label>${txAreaList('txg-al2')}
+  <div id="txgx-cargo-box" style="margin:0">${txgXCargoBtn()}</div>
+  <label>Xüsusi qeyd<textarea id="txgx-note" rows="3" placeholder="İstəyə bağlıdır"></textarea></label>
+  ${txMediaBtns('e','Çıxış foto / video')}
+  ${regPickHTML('txgx-reg')}
+  <div id="txgxmsg"></div>
+  <button type="button" class="btn primary block" data-act="tx-gexit" data-id="${esc(id)}">Çıxış ver</button></div>`);
+}
+async function txgExit(id,btn){
+  const r=TX.gate.find(x=>x.id===id);if(!r||r.ed){closeSheet();return}
+  const v=i=>(($('#'+i)||{}).value||'').trim(),m=$('#txgxmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
+  const ed=v('txgx-d'),et=v('txgx-t'),note=v('txgx-note'),earea=v('txgx-area');
+  if(!ed||!et)return err('Çıxış tarixini və saatını seçin.');
+  if(!earea)return err('Hansı əraziyə getdiyini seçin və ya yazın.');
+  if(!(new Date(ed+'T'+et).getTime()>=txStartMs(r)))return err('Çıxış vaxtı giriş vaxtından əvvəl ola bilməz.');
+  const rp=regPick('txgx-reg');if(!rp.ok)return err(REG_ERR);
+  if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
+  btn.disabled=true;
+  let n=0;
+  for(const file of TX.pend.e){try{await mediaSave(id,file,'x');n++}catch(e){}}
+  if(n<TX.pend.e.length)toast('Bəzi foto/video yadda saxlanmadı');
+  const rec=Object.assign({},r);delete rec.id;
+  Object.assign(rec,{ed,et,earea,xcargo:!!TX.gxcargo,enote:note,eby:regBy(rp.u),xreg:regNow(rp.u),eu:meU(),fts:Date.now(),em:(r.em||0)+n});
+  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  TX.pend.e=[];closeSheet();toast('Çıxış qeydə alındı');
+  if(ui.tab==='txIn'&&TX.formMode==='gate')txgDrawList();
 }
 
 /* ---- Texnikaya birdəfəlik çıxış ---- */
@@ -8963,7 +9166,7 @@ async function txMediaRender(id){
   try{xs=await mediaItems(id)}catch(e){host.innerHTML='<div class="msg warn">Foto/video fayllarını oxumaq mümkün olmadı.</div>';return}
   const h=$('#tx-media');if(!h)return;
   TX.urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});TX.urls=[];
-  const r=TX.items.find(x=>x.id===id)||{};
+  const r=TX.items.find(x=>x.id===id)||TX.gate.find(x=>x.id===id)||{};
   if(!xs.length){h.innerHTML=(r.sm||r.em)?'<div class="empty">Foto/video yüklənir…</div>':'<p class="note" style="margin:0">Foto və video əlavə edilməyib.</p>';return}
   const grp=(k,t)=>{
     const L=xs.filter(x=>x.id[0]===k).sort((a,b)=>a.created-b.created);
@@ -8972,7 +9175,7 @@ async function txMediaRender(id){
     const multi=L.length>1;
     return `<div style="min-width:0"><h3 style="margin:10px 0 6px;font-size:14px">${t}</h3><div class="card" style="padding:4px;min-width:0"><div class="txcar" data-n="${L.length}" data-i="0" style="position:relative">${items}${multi?`<span class="txcnt" style="position:absolute;left:8px;top:8px;z-index:2;background:rgba(15,23,42,.7);color:#fff;font:700 12px/1 inherit;padding:5px 8px;border-radius:999px;pointer-events:none">1 / ${L.length}</span><button type="button" class="txnx" hidden aria-label="Sağa çevir" title="Sağa çevir" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer">›</button>`:''}</div></div></div>`;
   };
-  const a=grp('m','Başlama foto / video'),b=grp('x','Bitmə foto / video');
+  const gt=r.kind==='gate',a=grp('m',gt?'Giriş / yük foto-video':'Başlama foto / video'),b=grp('x',gt?'Çıxış foto / video':'Bitmə foto / video');
   h.innerHTML=`<div style="display:grid;grid-template-columns:${a&&b?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)'};gap:8px">${a}${b}</div>`;
 }
 
@@ -9327,7 +9530,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-act^="tx-"]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a==='tx-switch')txTap();
-  else if(a==='tx-regmode'){TX.formMode=['arrival','close'].includes(el.dataset.mode)?el.dataset.mode:'new';TX.form={};TX.auto={};TX.ops=[];TX.known=0;vTxIn()}
+  else if(a==='tx-regmode'){TX.formMode=['arrival','close','gate'].includes(el.dataset.mode)?el.dataset.mode:'new';TX.form={};TX.auto={};TX.ops=[];TX.known=0;TX.gauto={};TX.gcargo=false;TX.gdrvs=[];vTxIn()}
   else if(!txRole())return;
   else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl'].includes(a))return;
   else if(a==='tx-lead')txLeadList(el.dataset.k);
@@ -9346,6 +9549,14 @@ document.addEventListener('click',e=>{
   else if(a==='tx-edit')txEditOpen(id);
   else if(a==='tx-edit-save')txEditSave(id,el);
   else if(a==='tx-add')txAdd(el);
+  else if(a==='tx-gadd')txgAdd(el);
+  else if(a==='tx-gopen')txgOpen(id);
+  else if(a==='tx-gexit-open'){e.stopPropagation();txgExitOpen(id)}
+  else if(a==='tx-gexit')txgExit(id,el);
+  else if(a==='tx-gcargo')txgCargo();
+  else if(a==='tx-gxcargo')txgXCargo();
+  else if(a==='tx-gpickdrv')txgPickDrv(+el.dataset.i);
+  else if(a==='tx-gmore'){TX.glim+=30;txgDrawList()}
   else if(a==='tx-del')arm(el,()=>txDel(id),'Qeyd silinsin? Geri qaytarmaq olmur.');
   else if(a==='tx-pick')txPick(el.dataset.k,el.dataset.m);
   else if(a==='tx-pdel'){TX.pend[el.dataset.k].splice(+el.dataset.i,1);txPendDraw(el.dataset.k)}
@@ -9362,6 +9573,12 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;if(!t||!t.id||!txRole())return;
   if(t.id==='tx-q'){TX.q=t.value;TX.lim=60;ui.tab==='txLog'?txDrawLog():txDrawOn()}
+  else if(t.id==='txg-q'){TX.gq=t.value;TX.glim=30;txgDrawList()}
+  else if(/^txg-(sd|tm|plate|drv|note|area)$/.test(t.id)){
+    TX.form[t.id]=t.value;
+    if(t.id==='txg-plate')txgAutoApply();
+    else if(t.id==='txg-drv'){TX.gauto.drv=false;txgDrvDraw()}
+  }
   else if(/^tx-(sd|st|area|plate|type|op|co|note)$/.test(t.id)){
     TX.form[t.id]=t.value;
     if(t.id==='tx-plate')txAutoApply();
@@ -9371,6 +9588,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;if(!t||!t.id||!txRole())return;
   if(t.id==='tx-co'){TX.form['tx-co']=t.value;TX.auto.co=false}
+  else if(/^txg-(sd|tm|vt|co|wco|dco|plate|area)$/.test(t.id)){TX.form[t.id]=t.value;if(/^txg-(co|wco|vt)$/.test(t.id))TX.gauto[t.id.slice(4)]=false;if(t.id==='txg-plate')txgAutoApply()}
   else if(t.id==='txe-unk'){const e2=$('#txe-t');if(e2){e2.disabled=t.checked;if(t.checked)e2.value='';else if(!e2.value)e2.value=nowHM()}}
   else if(t.id==='tx-st'&&t.tagName==='SELECT'){TX.st=t.value;txDrawLog()}
   else if(t.id==='tx-df'){TX.df=t.value;txDrawLog()}
@@ -10590,7 +10808,7 @@ function bkFull(){
     if(!/^(tornado-|aa1-|tc1:|hd-)/.test(k)||BK_SKIP.test(k))continue;
     const v=localStorage.getItem(k);if(v&&v.length>4e6){skipped.push(k);continue}ls[k]=v}}catch(e){}
   const o={app:'tornado-aa',v:2,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',ls,skipped,recs:S.recs,cos:S.cos};
-  try{o.hr=HRDATA}catch(e){}try{o.contractor=CONTRACTOR}catch(e){}try{o.tech=TX.items}catch(e){}
+  try{o.hr=HRDATA}catch(e){}try{o.contractor=CONTRACTOR}catch(e){}try{o.tech=TX.items.concat(TX.gate||[])}catch(e){}
   return o;
 }
 async function bkLocal(name,blob,forceDl){
