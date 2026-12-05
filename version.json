@@ -1,6 +1,15 @@
 {
-  "v": "v139",
+  "v": "v140",
   "log": [
+    {
+      "v": "v140",
+      "d": "05.12.2026",
+      "items": [
+        "AA4 → Jurnal: «Qeydə alınmış texnikalar» bölməsi «Qeydə alınmış texnika və yük nəqliyyat vasitələri» adlandı.",
+        "AA4 → Jurnal → texnikanın ətraflı məlumatı: «Cəmi iş günü» artıq yalnız Giriş-Çıxış qeydiyyatından hesablanır (nəqliyyat vasitəsinin ərazidə olduğu fərqli günlərin sayı).",
+        "AA4 → Jurnal: «Bütün statuslar» seçimində qeydiyyatda olan texnika və yük nəqliyyat vasitələrinin qeydiyyat nişanları da çıxır; nişan seçildikdə siyahılar həmin nəqliyyat vasitəsinə görə süzülür."
+      ]
+    },
     {
       "v": "v139",
       "d": "05.12.2026",
