@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v140', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v141', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7885,6 +7885,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v141',d:'05.12.2026',items:[
+    'AA4 → Jurnal → Yük nəqliyyat vasitələri: Admin profili üçün qeydi redaktə etmək mümkün oldu (giriş və çıxış məlumatları, nişan, sürücü, şirkətlər, ərazi, yük işarəsi və qeydlər).'
+  ]},
   {v:'v140',d:'05.12.2026',items:[
     'AA4 → Jurnal: «Qeydə alınmış texnikalar» bölməsi «Qeydə alınmış texnika və yük nəqliyyat vasitələri» adlandı.',
     'AA4 → Jurnal → texnikanın ətraflı məlumatı: «Cəmi iş günü» artıq yalnız Giriş-Çıxış qeydiyyatından hesablanır (nəqliyyat vasitəsinin ərazidə olduğu fərqli günlərin sayı).',
@@ -9107,6 +9110,7 @@ function txgOpen(id){
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${grid}</div>
   <div id="tx-media" style="margin-top:6px"><div class="empty">Foto/video yüklənir…</div></div>
   ${txWrite()?`<div class="stack" style="margin-top:12px">${on?`<button type="button" class="btn primary block" data-act="tx-gexit-open" data-id="${esc(id)}">Çıxış ver</button>`:''}
+  ${ROLE==='admin'?`<button type="button" class="btn block" data-act="tx-gedit" data-id="${esc(id)}">✏️ Qeydi redaktə et</button>`:''}
   <button type="button" class="btn danger block" data-act="tx-del" data-id="${esc(id)}">Qeydi sil</button></div>`:''}`);
   txMediaRender(id);
   if(typeof mediaSyncRun==='function')mediaSyncRun(mWids());
@@ -9327,6 +9331,64 @@ async function txEditSave(id,btn){
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   Object.assign(r,rec);
   toast('Qeyd yeniləndi');txOpen(id);
+  try{txRefresh()}catch(e){}
+}
+/* ---- Yük nəqliyyat vasitəsi qeydini redaktə et (yalnız Admin) ---- */
+function txgEditOpen(id){
+  const r=TX.gate.find(x=>x.id===id);if(!r||ROLE!=='admin')return;
+  const on=!r.ed,v=x=>esc(x==null?'':x);
+  const pk=txPlateKey(r.plate);
+  let po=txgPlateOptions(r.plate);
+  if(!txgArrivals().some(a=>txPlateKey(a.plate)===pk))po+=`<option value="${v(r.plate)}" selected>${v(r.plate)}</option>`;
+  const chk=(i,on2,t)=>`<label style="display:flex;align-items:center;gap:10px;margin:0;color:var(--ink);font-size:14px"><input type="checkbox" id="${i}" style="width:22px;height:22px;flex:none;margin:0"${on2?' checked':''}>${t}</label>`;
+  sheet(`<div class="head"><h2>Qeydi redaktə et</h2><button type="button" class="btn small" data-act="tx-gopen" data-id="${esc(id)}">Geri</button></div>
+  <div class="stack">
+  <b>Giriş</b>
+  <div class="two"><label>Tarix<input type="date" id="txge-sd" value="${v(r.sd)}"></label><label>Saat<input type="time" id="txge-st" value="${v(r.st)}"></label></div>
+  <label>Nəqliyyat növü<select id="txge-vt"><option value="truck"${r.vt==='tech'?'':' selected'}>Yük nəqliyyat vasitəsi</option><option value="tech"${r.vt==='tech'?' selected':''}>Texnika</option></select></label>
+  <label>Qeydiyyat nişanı<select id="txge-plate">${po}</select></label>
+  <label>Sürücünün adı və soyadı<input type="text" id="txge-drv" autocomplete="off" value="${v(r.drv)}"></label>
+  <label>Aid olduğu şirkət<select id="txge-co">${txCoOptions(r.co)}</select></label>
+  <label>Hansı şirkət üçün işləyir <span class="note">(məcburi deyil)</span><select id="txge-wco">${txCoOptions(r.wco,'Boş (fəaliyyətsiz)')}</select></label>
+  <label>Giriş ərazisi<select id="txge-area">${txAreaOptions(r.area)}</select></label>
+  ${chk('txge-cargo',!!r.cargo,'📦 Yük gətirib')}
+  <label>Hansı şirkətə yük gətirib<select id="txge-dco">${txCoOptions(r.dco)}</select></label>
+  <label>Giriş zamanı qeyd<textarea id="txge-note" rows="2">${v(r.note)}</textarea></label>
+  ${on?'':`<b style="margin-top:6px">Çıxış</b>
+  <div class="two"><label>Tarix<input type="date" id="txge-ed" value="${v(r.ed)}"></label><label>Saat<input type="time" id="txge-et" value="${v(r.et)}"></label></div>
+  <label>Hansı əraziyə gedir<select id="txge-earea">${txAreaOptions(r.earea)}</select></label>
+  ${chk('txge-xcargo',!!r.xcargo,'📦 Yük aparır')}
+  <label>Çıxış zamanı qeyd<textarea id="txge-enote" rows="2">${v(r.enote)}</textarea></label>`}
+  <div id="txgemsg"></div>
+  <button type="button" class="btn primary block" data-act="tx-gedit-save" data-id="${esc(id)}">Yadda saxla</button></div>`);
+}
+async function txgEditSave(id,btn){
+  const r=TX.gate.find(x=>x.id===id);if(!r||ROLE!=='admin')return;
+  const on=!r.ed,g=i=>(($('#'+i)||{}).value||'').trim(),c=i=>!!($('#'+i)&&$('#'+i).checked),m=$('#txgemsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
+  const cargo=c('txge-cargo');
+  const f={sd:g('txge-sd'),st:g('txge-st'),vt:g('txge-vt')==='tech'?'tech':'truck',plate:g('txge-plate').toUpperCase(),drv:g('txge-drv'),co:g('txge-co'),wco:g('txge-wco'),area:g('txge-area'),cargo:cargo,dco:cargo?g('txge-dco'):'',note:g('txge-note')};
+  f.idle=!f.wco;
+  if(!f.sd||!f.st)return err('Giriş tarixini və saatını seçin.');
+  if(!f.plate)return err('Qeydiyyat nişanını seçin.');
+  if(f.drv.split(/\s+/).filter(Boolean).length<2)return err('Sürücünün adını və soyadını tam yazın.');
+  if(!f.co)return err('Nəqliyyat vasitəsinin aid olduğu şirkəti seçin.');
+  if(!f.area)return err('Giriş ərazisini seçin.');
+  if(cargo&&!f.dco)return err('Yük gətirdiyi şirkəti seçin.');
+  if(on&&TX.gate.some(x=>x.id!==id&&!x.ed&&txPlateKey(x.plate)===txPlateKey(f.plate)))return err('Bu nişanlı nəqliyyat vasitəsi artıq içəridədir.');
+  const rec=Object.assign({},r);delete rec.id;Object.assign(rec,f);
+  if(!on){
+    const ed=g('txge-ed'),et=g('txge-et'),earea=g('txge-earea');
+    if(!ed||!et)return err('Çıxış tarixini və saatını seçin.');
+    if(!earea)return err('Hansı əraziyə getdiyini seçin.');
+    if(!(new Date(ed+'T'+et).getTime()>=new Date(f.sd+'T'+f.st).getTime()))return err('Çıxış vaxtı giriş vaxtından əvvəl ola bilməz.');
+    Object.assign(rec,{ed,et,earea,xcargo:c('txge-xcargo'),enote:g('txge-enote')});
+  }
+  if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
+  rec.mt=Date.now();rec.mby=meN();
+  btn.disabled=true;
+  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  Object.assign(r,rec);
+  toast('Qeyd yeniləndi');txgOpen(id);
   try{txRefresh()}catch(e){}
 }
 async function txDel(id){
@@ -9660,6 +9722,8 @@ document.addEventListener('click',e=>{
   else if(a==='tx-add')txAdd(el);
   else if(a==='tx-gadd')txgAdd(el);
   else if(a==='tx-gopen')txgOpen(id);
+  else if(a==='tx-gedit')txgEditOpen(id);
+  else if(a==='tx-gedit-save')txgEditSave(id,el);
   else if(a==='tx-gexit-open'){e.stopPropagation();txgExitOpen(id)}
   else if(a==='tx-gexit')txgExit(id,el);
   else if(a==='tx-gcargo')txgCargo();
