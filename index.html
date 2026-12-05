@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v136', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v138', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1581,7 +1581,9 @@ function playStatusSound(kind){
     setTimeout(()=>ctx.close().catch(()=>{}),700);
   }catch(e){}
 }
-function coOptions(sel,all){return (all?'<option value="">Bütün şirkətlər</option>':'')+S.cos.map(c=>`<option value="${esc(c)}"${c===sel?' selected':''}>${esc(c)}</option>`).join('')}
+const coOffList=()=>Array.isArray(S.coOff)?S.coOff:[];
+const coIsOff=c=>{const k=norm(c);return !!k&&coOffList().some(x=>norm(x)===k)};
+function coOptions(sel,all){return (all?'<option value="">Bütün şirkətlər</option>':'')+S.cos.filter(c=>!coIsOff(c)||c===sel).map(c=>`<option value="${esc(c)}"${c===sel?' selected':''}>${esc(c)}</option>`).join('')}
 function more(n,lim){return n>lim?`<button class="btn block" data-act="more" style="margin-top:10px">Daha çox göstər (${n-lim})</button>`:''}
 
 /* ---------- Ərazidə ---------- */
@@ -2473,16 +2475,26 @@ function overlap(r,from,to){
 
 /* ---------- şirkət siyahısı (admin) ---------- */
 function persistCos(){
-  if(cosDoc)return cosDoc.set({list:S.cos.slice()}).catch(dbFail);
+  if(cosDoc)return cosDoc.set({list:S.cos.slice(),off:coOffList().slice()}).catch(dbFail);
   save();return Promise.resolve();
 }
 function coCard(){
-  return `<details class="grp" style="margin-bottom:12px" ${dAttr('cos')}><summary><span class="gn">Şirkətlər</span><b class="cnt">${S.cos.length}</b></summary><div class="inner">
+  const all=accountCompanyListAll(),off=all.filter(coIsOff).length;
+  return `<details class="grp" style="margin-bottom:12px" ${dAttr('cos')}><summary><span class="gn">Şirkətlər</span><b class="cnt">${all.length-off}${off?' / '+all.length:''}</b></summary><div class="inner">
   <div class="card stack"><b>Şirkət əlavə et</b>
   <div class="pwrow"><input type="text" id="newco" placeholder="Yeni şirkətin adı" autocomplete="off"><button class="btn small" data-act="coadd">Əlavə et</button></div><div id="comsg"></div></div>
-  <div class="card stack"><b>Şirkət siyahısı (${S.cos.length})</b>
-  ${S.cos.map((c,i)=>{const n=S.recs.filter(r=>r.c===c).length;return `<div class="row" style="cursor:default"><div class="who"><span class="nm">${esc(c)}</span><span class="sub">${n} qeyd</span></div><button class="btn small danger" data-act="codel" data-i="${i}">Sil</button></div>`}).join('')}
-  <p class="note" style="margin:0">Qeydi olan şirkəti silmək olmur: əvvəlcə həmin qeydlərin şirkətini dəyişin.</p></div></div></details>`;
+  <div class="card stack"><b>Şirkət siyahısı (${all.length})</b>
+  ${all.map(c=>{const n=S.recs.filter(r=>r.c===c).length,o=coIsOff(c),i=S.cos.indexOf(c);return `<div class="row" style="cursor:default${o?';opacity:.65':''}"><div class="who"><span class="nm">${esc(c)}</span><span class="sub">${n} qeyd${o?' · <b>Fəaliyyətsiz</b>':''}</span></div><button class="btn small${o?' primary':''}" data-act="cooff" data-n="${esc(c)}">${o?'Aktiv et':'Fəaliyyətsiz et'}</button>${i>=0?`<button class="btn small danger" data-act="codel" data-i="${i}">Sil</button>`:''}</div>`}).join('')}
+  <p class="note" style="margin:0">Fəaliyyətsiz edilmiş şirkət bütün səhifələrin seçim siyahılarında görünmür, köhnə qeydlər isə saxlanılır. İstənilən vaxt «Aktiv et» ilə geri qaytarmaq olar. Qeydi olan şirkəti silmək olmur: əvvəlcə həmin qeydlərin şirkətini dəyişin.</p></div></div></details>`;
+}
+function coToggleOff(n){
+  if(ROLE!=='admin')return;
+  const k=norm(n);if(!k)return;
+  if(!Array.isArray(S.coOff))S.coOff=[];
+  const i=S.coOff.findIndex(x=>norm(x)===k);
+  if(i>=0)S.coOff.splice(i,1);else S.coOff.push(n);
+  ui.open.add('cos');persistCos();settings();
+  toast(i>=0?'«'+n+'» yenidən aktiv edildi':'«'+n+'» fəaliyyətsiz edildi, seçim siyahılarında görünməyəcək');
 }
 function addCo(){
   if(ROLE!=='admin')return;
@@ -2728,7 +2740,7 @@ function editSheet(id){
   ${errs.length?`<div class="msg warn">${errs.map(esc).join('<br>')}</div>`:''}
   <label>Ad Soyad Ata adı<input type="text" id="en" value="${esc(r.n)}"></label>
   <div class="two"><label>FİN kodu<input type="text" id="ef" maxlength="7" value="${finSee()?esc(r.f):''}" placeholder="${finSee()?'':'Gizlidir (dəyişmək üçün yeni FİN yazın)'}" style="text-transform:uppercase"></label>
-  <label>Şirkət<input type="text" id="ec" list="cos2" value="${esc(r.c)}"></label></div><datalist id="cos2">${S.cos.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <label>Şirkət<input type="text" id="ec" list="cos2" value="${esc(r.c)}"></label></div><datalist id="cos2">${S.cos.filter(c=>!coIsOff(c)||c===r.c).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="two"><label>Giriş tarixi<input type="date" id="ei" value="${esc(r.i)}"></label>
   <label>Giriş saatı<input type="time" id="eit" value="${esc(r.it||'')}"></label></div>
   <div class="two"><label>Çıxış tarixi<input type="date" id="eo" value="${esc(r.o)}"></label>
@@ -5267,7 +5279,7 @@ HF.v={};
 const hrGo=t=>{if(ROLE==='admin'){ui.hrSub=t;go('hr')}else go(t)};
 function hfCap(){const g=i=>{const e=$('#'+i);return e?e.value:undefined};if(g('hf-n')===undefined)return;HF.v={n:g('hf-n'),pos:g('hf-pos'),co:g('hf-co'),ph:g('hf-ph')}}
 async function hrForm(id){if(!['admin','hr'].includes(ROLE))return;const d=(HRDATA.drafts||[]).find(x=>x.id===id)||(HRDATA.employees||[]).find(x=>x.id===id)||{};HF.id=id;HF.draft=!!(HRDATA.drafts||[]).find(x=>x.id===id);HF.files=id?await hdGet(id):[];HF.v={n:d.n||'',pos:d.pos||'',co:d.company||'',ph:d.phone||''};if(d.company&&!HRDATA.companies.some(x=>norm(x.name)===norm(d.company))){HRDATA.companies.push({id:newId(),name:d.company});hrSave()}HF.skip=true;hrGo('hrR')}
-const allCos=()=>[...new Set((HRDATA.companies||[]).map(x=>x.name).concat(S.cos||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort(az);
+const allCos=()=>[...new Set((HRDATA.companies||[]).map(x=>x.name).concat(S.cos||[]).map(x=>String(x||'').trim()).filter(Boolean))].filter(c=>!coIsOff(c)).sort(az);
 function hfColist(show){
   const l=$('#hf-colist'),i=$('#hf-co');if(!l||!i)return;
   if(!show){l.hidden=true;return}
@@ -5305,7 +5317,7 @@ async function hrFormSave(place){if(!['admin','hr'].includes(ROLE))return;const 
   hrSave();closeSheet();toast(place?'İşçi qeydiyyata yerləşdirildi':'Yadda saxlandı');HF.id='';HF.files=[];HF.v={};HF.draft=false;HF.skip=true;if(place)hrGo('hrE');else vHr()}
 async function hrView(id){const e=HRDATA.employees.find(x=>x.id===id)||(HRDATA.left||[]).find(x=>x.id===id);if(!e)return;const f=await hdGet(id),kv=(a,b)=>`<div><span class="note">${a}</span><br><b>${esc(b||'—')}</b></div>`;
   sheet(`<div class="head"><h2>${esc(e.n)}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="card stack">${kv('Vəzifə',e.pos)}${kv('İşlədiyi şirkət',e.company)}${kv('Telefon',e.phone)}${e.reg?kv('Qeydiyyatçı',regVal(e.reg)):''}${kv('Qeydiyyat tarixi',e.created?fmtDT(e.created):'Göstərilməyib')}${e.leftAt?kv('İşdən çıxma tarixi',fmtDT(e.leftAt)):''}${archiveHTML(e.n)}<b>Sənədlər (${f.length})</b>${f.map(x=>`<a class="btn small" href="${x.data}" download="${esc(x.name)}" target="_blank" rel="noopener">📎 ${esc(x.name)}</a>`).join('')||'<p class="note">Sənəd yoxdur.</p>'}${e.leftAt?'':`<button class="btn" data-act="hr-form" data-id="${esc(e.id)}">Redaktə et / sənəd əlavə et</button><button class="btn danger" data-act="hr-leave" data-id="${esc(e.id)}">İşdən çıxar</button>`}${['admin','hr'].includes(ROLE)?`<button class="btn danger" data-act="hr-rec-del" data-id="${esc(e.id)}">🗑 Qeydiyyatı sil</button>`:''}</div>`)}
-function hrEHTML(){const E=HRDATA.employees,L=HRDATA.left||[];return `<div class="card stack"><input id="hr-q" autocomplete="off" placeholder="Ad, vəzifə və ya şirkət üzrə axtarış"><select id="hr-c"><option value="">Bütün şirkətlər</option>${HRDATA.companies.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div><div class="count" id="hr-n"></div><div id="hr-list"></div><details class="grp" style="margin-top:12px"><summary><span class="gn">İşdən çıxanlar</span><b class="cnt">${L.length}</b></summary><div class="inner">${L.map(x=>`<div class="row" data-act="hr-view" data-id="${esc(x.id)}" style="cursor:pointer"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.company||'')}</span><span class="meta">${fmtDT(x.leftAt)}</span></div></div>`).join('')||'<div class="empty">Qeyd yoxdur.</div>'}</div></details>`}
+function hrEHTML(){const E=HRDATA.employees,L=HRDATA.left||[];return `<div class="card stack"><input id="hr-q" autocomplete="off" placeholder="Ad, vəzifə və ya şirkət üzrə axtarış"><select id="hr-c"><option value="">Bütün şirkətlər</option>${HRDATA.companies.filter(c=>!coIsOff(c.name)).map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div><div class="count" id="hr-n"></div><div id="hr-list"></div><details class="grp" style="margin-top:12px"><summary><span class="gn">İşdən çıxanlar</span><b class="cnt">${L.length}</b></summary><div class="inner">${L.map(x=>`<div class="row" data-act="hr-view" data-id="${esc(x.id)}" style="cursor:pointer"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.company||'')}</span><span class="meta">${fmtDT(x.leftAt)}</span></div></div>`).join('')||'<div class="empty">Qeyd yoxdur.</div>'}</div></details>`}
 function hrEBind(){const E=HRDATA.employees,draw=()=>{const q=hrKey($('#hr-q').value),c=hrKey($('#hr-c').value),L=E.filter(x=>(!q||hrKey(x.n+' '+x.pos+' '+x.company).includes(q))&&(!c||hrKey(x.company)===c));$('#hr-n').textContent=L.length+' işçi';$('#hr-list').innerHTML=L.map(x=>`<div class="row" data-act="hr-view" data-id="${esc(x.id)}" style="cursor:pointer"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.pos||'Vəzifə göstərilməyib')} · ${esc(x.company)}</span><span class="meta">${x.created?'Qeydiyyat: '+fmtDT(x.created):''}${x.docs?' · 📎 '+x.docs+' sənəd':''}</span>${regLine(x)}</div><span class="note">›</span></div>`).join('')||'<div class="empty">İşçi tapılmadı.</div>'};$('#hr-q').addEventListener('input',draw);$('#hr-c').addEventListener('input',draw);draw()}
 function hrSHTML(){const E=HRDATA.employees,cnt=(k,f)=>{const m=new Map();E.forEach(x=>{const v=(f(x)||'—');m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1])},card=(a,b,c,k)=>k?`<button type="button" class="card" data-act="hrs-d" data-k="${k}" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><small class="note">${a}</small><div style="font-size:24px;font-weight:700;color:${c||'inherit'}">${b}</div><small class="note">Ətraflı üçün toxunun</small></button>`:`<div class="card"><small class="note">${a}</small><div style="font-size:24px;font-weight:700;color:${c||'inherit'}">${b}</div></div>`,mon=new Date(),M=[];for(let i=5;i>=0;i--){const d=new Date(mon.getFullYear(),mon.getMonth()-i,1);M.push({l:(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2),n:E.filter(x=>x.created&&new Date(x.created).getFullYear()===d.getFullYear()&&new Date(x.created).getMonth()===d.getMonth()).length+(HRDATA.left||[]).filter(x=>x.leftAt&&new Date(x.leftAt).getFullYear()===d.getFullYear()&&new Date(x.leftAt).getMonth()===d.getMonth()).length*0})}
   const bars=(arr,mx,bk)=>arr.map(([k,v])=>`<div ${bk?`data-act="hrs-d" data-k="${bk}" data-v="${esc(k)}" `:''}style="margin:6px 0;${bk?'cursor:pointer':''}"><div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><b>${v}</b></div><div style="height:8px;border-radius:6px;background:#e5e7eb"><div style="height:8px;border-radius:6px;background:#2563eb;width:${Math.round(v*100/mx)}%"></div></div></div>`).join('')||'<p class="note">Məlumat yoxdur.</p>',co=cnt('c',x=>x.company),po=cnt('p',x=>x.pos);
@@ -5328,7 +5340,7 @@ function hrsDetail(k,v){
   else return;
   sheet(`<div class="head"><h2>${esc(title)}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="stack">${body}</div>`);
 }
-function hrRHTML(){const v=HF.v||{},cos=HRDATA.companies;return hrPendingHTML()+`<details class="grp" ${(HRDATA.drafts||[]).length?'open':''} style="margin-top:10px"><summary><span class="gn">📝 Təsdiqlənmiş sorğular</span><b class="cnt">${(HRDATA.drafts||[]).length}</b></summary><div class="inner">${(HRDATA.drafts||[]).map(x=>`<div class="row"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.company||'Şirkət göstərilməyib')}</span><span class="meta">Mühafizə: ${esc(x.by||'')}</span></div><button class="btn small primary" data-act="hr-form" data-id="${esc(x.id)}">Yoxla və yerləşdir</button><button class="btn small danger" data-act="hr-rec-del" data-id="${esc(x.id)}">Sil</button></div>`).join('')||'<div class="empty">Qeydiyyat gözləyən yoxdur.</div>'}</div></details>
+function hrRHTML(){const v=HF.v||{},cos=HRDATA.companies.filter(c=>!coIsOff(c.name));return hrPendingHTML()+`<details class="grp" ${(HRDATA.drafts||[]).length?'open':''} style="margin-top:10px"><summary><span class="gn">📝 Təsdiqlənmiş sorğular</span><b class="cnt">${(HRDATA.drafts||[]).length}</b></summary><div class="inner">${(HRDATA.drafts||[]).map(x=>`<div class="row"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.company||'Şirkət göstərilməyib')}</span><span class="meta">Mühafizə: ${esc(x.by||'')}</span></div><button class="btn small primary" data-act="hr-form" data-id="${esc(x.id)}">Yoxla və yerləşdir</button><button class="btn small danger" data-act="hr-rec-del" data-id="${esc(x.id)}">Sil</button></div>`).join('')||'<div class="empty">Qeydiyyat gözləyən yoxdur.</div>'}</div></details>
   <div class="card stack" style="margin-top:12px;border:2px solid #2563eb"><h3 style="margin:0">${HF.draft?'Sorğunu yoxla və yerləşdir':HF.id?'İşçi məlumatlarını redaktə et':'Yeni işçi qeydiyyatı'}</h3>
   <b>1. Şəxsi məlumatlar</b><label>Ad Soyad Ata adı<input id="hf-n" value="${esc(v.n||'')}" placeholder="Tam ad"></label><label>Vəzifəsi<input id="hf-pos" value="${esc(v.pos||'')}" placeholder="Vəzifə"></label><label>Əlaqə nömrəsi<input id="hf-ph" inputmode="tel" value="${esc(v.ph||'')}" placeholder="İstəyə bağlı"></label>
   <b>2. Şirkət/Qurum</b><div><input id="hf-co" autocomplete="off" placeholder="Şirkəti seçin və ya yazın" value="${esc(v.co||'')}"><div id="hf-colist" class="stack" style="gap:6px;margin-top:6px;max-height:230px;overflow:auto" hidden></div></div><p class="note" style="margin:0">Xanaya toxunanda mövcud şirkətlər çıxır. Siyahıda olmayan adı yazıb əlavə edə bilərsiniz.</p>
@@ -5526,7 +5538,7 @@ function vVerify(){
   const host=$('#view');if(!host)return;
   const areas=areaList();
   if(!VF.area||!areas.some(a=>a.id===VF.area)){const sv=lsGet(VAK(),'');VF.area=areas.some(a=>a.id===sv)?sv:''}
-  const cos=[...new Set((HRDATA.companies||[]).map(x=>x.name).concat(S.cos||[]).filter(Boolean))].sort(az);
+  const cos=[...new Set((HRDATA.companies||[]).map(x=>x.name).concat(S.cos||[]).filter(Boolean))].filter(c=>!coIsOff(c)).sort(az);
   const arSel=areas.find(a=>a.id===VF.area);
   const areaUI=!areas.length?`<div class="msg warn">Hələ ərazi yaradılmayıb. Admin profilinin Parametrlər bölməsində ərazi əlavə etməlidir.</div>`
     :areas.length<=5?`<div class="vfchips" id="verify-area">${areas.map(a=>`<button type="button" class="vfchipb${a.id===VF.area?' on':''}" data-act="vf-area" data-id="${esc(a.id)}">${esc(a.name)}</button>`).join('')}</div>`
@@ -7873,6 +7885,15 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v138',d:'05.12.2026',items:[
+    'AA4 → Qeydiyyat: «Gəliş» və «Çıxış ver / bağla» qeydiyyatları birləşdirildi: «Gəliş və ya çıxış ver/bağla qeydiyyatı». Bir bölmədə həm texnika və nəqliyyat vasitəsini qeydiyyata almaq, həm də qeydiyyata alınmışlara birdəfəlik çıxış vermək mümkündür.'
+  ]},
+  {v:'v137',d:'05.12.2026',items:[
+    'AA4: «Gəliş qeydiyyatı» indi texnika və nəqliyyat vasitələrinin ilk gəliş qeydiyyatıdır.',
+    'Giriş-Çıxış qeydiyyatında qeydiyyat nişanı yalnız ilk gəliş qeydiyyatına alınmış texnika və nəqliyyat vasitələrindən seçilir; ərazi isə bazadakı «Ərazilər» bölməsindən seçilir.',
+    'Admin profili → Şirkətlər: istənilən şirkəti «Fəaliyyətsiz» etmək olur. Fəaliyyətsiz şirkət bütün səhifələrin seçim siyahılarında görünmür (istənilən vaxt yenidən aktiv etmək olar).',
+    'AA4 səhifəsi «Xüsusi izlənilən texnika və yük nəqliyyat vasitələri» adlandı. Ərazidə, Jurnal, Statistika və Rəhbərlik tablarında yük nəqliyyat vasitələri üçün ayrıca bölmələr əlavə edildi.'
+  ]},
   {v:'v136',d:'05.12.2026',items:[
     'AA4 → Giriş-Çıxış qeydiyyatı: «Çıxış ver» pəncərəsinə «Yük aparır» işarəsi əlavə edildi (toxunduqda yük apardığı, toxunulmayanda boş çıxdığı qeyd olunur).',
     'Giriş zamanı ərazi, çıxış zamanı isə «hansı əraziyə gedir» seçimi əlavə edildi; ərazilər bazada olan ərazilərdən götürülür.'
@@ -8211,7 +8232,8 @@ function loginFields(){return tenantCodeField()+'<label>Loqin<input type="text" 
 async function checkTenantSetup(v){const c=String(v||'').trim().toUpperCase();if(!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(c))return;TENANT_CODE=c;try{brandLoad(c);brandFetch(c)}catch(e){}try{const old=SETUPN,st=await srv({a:'status',co:c});SETUPN=!!st.setup;if(old!==SETUPN)showLogin0()}catch(e){const m=$('#lmsg');if(m)m.innerHTML='<div class="msg err">Şirkət kodu tapılmadı və ya deaktivdir.</div>'}}
 function acctApply(j){const a=(AUTH.accts||{})[j.u||'']||{};ACCT={u:j.u||'',n:j.n||a.n||'',pos:j.pos||a.pos||'',org:j.org||a.org||''};if(ROLE==='user'&&ACCT.n){CNAME=ACCT.n;lsSet(CNK,ACCT.n)}}
 async function acctSave(accts){const next=Object.assign({},AUTH,{accts});await saveAuth(next);AUTH=next}
-function accountCompanyList(){
+function accountCompanyList(){return accountCompanyListAll().filter(c=>!coIsOff(c))}
+function accountCompanyListAll(){
   const vals=[...(S.cos||[]),...(HRDATA.companies||[]).map(x=>x.name),...(HRDATA.employees||[]).map(x=>x.company),...(S.recs||[]).map(x=>x.c),...(STAFF||[]).map(x=>x.org||x.sh||x.company)];
   return [...new Map(vals.map(x=>String(x||'').trim()).filter(Boolean).map(x=>[norm(x),x])).values()].sort(az);
 }
@@ -8430,6 +8452,7 @@ document.addEventListener('click',e=>{
   }
   else if(a==='per'){ui.per=el.dataset.p;ui.hkOpen=true;vSt()}
   else if(a==='coadd')addCo();
+  else if(a==='cooff')coToggleOff(el.dataset.n);
   else if(a==='codel'){const i=+el.dataset.i,c=S.cos[i];if(S.recs.some(r=>r.c===c))delCo(i);else arm(el,()=>delCo(i),'Əminsiniz?')}
   else if(a==='stadd')addStaff();
   else if(a==='hr-company-add')hrCompanyAdd();
@@ -8589,7 +8612,7 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
 const PAGES=[
   {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'conf',homeBy:{emp:'pf',lead:'lead',hr:'hrE',sitem:'verify'},own:[],tabs:['conf','pf'],tabsBy:{emp:['pf'],lead:['lead','txLead','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
   {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'in',homeBy:{contractor:'contractor',user:'on'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
-  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnikalar',home:'txIn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txIn','txOn','txLog','txSt','pf'],roles:['admin','emp']}
+  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnika və yük nəqliyyat vasitələri',home:'txIn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txIn','txOn','txLog','txSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
 const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
@@ -8702,12 +8725,17 @@ function txMatch(r,q){
   const k=norm(q),pk=txPlateKey(q);
   return [r.plate,r.type,r.op,r.co,r.area,r.earea,r.note,r.enote].some(x=>norm(x).includes(k))||(!!pk&&txPlateKey(r.plate).includes(pk));
 }
-const txHeadHTML=()=>`<h2 style="margin:4px 0 10px;font-size:19px"><span style="color:var(--blue)">AA4</span> · Xüsusi izlənilən texnikalar</h2>`;
-function txAreaList(id){
+const txHeadHTML=()=>`<h2 style="margin:4px 0 10px;font-size:19px"><span style="color:var(--blue)">AA4</span> · Xüsusi izlənilən texnika və yük nəqliyyat vasitələri</h2>`;
+function txAreaNames(){
   const s=new Set();
   (HRDATA.areas||[]).forEach(a=>{const n=a&&a.name||a;if(n&&typeof n==='string')s.add(n)});
-  TX.items.concat(TX.gate||[]).forEach(r=>{if(r.area)s.add(r.area);if(r.earea)s.add(r.earea)});
-  return `<datalist id="${id}">${[...s].sort(az).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+  if(!s.size)TX.items.concat(TX.gate||[]).forEach(r=>{if(r.area)s.add(r.area);if(r.earea)s.add(r.earea)});
+  return [...s].sort(az);
+}
+function txAreaList(id){return `<datalist id="${id}">${txAreaNames().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
+function txAreaOptions(sel){
+  const L=txAreaNames();if(sel&&!L.some(x=>norm(x)===norm(sel)))L.unshift(sel);
+  return '<option value="">Ərazini seçin</option>'+L.map(x=>`<option value="${esc(x)}"${norm(x)===norm(sel||'')?' selected':''}>${esc(x)}</option>`).join('');
 }
 function txCoOptions(sel){
   const L=accountCompanyList().slice();let cur=sel?L.find(c=>norm(c)===norm(sel)):'';
@@ -8715,7 +8743,7 @@ function txCoOptions(sel){
   return '<option value="">Şirkəti seçin</option>'+L.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('');
 }
 function txTypeList(){
-  const s=new Set(['Ekskavator','Buldozer','Yükləyici','Kran','Samosval','Yük maşını','Beton qarışdıran','Traktor','Qreyder','Katok','Manipulyator']);
+  const s=new Set(['Ekskavator','Buldozer','Yükləyici','Kran','Samosval','Yük maşını','Beton qarışdıran','Traktor','Qreyder','Katok','Manipulyator','Tır','Furqon','Yük avtomobili']);
   TX.items.forEach(r=>{if(r.type)s.add(r.type)});
   return `<datalist id="tx-tl">${[...s].sort(az).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 }
@@ -8754,11 +8782,14 @@ function txTiles(){
 }
 function vTxOn(){
   $('#view').innerHTML=`${txHeadHTML()}<div class="tiles" id="txtiles">${txTiles()}</div>
-  <div class="tools"><input type="text" id="tx-q" enterkeyhint="search" placeholder="Nişan, texnika, operator və ya ərazi axtar" value="${esc(TX.q)}" autocomplete="off"></div><div id="txlist"></div>`;
+  <div class="tools"><input type="text" id="tx-q" enterkeyhint="search" placeholder="Nişan, texnika, operator, sürücü və ya ərazi axtar" value="${esc(TX.q)}" autocomplete="off"></div>
+  <h3>Xüsusi izlənilən texnikalar</h3><div id="txlist"></div>
+  <h3>Yük nəqliyyat vasitələri</h3><div id="txglist"></div>`;
   txDrawOn();
 }
 function txDrawOn(){
   const tl=$('#txtiles');if(tl)tl.innerHTML=txTiles();
+  txgDrawSec();
   const el=$('#txlist');if(!el)return;
   const rows=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txIsOn(r)&&txMatch(r,TX.q)).sort((a,b)=>txStartMs(b)-txStartMs(a));
   if(!rows.length){el.innerHTML=`<div class="empty">${TX.q?'Axtarışa uyğun texnika tapılmadı.':'Hazırda ərazidə işləyən texnika yoxdur.<br><small>Yeni texnikanı «Qeydiyyat» bölməsindən əlavə edin.</small>'}</div>`;return}
@@ -8783,18 +8814,18 @@ function vTxIn(){
   $('#view').innerHTML=`${txHeadHTML()}
   <div class="card stack" style="margin-bottom:12px">
     <b>Qeydiyyat növünü seçin</b>
-    ${txModeBtns(mode)}
-    <p class="note" style="margin:0">${mode==='arrival'?'Bu, texnikanın ilk giriş qeydidir. İşə başlama və ərazidə işləmə vaxtları ayrıca qeyd olunur.':mode==='close'?'Texnikaya birdəfəlik çıxış verilir və artıq aktiv texnika sayılmır.':'Texnikanın konkret ərazidə işə başladığı vaxtı qeyd edin. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
+    ${txModeBtns(mode)}${mode==='arrival'||mode==='close'?txSubBtns(mode):''}
+    <p class="note" style="margin:0">${mode==='arrival'?'Bu, texnika və nəqliyyat vasitələrinin ilk gəliş qeydiyyatıdır. İşə başlama və ərazidə işləmə vaxtları ayrıca qeyd olunur. Giriş-Çıxış qeydiyyatında nişan məhz bu qeydiyyatdan seçilir.':mode==='close'?'Qeydiyyata alınmış texnika və ya nəqliyyat vasitəsinə birdəfəlik çıxış verilir, artıq aktiv sayılmır.':'Texnikanın konkret ərazidə işə başladığı vaxtı qeyd edin. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
   </div>
   <div class="card stack">
-  <b>${mode==='arrival'?'Texnikanın ilk gəliş qeydiyyatı':mode==='close'?'Texnikaya birdəfəlik çıxış':'İşə başlama qeydiyyatı'}</b>
-  <p class="note" style="margin:0">${mode==='arrival'?'İlk giriş tarixi, texnika və operator qeyd olunur. Bu qeyd ərazidə işləyənlər siyahısına düşmür.':mode==='close'?'Qeydiyyat nişanını seçin və texnikaya birdəfəlik çıxış verin.':'Qeydiyyatdan sonra texnika ərazidə işləyənlər siyahısında görünür. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
+  <b>${mode==='arrival'?'Texnika və nəqliyyat vasitəsinin ilk gəliş qeydiyyatı':mode==='close'?'Texnikaya birdəfəlik çıxış':'İşə başlama qeydiyyatı'}</b>
+  <p class="note" style="margin:0">${mode==='arrival'?'İlk giriş tarixi, texnika / nəqliyyat vasitəsi və operator (sürücü) qeyd olunur. Bu qeyd ərazidə işləyənlər siyahısına düşmür.':mode==='close'?'Qeydiyyat nişanını seçin və texnikaya birdəfəlik çıxış verin.':'Qeydiyyatdan sonra texnika ərazidə işləyənlər siyahısında görünür. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
   <div class="two"><label>${mode==='arrival'?'İlk giriş tarixi':mode==='close'?'Çıxış tarixi':'İşə başlama tarixi'}<input type="date" id="tx-sd" value="${esc(f['tx-sd']||iso(now))}"></label><label>Saat<input type="time" id="tx-tm" value="${esc(f['tx-tm']||nowHM())}"></label></div>
   ${mode==='close'?`<label>Aktiv qeydiyyat nişanı<select id="tx-plate"><option value="">Texnikanı seçin</option>${txActivePlateOptions(f['tx-plate']||'')}</select></label>`:`<label>Qeydiyyat nişanı<input type="text" id="tx-plate" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="məs. 90-AB-123" value="${esc(f['tx-plate']||'')}"></label>`}
   ${regPickHTML()}
   <div id="tx-auto"></div>
-  ${mode==='close'?'':`<label>Texnikanın markası / növü<input type="text" id="tx-type" list="tx-tl" autocomplete="off" placeholder="məs. JCB ekskavator" value="${esc(f['tx-type']||'')}"></label>${txTypeList()}`}
-  ${mode==='close'?'':`<label>Operatorun adı və soyadı<input type="text" id="tx-op" list="tx-ol" autocomplete="off" placeholder="İşçi bazasından seçin və ya yazın" value="${esc(f['tx-op']||'')}"></label><datalist id="tx-ol">${inBase().map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><div id="tx-opopts"></div>`}
+  ${mode==='close'?'':`<label>${mode==='arrival'?'Texnikanın / nəqliyyat vasitəsinin markası / növü':'Texnikanın markası / növü'}<input type="text" id="tx-type" list="tx-tl" autocomplete="off" placeholder="məs. JCB ekskavator" value="${esc(f['tx-type']||'')}"></label>${txTypeList()}`}
+  ${mode==='close'?'':`<label>${mode==='arrival'?'Operatorun / sürücünün adı və soyadı':'Operatorun adı və soyadı'}<input type="text" id="tx-op" list="tx-ol" autocomplete="off" placeholder="İşçi bazasından seçin və ya yazın" value="${esc(f['tx-op']||'')}"></label><datalist id="tx-ol">${inBase().map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><div id="tx-opopts"></div>`}
   ${mode==='close'?'':`<label>Aid olduğu şirkət<select id="tx-co">${txCoOptions(f['tx-co'])}</select></label>`}
   ${mode==='new'?`<label>İşlədiyi ərazi<input type="text" id="tx-area" list="tx-al" autocomplete="off" placeholder="İşlədiyi ərazi" value="${esc(f['tx-area']||'')}"></label>${txAreaList('tx-al')}`:''}
   <label>Xüsusi qeyd<textarea id="tx-note" rows="3" placeholder="İstəyə bağlıdır">${esc(f['tx-note']||'')}</textarea></label>
@@ -8840,7 +8871,7 @@ async function txAdd(btn){
   if(mode==='new'&&!f.area)return err('İşlədiyi ərazini yazın.');
   if(!f.type)return err('Texnikanın markasını / növünü yazın.');
   if(f.op.split(/\s+/).filter(Boolean).length<2)return err('Operatorun adını və soyadını tam yazın.');
-  if(mode==='arrival'&&TX.items.some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(f.plate)&&!r.assetClosed))return err('Bu texnikanın ilk gəlişi artıq qeydiyyata alınıb.');
+  if(mode==='arrival'&&TX.items.some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(f.plate)&&!r.assetClosed))return err('Bu texnikanın / nəqliyyat vasitəsinin ilk gəlişi artıq qeydiyyata alınıb.');
   if(mode==='new'&&TX.items.some(r=>txIsOn(r)&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu nişanlı texnika artıq ərazidə işləyir. Əvvəlcə onun işini bitirin.');
   if(mode==='new'&&TX.items.some(r=>r.assetClosed&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu texnikaya birdəfəlik çıxış verilib. Yeni işə başlamaq mümkün deyil.');
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
@@ -8852,7 +8883,7 @@ async function txAdd(btn){
   const rec=Object.assign({},f,{kind:mode==='arrival'?'arrival':'work',by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
-  toast(mode==='arrival'?'Texnikanın ilk gəlişi qeydə alındı':'İşə başlama qeydə alındı');
+  toast(mode==='arrival'?'İlk gəliş qeydiyyatı qeydə alındı':'İşə başlama qeydə alındı');
   go(mode==='arrival'?'txSt':'txOn');
 }
 
@@ -8861,14 +8892,25 @@ async function txAdd(btn){
    Qeydlər eyni "tech" kolleksiyasında kind:'gate' ilə saxlanılır, lakin TX.gate massivində ayrıdır:
    «İşə başlama» və statistika hesablamalarına qarışmır. */
 function txModeBtns(mode){
-  const b=(m,t)=>`<button type="button" class="btn ${mode===m?'primary':''}" data-act="tx-regmode" data-mode="${m}">${t}</button>`;
-  return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">${b('new','＋ İşə başlama qeydiyyatı')}${b('arrival','🚚 Gəliş qeydiyyatı')}${b('close','⛔ Çıxış ver bağla')}${b('gate','🚪 Giriş-Çıxış qeydiyyatı')}</div>`;
+  const b=(m,t,on,sty)=>`<button type="button" class="btn ${on?'primary':''}" data-act="tx-regmode" data-mode="${m}"${sty?' style="'+sty+'"':''}>${t}</button>`;
+  const ac=mode==='arrival'||mode==='close';
+  return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">${b('new','＋ İşə başlama qeydiyyatı',mode==='new')}${b('gate','🚪 Giriş-Çıxış qeydiyyatı',mode==='gate')}${b('arrival','🚚 Gəliş və ya çıxış ver/bağla qeydiyyatı',ac,'grid-column:1/-1')}</div>`;
+}
+/* «Gəliş və ya çıxış ver/bağla» daxilində: qeydiyyata al / birdəfəlik çıxış ver */
+function txSubBtns(mode){
+  return `<div class="seg">${[['arrival','🚚 Gəliş qeydiyyatı'],['close','⛔ Çıxış ver / bağla']].map(([k,l])=>`<button type="button" class="${mode===k?'on':''}" data-act="tx-regmode" data-mode="${k}">${l}</button>`).join('')}</div>`;
 }
 const txgDur=r=>{const e=r.ed?(new Date(r.ed+'T'+(r.et||'00:00')).getTime()||0):Date.now();return hm(Math.max(0,e-txStartMs(r)))};
-function txgPlates(){
+/* nişan seçimləri: yalnız «İlk gəliş qeydiyyatı»nda qeydə alınmış (çıxış verilməmiş) texnika və nəqliyyat vasitələri */
+function txgArrivals(){
   const m=new Map();
-  TX.gate.slice().sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r.plate)});
-  return [...m.values()].sort(az);
+  TX.items.filter(r=>r.kind==='arrival'&&!r.assetClosed).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r)});
+  return [...m.values()].sort((a,b)=>az(a.plate,b.plate));
+}
+const txgArrival=plate=>{const k=txPlateKey(plate);return k?txgArrivals().find(r=>txPlateKey(r.plate)===k):null};
+function txgPlateOptions(sel){
+  const L=txgArrivals(),k=txPlateKey(sel||'');
+  return '<option value="">Nişanı seçin</option>'+L.map(r=>`<option value="${esc(r.plate)}"${txPlateKey(r.plate)===k?' selected':''}>${esc(r.plate+(r.type?' · '+r.type:''))}</option>`).join('');
 }
 function txgKnown(plate){
   const k=txPlateKey(plate);if(k.length<3)return [];
@@ -8895,14 +8937,14 @@ function vTxGate(){
   <b>Giriş-Çıxış qeydiyyatı · giriş</b>
   <div class="two"><label>Giriş tarixi<input type="date" id="txg-sd" value="${esc(f['txg-sd']||iso(now))}"></label><label>Saat<input type="time" id="txg-tm" value="${esc(f['txg-tm']||nowHM())}"></label></div>
   <label>Nəqliyyat növü<select id="txg-vt"><option value="truck"${vt==='truck'?' selected':''}>Yük nəqliyyat vasitəsi</option><option value="tech"${vt==='tech'?' selected':''}>Texnika</option></select></label>
-  <label>Qeydiyyat nişanı<input type="text" id="txg-plate" list="txg-pl" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Seçin və ya yazın, məs. 90-AB-123" value="${esc(f['txg-plate']||'')}"></label>
-  <datalist id="txg-pl">${txgPlates().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <label>Qeydiyyat nişanı<select id="txg-plate">${txgPlateOptions(f['txg-plate'])}</select></label>
+  ${txgArrivals().length?'':'<div class="msg warn" style="margin:0">İlk gəliş qeydiyyatına alınmış texnika və ya nəqliyyat vasitəsi yoxdur. Əvvəlcə «İlk gəliş qeydiyyatı» edin.</div>'}
   <div id="txg-auto"></div>
   <label>Sürücünün adı və soyadı<input type="text" id="txg-drv" autocomplete="off" placeholder="Ad yazın, AA1 bazasından seçimlər çıxsın" value="${esc(f['txg-drv']||'')}"></label>
   <div id="txg-drvopts"></div>
   <label>Aid olduğu şirkət<select id="txg-co">${txCoOptions(f['txg-co'])}</select></label>
   <label>Hansı şirkət üçün işləyir<select id="txg-wco">${txCoOptions(f['txg-wco'])}</select></label>
-  <label>Giriş ərazisi<input type="text" id="txg-area" list="txg-al" autocomplete="off" placeholder="Ərazini seçin və ya yazın" value="${esc(f['txg-area']||'')}"></label>${txAreaList('txg-al')}
+  <label>Giriş ərazisi<select id="txg-area">${txAreaOptions(f['txg-area'])}</select></label>
   <div id="txg-cargo-box" style="margin:0">${txgCargoBtn()}</div>
   <div id="txg-dco-wrap" style="display:${TX.gcargo?'block':'none'}"><label>Hansı şirkətə yük gətirib<select id="txg-dco">${txCoOptions(f['txg-dco'])}</select></label></div>
   <label>Xüsusi qeyd<textarea id="txg-note" rows="3" placeholder="İstəyə bağlıdır">${esc(f['txg-note']||'')}</textarea></label>
@@ -8916,11 +8958,12 @@ function vTxGate(){
   <div id="txg-list"></div>`;
   txgAutoRestore();txgDrawList();
 }
-function txgAutoRestore(){TX.gdrvs=txgDrvsOf(txgKnown((TX.form||{})['txg-plate']));txgAutoDraw()}
+function txgDrvsFor(pl){const L=txgKnown(pl),a=txgArrival(pl),o=txgDrvsOf(L);if(a&&a.op&&!o.some(x=>norm(x)===norm(a.op)))o.push(a.op);return o}
+function txgAutoRestore(){TX.gdrvs=txgDrvsFor((TX.form||{})['txg-plate']);txgAutoDraw()}
 function txgDrvsOf(L){const seen=new Set(),o=[];L.forEach(r=>{const n=String(r.drv||'').trim(),k=norm(n);if(n&&!seen.has(k)){seen.add(k);o.push(n)}});return o}
 function txgAutoDraw(){
-  const m=$('#txg-auto'),pl=(($('#txg-plate')||{}).value||''),n=txgKnown(pl).length;
-  if(m)m.innerHTML=n?`<div class="msg ok" style="margin:0 0 4px">Bu nişan giriş-çıxış qeydlərində var (${n} qeyd). Sürücü və şirkətlər avtomatik seçildi, istəsəniz dəyişə bilərsiniz.</div>`:'';
+  const m=$('#txg-auto'),pl=(($('#txg-plate')||{}).value||''),n=txgKnown(pl).length,a=txgArrival(pl);
+  if(m)m.innerHTML=(n||a)?`<div class="msg ok" style="margin:0 0 4px">${n?'Bu nişan giriş-çıxış qeydlərində var ('+n+' qeyd). ':'Bu nişan ilk gəliş qeydiyyatındadır. '}Sürücü və şirkət avtomatik seçildi, istəsəniz dəyişə bilərsiniz.</div>`:'';
   txgDrvDraw();
 }
 /* sürücü: AA1 işçi bazasından seçimlər (ad yazdıqca uyğunlar çıxır, toxunanda seçilir) */
@@ -8934,8 +8977,8 @@ function txgDrvDraw(){
 }
 function txgPickDrv(i){const v=TX.gdrv[i],e=$('#txg-drv');if(v&&e){e.value=v;TX.form['txg-drv']=v;TX.gauto.drv=false;txgDrvDraw()}}
 function txgAutoApply(){
-  const pl=(($('#txg-plate')||{}).value||''),L=txgKnown(pl),A=TX.gauto,r=L[0];
-  TX.gdrvs=txgDrvsOf(L);
+  const pl=(($('#txg-plate')||{}).value||''),L=txgKnown(pl),A=TX.gauto,a0=txgArrival(pl),r=L[0]||(a0&&{drv:a0.op,co:a0.co,wco:'',vt:''});
+  TX.gdrvs=txgDrvsFor(pl);
   const put=(id,val)=>{
     const el=$('#'+id);if(!el)return;const key=id.slice(4),cur=(el.value||'').trim();
     if(val&&(!cur||A[key])){
@@ -8943,7 +8986,7 @@ function txgAutoApply(){
       el.value=val;A[key]=true;TX.form[id]=val;
     }else if(!val&&A[key]){el.value='';A[key]=false;TX.form[id]=''}
   };
-  if(r){put('txg-drv',TX.gdrvs[0]||'');put('txg-co',r.co||'');put('txg-wco',r.wco||'');put('txg-vt',r.vt==='tech'?'tech':'truck')}
+  if(r){put('txg-drv',TX.gdrvs[0]||'');put('txg-co',r.co||'');put('txg-wco',r.wco||'');if(r.vt)put('txg-vt',r.vt==='tech'?'tech':'truck')}
   else{['txg-drv','txg-co','txg-wco'].forEach(id=>put(id,''))}
   txgAutoDraw();
 }
@@ -8952,9 +8995,10 @@ async function txgAdd(btn){
   const cargo=!!TX.gcargo;
   const f={sd:v('txg-sd'),st:v('txg-tm'),plate:v('txg-plate').toUpperCase(),vt:v('txg-vt')==='tech'?'tech':'truck',drv:v('txg-drv'),area:v('txg-area'),co:v('txg-co'),wco:v('txg-wco'),cargo:cargo,dco:cargo?v('txg-dco'):'',note:v('txg-note')};
   if(!f.sd||!f.st)return err('Giriş tarixini və saatını seçin.');
-  if(!f.plate)return err('Qeydiyyat nişanını yazın və ya seçin.');
+  if(!f.plate)return err('Qeydiyyat nişanını seçin.');
+  if(!txgArrival(f.plate))return err('Bu nişan ilk gəliş qeydiyyatında yoxdur. Əvvəlcə «İlk gəliş qeydiyyatı» edin.');
   if(f.drv.split(/\s+/).filter(Boolean).length<2)return err('Sürücünün adını və soyadını tam yazın.');
-  if(!f.area)return err('Giriş ərazisini seçin və ya yazın.');
+  if(!f.area)return err('Giriş ərazisini seçin.');
   if(!f.co)return err('Nəqliyyat vasitəsinin aid olduğu şirkəti seçin.');
   if(!f.wco)return err('Hansı şirkət üçün işlədiyini seçin.');
   if(cargo&&!f.dco)return err('Yük gətirdiyi şirkəti seçin.');
@@ -8976,10 +9020,45 @@ function txgRow(r){
   const on=!r.ed,mc=(r.sm||0)+(r.em||0);
   return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(r.wco)}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
 }
+function txgMatch(r,q){
+  if(!q)return true;const k=norm(q),pk=txPlateKey(q);
+  return [r.plate,r.drv,r.co,r.wco,r.dco,r.area,r.earea,r.note].some(x=>norm(x).includes(k))||(!!pk&&txPlateKey(r.plate).includes(pk));
+}
+const txgSort=(a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0));
+/* Ərazidə və Jurnal tablarındakı «Yük nəqliyyat vasitələri» bölməsi */
+function txgDrawSec(){
+  const el=$('#txglist');if(!el)return;
+  const q=TX.q||'';
+  if(ui.tab==='txLog'){
+    const hit=d=>!!d&&(!TX.df||d>=TX.df)&&(!TX.dt||d<=TX.dt);
+    const rows=TX.gate.filter(r=>txgMatch(r,q)&&(!TX.st||(TX.st==='on'?!r.ed:!!r.ed))&&(!(TX.df||TX.dt)||hit(r.sd)||hit(r.ed))).sort(txgSort);
+    el.innerHTML=rows.length?`<div class="count">${rows.length} qeyd</div><div class="list">${rows.slice(0,TX.glim).map(txgRow).join('')}</div>${more(rows.length,TX.glim).replace('data-act="more"','data-act="tx-gmore"')}`:'<div class="empty">Yük nəqliyyatı qeydi tapılmadı.</div>';
+  }else{
+    const rows=TX.gate.filter(r=>!r.ed&&txgMatch(r,q)).sort(txgSort);
+    el.innerHTML=rows.length?`<div class="count">${rows.length} nəqliyyat vasitəsi</div><div class="list">${rows.map(txgRow).join('')}</div>`:`<div class="empty">${q?'Axtarışa uyğun nəqliyyat tapılmadı.':'Hazırda ərazidə yük nəqliyyat vasitəsi yoxdur.'}</div>`;
+  }
+}
+function txgStatsHTML(p,from,t){
+  const G=TX.gate,inR=d=>!!d&&d>=from&&d<=t;
+  const ins=G.filter(r=>inR(r.sd)),outs=G.filter(r=>inR(r.ed)),inside=G.filter(r=>!r.ed);
+  const tl=(l,v,c)=>`<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`;
+  const by=(kf)=>{const m=new Map();G.filter(r=>inR(r.sd)||inR(r.ed)||!r.ed).forEach(r=>{const lab=kf(r);if(!lab)return;const k=norm(lab),o=m.get(k)||{n:lab,i:0,in:0,c:0};if(inR(r.sd))o.i++;if(!r.ed)o.in++;if(r.cargo&&inR(r.sd))o.c++;m.set(k,o)});return [...m.values()].sort((a,b)=>b.i-a.i||az(a.n,b.n))};
+  const tbl=(arr,h)=>arr.length?`<div class="tblwrap"><table><thead><tr><th>${h}</th><th>Giriş</th><th>İçəridə</th><th>Yük gətirən</th></tr></thead><tbody>${arr.map(o=>`<tr><td>${esc(o.n)}</td><td>${o.i}</td><td><b>${o.in}</b></td><td>${o.c}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Bu dövrdə məlumat yoxdur.</div>';
+  return `<h2 style="margin-top:18px">Yük nəqliyyat vasitələri</h2><p class="sec-note">${p==='d'?fmt(t):fmt(from)+' – '+fmt(t)}</p>
+  <div class="tiles" style="grid-template-columns:repeat(2,1fr)">${tl('İndi içəridə',inside.length,'g')}${tl('Giriş',ins.length,'b')}${tl('Çıxış',outs.length,'o')}${tl('Yük gətirən',ins.filter(r=>r.cargo).length,'a')}${tl('Yük aparan',outs.filter(r=>r.xcargo).length,'a')}${tl('Boş giriş',ins.filter(r=>!r.cargo).length,'b')}</div>
+  <h3>Aid olduğu şirkət üzrə</h3>${tbl(by(r=>r.co),'Şirkət')}
+  <h3>İşlədiyi şirkət üzrə</h3>${tbl(by(r=>r.wco),'Şirkət')}
+  <h3>Yük gətirdiyi şirkət üzrə</h3>${tbl(by(r=>r.cargo?r.dco:''),'Şirkət')}
+  <h3>Ərazi üzrə</h3>${tbl(by(r=>r.area),'Ərazi')}`;
+}
+function txgLeadHTML(){
+  const G=TX.gate.slice().sort(txgSort),inside=G.filter(r=>!r.ed),t=TODAY();
+  return `<h2 style="margin-top:18px">Yük nəqliyyat vasitələri</h2><p class="sec-note">İçəridə: ${inside.length} · Bu gün giriş: ${G.filter(r=>r.sd===t).length} · Bu gün çıxış: ${G.filter(r=>r.ed===t).length}</p><div class="list">${inside.map(txgRow).join('')||'<div class="empty">Hazırda ərazidə yük nəqliyyat vasitəsi yoxdur.</div>'}</div>`;
+}
 function txgDrawList(){
   const a=$('#txg-in'),b=$('#txg-list');if(!a&&!b)return;
-  const q=TX.gq||'',k=norm(q),pk=txPlateKey(q);
-  const match=r=>!q||[r.plate,r.drv,r.co,r.wco,r.dco,r.note].some(x=>norm(x).includes(k))||(!!pk&&txPlateKey(r.plate).includes(pk));
+  const q=TX.gq||'';
+  const match=r=>txgMatch(r,q);
   const all=TX.gate.slice().sort((x,y)=>(txStartMs(y)-txStartMs(x))||((y.t||0)-(x.t||0)));
   const inn=all.filter(r=>!r.ed&&match(r)),out=all.filter(r=>r.ed&&match(r));
   if(a)a.innerHTML=inn.length?`<div class="count">${inn.length} nəqliyyat vasitəsi içəridə</div><div class="list">${inn.map(txgRow).join('')}</div>`:`<div class="empty">${q?'Axtarışa uyğun nəqliyyat tapılmadı.':'İçəridə nəqliyyat vasitəsi yoxdur.'}</div>`;
@@ -9023,7 +9102,7 @@ function txgExitOpen(id){
   <div class="card" style="margin-bottom:10px"><b>${esc(r.plate)} · ${esc(r.drv)}</b><div class="note" style="margin:3px 0 0">${esc(r.co)} · ${esc(r.wco)}${r.cargo?'<br>📦 Yük gətirib: '+esc(r.dco):''}<br>Giriş: ${fmtT(r.sd,r.st)} · içəridə ${txgDur(r)}</div></div>
   <div class="stack">
   <div class="two"><label>Çıxış tarixi<input type="date" id="txgx-d" value="${TODAY()}"></label><label>Saat<input type="time" id="txgx-t" value="${nowHM()}"></label></div>
-  <label>Hansı əraziyə gedir<input type="text" id="txgx-area" list="txg-al2" autocomplete="off" placeholder="Gedəcəyi ərazini seçin və ya yazın" value=""></label>${txAreaList('txg-al2')}
+  <label>Hansı əraziyə gedir<select id="txgx-area">${txAreaOptions('')}</select></label>
   <div id="txgx-cargo-box" style="margin:0">${txgXCargoBtn()}</div>
   <label>Xüsusi qeyd<textarea id="txgx-note" rows="3" placeholder="İstəyə bağlıdır"></textarea></label>
   ${txMediaBtns('e','Çıxış foto / video')}
@@ -9036,7 +9115,7 @@ async function txgExit(id,btn){
   const v=i=>(($('#'+i)||{}).value||'').trim(),m=$('#txgxmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
   const ed=v('txgx-d'),et=v('txgx-t'),note=v('txgx-note'),earea=v('txgx-area');
   if(!ed||!et)return err('Çıxış tarixini və saatını seçin.');
-  if(!earea)return err('Hansı əraziyə getdiyini seçin və ya yazın.');
+  if(!earea)return err('Hansı əraziyə getdiyini seçin.');
   if(!(new Date(ed+'T'+et).getTime()>=txStartMs(r)))return err('Çıxış vaxtı giriş vaxtından əvvəl ola bilməz.');
   const rp=regPick('txgx-reg');if(!rp.ok)return err(REG_ERR);
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
@@ -9237,10 +9316,10 @@ async function txDel(id){
 
 /* ---- Jurnal ---- */
 function vTxLog(){
-  $('#view').innerHTML=`${txHeadHTML()}<div class="tools"><input type="text" id="tx-q" enterkeyhint="search" placeholder="Nişan, texnika, operator və ya ərazi axtar" value="${esc(TX.q)}" autocomplete="off"><select id="tx-st" aria-label="Status">${[['','Bütün statuslar'],['on','Ərazidə işləyir'],['done','İşi bitib']].map(([v,t])=>`<option value="${v}"${v===TX.st?' selected':''}>${t}</option>`).join('')}</select></div>
+  $('#view').innerHTML=`${txHeadHTML()}<div class="tools"><input type="text" id="tx-q" enterkeyhint="search" placeholder="Nişan, texnika, operator və ya ərazi axtar" value="${esc(TX.q)}" autocomplete="off"><select id="tx-st" aria-label="Status">${[['','Bütün statuslar'],['on','Ərazidə işləyir / içəridə'],['done','İşi bitib / çıxıb']].map(([v,t])=>`<option value="${v}"${v===TX.st?' selected':''}>${t}</option>`).join('')}</select></div>
   <div class="card" style="margin-bottom:12px;padding:12px"><b style="font-size:13px">Təqvim üzrə axtarış</b><div class="two" style="margin-top:8px"><label style="margin:0">Tarixdən<input type="date" id="tx-df" value="${esc(TX.df)}"></label><label style="margin:0">Tarixədək<input type="date" id="tx-dt" value="${esc(TX.dt)}"></label></div>
   <div class="btns" style="margin-top:10px;gap:6px">${[['t','Bu gün'],['y','Dünən'],['w','Son 7 gün'],['m','Son 30 gün'],['c','Təmizlə']].map(([k,l])=>`<button type="button" class="btn small" style="flex:1 1 80px" data-act="tx-dq" data-k="${k}">${l}</button>`).join('')}</div>
-  <p class="note" style="margin:8px 0 0">İşə başlama və ya işi bitirmə tarixi seçilmiş aralığa düşən qeydlər göstərilir.</p></div><div id="txplates"></div><div id="txlist"></div>`;
+  <p class="note" style="margin:8px 0 0">İşə başlama və ya işi bitirmə tarixi seçilmiş aralığa düşən qeydlər göstərilir.</p></div><div id="txplates"></div><h3>Xüsusi izlənilən texnikalar</h3><div id="txlist"></div><h3>Yük nəqliyyat vasitələri</h3><div id="txglist"></div>`;
   txDrawLog();
 }
 function txLogRows(){
@@ -9250,6 +9329,7 @@ function txLogRows(){
 }
 function txDrawLog(){
   const pl=$('#txplates');if(pl)pl.innerHTML=txPlatesHTML();
+  txgDrawSec();
   const el=$('#txlist');if(!el)return;
   const rows=txLogRows();
   if(!rows.length){el.innerHTML='<div class="empty">Qeyd tapılmadı.</div>';return}
@@ -9315,7 +9395,8 @@ function vTxSt(){
   <h3>Şirkət üzrə</h3>${tbl(by(r=>r.co),'Şirkət','co')}
   <h3>Ərazi üzrə</h3>${tbl(by(r=>r.area),'Ərazi','area')}
   <h3>Operator üzrə</h3>${tbl(by(r=>r.op),'Operator','op')}
-  ${longest.length?`<h2>Ən uzun müddətdir işləyənlər</h2><p class="sec-note">İşi bitirmək unudulmuş ola bilər, yoxlayın.</p><div class="list">${longest.map(txRow).join('')}</div>`:''}`;
+  ${longest.length?`<h2>Ən uzun müddətdir işləyənlər</h2><p class="sec-note">İşi bitirmək unudulmuş ola bilər, yoxlayın.</p><div class="list">${longest.map(txRow).join('')}</div>`:''}
+  ${txgStatsHTML(p,from,t)}`;
 }
 
 /* ---- Əsas səhifə (məzmun hələ formalaşır) ---- */
@@ -9338,7 +9419,8 @@ function vTxLead(){
   <div class="tiles" style="grid-template-columns:1fr">${txTotTile(R,TX.per)}</div>
   <button type="button" class="btn block" data-act="tx-lead-all" style="margin-top:12px">🔍 Bütün texnikalar: axtarış və süzgəc</button>
   ${grp('Texnika növü / marka üzrə',r=>r.type)}${grp('Şirkət üzrə',r=>r.co)}${grp('Ərazi üzrə',r=>r.area)}${grp('Operator üzrə',r=>r.op)}
-  ${longest.length?`<h2 style="margin-top:16px">Ən uzun müddətdir işləyənlər</h2><p class="sec-note">İşi bitirmək unudulmuş ola bilər, yoxlayın.</p><div class="list">${longest.map(txRow).join('')}</div>`:''}`;
+  ${longest.length?`<h2 style="margin-top:16px">Ən uzun müddətdir işləyənlər</h2><p class="sec-note">İşi bitirmək unudulmuş ola bilər, yoxlayın.</p><div class="list">${longest.map(txRow).join('')}</div>`:''}
+  ${txgLeadHTML()}`;
 }
 function txLeadList(k){
   const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close');
@@ -9532,7 +9614,7 @@ document.addEventListener('click',e=>{
   if(a==='tx-switch')txTap();
   else if(a==='tx-regmode'){TX.formMode=['arrival','close','gate'].includes(el.dataset.mode)?el.dataset.mode:'new';TX.form={};TX.auto={};TX.ops=[];TX.known=0;TX.gauto={};TX.gcargo=false;TX.gdrvs=[];vTxIn()}
   else if(!txRole())return;
-  else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl'].includes(a))return;
+  else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore'].includes(a))return;
   else if(a==='tx-lead')txLeadList(el.dataset.k);
   else if(a==='tx-grp')txGrpList(el.dataset.d,el.dataset.l);
   else if(a==='tx-plate')txPlateSheet(el.dataset.k);
@@ -9556,7 +9638,7 @@ document.addEventListener('click',e=>{
   else if(a==='tx-gcargo')txgCargo();
   else if(a==='tx-gxcargo')txgXCargo();
   else if(a==='tx-gpickdrv')txgPickDrv(+el.dataset.i);
-  else if(a==='tx-gmore'){TX.glim+=30;txgDrawList()}
+  else if(a==='tx-gmore'){TX.glim+=30;if($('#txglist'))txgDrawSec();else txgDrawList()}
   else if(a==='tx-del')arm(el,()=>txDel(id),'Qeyd silinsin? Geri qaytarmaq olmur.');
   else if(a==='tx-pick')txPick(el.dataset.k,el.dataset.m);
   else if(a==='tx-pdel'){TX.pend[el.dataset.k].splice(+el.dataset.i,1);txPendDraw(el.dataset.k)}
@@ -9574,10 +9656,9 @@ document.addEventListener('input',e=>{
   const t=e.target;if(!t||!t.id||!txRole())return;
   if(t.id==='tx-q'){TX.q=t.value;TX.lim=60;ui.tab==='txLog'?txDrawLog():txDrawOn()}
   else if(t.id==='txg-q'){TX.gq=t.value;TX.glim=30;txgDrawList()}
-  else if(/^txg-(sd|tm|plate|drv|note|area)$/.test(t.id)){
+  else if(/^txg-(sd|tm|drv|note)$/.test(t.id)){
     TX.form[t.id]=t.value;
-    if(t.id==='txg-plate')txgAutoApply();
-    else if(t.id==='txg-drv'){TX.gauto.drv=false;txgDrvDraw()}
+    if(t.id==='txg-drv'){TX.gauto.drv=false;txgDrvDraw()}
   }
   else if(/^tx-(sd|st|area|plate|type|op|co|note)$/.test(t.id)){
     TX.form[t.id]=t.value;
@@ -9691,7 +9772,7 @@ async function init(){
   confInit(db);
   devDoc=db.doc('cfg/devs');devDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(!d)return;['chat','aud','img','vid','file','vmsg','cam','gal','snd','vib','bell','conf','adminAs'].forEach(k=>{if(typeof d[k]==='boolean')DEV[k]=d[k]});['tu','tn','tc'].forEach(k=>{if(typeof d[k]==='string')DEV[k]=d[k]});devApply();if(typeof d.apk==='string')DEV.apk=d.apk;try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}try{mailUpdate()}catch(e){}if(ROLE&&!LOADING){if(!DEV.chat&&ui.tab==='chat'){ui.tab='on';draw()}else{const ae=document.activeElement;if(ui.tab==='pf'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf()}}},e=>{});
   mediaDoc=db.doc('cfg/media');mediaDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&typeof d.on==='boolean'&&d.on!==MEDIA_ENABLED){MEDIA_ENABLED=d.on;try{localStorage.setItem(MEDIA_KEY,d.on?'1':'0')}catch(e){}if(ROLE&&!LOADING){refresh();if(ui.tab==='pf')vPf()}}},e=>{});
-  cosDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.cos=(d&&Array.isArray(d.list))?d.list.slice():COS0.slice();syncCos();if(!LOADING)refresh()},e=>{});
+  cosDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.cos=(d&&Array.isArray(d.list))?d.list.slice():COS0.slice();S.coOff=(d&&Array.isArray(d.off))?d.off.slice():[];syncCos();if(!LOADING)refresh()},e=>{});
   authDoc.onSnapshot(snap=>{AUTH=snap.exists?JSON.parse(JSON.stringify(snap.data())):{users:{}};if(!AUTH.users)AUTH.users={};authReady=true;gate();try{lampDraw()}catch(e){}},e=>{if(!authReady)$('#login').innerHTML='<div class="lbox"><div class="msg err">Hesab bazasına qoşulmaq alınmadı. İnterneti və server ayarlarını yoxlayın.</div>'+syncBtn()+'</div>'});
   col.onSnapshot(snap=>{
     clearTimeout(tm);

@@ -1,6 +1,23 @@
 {
-  "v": "v136",
+  "v": "v138",
   "log": [
+    {
+      "v": "v138",
+      "d": "05.12.2026",
+      "items": [
+        "AA4 → Qeydiyyat: «Gəliş» və «Çıxış ver / bağla» qeydiyyatları birləşdirildi: «Gəliş və ya çıxış ver/bağla qeydiyyatı». Bir bölmədə həm texnika və nəqliyyat vasitəsini qeydiyyata almaq, həm də qeydiyyata alınmışlara birdəfəlik çıxış vermək mümkündür."
+      ]
+    },
+    {
+      "v": "v137",
+      "d": "05.12.2026",
+      "items": [
+        "AA4: «Gəliş qeydiyyatı» indi texnika və nəqliyyat vasitələrinin ilk gəliş qeydiyyatıdır.",
+        "Giriş-Çıxış qeydiyyatında qeydiyyat nişanı yalnız ilk gəliş qeydiyyatına alınmış texnika və nəqliyyat vasitələrindən seçilir; ərazi isə bazadakı «Ərazilər» bölməsindən seçilir.",
+        "Admin profili → Şirkətlər: istənilən şirkəti «Fəaliyyətsiz» etmək olur. Fəaliyyətsiz şirkət bütün səhifələrin seçim siyahılarında görünmür (istənilən vaxt yenidən aktiv etmək olar).",
+        "AA4 səhifəsi «Xüsusi izlənilən texnika və yük nəqliyyat vasitələri» adlandı. Ərazidə, Jurnal, Statistika və Rəhbərlik tablarında yük nəqliyyat vasitələri üçün ayrıca bölmələr əlavə edildi."
+      ]
+    },
     {
       "v": "v136",
       "d": "05.12.2026",
