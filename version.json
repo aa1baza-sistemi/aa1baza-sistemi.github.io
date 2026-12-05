@@ -1,6 +1,14 @@
 {
-  "v": "v138",
+  "v": "v139",
   "log": [
+    {
+      "v": "v139",
+      "d": "05.12.2026",
+      "items": [
+        "AA4 → Giriş-Çıxış qeydiyyatı: «Hansı şirkət üçün işləyir» seçimini boş qoymaq olur. Boş olduqda nəqliyyat vasitəsi «Fəaliyyətsiz» kimi qeydə alınır və siyahı, axtarış, statistikada belə göstərilir.",
+        "AA4 → Jurnal → «Qeydə alınmış texnikalar»: məlumatlar həmçinin Giriş-Çıxış qeydiyyatından götürülür. İlk giriş və birdəfəlik bağlanma tarixləri yalnız «Gəliş və ya çıxış ver/bağla» qeydiyyatından, digər işləmə məlumatları (qeyd sayı, iş vaxtı, iş günü, ərazi, operator/sürücü) həm Giriş-Çıxış, həm də İşə başlama qeydiyyatlarından hesablanır."
+      ]
+    },
     {
       "v": "v138",
       "d": "05.12.2026",

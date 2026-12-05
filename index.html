@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v138', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v139', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7885,6 +7885,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v139',d:'05.12.2026',items:[
+    'AA4 → Giriş-Çıxış qeydiyyatı: «Hansı şirkət üçün işləyir» seçimini boş qoymaq olur. Boş olduqda nəqliyyat vasitəsi «Fəaliyyətsiz» kimi qeydə alınır və siyahı, axtarış, statistikada belə göstərilir.',
+    'AA4 → Jurnal → «Qeydə alınmış texnikalar»: məlumatlar həmçinin Giriş-Çıxış qeydiyyatından götürülür. İlk giriş və birdəfəlik bağlanma tarixləri yalnız «Gəliş və ya çıxış ver/bağla» qeydiyyatından, digər işləmə məlumatları (qeyd sayı, iş vaxtı, iş günü, ərazi, operator/sürücü) həm Giriş-Çıxış, həm də İşə başlama qeydiyyatlarından hesablanır.'
+  ]},
   {v:'v138',d:'05.12.2026',items:[
     'AA4 → Qeydiyyat: «Gəliş» və «Çıxış ver / bağla» qeydiyyatları birləşdirildi: «Gəliş və ya çıxış ver/bağla qeydiyyatı». Bir bölmədə həm texnika və nəqliyyat vasitəsini qeydiyyata almaq, həm də qeydiyyata alınmışlara birdəfəlik çıxış vermək mümkündür.'
   ]},
@@ -8737,10 +8741,10 @@ function txAreaOptions(sel){
   const L=txAreaNames();if(sel&&!L.some(x=>norm(x)===norm(sel)))L.unshift(sel);
   return '<option value="">Ərazini seçin</option>'+L.map(x=>`<option value="${esc(x)}"${norm(x)===norm(sel||'')?' selected':''}>${esc(x)}</option>`).join('');
 }
-function txCoOptions(sel){
+function txCoOptions(sel,emptyLabel){
   const L=accountCompanyList().slice();let cur=sel?L.find(c=>norm(c)===norm(sel)):'';
   if(sel&&!cur){L.unshift(sel);cur=sel}
-  return '<option value="">Şirkəti seçin</option>'+L.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('');
+  return '<option value="">'+esc(emptyLabel||'Şirkəti seçin')+'</option>'+L.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(c)}</option>`).join('');
 }
 function txTypeList(){
   const s=new Set(['Ekskavator','Buldozer','Yükləyici','Kran','Samosval','Yük maşını','Beton qarışdıran','Traktor','Qreyder','Katok','Manipulyator','Tır','Furqon','Yük avtomobili']);
@@ -8900,6 +8904,7 @@ function txModeBtns(mode){
 function txSubBtns(mode){
   return `<div class="seg">${[['arrival','🚚 Gəliş qeydiyyatı'],['close','⛔ Çıxış ver / bağla']].map(([k,l])=>`<button type="button" class="${mode===k?'on':''}" data-act="tx-regmode" data-mode="${k}">${l}</button>`).join('')}</div>`;
 }
+const txgWco=r=>String((r&&r.wco)||'').trim()||'Fəaliyyətsiz';
 const txgDur=r=>{const e=r.ed?(new Date(r.ed+'T'+(r.et||'00:00')).getTime()||0):Date.now();return hm(Math.max(0,e-txStartMs(r)))};
 /* nişan seçimləri: yalnız «İlk gəliş qeydiyyatı»nda qeydə alınmış (çıxış verilməmiş) texnika və nəqliyyat vasitələri */
 function txgArrivals(){
@@ -8943,7 +8948,8 @@ function vTxGate(){
   <label>Sürücünün adı və soyadı<input type="text" id="txg-drv" autocomplete="off" placeholder="Ad yazın, AA1 bazasından seçimlər çıxsın" value="${esc(f['txg-drv']||'')}"></label>
   <div id="txg-drvopts"></div>
   <label>Aid olduğu şirkət<select id="txg-co">${txCoOptions(f['txg-co'])}</select></label>
-  <label>Hansı şirkət üçün işləyir<select id="txg-wco">${txCoOptions(f['txg-wco'])}</select></label>
+  <label>Hansı şirkət üçün işləyir <span class="note">(məcburi deyil)</span><select id="txg-wco">${txCoOptions(f['txg-wco'],'Boş (fəaliyyətsiz)')}</select></label>
+  <p class="note" style="margin:-4px 0 0">Boş qoysanız nəqliyyat vasitəsi «Fəaliyyətsiz» kimi qeydə alınacaq.</p>
   <label>Giriş ərazisi<select id="txg-area">${txAreaOptions(f['txg-area'])}</select></label>
   <div id="txg-cargo-box" style="margin:0">${txgCargoBtn()}</div>
   <div id="txg-dco-wrap" style="display:${TX.gcargo?'block':'none'}"><label>Hansı şirkətə yük gətirib<select id="txg-dco">${txCoOptions(f['txg-dco'])}</select></label></div>
@@ -9000,7 +9006,6 @@ async function txgAdd(btn){
   if(f.drv.split(/\s+/).filter(Boolean).length<2)return err('Sürücünün adını və soyadını tam yazın.');
   if(!f.area)return err('Giriş ərazisini seçin.');
   if(!f.co)return err('Nəqliyyat vasitəsinin aid olduğu şirkəti seçin.');
-  if(!f.wco)return err('Hansı şirkət üçün işlədiyini seçin.');
   if(cargo&&!f.dco)return err('Yük gətirdiyi şirkəti seçin.');
   const rp=regPick();if(!rp.ok)return err(REG_ERR);
   if(TX.gate.some(r=>!r.ed&&txPlateKey(r.plate)===txPlateKey(f.plate)))return err('Bu nişanlı nəqliyyat vasitəsi artıq içəridədir. Əvvəlcə ona çıxış verin.');
@@ -9010,7 +9015,7 @@ async function txgAdd(btn){
   let n=0;
   for(const file of TX.pend.s){try{await mediaSave(id,file,'m');n++}catch(e){}}
   if(n<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
-  const rec=Object.assign({},f,{kind:'gate',by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
+  const rec=Object.assign({},f,{kind:'gate',idle:!f.wco,by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.gauto={};TX.gcargo=false;TX.gdrvs=[];
   toast('Giriş qeydə alındı');
@@ -9018,11 +9023,11 @@ async function txgAdd(btn){
 }
 function txgRow(r){
   const on=!r.ed,mc=(r.sm||0)+(r.em||0);
-  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(r.wco)}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
+  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(txgWco(r))}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
 }
 function txgMatch(r,q){
   if(!q)return true;const k=norm(q),pk=txPlateKey(q);
-  return [r.plate,r.drv,r.co,r.wco,r.dco,r.area,r.earea,r.note].some(x=>norm(x).includes(k))||(!!pk&&txPlateKey(r.plate).includes(pk));
+  return [r.plate,r.drv,r.co,txgWco(r),r.dco,r.area,r.earea,r.note].some(x=>norm(x).includes(k))||(!!pk&&txPlateKey(r.plate).includes(pk));
 }
 const txgSort=(a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0));
 /* Ərazidə və Jurnal tablarındakı «Yük nəqliyyat vasitələri» bölməsi */
@@ -9047,7 +9052,7 @@ function txgStatsHTML(p,from,t){
   return `<h2 style="margin-top:18px">Yük nəqliyyat vasitələri</h2><p class="sec-note">${p==='d'?fmt(t):fmt(from)+' – '+fmt(t)}</p>
   <div class="tiles" style="grid-template-columns:repeat(2,1fr)">${tl('İndi içəridə',inside.length,'g')}${tl('Giriş',ins.length,'b')}${tl('Çıxış',outs.length,'o')}${tl('Yük gətirən',ins.filter(r=>r.cargo).length,'a')}${tl('Yük aparan',outs.filter(r=>r.xcargo).length,'a')}${tl('Boş giriş',ins.filter(r=>!r.cargo).length,'b')}</div>
   <h3>Aid olduğu şirkət üzrə</h3>${tbl(by(r=>r.co),'Şirkət')}
-  <h3>İşlədiyi şirkət üzrə</h3>${tbl(by(r=>r.wco),'Şirkət')}
+  <h3>İşlədiyi şirkət üzrə</h3>${tbl(by(txgWco),'Şirkət')}
   <h3>Yük gətirdiyi şirkət üzrə</h3>${tbl(by(r=>r.cargo?r.dco:''),'Şirkət')}
   <h3>Ərazi üzrə</h3>${tbl(by(r=>r.area),'Ərazi')}`;
 }
@@ -9072,7 +9077,7 @@ function txgOpen(id){
   const cell=(a,b)=>`<div class="row" style="cursor:default;margin:0;min-width:0"><div class="who" style="min-width:0"><span class="note" style="display:block">${a}</span><b style="display:block;overflow-wrap:anywhere">${b?esc(b):'—'}</b></div></div>`;
   const grid=[
     cell('Nəqliyyat növü',r.vt==='tech'?'Texnika':'Yük nəqliyyat vasitəsi'),cell('Sürücü',r.drv),
-    cell('Aid olduğu şirkət',r.co),cell('İşlədiyi şirkət',r.wco),
+    cell('Aid olduğu şirkət',r.co),cell('İşlədiyi şirkət',txgWco(r)),
     cell('Yük',r.cargo?'📦 Yük gətirib':'Boş (yük gətirməyib)'),cell('Yük gətirdiyi şirkət',r.cargo?r.dco:''),
     cell('Giriş',fmtT(r.sd,r.st)),cell('Çıxış',on?'':fmtT(r.ed,r.et)),
     cell('Giriş ərazisi',r.area),cell('Çıxışdan sonra gedəcəyi ərazi',on?'':r.earea),
@@ -9099,7 +9104,7 @@ function txgExitOpen(id){
   const r=TX.gate.find(x=>x.id===id);if(!r||r.ed)return;
   TX.pend.e=[];TX.gxcargo=false;
   sheet(`<div class="head"><h2>Çıxış ver</h2><button class="btn small" data-act="close">Bağla</button></div>
-  <div class="card" style="margin-bottom:10px"><b>${esc(r.plate)} · ${esc(r.drv)}</b><div class="note" style="margin:3px 0 0">${esc(r.co)} · ${esc(r.wco)}${r.cargo?'<br>📦 Yük gətirib: '+esc(r.dco):''}<br>Giriş: ${fmtT(r.sd,r.st)} · içəridə ${txgDur(r)}</div></div>
+  <div class="card" style="margin-bottom:10px"><b>${esc(r.plate)} · ${esc(r.drv)}</b><div class="note" style="margin:3px 0 0">${esc(r.co)} · ${esc(txgWco(r))}${r.cargo?'<br>📦 Yük gətirib: '+esc(r.dco):''}<br>Giriş: ${fmtT(r.sd,r.st)} · içəridə ${txgDur(r)}</div></div>
   <div class="stack">
   <div class="two"><label>Çıxış tarixi<input type="date" id="txgx-d" value="${TODAY()}"></label><label>Saat<input type="time" id="txgx-t" value="${nowHM()}"></label></div>
   <label>Hansı əraziyə gedir<select id="txgx-area">${txAreaOptions('')}</select></label>
@@ -9459,12 +9464,14 @@ function txElapsedCalendar(startMs,endMs){
   return hours?hours+' saat'+(rem?' '+rem+' dəq':''):rem+' dəq';
 }
 function txPlateData(key){
-  const L=TX.items.filter(r=>txPlateKey(r.plate)===key).sort((a,b)=>(txStartMs(a)-txStartMs(b))||((a.t||0)-(b.t||0)));
+  const L=TX.items.concat(TX.gate).filter(r=>txPlateKey(r.plate)===key).sort((a,b)=>(txStartMs(a)-txStartMs(b))||((a.t||0)-(b.t||0)));
   if(!L.length)return null;
   const t=TODAY();
   const work=L.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close');
   const arrivals=L.filter(r=>r.kind==='arrival');
-  const firstEntry=(arrivals.length?arrivals: L).slice().sort((a,b)=>txStartMs(a)-txStartMs(b))[0];
+  const noGate=L.filter(r=>r.kind!=='gate');
+  /* ilk giriş yalnız «Gəliş və ya çıxış ver/bağla» (ilk gəliş) qeydindən; birdəfəlik bağlanma da yalnız oradan */
+  const firstEntry=(arrivals.length?arrivals:(noGate.length?noGate:L)).slice().sort((a,b)=>txStartMs(a)-txStartMs(b))[0];
   const firstWork=work.filter(r=>r.sd).slice().sort((a,b)=>txStartMs(a)-txStartMs(b))[0]||null;
   const basisDate=(firstWork&&firstWork.sd)||(firstEntry&&firstEntry.sd)||L[0].sd||t;
   const firstEntryMs=firstEntry?txStartMs(firstEntry):txStartMs(L[0]);
@@ -9477,11 +9484,11 @@ function txPlateData(key){
   const uniq=f=>{const seen=new Set(),o=[];L.forEach(r=>{const v=String(f(r)||'').trim(),k=norm(v);if(v&&!seen.has(k)){seen.add(k);o.push(v)}});return o};
   const last=L[L.length-1];
   const lastDate=L.map(r=>r.ed||r.sd).filter(Boolean).sort().slice(-1)[0]||last.sd;
-  return {key,plate:last.plate,L,days,ms,unk,types:uniq(r=>r.type),cos:uniq(r=>r.co),ops:uniq(r=>r.op),areas:uniq(r=>r.area).concat(uniq(r=>r.earea).filter(a=>!uniq(r=>r.area).some(b=>norm(b)===norm(a)))),first:firstEntry&&firstEntry.sd||L[0].sd,lastD:lastDate,on:work.some(txIsOn),firstEntry,firstWork,basisDate,activeMs,firstEntryMs,activeEnd};
+  return {key,plate:last.plate,L,days,ms,unk,types:uniq(r=>r.type),cos:uniq(r=>r.co),ops:uniq(r=>r.op||r.drv),areas:uniq(r=>r.area).concat(uniq(r=>r.earea).filter(a=>!uniq(r=>r.area).some(b=>norm(b)===norm(a)))),first:firstEntry&&firstEntry.sd||L[0].sd,lastD:lastDate,on:work.some(txIsOn),firstEntry,firstWork,basisDate,activeMs,firstEntryMs,activeEnd};
 }
 function txPlatesHTML(){
   const m=new Map();
-  TX.items.forEach(r=>{
+  TX.items.concat(TX.gate).forEach(r=>{
     const k=txPlateKey(r.plate);if(!k)return;
     const isWork=r.kind!=='arrival'&&r.kind!=='asset-close';
     const o=m.get(k)||{k,p:r.plate,n:0,type:'',on:false,ms:0,m:false,arr:false,closed:false};
@@ -9489,7 +9496,7 @@ function txPlatesHTML(){
     if(r.assetClosed)o.closed=true;
     if(isWork){o.n++;o.type=r.type||o.type;if(txIsOn(r))o.on=true}
     if(txStartMs(r)>=o.ms){o.ms=txStartMs(r);o.p=r.plate}
-    if(txMatch(r,TX.q))o.m=true;
+    if(r.kind==='gate'?txgMatch(r,TX.q):txMatch(r,TX.q))o.m=true;
     m.set(k,o);
   });
   const L=[...m.values()].filter(o=>(o.arr||o.n>0)&&(!TX.q||o.m)).sort((a,b)=>b.n-a.n||az(a.p,b.p));
@@ -9497,7 +9504,7 @@ function txPlatesHTML(){
   return `<details class="grp" style="margin-bottom:12px"><summary><span class="gn">🚚 Qeydə alınmış texnikalar</span><b class="cnt">${L.length}</b></summary><div class="inner">${L.map(o=>`<div class="row" data-act="tx-plate" data-k="${esc(o.k)}"><span class="txav${o.on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(o.p)}</span><span class="meta">${o.n} qeyd${o.on?' · hazırda işləyir':''}${o.closed?' · çıxış verilib':''} · ətraflı üçün toxunun</span></div></div>`).join('')}</div></details>`;
 }
 const txpName=(d,ext)=>'texnika-'+String(d.plate).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+TODAY()+'.'+ext;
-function txpRowTxt(r){const on=txIsOn(r);return {a:fmtT(r.sd,r.st),b:on?'işləyir':txEndTxt(r),d:on?txDur(r):(txDurMs(r)==null?'bilinmir':txDur(r)),ar:(r.area||'')+(r.earea&&r.earea!==r.area?' → '+r.earea:''),op:r.op||'',co:r.co||''}}
+function txpRowTxt(r){const on=txIsOn(r);return {a:fmtT(r.sd,r.st),b:on?'işləyir':txEndTxt(r),d:on?txDur(r):(txDurMs(r)==null?'bilinmir':txDur(r)),ar:(r.area||'')+(r.earea&&r.earea!==r.area?' → '+r.earea:''),op:r.op||r.drv||'',co:r.co||''}}
 function txPlateSheet(k){
   const d=txPlateData(k);if(!d)return;
   const cell=(a,b)=>`<div class="row" style="cursor:default;margin:0;min-width:0"><div class="who" style="min-width:0"><span class="note" style="display:block">${a}</span><b style="display:block;overflow-wrap:anywhere">${b?esc(b):'—'}</b></div></div>`;
@@ -9505,7 +9512,7 @@ function txPlateSheet(k){
   const areaTimes=new Map();
   d.L.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close').forEach(r=>{const ar=String(r.area||'Ərazi göstərilməyib').trim(),ms=txDurMs(r),o=areaTimes.get(ar)||{ms:0,n:0,unknown:0};if(ms!=null)o.ms+=ms;else o.unknown++;o.n++;areaTimes.set(ar,o)});
   const areaHtml=[...areaTimes.entries()].sort((a,b)=>b[1].ms-a[1].ms).map(([ar,o])=>cell('Ərazi · '+ar,hm(o.ms)+(o.unknown?' · '+o.unknown+' qeyddə müddət bilinmir':''))).join('');
-  const rows=d.L.slice().reverse().map(r=>{const x=txpRowTxt(r);return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><div class="who"><b>${esc(x.a)} → ${esc(x.b)}</b><span class="meta">Müddət: ${esc(x.d)}${x.ar?' · '+esc(x.ar):''}</span><span class="meta">${esc(x.op)}${x.co?' · '+esc(x.co):''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}</div><span class="pill ${txIsOn(r)?'on':'out'}">${txIsOn(r)?'İşləyir':'Bitib'}</span></div>`}).join('');
+  const rows=d.L.slice().reverse().map(r=>{const x=txpRowTxt(r);return `<div class="row" data-act="${r.kind==='gate'?'tx-gopen':'tx-open'}" data-id="${esc(r.id)}"><div class="who"><b>${esc(x.a)} → ${esc(x.b)}</b><span class="meta">Müddət: ${esc(x.d)}${x.ar?' · '+esc(x.ar):''}</span><span class="meta">${r.kind==='gate'?'🚪 Giriş-Çıxış · ':''}${esc(x.op)}${x.co?' · '+esc(x.co):''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}</div><span class="pill ${txIsOn(r)?'on':'out'}">${txIsOn(r)?'İşləyir':'Bitib'}</span></div>`}).join('');
   sheet(`<div class="head"><h2><span aria-hidden="true" style="display:inline-flex;width:22px;height:22px;flex:none">${TX_TRUCK.replace('<svg ','<svg width="22" height="22" ')}</span>${esc(d.plate)}</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${cell('Gəliş / İlk giriş tarixi',d.firstEntry?fmtT(d.firstEntry.sd,d.firstEntry.st):fmt(d.first))}${cell('İşə başlama tarixi',d.firstWork?fmtT(d.firstWork.sd,d.firstWork.st):'İşə başlama qeydi yoxdur')}${cell('Aktiv / Giriş müddəti',txElapsedCalendar(d.firstEntryMs,d.activeEnd))}${cell('Cəmi iş günü',d.days+' gün')}${cell('Qeyd sayı',String(d.L.length))}${cell('Cəmi iş vaxtı',hm(d.ms))}${cell('Marka / növ',d.types.join(', '))}${cell('Şirkət',d.cos.join(', '))}${cell('Operatorlar',d.ops.join(', '))}${cell('Ərazilər',d.areas.join(', '))}</div><h3 style="margin:12px 0 6px">Ərazilər üzrə işləmə müddəti</h3><div class="list">${areaHtml||'<div class="empty">Ərazi məlumatı yoxdur.</div>'}</div>
   ${d.unk?`<p class="note" style="margin:6px 0 0">Bitmə saatı bilinməyən ${d.unk} qeyd iş vaxtına daxil deyil.</p>`:''}
@@ -9584,7 +9591,7 @@ async function txPlateXlsx(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və 
   const endBusy=shareBrandBusy('Excel hazırlanır…');
   const sum=[['Qeydiyyat nişanı',d.plate],['Marka / növ',d.types.join(', ')],['Şirkət',d.cos.join(', ')],['Operatorlar',d.ops.join(', ')],['Ərazilər',d.areas.join(', ')],['Qeyd sayı',d.L.length],['Cəmi iş vaxtı',hm(d.ms)],['Cəmi iş günü',d.days],['İlk tarix',fmt(d.first)],['Son tarix',fmt(d.lastD)]];
   const hd=['№','Başlama','Bitmə','Müddət','Başlama ərazisi','Bitirmə ərazisi','Operator','Şirkət','Başlama qeydi','Bitirmə qeydi','Qeydə alan','Bitirdi (qeyd edən)'];
-  const body=d.L.slice().reverse().map((r,i)=>{const t=txpRowTxt(r);return [i+1,t.a,t.b,t.d,r.area||'',r.earea||'',r.op||'',r.co||'',r.note||'',r.enote||'',txBy(r),txEby(r)]});
+  const body=d.L.slice().reverse().map((r,i)=>{const t=txpRowTxt(r);return [i+1,t.a,t.b,t.d,r.area||'',r.earea||'',r.op||r.drv||'',r.co||'',r.note||'',r.enote||'',txBy(r),txEby(r)]});
   try{
     try{await loadX()}catch(e){
       const csv='\ufeff'+[hd].concat(body).map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
