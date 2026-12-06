@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v148', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v152', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -722,6 +722,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .st2-prog{height:8px;margin-bottom:12px;border-radius:4px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden}
 .st2-prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#16a34a,#14b8a6)}
 @keyframes chkspin{to{transform:rotate(360deg)}}
+.btn.lbusy{opacity:1!important;cursor:wait}.lspin{display:inline-block;width:20px;height:20px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:chkspin .8s linear infinite;vertical-align:middle}
 .st2-si.run{background:#e0f2fe;color:#0369a1}.st2-si.run svg{animation:chkspin .9s linear infinite}
 .st2-si.pend{background:#f1f5f9;color:#94a3b8}
 .st2-sb.run{background:#e0f2fe;color:#0369a1}.st2-sb.pend{background:#f1f5f9;color:#64748b}
@@ -954,6 +955,13 @@ nav.tabs .badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--
 .lgx-stage.bg1{background:linear-gradient(160deg,#1e3a8a,#0f766e)}
 .lgx-stage.bg2{background:linear-gradient(160deg,#7c2d12,#9d174d)}
 .lgx-stage.bg3{background:linear-gradient(160deg,#312e81,#0e7490)}
+
+/* v151: giriş ekranının fonu: Aurora */
+#login{background:var(--bg)}
+#login::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(42% 36% at 20% 22%,color-mix(in srgb,var(--hero1) 46%,transparent),transparent),radial-gradient(38% 32% at 82% 34%,color-mix(in srgb,var(--hero2) 42%,transparent),transparent),radial-gradient(48% 36% at 50% 92%,color-mix(in srgb,var(--accent) 30%,transparent),transparent);background-size:150% 150%;background-position:0% 0%;filter:blur(18px);animation:lgxaur 14s ease-in-out infinite alternate}
+#login .lbox{position:relative;z-index:1}
+@keyframes lgxaur{to{background-position:100% 100%}}
+@media (prefers-reduced-motion:reduce){#login::before{animation:none!important}}
 /* v148: ikonların hərəkəti */
 .lgx-b{animation:lgxin .55s cubic-bezier(.2,.8,.2,1) both}
 .lgx-b:nth-child(2){animation-delay:.08s}.lgx-b:nth-child(3){animation-delay:.16s}.lgx-b:nth-child(4){animation-delay:.24s}
@@ -3973,7 +3981,7 @@ async function doLogin(f){
   musicUnlock();
   const msg=$('#lmsg'),say=t=>{msg.innerHTML=t?`<div class="msg err">${t}</div>`:''};
   if(!hasCrypto()){say('Bu brauzerdə şifrə sistemi əlçatan deyil. Chrome-un yeni versiyasından istifadə edin.');return}
-  const btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  const btn=f.querySelector('button[type=submit]');const btnHTML=btn.innerHTML;btn.disabled=true;btn.classList.add('lbusy');btn.setAttribute('aria-label','Yüklənir');btn.innerHTML='<span class="lspin" aria-hidden="true"></span>';
   const enter=()=>{const rb=f.querySelector('#lrem');try{if(!rb||rb.checked)localStorage.setItem(RK,ROLE+':'+SESSH);else localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();hideLogin();draw();if(MUSIC.enabled&&MUSIC.id)musicTryPlay();welcomeShow();notifAsk();const show=reserveAboutNotice();if(SYNC)INFOPEND=show;else if(show)setTimeout(infoShow,400)};
   try{
     if(SYNC){await syncLogin(f,say,enter);return}
@@ -3995,7 +4003,7 @@ async function doLogin(f){
       if(k!=='admin'){const n=await getNetC();if(ipBlocked(n.ip)){say('Bu IP ünvanı admin tərəfindən bloklanıb.');return}}
       ROLE=k;SESSH=h;enter();
     }
-  }finally{btn.disabled=false}
+  }finally{btn.disabled=false;btn.classList.remove('lbusy');btn.removeAttribute('aria-label');btn.innerHTML=btnHTML}
 }
 async function setPwUI(k){
   const inp=$('#pw-'+k),pw=inp.value;
@@ -7986,6 +7994,18 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v152',d:'06.12.2026',items:[
+    'Giriş ekranı: «Daxil ol» düyməsinə basdıqda yazı yox olur, yerinə yüklənmə işarəsi (fırlanan halqa) göstərilir; giriş bitəndə və ya xəta olanda yazı geri qayıdır.'
+  ]},
+  {v:'v151',d:'06.12.2026',items:[
+    'Giriş ekranının fonu olaraq «Aurora» variantı təsdiqləndi: brend rənglərində yavaş hərəkət edən yumşaq işıq ləkələri. Sınaq üçün olan fon seçim düymələri və digər variantlar çıxarıldı.'
+  ]},
+  {v:'v150',d:'06.12.2026',items:[
+    'Giriş ekranı üçün 3 əlavə fon variantı hazırlandı (Radar, Obyekt, Aurora). Aşağıdakı 1-4 düymələri ilə seçib müqayisə etmək olar (sınaq üçün).'
+  ]},
+  {v:'v149',d:'06.12.2026',items:[
+    'Giriş ekranının fonu tətbiqin xarakterinə uyğunlaşdırıldı: brend rənglərində yumşaq gradient, qalxan və giriş nəzarəti naxışı (yavaş sürüşür) və yuxarıdan aşağı keçən «nəzarət» işığı. Mətnin oxunaqlılığı qorunub, «hərəkəti azalt» seçilibsə animasiya söndürülür.'
+  ]},
   {v:'v148',d:'06.12.2026',items:[
     'Giriş ekranı ikonları hərəkətli edildi: qaydalar ikonunda qeyd işarəsi çəkilir, quruluş ikonunda təbəqələr yüngülcə qalxıb enir, günlük məlumat ikonunun ətrafında rəngli halqa fırlanır və yeni paylaşım olduqda nöqtə yanıb-sönür, əlaqə ikonunda məktub vaxtaşırı silkələnir. Cihazda «hərəkəti azalt» seçilibsə animasiya söndürülür.'
   ]},

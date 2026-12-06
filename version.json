@@ -1,6 +1,34 @@
 {
-  "v": "v148",
+  "v": "v152",
   "log": [
+    {
+      "v": "v152",
+      "d": "06.12.2026",
+      "items": [
+        "Giriş ekranı: «Daxil ol» düyməsinə basdıqda yazı yox olur, yerinə yüklənmə işarəsi (fırlanan halqa) göstərilir; giriş bitəndə və ya xəta olanda yazı geri qayıdır."
+      ]
+    },
+    {
+      "v": "v151",
+      "d": "06.12.2026",
+      "items": [
+        "Giriş ekranının fonu olaraq «Aurora» variantı təsdiqləndi: brend rənglərində yavaş hərəkət edən yumşaq işıq ləkələri. Sınaq üçün olan fon seçim düymələri və digər variantlar çıxarıldı."
+      ]
+    },
+    {
+      "v": "v150",
+      "d": "06.12.2026",
+      "items": [
+        "Giriş ekranı üçün 3 əlavə fon variantı hazırlandı (Radar, Obyekt, Aurora). Aşağıdakı 1-4 düymələri ilə seçib müqayisə etmək olar (sınaq üçün)."
+      ]
+    },
+    {
+      "v": "v149",
+      "d": "06.12.2026",
+      "items": [
+        "Giriş ekranının fonu tətbiqin xarakterinə uyğunlaşdırıldı: brend rənglərində yumşaq gradient, qalxan və giriş nəzarəti naxışı (yavaş sürüşür) və yuxarıdan aşağı keçən «nəzarət» işığı. Mətnin oxunaqlılığı qorunub, «hərəkəti azalt» seçilibsə animasiya söndürülür."
+      ]
+    },
     {
       "v": "v148",
       "d": "06.12.2026",
