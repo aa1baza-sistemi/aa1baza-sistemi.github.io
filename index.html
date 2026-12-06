@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v143', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v144', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7885,6 +7885,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v144',d:'06.12.2026',items:[
+    'AA4 → Ərazidə: yuxarıdakı «Ərazidə işləyir», «Bu gün başlayan» və «Bu gün bitirən» bölmələri indi Giriş-Çıxış qeydiyyatını da (texnika və yük nəqliyyat vasitələri) hesablayır; kartlara toxunduqda ətraflı siyahıda da həmin qeydlər görünür.'
+  ]},
   {v:'v143',d:'06.12.2026',items:[
     'AA4 → Qeydiyyat → Giriş-Çıxış qeydiyyatı: «İçəridə olan nəqliyyat vasitələri» və «Son giriş-çıxışlar» siyahıları çıxarıldı (təkrarçılığın qarşısını almaq üçün; bu siyahılar Ərazidə və Jurnal tablarında göstərilir).'
   ]},
@@ -8808,7 +8811,7 @@ function txRow(r){
 const txgTech=()=>TX.gate.filter(r=>r.vt==='tech');
 const txRowAny=r=>r.kind==='gate'?txgRow(r):txRow(r);
 function txTiles(){
-  const t=TODAY(),R=TX.items.concat(txgTech());
+  const t=TODAY(),R=TX.items.concat(TX.gate);
   const tb=(c,k,n,l)=>`<button type="button" class="tile ${c}" data-act="tx-lead" data-k="${k}" style="font:inherit;cursor:pointer" aria-label="${l}: ${n}. Ətraflı üçün toxunun"><b>${n}</b><span>${l}</span></button>`;
   return tb('g','on',R.filter(txIsOn).length,'Ərazidə işləyir')+tb('b','st',R.filter(r=>r.sd===t).length,'Bu gün başlayan')+tb('o','en',R.filter(r=>r.ed===t).length,'Bu gün bitirən');
 }
@@ -9495,7 +9498,7 @@ function vHm(){go(pageHome())}
 /* ---- Rəhbərlik (AA4): yalnız baxış və nəzarət ---- */
 function vTxLead(){
   const R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'),t=TODAY(),on=R.filter(txIsOn);
-  const RG=R.concat(txgTech());
+  const RG=R.concat(TX.gate);
   const cards=[['Ərazidə işləyən texnika',RG.filter(txIsOn).length,'#15803d','on'],['Bu gün başlayan',RG.filter(r=>r.sd===t).length,'#2563eb','st'],['Bu gün bitirən',RG.filter(r=>r.ed===t).length,'#b45309','en'],['Ümumi qeyd',R.length,'#7c3aed','all']];
   const grp=(title,kf)=>{
     const m=new Map();
@@ -9514,7 +9517,7 @@ function vTxLead(){
   ${txgLeadHTML()}`;
 }
 function txLeadList(k){
-  const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close').concat(txgTech());
+  const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close').concat(TX.gate);
   if(k==='assets-on'||k==='assets-off'){
     const m=new Map();TX.items.filter(r=>r.kind!=='asset-close').forEach(r=>{const key=txPlateKey(r.plate);if(!key)return;const o=m.get(key)||{plate:r.plate,arrival:false,closed:false};if(r.kind==='arrival')o.arrival=true;if(r.assetClosed)o.closed=true;m.set(key,o)});
     const rows=[...m.values()].filter(x=>(k==='assets-on'?!x.closed:x.closed));

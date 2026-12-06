@@ -1,6 +1,13 @@
 {
-  "v": "v143",
+  "v": "v144",
   "log": [
+    {
+      "v": "v144",
+      "d": "06.12.2026",
+      "items": [
+        "AA4 → Ərazidə: yuxarıdakı «Ərazidə işləyir», «Bu gün başlayan» və «Bu gün bitirən» bölmələri indi Giriş-Çıxış qeydiyyatını da (texnika və yük nəqliyyat vasitələri) hesablayır; kartlara toxunduqda ətraflı siyahıda da həmin qeydlər görünür."
+      ]
+    },
     {
       "v": "v143",
       "d": "06.12.2026",
