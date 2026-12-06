@@ -32,7 +32,7 @@ textarea.cta{min-height:48px;height:48px;max-height:100px;resize:vertical;paddin
 .pkic[data-act="sharepdf"],.pkic[data-act="pkpdf"]{background:linear-gradient(135deg,#fb7185,#dc2626)}
 .pkic[data-act="tx-pimg"]{background:linear-gradient(135deg,#a855f7,#6366f1)}.pkic[data-act="tx-pxl"]{background:linear-gradient(135deg,#22c55e,#15803d)}.pkic[data-act="tx-ppdf"]{background:linear-gradient(135deg,#fb7185,#dc2626)}
 .pkic[data-act="sharesec"]{background:linear-gradient(135deg,#38bdf8,#0369a1)}
-.pkic[data-act="pkppt"]{background:linear-gradient(135deg,#fb923c,#ea580c)}
+.pkic[data-act="shareppt"],.pkic[data-act="pkppt"]{background:linear-gradient(135deg,#fb923c,#ea580c)}
 .pkic[data-act="apksave"]{background:linear-gradient(135deg,#94a3b8,#475569)}
 .pkic[data-act="shareapp"]{background:linear-gradient(135deg,#4ade80,#16a34a)}
 .pkic[data-act="sharelink"]{background:linear-gradient(135deg,#2dd4bf,#0e7490)}
@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v152', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v155', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -861,7 +861,7 @@ body.pkon .list{padding-bottom:84px}
 .pkicons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 .pkic:disabled{opacity:.35;cursor:not-allowed}
 .pkic.pri{background:var(--accent);color:var(--accent-ink)}
-.pkicons.c2{grid-template-columns:repeat(2,1fr)}.pkicons.c3{grid-template-columns:repeat(3,1fr)}
+.pkicons.c5{grid-template-columns:repeat(5,1fr);gap:8px}.pkicons.c2{grid-template-columns:repeat(2,1fr)}.pkicons.c3{grid-template-columns:repeat(3,1fr)}
 .xic{width:36px;padding:0;display:grid;place-items:center}
 .pkic{height:64px;padding:0;display:grid;place-items:center;color:var(--violet);background:var(--violet-bg);border-color:transparent;border-radius:14px}
 .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
@@ -2435,6 +2435,168 @@ async function pkPdf(ps){
 }
 
 /* PPTX: kitabxanasız, bir işçi = bir slayd (cədvəl uzundursa davam slaydı) */
+/* ---------- Paylaş → PPT (hərəkətli: slayd keçidləri + element animasiyaları) ---------- */
+function pptxPackage(slides,media,NS){
+  const T=(s)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${s}`,RELNS='http://schemas.openxmlformats.org/package/2006/relationships',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const grp='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  const clr=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
+  const fillS='<a:fillStyle><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyle>',lnS='<a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>';
+  const theme=T(`<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="AA1"><a:themeElements><a:clrScheme name="AA1"><a:dk1><a:srgbClr val="13201E"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>${clr('dk2','13403A')}${clr('lt2','EEF2F1')}${clr('accent1','1D5FD1')}${clr('accent2','C2570A')}${clr('accent3','1C7C54')}${clr('accent4','6D3FC4')}${clr('accent5','A86A00')}${clr('accent6','B3372C')}${clr('hlink','1D5FD1')}${clr('folHlink','6D3FC4')}</a:clrScheme><a:fontScheme name="AA1"><a:majorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="AA1"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst>${lnS}${lnS}${lnS}</a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`);
+  const files=[];
+  files.push({name:'[Content_Types].xml',data:T(`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>${slides.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('')}</Types>`)});
+  files.push({name:'_rels/.rels',data:T(`<Relationships xmlns="${RELNS}"><Relationship Id="rId1" Type="${RT}officeDocument" Target="ppt/presentation.xml"/></Relationships>`)});
+  files.push({name:'ppt/presentation.xml',data:T(`<p:presentation ${NS}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${i+3}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`)});
+  files.push({name:'ppt/_rels/presentation.xml.rels',data:T(`<Relationships xmlns="${RELNS}"><Relationship Id="rId1" Type="${RT}slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rId2" Type="${RT}theme" Target="theme/theme1.xml"/>${slides.map((_,i)=>`<Relationship Id="rId${i+3}" Type="${RT}slide" Target="slides/slide${i+1}.xml"/>`).join('')}</Relationships>`)});
+  files.push({name:'ppt/slideMasters/slideMaster1.xml',data:T(`<p:sldMaster ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${grp}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`)});
+  files.push({name:'ppt/slideMasters/_rels/slideMaster1.xml.rels',data:T(`<Relationships xmlns="${RELNS}"><Relationship Id="rId1" Type="${RT}slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="${RT}theme" Target="../theme/theme1.xml"/></Relationships>`)});
+  files.push({name:'ppt/slideLayouts/slideLayout1.xml',data:T(`<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Boş"><p:spTree>${grp}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`)});
+  files.push({name:'ppt/slideLayouts/_rels/slideLayout1.xml.rels',data:T(`<Relationships xmlns="${RELNS}"><Relationship Id="rId1" Type="${RT}slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>`)});
+  files.push({name:'ppt/theme/theme1.xml',data:theme});
+  slides.forEach((s,i)=>{
+    files.push({name:`ppt/slides/slide${i+1}.xml`,data:s.xml});
+    files.push({name:`ppt/slides/_rels/slide${i+1}.xml.rels`,data:T(`<Relationships xmlns="${RELNS}"><Relationship Id="rId1" Type="${RT}slideLayout" Target="../slideLayouts/slideLayout1.xml"/>${(s.rels||[]).map(m=>`<Relationship Id="${m.split('.')[0]}" Type="${RT}image" Target="../media/${m}"/>`).join('')}</Relationships>`)});
+  });
+  media.forEach(m=>files.push({name:'ppt/media/'+m.name,data:m.data}));
+  return zipWrite(files);
+}
+/* animasiya: ilk element «əvvəlkindən sonra», qalanları «əvvəlkiylə birlikdə» (gecikmə ilə) başlayır */
+function pptxTiming(effs){
+  if(!effs.length)return '';
+  let n=5;
+  const one=(e,i)=>{
+    const a=n++,b=n++,c=n++,wipe=e.f==='wipe';
+    return `<p:par><p:cTn id="${a}" presetID="${wipe?22:10}" presetClass="entr" presetSubtype="${wipe?8:0}" fill="hold" nodeType="${i?'withEffect':'afterEffect'}"><p:stCondLst><p:cond delay="${e.d|0}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${e.id}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="${wipe?'wipe(left)':'fade'}"><p:cBhvr><p:cTn id="${c}" dur="${e.t||500}"/><p:tgtEl><p:spTgt spid="${e.id}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`;
+  };
+  const body=effs.map(one).join('');
+  const nav=(evt)=>`<p:cond evt="${evt}" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond>`;
+  return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${body}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst>${nav('onPrev')}</p:prevCondLst><p:nextCondLst>${nav('onNext')}</p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>`;
+}
+async function sectionPptx(recs,nm,scopeName){
+  const E=v=>Math.round(v*9525);
+  const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const run=(t,o={})=>`<a:r><a:rPr lang="az-Latn-AZ" sz="${Math.round((o.sz||16)*100)}" b="${o.b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${o.c||'13201E'}"/></a:solidFill><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t>${XNS(t)}</a:t></a:r>`;
+  const para=(t,o={})=>`<a:p><a:pPr algn="${o.al||'l'}"/>${run(t,o)}</a:p>`;
+  const xf=(x,y,w,h)=>`<a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm>`;
+  let sid=2;
+  const shape=(x,y,w,h,paras,o={})=>`<p:sp><p:nvSpPr><p:cNvPr id="${sid++}" name="Shape ${sid}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="${o.geom||'rect'}"><a:avLst/></a:prstGeom>${o.fill?`<a:solidFill><a:srgbClr val="${o.fill}"/></a:solidFill>`:'<a:noFill/>'}<a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="${E(o.ins==null?8:o.ins)}" tIns="0" rIns="${E(o.ins==null?8:o.ins)}" bIns="0" anchor="${o.an||'ctr'}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras||'<a:p><a:endParaRPr lang="az-Latn-AZ"/></a:p>'}</p:txBody></p:sp>`;
+  const pic=(x,y,w,h,rid)=>`<p:pic><p:nvPicPr><p:cNvPr id="${sid++}" name="Photo ${sid}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  const cell=(t,o={})=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${para(t,Object.assign({sz:13},o))}</a:txBody><a:tcPr marL="${E(8)}" marR="${E(6)}" marT="${E(3)}" marB="${E(3)}" anchor="ctr"><a:lnL w="0"><a:noFill/></a:lnL><a:lnR w="0"><a:noFill/></a:lnR><a:lnT w="0"><a:noFill/></a:lnT><a:lnB w="9525"><a:solidFill><a:srgbClr val="DBE2E0"/></a:solidFill></a:lnB><a:solidFill><a:srgbClr val="${o.fill||'FFFFFF'}"/></a:solidFill></a:tcPr></a:tc>`;
+  const table=(x,y,cw,rows)=>{
+    const rh=36,w=cw.reduce((a,b)=>a+b,0);
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${sid++}" name="Table ${sid}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(rh*rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${cw.map(v=>`<a:gridCol w="${E(v)}"/>`).join('')}</a:tblGrid>${rows.map((r,i)=>`<a:tr h="${E(rh)}">${r.map(t=>cell(t,i===0?{sz:12,b:1,c:'FFFFFF',fill:'1D5FD1'}:{sz:12,fill:i%2?'FFFFFF':'F1F4F3'})).join('')}</a:tr>`).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  };
+  const lpic=(x,y,w,h,rid)=>`<p:pic><p:nvPicPr><p:cNvPr id="${sid++}" name="Logo ${sid}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  const TRS=['<p:fade/>','<p:push dir="u"/>','<p:wipe dir="l"/>','<p:cover dir="l"/>','<p:split orient="vert" dir="out"/>'];
+  let eff=[],trI=0;
+  const mk=(fn,f,d,t)=>{const id=sid;const x=fn();eff.push({id,f,d,t});return x};
+  const wrap=(body,bg,tr)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg||'EEF2F1'}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${body}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr><p:transition spd="med">${tr||'<p:fade/>'}</p:transition>${pptxTiming(eff)}</p:sld>`;
+  const slides=[],media=[];
+  /* loqo → PNG */
+  let logoRid=null;
+  try{
+    const lg=brandLogoEl();
+    if(lg){
+      const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+      const w0=lg.naturalWidth||lg.width||256,h0=lg.naturalHeight||lg.height||256,s=Math.min(256/w0,256/h0);
+      g.drawImage(lg,(256-w0*s)/2,(256-h0*s)/2,w0*s,h0*s);
+      const bin=atob(c.toDataURL('image/png').split(',')[1]),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+      media.push({name:'logo.png',data:b});logoRid='logo';
+    }
+  }catch(e){logoRid=null}
+  /* təkrar qeydlər: hər işçi bir dəfə (FİN, yoxdursa ad üzrə), qeydləri kartın içində */
+  const pm=new Map();
+  recs.forEach(r=>{const k=r.f?'f:'+String(r.f).toUpperCase():'n:'+norm(r.n);if(!pm.has(k))pm.set(k,[]);pm.get(k).push(r)});
+  const people=[...pm.values()].map(list=>{
+    const ents=list.slice().sort((x,y)=>(((x.i||x.md||'')+(x.it||'')).localeCompare((y.i||y.md||'')+(y.it||'')))||(x.t||0)-(y.t||0));
+    const last=ents[ents.length-1],withPh=ents.slice().reverse().find(x=>x.ph);
+    return {n:last.n||'',f:last.f||'',c:last.c||'',ph:(withPh&&withPh.ph)||phFor(last.n,last.f)||'',st:status(last),ents,days:ents.reduce((t,x)=>t+entryDays(x),0),first:ents.find(x=>x.i)||null};
+  }).sort((x,y)=>az(x.c||'',y.c||'')||az(x.n||'',y.n||''));
+  const cnt=people.length,inside=people.filter(x=>x.st==='Ərazidədir').length,outN=people.filter(x=>x.st==='Çıxış edib').length;
+  const byCo=new Map();people.forEach(x=>{const k=coKey(x.c);const o=byCo.get(k)||{n:coCanon(x.c),c:0};o.c++;byCo.set(k,o)});
+  const cos=[...byCo.values()].sort((x,y)=>y.c-x.c);
+  /* 1) titul slaydı */
+  sid=2;eff=[];
+  {
+    let b=shape(0,0,1280,720,'',{fill:'13403A'});
+    b+=mk(()=>shape(0,0,26,720,'',{fill:'1D5FD1'}),'wipe',0,600);
+    if(logoRid)b+=mk(()=>shape(70,70,130,130,'',{geom:'roundRect',fill:'FFFFFF'})+lpic(80,80,110,110,logoRid),'fade',300,600);
+    b+=mk(()=>shape(70,250,1140,90,para(coName(),{sz:40,b:1,c:'FFFFFF'})),'fade',700,700);
+    b+=mk(()=>shape(70,350,1140,110,para(nm+' · '+scopeName,{sz:26,c:'DCE8F7'}),{an:'t'}),'fade',1200,700);
+    b+=mk(()=>shape(70,610,1140,40,para(fmt(TODAY())+' '+nowHM()+' · '+cnt+' işçi · '+recs.length+' qeyd · '+APPNAME,{sz:16,c:'AFC4DD'})),'fade',1800,600);
+    slides.push({xml:wrap(b,'13403A','<p:fade/>'),rels:logoRid?[logoRid+'.png']:[]});
+  }
+  /* 2) xülasə: kartlar + şirkətlər üzrə sütunlar */
+  sid=2;eff=[];
+  {
+    let b=shape(0,0,1280,84,para('Xülasə',{sz:26,b:1,c:'FFFFFF'}),{fill:'13403A',ins:40})+shape(760,0,480,84,para(nm,{sz:14,c:'DCE8F7',al:'r'}));
+    const cards=[['İşçi sayı',cnt,'1D5FD1','E7EEFB'],['Ərazidə',inside,'1C7C54','E3F4EC'],['Çıxış edib',outN,'6D3FC4','EFE8FA'],['Şirkət sayı',cos.length,'C2570A','FCEBDD']];
+    cards.forEach((c,i)=>{b+=mk(()=>shape(40+i*305,110,285,130,para(c[0],{sz:15,c:'5A6A66'})+para(String(c[1]),{sz:40,b:1,c:c[2]}),{geom:'roundRect',fill:c[3],ins:20}),'fade',i*300,600)});
+    b+=shape(40,262,1200,36,para('Şirkətlər üzrə işçilər',{sz:18,b:1,c:'3C4A47'}),{ins:0});
+    const top=cos.slice(0,6),mx=Math.max(1,...top.map(x=>x.c));
+    top.forEach((x,i)=>{
+      const y=312+i*50,w=Math.max(14,Math.round(680*x.c/mx)),d=1300+i*250;
+      b+=shape(40,y,290,38,para(x.n.length>34?x.n.slice(0,33)+'…':x.n,{sz:13,c:'13201E',al:'r'}));
+      b+=mk(()=>shape(344,y+2,w,34,'',{geom:'roundRect',fill:'1D5FD1'}),'wipe',d,600);
+      b+=mk(()=>shape(344+w+10,y,120,38,para(String(x.c),{sz:15,b:1,c:'1D5FD1'}),{ins:0}),'fade',d+350,400);
+    });
+    slides.push({xml:wrap(b,'EEF2F1','<p:push dir="u"/>'),rels:[]});
+  }
+  /* 3) işçi kartları: hər işçi bir kart, qeydləri cədvəldə */
+  const showFin=finSee(),PER=8,CW=[50,235,235,70,150,460];
+  for(let pi=0;pi<people.length;pi++){
+    const p=people[pi];
+    let rid=null;
+    try{
+      const im=await pkImg(p.ph);
+      if(im&&im.width){
+        const c=document.createElement('canvas');c.width=c.height=240;const g=c.getContext('2d'),sc=Math.max(240/im.width,240/im.height);
+        g.drawImage(im,(240-im.width*sc)/2,(240-im.height*sc)/2,im.width*sc,im.height*sc);
+        const bin=atob(c.toDataURL('image/jpeg',0.8).split(',')[1]),bb=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bb[i]=bin.charCodeAt(i);
+        rid='p'+pi;media.push({name:rid+'.jpeg',data:bb});
+      }
+    }catch(e){rid=null}
+    if(pi%25===24)await new Promise(r=>setTimeout(r,0));
+    const lastOut=p.ents.slice().reverse().find(e=>e.o),pc=PK_PILL[p.st]||PK_PILL['Çıxış edib'];
+    const stats=[['Giriş sayı',String(p.ents.filter(e=>e.i).length)],['İşlədiyi gün',p.days+' gün'],['İlk giriş',p.first?fmtT(p.first.i,p.first.it):'—'],[p.st==='Ərazidədir'?'Hazırda':'Son çıxış',p.st==='Ərazidədir'?'ərazidədir':(lastOut?fmtT(lastOut.o,lastOut.ot):'—')]];
+    const pagesN=Math.max(1,Math.ceil(p.ents.length/PER));
+    for(let pg=0;pg<pagesN;pg++){
+      sid=2;eff=[];
+      const rows=[PK_HEAD].concat(p.ents.slice(pg*PER,(pg+1)*PER).map((e,k)=>pkRow(e,pg*PER+k)));
+      let b=shape(0,0,1280,84,para(coName(),{sz:24,b:1,c:'FFFFFF'}),{fill:'13403A',ins:40})+shape(700,0,540,84,para(nm+' · '+scopeName,{sz:13,c:'DCE8F7',al:'r'}));
+      const hue=(()=>{const h=pkHue(p.c||p.n||'')/360,q=.4,a=.52*Math.min(q,1-q),f=n=>{const k=(n+h*12)%12,v=q-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')};return (f(0)+f(8)+f(4)).toUpperCase()})();
+      b+=mk(()=>rid?pic(40,108,150,150,rid):shape(40,108,150,150,para(pkIni(p.n),{sz:44,b:1,c:'FFFFFF',al:'ctr'}),{geom:'ellipse',fill:hue}),'fade',0,500);
+      b+=mk(()=>shape(215,104,760,52,para(p.n+(pg?' (davamı)':''),{sz:28,b:1})),'fade',200,500);
+      b+=shape(215,158,760,36,para(p.c||'—',{sz:18,c:'3C4A47'}));
+      if(showFin)b+=shape(215,194,760,34,para('FİN: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'}));
+      b+=mk(()=>shape(1040,112,200,38,para(p.st,{sz:14,b:1,c:pc[1].slice(1).toUpperCase(),al:'ctr'}),{geom:'roundRect',fill:pc[0].slice(1).toUpperCase()}),'fade',400,500);
+      stats.forEach((st,i)=>{b+=mk(()=>shape(215+i*255,238,243,66,para(st[0],{sz:12,c:'5A6A66'})+para(st[1],{sz:17,b:1,c:'1D5FD1'}),{geom:'roundRect',fill:'E7EEFB',ins:14}),'fade',500+i*200,500)});
+      b+=mk(()=>table(40,326,CW,rows),'fade',1400,700);
+      b+=shape(40,686,1200,26,para(APPNAME+' · işçi '+(pi+1)+'/'+people.length+(pagesN>1?' · '+(pg+1)+'/'+pagesN:''),{sz:11,c:'5A6A66',al:'ctr'}));
+      slides.push({xml:wrap(b,'EEF2F1',TRS[trI++%TRS.length]),rels:rid?[rid+'.jpeg']:[]});
+    }
+  }
+  /* 4) son slayd */
+  sid=2;eff=[];
+  {
+    let b=shape(0,0,1280,720,'',{fill:'13403A'});
+    b+=mk(()=>shape(70,270,1140,100,para('Hesabatın sonu',{sz:44,b:1,c:'FFFFFF',al:'ctr'})),'fade',0,800);
+    b+=mk(()=>shape(70,380,1140,50,para(coName()+' · '+fmt(TODAY()),{sz:20,c:'AFC4DD',al:'ctr'})),'fade',700,700);
+    slides.push({xml:wrap(b,'13403A','<p:fade/>'),rels:[]});
+  }
+  return new File([await pptxPackage(slides,media,NS)],'giris-cixis-'+(String(nm).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'bolme')+'-'+TODAY()+'.pptx',{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+}
+async function sharePptx(){
+  if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
+  const recs=sectionShareRows();
+  if(!recs.length){toast('PPT üçün qeyd yoxdur');return}
+  const nm=(TABS.find(t=>t[0]===ui.tab)||[])[1]||'Bölmə',scopeName=ui.tab==='in'?'Bu günün giriş və çıxış qeydləri':ui.tab==='log'&&(ui.df||ui.dt)?'Təqvim üzrə seçilmiş jurnal':'Ümumi jurnal';
+  const endBusy=shareBrandBusy('PPT hazırlanır…');
+  try{
+    const f=await sectionPptx(recs,nm,scopeName);
+    endBusy();shareOut(f);
+  }catch(e){endBusy();toast('PPT hazırlanmadı: '+((e&&e.message)||'xəta'))}
+}
+
 async function pkPptx(ps){
   const showFin=finSee()&&ui.pkFin,title=(ui.pkTitle||'').trim(),E=v=>Math.round(v*9525);
   const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
@@ -7712,7 +7874,7 @@ function shareSection(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
   const scoped=sectionShareRows(),scopeName=ui.tab==='in'?'Bu günün giriş və çıxış qeydləri':ui.tab==='log'&&(ui.df||ui.dt)?'Təqvim üzrə seçilmiş jurnal':'Ümumi jurnal';
   sheet(`<div class="head"><h2>Paylaş</h2><button type="button" class="btn small xic" data-act="close" aria-label="Bağla" title="Bağla"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="card stack" style="margin-bottom:10px"><b>${esc(nm)} bölməsini paylaş</b><p class="note" style="margin:0">${esc(scopeName)} · ${scoped.length} qeyd. Şəkil və mətn kimi paylaşım.</p>
-  <div class="pkicons"><button type="button" class="btn pkic pri" data-act="sharepic" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></button>${guardShare?'':'<button type="button" class="btn pkic" data-act="sharexl" aria-label="Excel kimi paylaş" title="Excel kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/></svg></button><button type="button" class="btn pkic" data-act="sharepdf" aria-label="PDF kimi paylaş" title="PDF kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/></svg></button>'}<button type="button" class="btn pkic" data-act="sharesec"${can?'':' disabled'} aria-label="Mətn kimi paylaş" title="Mətn kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg></button></div></div>
+  <div class="pkicons${guardShare?'':' c5'}"><button type="button" class="btn pkic pri" data-act="sharepic" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></button>${guardShare?'':'<button type="button" class="btn pkic" data-act="sharexl" aria-label="Excel kimi paylaş" title="Excel kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/></svg></button><button type="button" class="btn pkic" data-act="sharepdf" aria-label="PDF kimi paylaş" title="PDF kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/></svg></button><button type="button" class="btn pkic" data-act="shareppt" aria-label="PPT kimi paylaş (hərəkətli)" title="PPT kimi paylaş (hərəkətli)"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/><path d="M8 12V8h3a1.6 1.6 0 010 3.2H8"/></svg></button>'}<button type="button" class="btn pkic" data-act="sharesec"${can?'':' disabled'} aria-label="Mətn kimi paylaş" title="Mətn kimi paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg></button></div></div>
   ${guardShare?'':`<div class="card stack"><b>Tətbiqi paylaş (APK)</b>
   <label>APK yükləmə linki<input type="url" id="apk-url" value="${esc(DEV.apk||'')}" placeholder="https://…" autocomplete="off"></label>
   <div class="pkicons c3"><button type="button" class="btn pkic" data-act="apksave" aria-label="Linki yadda saxla" title="Linki yadda saxla"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button type="button" class="btn pkic pri" data-act="shareapp" aria-label="Tətbiqi (APK) paylaş" title="Tətbiqi (APK) paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></button><button type="button" class="btn pkic" data-act="sharelink" aria-label="Veb tətbiq linkini paylaş" title="Veb tətbiq linkini paylaş"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button></div><div id="shmsg"></div></div>`}`);
@@ -7994,6 +8156,15 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v155',d:'06.12.2026',items:[
+    'PPT kimi paylaş: təkrar qeydlər aradan qaldırıldı. Hər işçi bir dəfə, işçi kartı şəklində (şəkil, ad, şirkət, FİN, status, giriş sayı, işlədiyi gün) göstərilir; həmin işçinin bütün giriş-çıxış qeydləri kartın cədvəlində yerləşir. Xülasə də işçi sayına görə hesablanır.'
+  ]},
+  {v:'v154',d:'06.12.2026',items:[
+    'PPT kimi paylaş: qeyd sayına məhdudiyyət götürüldü, bölmədəki bütün qeydlər (nə qədər olursa olsun) slaydlara yerləşir.'
+  ]},
+  {v:'v153',d:'06.12.2026',items:[
+    'Paylaş pəncərəsinə «PPT kimi paylaş» əlavə edildi. Hərəkətli təqdimat: slaydlar arası keçid effektləri (solma, sürüşmə, silmə, örtmə), titul və xülasə slaydında elementlərin ardıcıl peyda olması, şirkətlər üzrə sütunların soldan sağa böyüməsi, cədvəl slaydları və son slayd.'
+  ]},
   {v:'v152',d:'06.12.2026',items:[
     'Giriş ekranı: «Daxil ol» düyməsinə basdıqda yazı yox olur, yerinə yüklənmə işarəsi (fırlanan halqa) göstərilir; giriş bitəndə və ya xəta olanda yazı geri qayıdır.'
   ]},
@@ -8748,7 +8919,7 @@ document.addEventListener('click',e=>{
   else if(a==='appinfo')appInfoSheet();
   else if(a==='logout')logout();
   else if(a==='bksend')bkSend();
-  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
+  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|shareppt|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
   else if(a==='bkauto')bkRun(true);
   else if(a==='bkdl')bkDownloadFull();
   else if(a==='syncui')syncUI();
@@ -8823,6 +8994,7 @@ document.addEventListener('click',e=>{
   else if(a==='sharepic'){closeSheet();shareTabImage()}
   else if(a==='sharexl'){closeSheet();exportXlsx(shOut,sectionShareRows())}
   else if(a==='sharepdf'){closeSheet();exportPdf(shOut,sectionShareRows())}
+  else if(a==='shareppt'){closeSheet();sharePptx()}
   else if(a==='apksave')apkSave();
   else if(a==='shareapp')shareApp(false);
   else if(a==='sharelink')shareApp(true);

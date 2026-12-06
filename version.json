@@ -1,6 +1,27 @@
 {
-  "v": "v152",
+  "v": "v155",
   "log": [
+    {
+      "v": "v155",
+      "d": "06.12.2026",
+      "items": [
+        "PPT kimi paylaş: təkrar qeydlər aradan qaldırıldı. Hər işçi bir dəfə, işçi kartı şəklində (şəkil, ad, şirkət, FİN, status, giriş sayı, işlədiyi gün) göstərilir; həmin işçinin bütün giriş-çıxış qeydləri kartın cədvəlində yerləşir. Xülasə də işçi sayına görə hesablanır."
+      ]
+    },
+    {
+      "v": "v154",
+      "d": "06.12.2026",
+      "items": [
+        "PPT kimi paylaş: qeyd sayına məhdudiyyət götürüldü, bölmədəki bütün qeydlər (nə qədər olursa olsun) slaydlara yerləşir."
+      ]
+    },
+    {
+      "v": "v153",
+      "d": "06.12.2026",
+      "items": [
+        "Paylaş pəncərəsinə «PPT kimi paylaş» əlavə edildi. Hərəkətli təqdimat: slaydlar arası keçid effektləri (solma, sürüşmə, silmə, örtmə), titul və xülasə slaydında elementlərin ardıcıl peyda olması, şirkətlər üzrə sütunların soldan sağa böyüməsi, cədvəl slaydları və son slayd."
+      ]
+    },
     {
       "v": "v152",
       "d": "06.12.2026",
