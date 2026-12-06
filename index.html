@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v141', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v143', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7885,6 +7885,12 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v143',d:'06.12.2026',items:[
+    'AA4 → Qeydiyyat → Giriş-Çıxış qeydiyyatı: «İçəridə olan nəqliyyat vasitələri» və «Son giriş-çıxışlar» siyahıları çıxarıldı (təkrarçılığın qarşısını almaq üçün; bu siyahılar Ərazidə və Jurnal tablarında göstərilir).'
+  ]},
+  {v:'v142',d:'06.12.2026',items:[
+    'AA4 → Ərazidə: tabın mənbəyi genişləndi. «Giriş-Çıxış qeydiyyatı»ndan qeydiyyata alınmış texnikalar (içəridə olanlar) artıq «Xüsusi izlənilən texnikalar» siyahısında, yuxarıdakı say kartlarında və onların ətraflı siyahısında görünür. Yük nəqliyyat vasitələri öz bölməsində qalır.'
+  ]},
   {v:'v141',d:'05.12.2026',items:[
     'AA4 → Jurnal → Yük nəqliyyat vasitələri: Admin profili üçün qeydi redaktə etmək mümkün oldu (giriş və çıxış məlumatları, nişan, sürücü, şirkətlər, ərazi, yük işarəsi və qeydlər).'
   ]},
@@ -8798,8 +8804,11 @@ function txRow(r){
 }
 
 /* ---- Ərazidə (işləyən texnikalar) ---- */
+/* Ərazidə tabı mənbəyi: «İşə başlama» + «Giriş-Çıxış qeydiyyatı»ndakı texnikalar (vt==='tech') */
+const txgTech=()=>TX.gate.filter(r=>r.vt==='tech');
+const txRowAny=r=>r.kind==='gate'?txgRow(r):txRow(r);
 function txTiles(){
-  const t=TODAY(),R=TX.items;
+  const t=TODAY(),R=TX.items.concat(txgTech());
   const tb=(c,k,n,l)=>`<button type="button" class="tile ${c}" data-act="tx-lead" data-k="${k}" style="font:inherit;cursor:pointer" aria-label="${l}: ${n}. Ətraflı üçün toxunun"><b>${n}</b><span>${l}</span></button>`;
   return tb('g','on',R.filter(txIsOn).length,'Ərazidə işləyir')+tb('b','st',R.filter(r=>r.sd===t).length,'Bu gün başlayan')+tb('o','en',R.filter(r=>r.ed===t).length,'Bu gün bitirən');
 }
@@ -8814,9 +8823,9 @@ function txDrawOn(){
   const tl=$('#txtiles');if(tl)tl.innerHTML=txTiles();
   txgDrawSec();
   const el=$('#txlist');if(!el)return;
-  const rows=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txIsOn(r)&&txMatch(r,TX.q)).sort((a,b)=>txStartMs(b)-txStartMs(a));
+  const rows=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txIsOn(r)&&txMatch(r,TX.q)).concat(txgTech().filter(r=>!r.ed&&txgMatch(r,TX.q))).sort((a,b)=>txStartMs(b)-txStartMs(a));
   if(!rows.length){el.innerHTML=`<div class="empty">${TX.q?'Axtarışa uyğun texnika tapılmadı.':'Hazırda ərazidə işləyən texnika yoxdur.<br><small>Yeni texnikanı «Qeydiyyat» bölməsindən əlavə edin.</small>'}</div>`;return}
-  el.innerHTML=`<div class="count">${rows.length} texnika</div><div class="list">${rows.slice(0,TX.lim).map(txRow).join('')}</div>${more(rows.length,TX.lim).replace('data-act="more"','data-act="tx-more"')}`;
+  el.innerHTML=`<div class="count">${rows.length} texnika</div><div class="list">${rows.slice(0,TX.lim).map(txRowAny).join('')}</div>${more(rows.length,TX.lim).replace('data-act="more"','data-act="tx-more"')}`;
 }
 
 /* ---- Aktiv qeydiyyatda olan texnikaların nişanları ---- */
@@ -8977,11 +8986,8 @@ function vTxGate(){
   ${regPickHTML()}
   <div id="txmsg"></div>
   <button type="button" class="btn primary block" data-act="tx-gadd">Girişi qeydə al</button></div>
-  <h3>İçəridə olan nəqliyyat vasitələri</h3><div id="txg-in"></div>
-  <h3>Son giriş-çıxışlar</h3>
-  <div class="tools"><input type="text" id="txg-q" enterkeyhint="search" placeholder="Nişan, sürücü və ya şirkət axtar" value="${esc(TX.gq)}" autocomplete="off"></div>
-  <div id="txg-list"></div>`;
-  txgAutoRestore();txgDrawList();
+`;
+  txgAutoRestore();
 }
 function txgDrvsFor(pl){const L=txgKnown(pl),a=txgArrival(pl),o=txgDrvsOf(L);if(a&&a.op&&!o.some(x=>norm(x)===norm(a.op)))o.push(a.op);return o}
 function txgAutoRestore(){TX.gdrvs=txgDrvsFor((TX.form||{})['txg-plate']);txgAutoDraw()}
@@ -9058,7 +9064,7 @@ function txgDrawSec(){
     const rows=TX.gate.filter(r=>txgMatch(r,q)&&txgStOk(r)&&(!(TX.df||TX.dt)||hit(r.sd)||hit(r.ed))).sort(txgSort);
     el.innerHTML=rows.length?`<div class="count">${rows.length} qeyd</div><div class="list">${rows.slice(0,TX.glim).map(txgRow).join('')}</div>${more(rows.length,TX.glim).replace('data-act="more"','data-act="tx-gmore"')}`:'<div class="empty">Yük nəqliyyatı qeydi tapılmadı.</div>';
   }else{
-    const rows=TX.gate.filter(r=>!r.ed&&txgMatch(r,q)).sort(txgSort);
+    const rows=TX.gate.filter(r=>!r.ed&&r.vt!=='tech'&&txgMatch(r,q)).sort(txgSort);
     el.innerHTML=rows.length?`<div class="count">${rows.length} nəqliyyat vasitəsi</div><div class="list">${rows.map(txgRow).join('')}</div>`:`<div class="empty">${q?'Axtarışa uyğun nəqliyyat tapılmadı.':'Hazırda ərazidə yük nəqliyyat vasitəsi yoxdur.'}</div>`;
   }
 }
@@ -9489,7 +9495,8 @@ function vHm(){go(pageHome())}
 /* ---- Rəhbərlik (AA4): yalnız baxış və nəzarət ---- */
 function vTxLead(){
   const R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'),t=TODAY(),on=R.filter(txIsOn);
-  const cards=[['Ərazidə işləyən texnika',on.length,'#15803d','on'],['Bu gün başlayan',R.filter(r=>r.sd===t).length,'#2563eb','st'],['Bu gün bitirən',R.filter(r=>r.ed===t).length,'#b45309','en'],['Ümumi qeyd',R.length,'#7c3aed','all']];
+  const RG=R.concat(txgTech());
+  const cards=[['Ərazidə işləyən texnika',RG.filter(txIsOn).length,'#15803d','on'],['Bu gün başlayan',RG.filter(r=>r.sd===t).length,'#2563eb','st'],['Bu gün bitirən',RG.filter(r=>r.ed===t).length,'#b45309','en'],['Ümumi qeyd',R.length,'#7c3aed','all']];
   const grp=(title,kf)=>{
     const m=new Map();
     R.forEach(r=>{const lab=kf(r)||'—',k=norm(lab),o=m.get(k)||{n:lab,on:0,all:0};o.all++;if(txIsOn(r))o.on++;m.set(k,o)});
@@ -9507,7 +9514,7 @@ function vTxLead(){
   ${txgLeadHTML()}`;
 }
 function txLeadList(k){
-  const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close');
+  const t=TODAY(),R=TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close').concat(txgTech());
   if(k==='assets-on'||k==='assets-off'){
     const m=new Map();TX.items.filter(r=>r.kind!=='asset-close').forEach(r=>{const key=txPlateKey(r.plate);if(!key)return;const o=m.get(key)||{plate:r.plate,arrival:false,closed:false};if(r.kind==='arrival')o.arrival=true;if(r.assetClosed)o.closed=true;m.set(key,o)});
     const rows=[...m.values()].filter(x=>(k==='assets-on'?!x.closed:x.closed));
@@ -9516,7 +9523,7 @@ function txLeadList(k){
   const p=TX.per,from=p==='d'?t:p==='w'?addDays(t,-6):addDays(t,-29),inR=d=>!!d&&d>=from&&d<=t,pl=p==='d'?'bu gün':p==='w'?'son 7 gün':'son 1 ay';
   const f={on:[txIsOn,'Ərazidə işləyən texnika'],st:[r=>r.sd===t,'Bu gün başlayan'],en:[r=>r.ed===t,'Bu gün bitirən'],pst:[r=>inR(r.sd),'Başlayan ('+pl+')'],pen:[r=>inR(r.ed),'Bitirən ('+pl+')'],all:[()=>true,'Bütün qeydlər']}[k];if(!f)return;
   const rows=R.filter(f[0]).sort((a,b)=>(txStartMs(b)-txStartMs(a))||((b.t||0)-(a.t||0)));
-  sheet(`<div class="head"><h2>${f[1]}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="count">${rows.length} qeyd</div><div class="list">${rows.slice(0,100).map(txRow).join('')||'<div class="empty">Qeyd yoxdur.</div>'}</div>`);
+  sheet(`<div class="head"><h2>${f[1]}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="count">${rows.length} qeyd</div><div class="list">${rows.slice(0,100).map(txRowAny).join('')||'<div class="empty">Qeyd yoxdur.</div>'}</div>`);
 }
 function txGrpList(d,l){
   const t=TODAY(),p=TX.per,from=p==='d'?t:p==='w'?addDays(t,-6):addDays(t,-29),fromMs=new Date(from+'T00:00').getTime(),nowMs=Date.now();

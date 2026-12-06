@@ -1,6 +1,20 @@
 {
-  "v": "v141",
+  "v": "v143",
   "log": [
+    {
+      "v": "v143",
+      "d": "06.12.2026",
+      "items": [
+        "AA4 → Qeydiyyat → Giriş-Çıxış qeydiyyatı: «İçəridə olan nəqliyyat vasitələri» və «Son giriş-çıxışlar» siyahıları çıxarıldı (təkrarçılığın qarşısını almaq üçün; bu siyahılar Ərazidə və Jurnal tablarında göstərilir)."
+      ]
+    },
+    {
+      "v": "v142",
+      "d": "06.12.2026",
+      "items": [
+        "AA4 → Ərazidə: tabın mənbəyi genişləndi. «Giriş-Çıxış qeydiyyatı»ndan qeydiyyata alınmış texnikalar (içəridə olanlar) artıq «Xüsusi izlənilən texnikalar» siyahısında, yuxarıdakı say kartlarında və onların ətraflı siyahısında görünür. Yük nəqliyyat vasitələri öz bölməsində qalır."
+      ]
+    },
     {
       "v": "v141",
       "d": "05.12.2026",
