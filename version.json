@@ -1,6 +1,13 @@
 {
-  "v": "v144",
+  "v": "v145",
   "log": [
+    {
+      "v": "v145",
+      "d": "06.12.2026",
+      "items": [
+        "AA1 → Statistika: yuxarıdakı «Ətraflı statistika pəncərəsini aç» düyməsi ləğv edildi. Əvəzində «Yoxlama xətası» kartının yanında müasir «Detallı məlumatlar» ikonu yerləşdirildi. İkona toxunduqda proqram kimi tam ekran pəncərə açılır: Xülasə, Ərazidə, Hərkət (14 günlük diaqram), Şirkətlər, Anormal, Fasilə və Xətalar bölmələri."
+      ]
+    },
     {
       "v": "v144",
       "d": "06.12.2026",
