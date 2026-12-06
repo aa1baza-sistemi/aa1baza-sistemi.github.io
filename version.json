@@ -1,6 +1,27 @@
 {
-  "v": "v145",
+  "v": "v148",
   "log": [
+    {
+      "v": "v148",
+      "d": "06.12.2026",
+      "items": [
+        "Giriş ekranı ikonları hərəkətli edildi: qaydalar ikonunda qeyd işarəsi çəkilir, quruluş ikonunda təbəqələr yüngülcə qalxıb enir, günlük məlumat ikonunun ətrafında rəngli halqa fırlanır və yeni paylaşım olduqda nöqtə yanıb-sönür, əlaqə ikonunda məktub vaxtaşırı silkələnir. Cihazda «hərəkəti azalt» seçilibsə animasiya söndürülür."
+      ]
+    },
+    {
+      "v": "v147",
+      "d": "06.12.2026",
+      "items": [
+        "Giriş ekranı: ən yuxarıda müasir ikon paneli əlavə edildi. «Tətbiqin istifadə qaydaları» (qaydalar mətni), «Tətbiq quruluşu» (sxemlər və şəkillərlə), «Günlük məlumatlandırma» (Super Admin tərəfindən story kimi hər gün paylaşım, 24 saat ərzində görünür). «Platforma sahibi ilə əlaqə» aşağıdan yuxarıya, ikonlu şəkildə köçürüldü. Super Admin → Platforma bölməsində paylaşım kartı əlavə edildi."
+      ]
+    },
+    {
+      "v": "v146",
+      "d": "06.12.2026",
+      "items": [
+        "AA1 → Detallı məlumatlar: «Hərkət» (günlər üzrə) və «Şirkətlər» cədvəllərində sütunlar düzəldildi, rəqəmlər artıq öz başlığının altında düzülür (kliklənən sətirlərin cədvəl quruluşunu pozan üslub xətası aradan qaldırıldı)."
+      ]
+    },
     {
       "v": "v145",
       "d": "06.12.2026",
