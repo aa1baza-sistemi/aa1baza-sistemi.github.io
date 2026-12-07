@@ -1,6 +1,13 @@
 {
-  "v": "v159",
+  "v": "v160",
   "log": [
+    {
+      "v": "v160",
+      "d": "07.12.2026",
+      "items": [
+        "Günlük məlumatlandırma: video giriş ekranında bütün sahəni tutacaq şəkildə böyük göstərilir. Yeni yüklənən videolar bir qədər yüksək keyfiyyətlə sıxılır."
+      ]
+    },
     {
       "v": "v159",
       "d": "07.12.2026",

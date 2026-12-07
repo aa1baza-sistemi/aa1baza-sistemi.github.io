@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v159', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v160', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -952,7 +952,8 @@ nav.tabs .badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--
 .lgx-stage .tx{font-size:20px;line-height:1.45;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;max-height:40%;overflow-y:auto}
 .lgx-stage .tap{position:absolute;top:0;bottom:0;border:0;background:transparent;z-index:2;cursor:pointer}
 .lgx-stage .tap.l{left:0;width:35%}.lgx-stage .tap.r{right:0;width:65%}
-.lgx-stage video{max-width:100%;max-height:58%;border-radius:16px;background:#000}
+.lgx-stage.med{padding:4px 6px calc(14px + env(safe-area-inset-bottom,0px));gap:10px}
+.lgx-stage video{width:100%;flex:1 1 auto;min-height:0;max-height:88%;object-fit:contain;border-radius:14px;background:transparent}
 .lgx-stage audio{width:100%;max-width:340px}
 .lgx-stage .ld{font-size:14px;opacity:.85;text-align:center}
 .lgx-stage .mic{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:38px}
@@ -8162,6 +8163,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v160',d:'07.12.2026',items:[
+    'Günlük məlumatlandırma: video giriş ekranında bütün sahəni tutacaq şəkildə böyük göstərilir. Yeni yüklənən videolar bir qədər yüksək keyfiyyətlə sıxılır.'
+  ]},
   {v:'v159',d:'07.12.2026',items:[
     'Günlük məlumatlandırma: video serverə yüklənərkən fayl səhv kəsilirdi (videonun formatındakı vergül səbəbindən), buna görə giriş ekranında açılmırdı. Düzəldildi. Əvvəlki videoları silib yenidən göndərin.'
   ]},
@@ -8652,10 +8656,10 @@ function saStCompress(file,dur){
     var fin=function(err,r){if(done)return;done=true;clearInterval(iv);clearTimeout(to);try{URL.revokeObjectURL(u)}catch(e){}box.remove();try{ac&&ac.close()}catch(e){}err?rej(err):res(r)};
     v.onerror=function(){fin(new Error('Video oxunmadı.'))};
     v.onloadedmetadata=function(){
-      var sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));cv.width=Math.max(2,Math.round(v.videoWidth*sc/2)*2);cv.height=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
+      var sc=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));cv.width=Math.max(2,Math.round(v.videoWidth*sc/2)*2);cv.height=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
       var cx=cv.getContext('2d'),stream=cv.captureStream(24);
       try{ac=new (window.AudioContext||window.webkitAudioContext)();var src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});if(ac.resume)ac.resume()}catch(e){}
-      var rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:450000,audioBitsPerSecond:40000})}catch(e){fin(new Error('Video kiçildilmədi.'));return}
+      var rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:550000,audioBitsPerSecond:40000})}catch(e){fin(new Error('Video kiçildilmədi.'));return}
       var ch=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
       rec.onstop=function(){var b=new Blob(ch,{type:rec.mimeType||mime});if(b.size>6.5*1048576)fin(new Error('Video kiçildildikdən sonra da çox böyükdür ('+(b.size/1048576).toFixed(1)+' MB). Daha qısa video seçin.'));else fin(null,{blob:b,type:b.type})};
       v.onended=function(){setTimeout(function(){if(rec.state!=='inactive')rec.stop()},300)};
