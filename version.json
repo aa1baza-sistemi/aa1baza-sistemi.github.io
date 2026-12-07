@@ -1,6 +1,20 @@
 {
-  "v": "v161",
+  "v": "v163",
   "log": [
+    {
+      "v": "v163",
+      "d": "07.12.2026",
+      "items": [
+        "Giriş ekranı: şirkət kodu və digər xanalar yeni cihazda boş gəlir («KBM» avtomatik yazılmır). İstifadəçi şirkət kodunu bir dəfə əl ilə yazıb uğurla daxil olduqdan sonra həmin cihazda kod avtomatik doldurulur."
+      ]
+    },
+    {
+      "v": "v162",
+      "d": "07.12.2026",
+      "items": [
+        "Giriş ekranı → «Platforma sahibi ilə əlaqə»: göndərilən məktub artıq şirkət Adminin bildirişlərində, say göstəricisində və «Sorğular və məktublar» bölməsində görünmür; yalnız Platforma sahibinə (Super Admin) çatır. Server: Code-v90.gs."
+      ]
+    },
     {
       "v": "v161",
       "d": "07.12.2026",

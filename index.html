@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v161', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v163', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8056,6 +8056,7 @@ async function syncLogin(f,say,enter){
       }
       if(!j){if(lastE&&lastE.message&&lastE.message!=='wrong')throw lastE;say('Loqin və ya şifrə yanlışdır.');return}
       if(!co0&&roleKey(j.role)!=='superadmin'){try{fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:j.tok})}).catch(()=>{})}catch(e){}throw new Error('needco')}
+      if(co0&&roleKey(j.role)!=='superadmin')lastCoSet(co0);
     }
     TOK=j.tok;ROLE=roleKey(j.role);acctApply(j);whoSave(j);appNameSet(j.appName);
     const rb=f.querySelector('#lrem'),v=ROLE+':'+TOK;
@@ -8172,6 +8173,12 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v163',d:'07.12.2026',items:[
+    'Giriş ekranı: şirkət kodu və digər xanalar yeni cihazda boş gəlir («KBM» avtomatik yazılmır). İstifadəçi şirkət kodunu bir dəfə əl ilə yazıb uğurla daxil olduqdan sonra həmin cihazda kod avtomatik doldurulur.'
+  ]},
+  {v:'v162',d:'07.12.2026',items:[
+    'Giriş ekranı → «Platforma sahibi ilə əlaqə»: göndərilən məktub artıq şirkət Adminin bildirişlərində, say göstəricisində və «Sorğular və məktublar» bölməsində görünmür; yalnız Platforma sahibinə (Super Admin) çatır. Server: Code-v90.gs.'
+  ]},
   {v:'v161',d:'07.12.2026',items:[
     'Günlük məlumatlandırma: video giriş ekranında tam ekran göstərilir (yuxarıdakı zolaq və ad şəklin üstündədir). Başlıqdakı «⤢» düyməsi ilə video ekranı tam doldurur (kənarları kəsilir), yenidən basanda tam görünür.'
   ]},
@@ -8821,7 +8828,7 @@ function reqGenPw(){const A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ2345
 async function reqPoll(){
   if(ROLE!=='admin'||!TOK||!SYNC)return;
   try{
-    const j=await srv({a:'rlist'}),L=j.items||[],prev=new Set(REQL.map(x=>x.id));
+    const j=await srv({a:'rlist'}),L=(j.items||[]).filter(x=>x.k!=='contact'),prev=new Set(REQL.map(x=>x.id));
     const fresh=L.filter(x=>x.st==='new'&&!prev.has(x.id));
     REQL=L;
     if(REQINIT&&fresh.length){const x=fresh[fresh.length-1];toast(x.k==='contact'?'Admin üçün yeni məktub':'Yeni sorğu: '+(x.k==='pass'?'şifrəni unutmuşam':'loqini unutmuşam'));try{notify(x.k==='contact'?'Yeni məktub':'Yeni sorğu',(x.f&&x.f.name)||'')}catch(e){}}
@@ -8896,7 +8903,11 @@ async function reqSimple(id,act){try{await srv({a:'rres',id,act});await reqPoll(
 async function reqDel(id){try{await srv({a:'rdel',id});REQL=REQL.filter(x=>x.id!==id);bellUpdate();reqDraw()}catch(e){toast(reqErr(e&&e.message))}}
 
 let ACCT={u:'',n:'',pos:'',org:''};
-function tenantCodeField(){return `<label>Şirkət kodu<input type="text" id="tenant-code" value="${esc(TENANT_CODE)}" maxlength="20" autocapitalize="characters" autocomplete="organization" onchange="checkTenantSetup(this.value)" placeholder="məs. KBM (Super Admin üçün boş buraxın)"></label>`}
+/* v163: şirkət kodu yalnız bu cihazda əl ilə yazılıb uğurla daxil olandan sonra avtomatik doldurulur; yeni cihazda boşdur */
+const LASTCO_K='aa1-lastco';
+function lastCo(){try{return localStorage.getItem(LASTCO_K)||''}catch(e){return ''}}
+function lastCoSet(c){try{if(c)localStorage.setItem(LASTCO_K,c)}catch(e){}}
+function tenantCodeField(){return `<label>Şirkət kodu<input type="text" id="tenant-code" value="${esc(lastCo())}" maxlength="20" autocapitalize="characters" autocomplete="organization" onchange="checkTenantSetup(this.value)" placeholder="Şirkət kodunu yazın (Super Admin üçün boş buraxın)"></label>`}
 function loginFields(){return tenantCodeField()+'<label>Loqin<input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs. admin"></label>'}
 async function checkTenantSetup(v){const c=String(v||'').trim().toUpperCase();if(!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(c))return;TENANT_CODE=c;try{brandLoad(c);brandFetch(c)}catch(e){}try{const old=SETUPN,st=await srv({a:'status',co:c});SETUPN=!!st.setup;if(old!==SETUPN)showLogin0()}catch(e){const m=$('#lmsg');if(m)m.innerHTML='<div class="msg err">Şirkət kodu tapılmadı və ya deaktivdir.</div>'}}
 function acctApply(j){const a=(AUTH.accts||{})[j.u||'']||{};ACCT={u:j.u||'',n:j.n||a.n||'',pos:j.pos||a.pos||'',org:j.org||a.org||''};if(ROLE==='user'&&ACCT.n){CNAME=ACCT.n;lsSet(CNK,ACCT.n)}}
