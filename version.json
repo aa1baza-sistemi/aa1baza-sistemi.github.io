@@ -1,6 +1,20 @@
 {
-  "v": "v157",
+  "v": "v159",
   "log": [
+    {
+      "v": "v159",
+      "d": "07.12.2026",
+      "items": [
+        "Günlük məlumatlandırma: video serverə yüklənərkən fayl səhv kəsilirdi (videonun formatındakı vergül səbəbindən), buna görə giriş ekranında açılmırdı. Düzəldildi. Əvvəlki videoları silib yenidən göndərin."
+      ]
+    },
+    {
+      "v": "v158",
+      "d": "07.12.2026",
+      "items": [
+        "Günlük məlumatlandırma: video/səs yüklənməyəndə giriş ekranında səbəb və xəta kodu göstərilir."
+      ]
+    },
     {
       "v": "v157",
       "d": "07.12.2026",

@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v158', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v159', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8162,6 +8162,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v159',d:'07.12.2026',items:[
+    'Günlük məlumatlandırma: video serverə yüklənərkən fayl səhv kəsilirdi (videonun formatındakı vergül səbəbindən), buna görə giriş ekranında açılmırdı. Düzəldildi. Əvvəlki videoları silib yenidən göndərin.'
+  ]},
   {v:'v158',d:'07.12.2026',items:[
     'Günlük məlumatlandırma: video/səs yüklənməyəndə giriş ekranında səbəb və xəta kodu göstərilir.'
   ]},
@@ -8666,7 +8669,7 @@ function saStCompress(file,dur){
 /* serverə hissə-hissə yükləmə */
 async function saStUpload(md,say){
   var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  var b64=await new Promise(function(r,j){var fr=new FileReader();fr.onload=function(){r(String(fr.result).split(',')[1]||'')};fr.onerror=function(){j(new Error('oxunmadı'))};fr.readAsDataURL(md.blob)});
+  var b64=await new Promise(function(r,j){var fr=new FileReader();fr.onload=function(){var d=String(fr.result),q=d.indexOf(';base64,');r(q>=0?d.slice(q+8):'')};fr.onerror=function(){j(new Error('oxunmadı'))};fr.readAsDataURL(md.blob)});
   var CH=1000000,total=Math.max(1,Math.ceil(b64.length/CH));
   for(var k=0;k<total;k++){
     say('Yüklənir… '+Math.round(k/total*100)+'%');
