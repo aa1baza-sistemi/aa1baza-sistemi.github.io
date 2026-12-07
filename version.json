@@ -1,6 +1,13 @@
 {
-  "v": "v160",
+  "v": "v161",
   "log": [
+    {
+      "v": "v161",
+      "d": "07.12.2026",
+      "items": [
+        "Günlük məlumatlandırma: video giriş ekranında tam ekran göstərilir (yuxarıdakı zolaq və ad şəklin üstündədir). Başlıqdakı «⤢» düyməsi ilə video ekranı tam doldurur (kənarları kəsilir), yenidən basanda tam görünür."
+      ]
+    },
     {
       "v": "v160",
       "d": "07.12.2026",

@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v160', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v161', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -954,6 +954,15 @@ nav.tabs .badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--
 .lgx-stage .tap.l{left:0;width:35%}.lgx-stage .tap.r{right:0;width:65%}
 .lgx-stage.med{padding:4px 6px calc(14px + env(safe-area-inset-bottom,0px));gap:10px}
 .lgx-stage video{width:100%;flex:1 1 auto;min-height:0;max-height:88%;object-fit:contain;border-radius:14px;background:transparent}
+.lgx-sth .x+.x{margin-left:8px}
+.lgx-st.vfull .lgx-segs,.lgx-st.vfull .lgx-sth{position:relative;z-index:5}
+.lgx-st.vfull .lgx-segs{background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.lgx-st.vfull .lgx-stage{position:absolute;inset:0;padding:0;gap:0;background:#000}
+.lgx-st.vfull #lgx-med{position:absolute;inset:0}
+.lgx-st.vfull .lgx-stage video{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;background:#000;object-fit:contain}
+.lgx-st.vfull .lgx-stage video.cov{object-fit:cover}
+.lgx-st.vfull .lgx-stage .tx{position:absolute;left:14px;right:14px;bottom:96px;z-index:3;font-size:17px;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:12px;max-height:25%;pointer-events:none}
+.lgx-st.vfull .lgx-stage .ld{position:absolute;inset:0;display:grid;place-items:center}
 .lgx-stage audio{width:100%;max-width:340px}
 .lgx-stage .ld{font-size:14px;opacity:.85;text-align:center}
 .lgx-stage .mic{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:38px}
@@ -8163,6 +8172,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v161',d:'07.12.2026',items:[
+    'Günlük məlumatlandırma: video giriş ekranında tam ekran göstərilir (yuxarıdakı zolaq və ad şəklin üstündədir). Başlıqdakı «⤢» düyməsi ilə video ekranı tam doldurur (kənarları kəsilir), yenidən basanda tam görünür.'
+  ]},
   {v:'v160',d:'07.12.2026',items:[
     'Günlük məlumatlandırma: video giriş ekranında bütün sahəni tutacaq şəkildə böyük göstərilir. Yeni yüklənən videolar bir qədər yüksək keyfiyyətlə sıxılır.'
   ]},
@@ -8523,9 +8535,10 @@ function lgxStShow(i){
   try{localStorage.setItem('aa1-story-seen',String(Math.max(+localStorage.getItem('aa1-story-seen')||0,it.ts)))}catch(e){}
   lgxDot();
   var root=document.getElementById('lgx-st');if(!root){root=document.createElement('div');root.id='lgx-st';root.className='lgx-st';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root)}
+  root.className='lgx-st'+(it.m&&it.m.k==='video'?' vfull':'');
   var tm=new Date(it.ts).toLocaleTimeString('az',{hour:'2-digit',minute:'2-digit'});
   root.innerHTML='<div class="lgx-segs">'+l.map(function(_,k){return '<div class="lgx-seg'+(k<i?' done':k===i?' on'+(l[k].m?' med':''):'')+'"><i></i></div>'}).join('')+'</div>'
-   +'<div class="lgx-sth"><span class="lgx-ic">'+LGX_ICO.mail.replace('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/>','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')+'</span><div><b>Platforma sahibi</b><small>'+esc(tm)+'</small></div><button type="button" class="x" data-act="st-close" aria-label="Bağla">×</button></div>'
+   +'<div class="lgx-sth"><span class="lgx-ic">'+LGX_ICO.mail.replace('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/>','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')+'</span><div><b>Platforma sahibi</b><small>'+esc(tm)+'</small></div>'+(it.m&&it.m.k==='video'?'<button type="button" class="x" aria-label="Doldur" title="Ekranı doldur" onclick="var v=document.querySelector(\'#lgx-st video\');if(v)v.classList.toggle(\'cov\')">⤢</button>':'')+'<button type="button" class="x" data-act="st-close" aria-label="Bağla">×</button></div>'
    +'<div class="lgx-stage'+(it.img?'':' bg'+(1+i%3))+(it.m?' med':'')+'">'+(it.img?'<img alt="" src="'+esc(it.img)+'">':'')+(it.m?'<div id="lgx-med" class="ld">Yüklənir…</div>':'')+(it.t?'<div class="tx">'+esc(it.t)+'</div>':'')+'<button type="button" class="tap l" data-act="st-prev" aria-label="Əvvəlki"></button><button type="button" class="tap r" data-act="st-next" aria-label="Növbəti"></button></div>';
   if(it.m){
     lgxMedGet(it.m).then(function(u){
