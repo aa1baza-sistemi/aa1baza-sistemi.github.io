@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v157', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v158', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8162,6 +8162,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v158',d:'07.12.2026',items:[
+    'Günlük məlumatlandırma: video/səs yüklənməyəndə giriş ekranında səbəb və xəta kodu göstərilir.'
+  ]},
   {v:'v157',d:'07.12.2026',items:[
     'Günlük məlumatlandırma: Super Admin indi 1 dəqiqəyə qədər video, səs yazısı (mikrofonla) və ya səs faylı paylaşa bilir. Video telefonda avtomatik kiçildilir. Giriş ekranında story kimi oynadılır, bitəndə növbətiyə keçir. 24 saatdan sonra fayllar serverdən də silinir. Server: Code-v89.gs.'
   ]},
@@ -8524,9 +8527,11 @@ function lgxStShow(i){
       h.innerHTML=it.m.k==='video'?'<video src="'+u+'" controls playsinline autoplay></video>':'<div class="mic">🎙</div><audio src="'+u+'" controls autoplay></audio>';
       var el=h.querySelector('video,audio');el.onended=function(){if(LGX_ST.i===i)lgxStShow(i+1)};
       var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
-    }).catch(function(){
-      if(LGX_ST.i!==i)return;var h=document.getElementById('lgx-med');if(h)h.textContent='Yüklənmədi. İnterneti yoxlayın.';
-      LGX_ST.tm=setTimeout(function(){lgxStShow(i+1)},4000);
+    }).catch(function(e){
+      if(LGX_ST.i!==i)return;var h=document.getElementById('lgx-med');
+      var c=(e&&e.message)||'xəta',tip=c==='none'?'Fayl serverdə tapılmadı. Server yenilənməyib və ya paylaşım köhnədir; Super Admin paylaşımı silib yenidən göndərməlidir.':c==='bad'||c==='forbidden'?'Server sorğunu qəbul etmədi. Serveri (Code-v89) yeniləyin.':c==='wait'?'Çox sorğu var, bir az sonra yenidən cəhd edin.':'Əlaqə və ya server xətası.';
+      if(h)h.innerHTML='Yüklənmədi<br><small>'+esc(tip)+'<br>Kod: '+esc(c)+'</small>';
+      LGX_ST.tm=setTimeout(function(){lgxStShow(i+1)},9000);
     });
   }else LGX_ST.tm=setTimeout(function(){lgxStShow(i+1)},6000);
 }
