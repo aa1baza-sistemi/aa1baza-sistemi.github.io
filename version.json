@@ -1,6 +1,21 @@
 {
-  "v": "v155",
+  "v": "v157",
   "log": [
+    {
+      "v": "v157",
+      "d": "07.12.2026",
+      "items": [
+        "Günlük məlumatlandırma: Super Admin indi 1 dəqiqəyə qədər video, səs yazısı (mikrofonla) və ya səs faylı paylaşa bilir. Video telefonda avtomatik kiçildilir. Giriş ekranında story kimi oynadılır, bitəndə növbətiyə keçir. 24 saatdan sonra fayllar serverdən də silinir. Server: Code-v89.gs."
+      ]
+    },
+    {
+      "v": "v156",
+      "d": "07.12.2026",
+      "items": [
+        "Super Admin → Super Admin tabı: aşağıdakı «Qısa məlumat» bölməsi ləğv edildi («Hesabdan çıx» və «Hesab əlavə et» düymələri qaldı).",
+        "Giriş ekranı: «Loqin və ya şifrəmi unutmuşam» düyməsinə toxunduqda seçim açılır: «Loqinimi unutmuşam» və ya «Şifrəmi unutmuşam». Seçilən sorğu formasında «Geri» düyməsi seçimə qaytarır."
+      ]
+    },
     {
       "v": "v155",
       "d": "06.12.2026",

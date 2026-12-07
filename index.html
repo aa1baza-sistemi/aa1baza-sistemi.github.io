@@ -227,7 +227,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v155', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v157', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -952,6 +952,12 @@ nav.tabs .badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--
 .lgx-stage .tx{font-size:20px;line-height:1.45;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;max-height:40%;overflow-y:auto}
 .lgx-stage .tap{position:absolute;top:0;bottom:0;border:0;background:transparent;z-index:2;cursor:pointer}
 .lgx-stage .tap.l{left:0;width:35%}.lgx-stage .tap.r{right:0;width:65%}
+.lgx-stage video{max-width:100%;max-height:58%;border-radius:16px;background:#000}
+.lgx-stage audio{width:100%;max-width:340px}
+.lgx-stage .ld{font-size:14px;opacity:.85;text-align:center}
+.lgx-stage .mic{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:38px}
+.lgx-stage.med .tap{bottom:110px}
+.lgx-seg.on.med i{animation:none;width:100%;opacity:.55}
 .lgx-stage.bg1{background:linear-gradient(160deg,#1e3a8a,#0f766e)}
 .lgx-stage.bg2{background:linear-gradient(160deg,#7c2d12,#9d174d)}
 .lgx-stage.bg3{background:linear-gradient(160deg,#312e81,#0e7490)}
@@ -4521,7 +4527,7 @@ async function vSuperAdmin(){
     <button class="sa-action wide" style="--sa-tint:#ecfccb" onclick="saOpenPanel('backup')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></span><b>Avtomatik yedəkləmə</b><small>Seçilmiş şirkətin bütün məlumatı: fayl və Gmail</small></button>
     <button class="sa-action wide" style="--sa-tint:#e2e8f0" onclick="go('sast')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/></svg></span><b>Platforma statistikası</b><small>Şirkətlər, hesablar, aktivlik və onlayn göstəricilər</small></button>
   </div>
-  <div class="card stack"><b>Qısa məlumat</b><div class="two"><div class="tile b"><b>${SA_TL.length}</b><span>Müştəri şirkətləri</span></div><div class="tile g"><b>${SA_TL.filter(t=>t.active).length}</b><span>Aktiv şirkətlər</span></div></div>${pfAcctRow()}</div>`;
+  <div class="card stack">${pfAcctRow()}</div>`;
   try{mailUpdate()}catch(e){}
   await superLoadTenants();
 }
@@ -8156,6 +8162,13 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v157',d:'07.12.2026',items:[
+    'Günlük məlumatlandırma: Super Admin indi 1 dəqiqəyə qədər video, səs yazısı (mikrofonla) və ya səs faylı paylaşa bilir. Video telefonda avtomatik kiçildilir. Giriş ekranında story kimi oynadılır, bitəndə növbətiyə keçir. 24 saatdan sonra fayllar serverdən də silinir. Server: Code-v89.gs.'
+  ]},
+  {v:'v156',d:'07.12.2026',items:[
+    'Super Admin → Super Admin tabı: aşağıdakı «Qısa məlumat» bölməsi ləğv edildi («Hesabdan çıx» və «Hesab əlavə et» düymələri qaldı).',
+    'Giriş ekranı: «Loqin və ya şifrəmi unutmuşam» düyməsinə toxunduqda seçim açılır: «Loqinimi unutmuşam» və ya «Şifrəmi unutmuşam». Seçilən sorğu formasında «Geri» düyməsi seçimə qaytarır.'
+  ]},
   {v:'v155',d:'06.12.2026',items:[
     'PPT kimi paylaş: təkrar qeydlər aradan qaldırıldı. Hər işçi bir dəfə, işçi kartı şəklində (şəkil, ad, şirkət, FİN, status, giriş sayı, işlədiyi gün) göstərilir; həmin işçinin bütün giriş-çıxış qeydləri kartın cədvəlində yerləşir. Xülasə də işçi sayına görə hesablanır.'
   ]},
@@ -8383,7 +8396,7 @@ var LGX_ICO={
 function lgxStories(){
   var a=[];try{a=Array.isArray(window.AA1_STORIES)?window.AA1_STORIES:JSON.parse(localStorage.getItem('aa1-stories-v1')||'[]')}catch(e){a=[]}
   var cut=Date.now()-864e5;
-  return (a||[]).filter(function(x){return x&&x.ts>cut&&(x.t||x.img)}).sort(function(x,y){return x.ts-y.ts});
+  return (a||[]).filter(function(x){return x&&x.ts>cut&&(x.t||x.img||x.m)}).sort(function(x,y){return x.ts-y.ts});
 }
 function lgxUnseen(){
   var l=lgxStories();if(!l.length)return false;
@@ -8481,7 +8494,18 @@ function lgxStruct(){
 }
 /* --- günlük məlumatlandırma (story) --- */
 var LGX_ST={i:0,tm:0,list:[]};
-function lgxStClose(){clearTimeout(LGX_ST.tm);var x=document.getElementById('lgx-st');if(x)x.remove()}
+function lgxStClose(){clearTimeout(LGX_ST.tm);var x=document.getElementById('lgx-st');if(x)x.remove();for(var k in LGX_MC){try{URL.revokeObjectURL(LGX_MC[k])}catch(e){}}LGX_MC={}}
+var LGX_MC={};
+async function lgxMedGet(m){
+  if(LGX_MC[m.id])return LGX_MC[m.id];
+  var parts=[];
+  for(var k=0;k<m.total;k++){
+    var j;try{j=await srv({a:'sfget',id:m.id,idx:k})}catch(e){j=await srv({a:'sfget',id:m.id,idx:k})}
+    var bin=atob(j.data),u8=new Uint8Array(bin.length);for(var q=0;q<bin.length;q++)u8[q]=bin.charCodeAt(q);parts.push(u8);
+  }
+  var u=URL.createObjectURL(new Blob(parts,{type:m.type||(m.k==='video'?'video/mp4':'audio/webm')}));
+  LGX_MC[m.id]=u;return u;
+}
 function lgxStShow(i){
   clearTimeout(LGX_ST.tm);
   var l=LGX_ST.list;if(i<0)i=0;if(i>=l.length){lgxStClose();return}
@@ -8490,10 +8514,21 @@ function lgxStShow(i){
   lgxDot();
   var root=document.getElementById('lgx-st');if(!root){root=document.createElement('div');root.id='lgx-st';root.className='lgx-st';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');document.body.appendChild(root)}
   var tm=new Date(it.ts).toLocaleTimeString('az',{hour:'2-digit',minute:'2-digit'});
-  root.innerHTML='<div class="lgx-segs">'+l.map(function(_,k){return '<div class="lgx-seg'+(k<i?' done':k===i?' on':'')+'"><i></i></div>'}).join('')+'</div>'
+  root.innerHTML='<div class="lgx-segs">'+l.map(function(_,k){return '<div class="lgx-seg'+(k<i?' done':k===i?' on'+(l[k].m?' med':''):'')+'"><i></i></div>'}).join('')+'</div>'
    +'<div class="lgx-sth"><span class="lgx-ic">'+LGX_ICO.mail.replace('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/>','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>')+'</span><div><b>Platforma sahibi</b><small>'+esc(tm)+'</small></div><button type="button" class="x" data-act="st-close" aria-label="Bağla">×</button></div>'
-   +'<div class="lgx-stage'+(it.img?'':' bg'+(1+i%3))+'">'+(it.img?'<img alt="" src="'+esc(it.img)+'">':'')+(it.t?'<div class="tx">'+esc(it.t)+'</div>':'')+'<button type="button" class="tap l" data-act="st-prev" aria-label="Əvvəlki"></button><button type="button" class="tap r" data-act="st-next" aria-label="Növbəti"></button></div>';
-  LGX_ST.tm=setTimeout(function(){lgxStShow(i+1)},6000);
+   +'<div class="lgx-stage'+(it.img?'':' bg'+(1+i%3))+(it.m?' med':'')+'">'+(it.img?'<img alt="" src="'+esc(it.img)+'">':'')+(it.m?'<div id="lgx-med" class="ld">Yüklənir…</div>':'')+(it.t?'<div class="tx">'+esc(it.t)+'</div>':'')+'<button type="button" class="tap l" data-act="st-prev" aria-label="Əvvəlki"></button><button type="button" class="tap r" data-act="st-next" aria-label="Növbəti"></button></div>';
+  if(it.m){
+    lgxMedGet(it.m).then(function(u){
+      if(LGX_ST.i!==i)return;var h=document.getElementById('lgx-med');if(!h)return;
+      h.className='';
+      h.innerHTML=it.m.k==='video'?'<video src="'+u+'" controls playsinline autoplay></video>':'<div class="mic">🎙</div><audio src="'+u+'" controls autoplay></audio>';
+      var el=h.querySelector('video,audio');el.onended=function(){if(LGX_ST.i===i)lgxStShow(i+1)};
+      var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
+    }).catch(function(){
+      if(LGX_ST.i!==i)return;var h=document.getElementById('lgx-med');if(h)h.textContent='Yüklənmədi. İnterneti yoxlayın.';
+      LGX_ST.tm=setTimeout(function(){lgxStShow(i+1)},4000);
+    });
+  }else LGX_ST.tm=setTimeout(function(){lgxStShow(i+1)},6000);
 }
 function lgxNews(){
   var l=lgxStories();
@@ -8507,11 +8542,12 @@ function lgxNews(){
 var SA_STIMG='';
 function saStoryCard(){
   var l=lgxStories();
-  return '<div class="card stack"><b>Günlük məlumatlandırma</b><p class="note" style="margin:0">Paylaşım giriş ekranında story kimi göstərilir və 24 saatdan sonra avtomatik yox olur. Şəkil əlavə etmək isteğe bağlıdır.</p>'
+  return '<div class="card stack"><b>Günlük məlumatlandırma</b><p class="note" style="margin:0">Paylaşım giriş ekranında story kimi göstərilir və 24 saatdan sonra avtomatik yox olur. Şəkil, qısa video və ya səs yazısı (1 dəqiqəyə qədər) əlavə etmək istəyə bağlıdır.</p>'
    +'<label>Mətn<textarea id="sa-sttx" rows="3" maxlength="300" placeholder="Bu günkü məlumat…"></textarea></label>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn small" onclick="saStoryPick()">'+(SA_STIMG?'Şəkli dəyiş':'Şəkil əlavə et')+'</button>'+(SA_STIMG?'<img alt="" src="'+SA_STIMG+'" style="height:44px;border-radius:8px"><button type="button" class="btn small" onclick="SA_STIMG=\'\';saPlatDraw()">Sil</button>':'')+'</div>'
-   +'<div id="sa-stmsg"></div><button type="button" class="btn primary block" onclick="saStoryPost()">Paylaş</button>'
-   +(l.length?'<b style="font-size:13px">Aktiv paylaşımlar ('+l.length+')</b>'+l.slice().reverse().map(function(x){return '<div class="row" style="cursor:default;align-items:center;gap:8px"><div class="who"><span class="nm">'+esc((x.t||'Şəkil').slice(0,60))+'</span><span class="sub">'+esc(new Date(x.ts).toLocaleString('az'))+'</span></div><button type="button" class="btn small" onclick="saStoryDel(\''+esc(x.id)+'\')">Sil</button></div>'}).join(''):'')
+   +saStMedHTML()
+   +'<div id="sa-stmsg"></div><button type="button" class="btn primary block" id="sa-stpost" onclick="saStoryPost()">Paylaş</button>'
+   +(l.length?'<b style="font-size:13px">Aktiv paylaşımlar ('+l.length+')</b>'+l.slice().reverse().map(function(x){return '<div class="row" style="cursor:default;align-items:center;gap:8px"><div class="who"><span class="nm">'+esc((x.t||(x.m?(x.m.k==='video'?'🎬 Video':'🎙 Səs yazısı'):'Şəkil')).slice(0,60))+'</span><span class="sub">'+esc(new Date(x.ts).toLocaleString('az'))+'</span></div><button type="button" class="btn small" onclick="saStoryDel(\''+esc(x.id)+'\')">Sil</button></div>'}).join(''):'')
    +'</div>';
 }
 function saStoryPick(){
@@ -8533,12 +8569,120 @@ async function saStorySave(list){
   window.AA1_STORIES=list;try{localStorage.setItem('aa1-stories-v1',JSON.stringify(list))}catch(e){}
   try{await srv({a:'superSetStory',items:list});return true}catch(e){return false}
 }
+/* ---- v157: story üçün video və səs yazısı ---- */
+var SA_STMED=null,SA_STREC=null,SA_STSAY='';
+function saStMedClear(){if(SA_STMED&&SA_STMED.url){try{URL.revokeObjectURL(SA_STMED.url)}catch(e){}}SA_STMED=null}
+function saStMedHTML(){
+  var h='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px">';
+  if(SA_STREC)h+='<button type="button" class="btn small danger" onclick="saStRecStop()">⏹ Dayandır</button><span class="note" id="sa-strt" style="margin:0">Yazılır… 0:00</span>';
+  else h+='<button type="button" class="btn small" onclick="saStVidPick()">🎬 Video</button><button type="button" class="btn small" onclick="saStRecStart()">🎙 Səs yaz</button><button type="button" class="btn small" onclick="saStAudPick()">🎵 Səs faylı</button>';
+  h+='</div>';
+  if(SA_STSAY)h+='<div class="msg warn" style="margin:0">'+esc(SA_STSAY)+'</div>';
+  if(SA_STMED)h+='<div class="stack" style="gap:6px">'+(SA_STMED.k==='video'?'<video src="'+SA_STMED.url+'" controls playsinline style="width:100%;max-height:220px;border-radius:12px;background:#000"></video>':'<audio src="'+SA_STMED.url+'" controls style="width:100%"></audio>')+'<div style="display:flex;justify-content:space-between;align-items:center"><span class="note" style="margin:0">'+(SA_STMED.k==='video'?'Video':'Səs')+' · '+Math.round(SA_STMED.dur)+' san · '+(SA_STMED.blob.size/1048576).toFixed(1)+' MB</span><button type="button" class="btn small" onclick="saStMedClear();saPlatDraw()">Sil</button></div></div>';
+  return h;
+}
+function saStSay(t){SA_STSAY=t||'';saPlatDraw()}
+function saStMime(list){if(!window.MediaRecorder)return '';for(var i=0;i<list.length;i++){try{if(MediaRecorder.isTypeSupported(list[i]))return list[i]}catch(e){}}return ''}
+function saStMeta(file,tag){return new Promise(function(res,rej){var u=URL.createObjectURL(file),e=document.createElement(tag);e.preload='metadata';e.muted=true;e.onloadedmetadata=function(){res({el:e,url:u,dur:e.duration,w:e.videoWidth,h:e.videoHeight})};e.onerror=function(){URL.revokeObjectURL(u);rej(new Error('oxunmadı'))};e.src=u})}
+function saStAudPick(){
+  var i=document.createElement('input');i.type='file';i.accept='audio/*';
+  i.onchange=async function(){
+    var f=i.files&&i.files[0];if(!f)return;
+    try{
+      var m=await saStMeta(f,'audio');URL.revokeObjectURL(m.url);
+      if(!(m.dur>0))throw new Error('x');
+      if(m.dur>61){saStSay('Səs 1 dəqiqədən uzundur.');return}
+      if(f.size>3*1048576){saStSay('Səs faylı çox böyükdür (maks. 3 MB). Əvəzinə «Səs yaz» düyməsindən istifadə edin.');return}
+      saStMedClear();SA_STIMG='';SA_STMED={k:'audio',blob:f,type:f.type||'audio/mpeg',dur:m.dur,url:URL.createObjectURL(f)};saStSay('');
+    }catch(e){saStSay('Səs faylı oxunmadı.')}
+  };
+  i.click();
+}
+async function saStRecStart(){
+  if(!navigator.mediaDevices||!window.MediaRecorder){saStSay('Bu cihaz səs yazmağı dəstəkləmir.');return}
+  var st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){saStSay('Mikrofona icazə verilmədi.');return}
+  var mime=saStMime(['audio/webm;codecs=opus','audio/mp4','audio/webm']),ch=[],rec;
+  try{rec=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000})}catch(e){st.getTracks().forEach(function(t){t.stop()});saStSay('Səs yazılmadı.');return}
+  var t0=Date.now();
+  SA_STREC={rec:rec,st:st,t0:t0,tm:setInterval(function(){var s=Math.floor((Date.now()-t0)/1000),e=document.getElementById('sa-strt');if(e)e.textContent='Yazılır… '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=60)saStRecStop()},500)};
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+  rec.onstop=function(){
+    clearInterval(SA_STREC.tm);st.getTracks().forEach(function(t){t.stop()});
+    var dur=(Date.now()-t0)/1000,b=new Blob(ch,{type:rec.mimeType||mime||'audio/webm'});SA_STREC=null;
+    if(b.size<500){saStSay('Səs yazılmadı.');return}
+    saStMedClear();SA_STIMG='';SA_STMED={k:'audio',blob:b,type:b.type,dur:Math.min(dur,60),url:URL.createObjectURL(b)};saStSay('');
+  };
+  rec.start(1000);SA_STSAY='';saPlatDraw();
+}
+function saStRecStop(){if(SA_STREC&&SA_STREC.rec.state!=='inactive')SA_STREC.rec.stop()}
+function saStVidPick(){
+  var i=document.createElement('input');i.type='file';i.accept='video/*';
+  i.onchange=async function(){
+    var f=i.files&&i.files[0];if(!f)return;
+    try{
+      var m=await saStMeta(f,'video');URL.revokeObjectURL(m.url);
+      if(!(m.dur>0)){saStSay('Video oxunmadı.');return}
+      if(m.dur>61){saStSay('Video 1 dəqiqədən uzundur ('+Math.round(m.dur)+' san). Qısaldıb yenidən seçin.');return}
+      var out;
+      if(f.size<=3.5*1048576)out={blob:f,type:f.type||'video/mp4'};
+      else out=await saStCompress(f,m.dur);
+      saStMedClear();SA_STIMG='';SA_STMED={k:'video',blob:out.blob,type:out.type,dur:m.dur,url:URL.createObjectURL(out.blob)};saStSay('');
+    }catch(e){saStSay(e&&e.message?e.message:'Video hazırlanmadı.')}
+  };
+  i.click();
+}
+/* videonu kiçildir: canvas + MediaRecorder (real vaxtda, video qədər çəkir) */
+function saStCompress(file,dur){
+  return new Promise(function(res,rej){
+    var mime=saStMime(['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4']);
+    var cv=document.createElement('canvas');
+    if(!mime||!cv.captureStream){rej(new Error('Bu cihaz videonu kiçiltməyi dəstəkləmir. 3,5 MB-dan kiçik video seçin.'));return}
+    var u=URL.createObjectURL(file),v=document.createElement('video');v.playsInline=true;v.src=u;v.preload='auto';
+    var box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;text-align:center;padding:24px';
+    box.innerHTML='<div><b>Video kiçildilir…</b><div id="sa-cmp" style="margin:10px 0">0%</div><small>Ekranı bağlamayın və tətbiqdən çıxmayın.</small></div>';document.body.appendChild(box);
+    var done=false,ac=null,iv=0,to=0;
+    var fin=function(err,r){if(done)return;done=true;clearInterval(iv);clearTimeout(to);try{URL.revokeObjectURL(u)}catch(e){}box.remove();try{ac&&ac.close()}catch(e){}err?rej(err):res(r)};
+    v.onerror=function(){fin(new Error('Video oxunmadı.'))};
+    v.onloadedmetadata=function(){
+      var sc=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));cv.width=Math.max(2,Math.round(v.videoWidth*sc/2)*2);cv.height=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
+      var cx=cv.getContext('2d'),stream=cv.captureStream(24);
+      try{ac=new (window.AudioContext||window.webkitAudioContext)();var src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});if(ac.resume)ac.resume()}catch(e){}
+      var rec;try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:450000,audioBitsPerSecond:40000})}catch(e){fin(new Error('Video kiçildilmədi.'));return}
+      var ch=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+      rec.onstop=function(){var b=new Blob(ch,{type:rec.mimeType||mime});if(b.size>6.5*1048576)fin(new Error('Video kiçildildikdən sonra da çox böyükdür ('+(b.size/1048576).toFixed(1)+' MB). Daha qısa video seçin.'));else fin(null,{blob:b,type:b.type})};
+      v.onended=function(){setTimeout(function(){if(rec.state!=='inactive')rec.stop()},300)};
+      rec.start(1000);
+      var pr=v.play();if(pr&&pr.catch)pr.catch(function(){fin(new Error('Video işə düşmədi. Yenidən cəhd edin.'))});
+      iv=setInterval(function(){cx.drawImage(v,0,0,cv.width,cv.height);var e=document.getElementById('sa-cmp');if(e)e.textContent=Math.min(100,Math.round(v.currentTime/dur*100))+'%'},41);
+      to=setTimeout(function(){try{if(rec.state!=='inactive')rec.stop()}catch(e){}},(dur+20)*1000);
+    };
+  });
+}
+/* serverə hissə-hissə yükləmə */
+async function saStUpload(md,say){
+  var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  var b64=await new Promise(function(r,j){var fr=new FileReader();fr.onload=function(){r(String(fr.result).split(',')[1]||'')};fr.onerror=function(){j(new Error('oxunmadı'))};fr.readAsDataURL(md.blob)});
+  var CH=1000000,total=Math.max(1,Math.ceil(b64.length/CH));
+  for(var k=0;k<total;k++){
+    say('Yüklənir… '+Math.round(k/total*100)+'%');
+    var body={a:'superStoryUp',id:id,idx:k,total:total,type:md.type,size:md.blob.size,data:b64.slice(k*CH,(k+1)*CH)};
+    try{await srv(body)}catch(e){await srv(body)}
+  }
+  return {id:id,k:md.k,total:total,type:md.type,dur:md.dur};
+}
 async function saStoryPost(){
   var t=document.getElementById('sa-sttx'),m=document.getElementById('sa-stmsg'),txt=((t&&t.value)||'').trim().slice(0,300);
   var say=function(x,c){if(m)m.innerHTML=x?'<div class="msg '+(c||'ok')+'">'+esc(x)+'</div>':''};
-  if(!txt&&!SA_STIMG){say('Mətn yazın və ya şəkil əlavə edin.','err');return}
-  var list=lgxStories().concat([{id:'s'+Date.now().toString(36),ts:Date.now(),t:txt,img:SA_STIMG||''}]).slice(-10);
-  SA_STIMG='';
+  if(SA_STREC){say('Səs yazısı davam edir. Əvvəlcə dayandırın.','err');return}
+  if(!txt&&!SA_STIMG&&!SA_STMED){say('Mətn yazın və ya şəkil, video, səs əlavə edin.','err');return}
+  var med=null;
+  if(SA_STMED){
+    var btn=document.getElementById('sa-stpost');if(btn)btn.disabled=true;
+    try{med=await saStUpload(SA_STMED,function(t){say(t,'warn')})}
+    catch(e){if(btn)btn.disabled=false;say('Fayl serverə yüklənmədi'+(e&&e.message?' ('+e.message+')':'')+'. Serveri (Code-v89) yeniləyin və yenidən cəhd edin.','err');return}
+  }
+  var list=lgxStories().concat([{id:'s'+Date.now().toString(36),ts:Date.now(),t:txt,img:SA_STMED?'':(SA_STIMG||''),m:med}]).slice(-10);
+  SA_STIMG='';saStMedClear();
   var ok=await saStorySave(list);
   saPlatDraw();var m2=document.getElementById('sa-stmsg');
   if(m2)m2.innerHTML=ok?'<div class="msg ok">Paylaşıldı. Giriş ekranında görünəcək.</div>':'<div class="msg err">Paylaşım yalnız bu cihazda saxlanıldı. Server «superSetStory» əməliyyatını dəstəkləmir, serveri yeniləyin.</div>';
@@ -8556,12 +8700,13 @@ const fgtSet=o=>{try{if(o)localStorage.setItem(FGK,JSON.stringify(o));else local
 function fgtShell(html){const bx=document.querySelector('#login .lbox');if(bx)bx.innerHTML=html}
 function fgtLinks(){
   const p=fgtGet();
-  return `<div class="stack" style="margin-top:16px">${p?`<div class="msg warn" style="margin:0">${p.k==='pass'?'Loqin/şifrə':'Loqin'} sorğunuz gözləmədədir. <button type="button" class="btn small" data-act="fgt-open" data-m="status">Cavaba bax</button></div>`:''}
-  <button type="button" class="btn block" data-act="fgt-open" data-m="pass">Loqin və ya şifrəmi unutmuşam</button></div>`;
+  return `<div class="stack" style="margin-top:16px">${p?`<div class="msg warn" style="margin:0">${p.k==='pass'?'Şifrə':'Loqin'} sorğunuz gözləmədədir. <button type="button" class="btn small" data-act="fgt-open" data-m="status">Cavaba bax</button></div>`:''}
+  <button type="button" class="btn block" data-act="fgt-open" data-m="choose">Loqin və ya şifrəmi unutmuşam</button></div>`;
 }
 function fgtView(m){
   if(m==='status'){setTimeout(fgtStatus,0);return '<h2>Sorğunun vəziyyəti</h2><div class="empty">Yüklənir…</div>'}
-  const T={login:'Loqinimi unutmuşam',pass:'Loqin və ya şifrəmi unutmuşam',contact:'Platforma sahibi ilə əlaqə'}[m]||'';
+  if(m==='choose')return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">Nəyi unutmusunuz?</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div><p class="note" style="margin-top:0">Seçim edin, sorğu şirkətinizin adminə göndəriləcək.</p><div class="stack"><button type="button" class="btn block" data-act="fgt-open" data-m="login">👤 Loqinimi unutmuşam</button><button type="button" class="btn block" data-act="fgt-open" data-m="pass">🔑 Şifrəmi unutmuşam</button></div>`;
+  const T={login:'Loqinimi unutmuşam',pass:'Şifrəmi unutmuşam',contact:'Platforma sahibi ilə əlaqə'}[m]||'';
   const inp=(id,l,ph,ex)=>`<label>${l}<input type="text" id="${id}" autocomplete="off" maxlength="80" placeholder="${ph||''}" ${ex||''}></label>`;
   let intro,body;
   if(m==='contact'){
@@ -8573,7 +8718,7 @@ function fgtView(m){
       :'Şirkət kodunuzu və məlumatlarınızı yazın. Sorğu həmin şirkətin adminə göndəriləcək. Admin təsdiq edib sizə loqininizi bildirəcək və yeni şifrə təyin edəcək, cavab bu pəncərədə görünəcək.';
     body=inp('fg-co','Şirkət kodunuz','məs. KBM','autocapitalize="characters" value="'+esc(typeof TENANT_CODE==='string'&&TENANT_CODE!=='KBM'?TENANT_CODE:'')+'"')+inp('fg-name','Ad Soyad','məs. Əliyev Əli')+inp('fg-father','Ata adı','')+inp('fg-serial','Şəxsiyyət vəsiqəsinin seriya nömrəsi','məs. AZE1234567','maxlength="30" autocapitalize="characters"')+inp('fg-last','Ən sonuncu giriş tarixiniz','məs. 25.11.2026 (təxmini yaza bilərsiniz)','maxlength="60"')+inp('fg-org','Şirkətiniz','')+inp('fg-pos','Vəzifəniz','');
   }
-  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">${T}</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div><form id="ff" data-m="${m}" novalidate><p class="note" style="margin-top:0">${intro}</p><div class="stack">${body}</div><div id="fgmsg" style="margin-top:10px"></div><button class="btn primary block" type="submit" style="margin-top:6px">${m==='contact'?'Məktubu göndər':'Sorğunu göndər'}</button></form>`;
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">${T}</h2><button type="button" class="btn small" data-act="${m==='contact'?'fgt-back':'fgt-open'}"${m==='contact'?'':' data-m="choose"'}>← Geri</button></div><form id="ff" data-m="${m}" novalidate><p class="note" style="margin-top:0">${intro}</p><div class="stack">${body}</div><div id="fgmsg" style="margin-top:10px"></div><button class="btn primary block" type="submit" style="margin-top:6px">${m==='contact'?'Məktubu göndər':'Sorğunu göndər'}</button></form>`;
 }
 async function fgtSubmit(f){
   const m=f.dataset.m,say=(t,c)=>{const b=$('#fgmsg');if(b)b.innerHTML=t?`<div class="msg ${c||'err'}">${t}</div>`:''};
@@ -8612,7 +8757,7 @@ async function fgtSubmit(f){
 function fgtStatus(){
   const p=fgtGet();if(!p){showLogin();return}
   clearTimeout(fgtTm);
-  fgtShell(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">${p.k==='pass'?'Loqin və ya şifrəmi unutmuşam':'Loqinimi unutmuşam'}</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div><div id="fgst" class="stack"><div class="msg warn">Sorğunuz şirkətinizin adminə göndərildi. Admin cavab verənə qədər bu pəncərəni açıq saxlaya və ya sonra geri qayıda bilərsiniz.</div></div><button type="button" class="btn danger small" style="margin-top:12px" data-act="fgt-cancel">Sorğunu ləğv et</button>`);
+  fgtShell(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">${p.k==='pass'?'Şifrəmi unutmuşam':'Loqinimi unutmuşam'}</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div><div id="fgst" class="stack"><div class="msg warn">Sorğunuz şirkətinizin adminə göndərildi. Admin cavab verənə qədər bu pəncərəni açıq saxlaya və ya sonra geri qayıda bilərsiniz.</div></div><button type="button" class="btn danger small" style="margin-top:12px" data-act="fgt-cancel">Sorğunu ləğv et</button>`);
   fgtPoll();
 }
 async function fgtPoll(){
@@ -8673,7 +8818,7 @@ function reqCands(r){
   }).sort((x,y)=>y.score-x.score||az(x.a.n||x.u,y.a.n||y.u));
 }
 function reqCard(r){
-  const K={login:'Loqinimi unutmuşam',pass:'Loqin və ya şifrəmi unutmuşam',contact:'Platforma sahibi ilə əlaqə'}[r.k]||r.k,f=r.f||{};
+  const K={login:'Loqinimi unutmuşam',pass:'Şifrəmi unutmuşam',contact:'Platforma sahibi ilə əlaqə'}[r.k]||r.k,f=r.f||{};
   const row=(l,v)=>v?`<div class="rq-row"><small>${l}</small><b>${esc(v)}</b></div>`:'';
   const pill=r.st==='new'?'<span class="pill sus">Yeni</span>':r.st==='done'?'<span class="pill on">Cavablandı</span>':r.st==='rej'?'<span class="pill out">Rədd edildi</span>':'<span class="pill out">Oxundu</span>';
   const id=esc(r.id);
