@@ -1427,6 +1427,41 @@ html[data-device=desktop] .dsx-top,html[data-device=desktop] .dsx-nav{padding-le
   html[data-device=desktop] .lgx-body{padding-left:24px;padding-right:24px}
 }
 
+/* ---------- v166: giriş ekranı planşet və kompüter üçün ---------- */
+html[data-device=tablet] #login,html[data-device=desktop] #login{padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+html[data-device=tablet] .lbox,html[data-device=desktop] .lbox{margin-top:auto;margin-bottom:auto}
+html[data-device=tablet] .lbox{max-width:560px}
+html[data-device=tablet] .lbox .lhead,html[data-device=desktop] .lbox .lhead{padding:24px 26px;border-radius:20px}
+html[data-device=tablet] .lbox .lhead h1,html[data-device=desktop] .lbox .lhead h1{font-size:28px}
+html[data-device=tablet] .lbox .lhead p,html[data-device=desktop] .lbox .lhead p{font-size:15px}
+html[data-device=tablet] .lbox .lhead .logo.big,html[data-device=desktop] .lbox .lhead .logo.big{width:96px;height:96px}
+html[data-device=tablet] .lbox input[type=text],html[data-device=tablet] .lbox input[type=password],html[data-device=tablet] .lbox select,
+html[data-device=desktop] .lbox input[type=text],html[data-device=desktop] .lbox input[type=password],html[data-device=desktop] .lbox select{min-height:50px;font-size:16px}
+html[data-device=tablet] .lbox .btn.block,html[data-device=desktop] .lbox .btn.block{min-height:52px;font-size:17px}
+html[data-device=tablet] .lgx-b,html[data-device=desktop] .lgx-b{font-size:12px;padding:12px 4px 10px}
+html[data-device=desktop] .lgx-b{cursor:pointer}
+html[data-device=desktop] .lgx-b:hover{border-color:var(--accent);transform:translateY(-2px)}
+html[data-device=desktop] .pf span{cursor:pointer}
+/* geniş ekran: solda təqdimat paneli, sağda giriş formu */
+@media (min-width:860px){
+  html[data-device=tablet] .lbox:has(>.lhead),html[data-device=desktop] .lbox:has(>.lhead){
+    max-width:1020px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;row-gap:0;align-content:center;
+    padding:30px;border-radius:30px;border:1px solid var(--line);
+    background:color-mix(in srgb,var(--surface) 84%,transparent);box-shadow:0 26px 70px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  html[data-device=tablet] .lbox:has(>.lhead)>.lhead,html[data-device=desktop] .lbox:has(>.lhead)>.lhead{
+    grid-column:1;grid-row:1/span 8;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+    padding:44px 38px;border-radius:22px;min-height:420px}
+  html[data-device=tablet] .lbox:has(>.lhead)>.lhead h1,html[data-device=desktop] .lbox:has(>.lhead)>.lhead h1{font-size:36px;line-height:1.12}
+  html[data-device=tablet] .lbox:has(>.lhead)>.lhead p,html[data-device=desktop] .lbox:has(>.lhead)>.lhead p{font-size:17px;margin-top:12px}
+  html[data-device=tablet] .lbox:has(>.lhead)>.lhead .logo.big,html[data-device=desktop] .lbox:has(>.lhead)>.lhead .logo.big{width:120px;height:120px;margin-bottom:22px}
+  html[data-device=tablet] .lbox:has(>.lhead)>:not(.lhead),html[data-device=desktop] .lbox:has(>.lhead)>:not(.lhead){grid-column:2}
+  html[data-device=tablet] .lbox:has(>.lhead)>.lgx-bar,html[data-device=desktop] .lbox:has(>.lhead)>.lgx-bar{grid-row:1}
+}
+@media (max-height:640px) and (min-width:860px){
+  html[data-device=tablet] .lbox:has(>.lhead)>.lhead,html[data-device=desktop] .lbox:has(>.lhead)>.lhead{padding:24px;min-height:0}
+  html[data-device=tablet] .lbox:has(>.lhead)>.lhead .logo.big,html[data-device=desktop] .lbox:has(>.lhead)>.lhead .logo.big{width:84px;height:84px;margin-bottom:12px}
+}
+
 /* ---------- Qısa ekranlar (alçaq landscape) ---------- */
 @media (max-height:520px){
   html[data-device=tablet] header.top,html[data-device=desktop] header.top{padding-top:10px;padding-bottom:10px;margin-top:8px}
@@ -2170,6 +2205,12 @@ async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
       if(b&&mc.measureText(a+'   →   '+b).width<=bodyW)lines.push({t:a+'   →   '+b,f:'26px '+F,c:'#5a6a66',h:35});
       else{lines.push({t:a,f:'26px '+F,c:'#5a6a66',h:35});if(b)lines.push({t:b,f:'26px '+F,c:'#5a6a66',h:35})}
     }else if(r.md)lines.push({t:'Status tarixi: '+fmt(r.md),f:'26px '+F,c:'#5a6a66',h:35});
+    {const dl=discOn()?discFor(r):[];
+      if(dl.length){
+        const a=dl.filter(e=>e.k==='İntizamsızlıq').length,b=dl.filter(e=>e.k==='Şübhəli hadisə').length,c=dl.length-a-b;
+        const parts=[a?'İntizamsızlıq: '+a:'',b?'Şübhəli hadisə: '+b:'',c?'Digər: '+c:''].filter(Boolean).join(' · ');
+        wrap('700 24px '+F,parts,bodyW,2).forEach(t=>lines.push({t,f:'700 24px '+F,c:'#b3372c',h:34}));
+      }}
     const body=lines.reduce((s,l)=>s+l.h,0),h=Math.max(206,body+52);
     return {r,st,pw,lines,h,img:imgs[k]};
   });
@@ -2501,7 +2542,7 @@ function pkPersons(){
   return [...seen.values()].map(r0=>{
     const ents=S.recs.filter(x=>same(x,r0)).sort((a,b)=>(((a.i||a.md||'')+(a.it||'')).localeCompare((b.i||b.md||'')+(b.it||'')))||(a.t||0)-(b.t||0));
     const last=ents[ents.length-1]||r0,withPh=ents.slice().reverse().find(x=>x.ph);
-    return {n:last.n||r0.n,f:last.f||r0.f||'',c:last.c||'',ph:(withPh&&withPh.ph)||phFor(last.n,last.f)||'',st:status(last),ents,days:ents.reduce((s,x)=>s+entryDays(x),0),first:ents.find(x=>x.i)||null,last};
+    return {n:last.n||r0.n,f:last.f||r0.f||'',c:last.c||'',ph:(withPh&&withPh.ph)||phFor(last.n,last.f)||'',st:status(last),ents,days:ents.reduce((s,x)=>s+entryDays(x),0),first:ents.find(x=>x.i)||null,last,disc:discOn()?discFor({n:last.n||r0.n,f:last.f||r0.f||''}):[]};
   });
 }
 const pkRow=(x,k)=>[String(k+1),fmtT(x.i,x.it).replace('—',''),x.o?fmtT(x.o,x.ot):(status(x)==='Ərazidədir'?'ərazidədir':''),x.i?String(entryDays(x)):'',status(x),x.q||''];
@@ -2509,11 +2550,49 @@ const PK_HEAD=['№','Giriş','Çıxış','Gün','Status','Qeyd'];
 const PK_PILL={'Ərazidədir':['#e1f4ea','#1c7c54'],'Çıxış edib':['#e8edec','#5a6a66'],'Araşdırma':['#fdf0d5','#a86a00'],'Şübhəli hal':['#fbe3e0','#b3372c']};
 const pkHue=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h};
 const pkIni=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('az');
+const discHead=e=>fmt(e.d)+' '+(e.t||'')+' · '+(e.k||'Qeyd')+(e.by?' · Qeydiyyatçı: '+e.by:'');
+const discMedia=e=>(e.m&&e.m.length)?'Əlavə edilmiş foto/video: '+e.m.length:'';
+function pkWrapAll(mc,font,text,maxW){
+  mc.font=font;const out=[];let cur='';
+  for(const w of String(text||'').split(/\s+/).filter(Boolean)){const t=cur?cur+' '+w:w;if(mc.measureText(t).width<=maxW||!cur)cur=t;else{out.push(cur);cur=w}}
+  if(cur)out.push(cur);return out;
+}
+async function discThumb(x){
+  const MAX=900,vid=String(x.type||'').startsWith('video/'),url=URL.createObjectURL(x.blob);
+  try{
+    let src,w,h;
+    if(vid){
+      const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+      await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('v')),6000);v.onloadeddata=()=>{clearTimeout(t);res()};v.onerror=()=>{clearTimeout(t);rej(new Error('v'))}});
+      try{v.currentTime=Math.min(0.2,(v.duration||1)/2);await new Promise(r=>{const t=setTimeout(r,1500);v.onseeked=()=>{clearTimeout(t);r()}})}catch(e){}
+      src=v;w=v.videoWidth;h=v.videoHeight;
+    }else{
+      const im=new Image();im.src=url;await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('i'))});
+      src=im;w=im.naturalWidth;h=im.naturalHeight;
+    }
+    if(!w||!h)return null;
+    const k=Math.min(1,MAX/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);
+    if(vid){const r=Math.min(c.width,c.height)*0.12,cx=c.width/2,cy=c.height/2;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(cx,cy,r*1.4,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(cx-r*.5,cy-r*.8);g.lineTo(cx+r*.9,cy);g.lineTo(cx-r*.5,cy+r*.8);g.closePath();g.fill()}
+    return c;
+  }finally{URL.revokeObjectURL(url)}
+}
+async function discPics(list){
+  const out=new Map();
+  if(!list.some(e=>e.m&&e.m.length))return out;
+  try{for(let i=0;i<40&&mBusy;i++)await mSleep(200);await mediaSyncRun(new Set(list.map(e=>'dc:'+e.id)))}catch(e){}
+  let all=[];try{all=await mediaAll()}catch(e){}
+  const have=new Map(all.map(x=>[x.id,x]));
+  for(const e of list)for(const f of (e.m||[])){const x=have.get(f.id);if(!x||out.has(f.id))continue;try{const c=await discThumb(x);if(c)out.set(f.id,c)}catch(er){}}
+  return out;
+}
+const cvBytes=c=>{const bin=atob(c.toDataURL('image/jpeg',0.85).split(',')[1]),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b};
 const pkFile=(ext)=>'isci-melumati-'+TODAY()+'-'+nowHM().replace(':','')+'.'+ext;
 
 async function pkPdf(ps){
   const W=1240,H=1754,M=50,F='Arial,"Segoe UI",Roboto,sans-serif',showFin=finSee()&&ui.pkFin,title=(ui.pkTitle||'').trim();
   const imgs=await Promise.all(ps.map(p=>pkImg(p.ph)));
+  const DPX=await discPics([].concat(...ps.map(p=>p.disc||[])));
   const pages=[];let cv,x,y;
   const mc=document.createElement('canvas').getContext('2d');
   const fit=(font,t,w)=>{mc.font=font;t=String(t==null?'':t);if(mc.measureText(t).width<=w)return t;while(t.length>1&&mc.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
@@ -2563,6 +2642,26 @@ async function pkPdf(ps){
     /* giriş-çıxış cədvəli */
     rowDraw(PK_HEAD,true);
     p.ents.forEach((e,k)=>{if(y+RH>H-70){newPage();rowDraw(PK_HEAD,true)}rowDraw(pkRow(e,k),false,k)});
+    if(p.disc&&p.disc.length){
+      y+=24;ensure(70);
+      x.fillStyle='#b3372c';x.font='700 26px '+F;x.fillText('İntizamsızlıq / şübhəli hadisələr ('+p.disc.length+')',M,y+26);y+=42;
+      p.disc.forEach(e=>{
+        const bl=pkWrapAll(mc,'22px '+F,(e.x||'').replace(/\s+/g,' '),W-2*M-40),md=discMedia(e);
+        const ph=(e.m||[]).map(f=>DPX.get(f.id)).filter(Boolean).slice(0,12),CWp=Math.floor((W-2*M-40-24)/3),CHp=260,rowsN=Math.ceil(ph.length/3);
+        const hh=24+34+bl.length*30+(md?30:0)+(rowsN?rowsN*(CHp+12)+8:0)+16;
+        ensure(hh+10);
+        x.fillStyle='#fbe3e0';rr(M,y,W-2*M,hh,14);x.fill();
+        x.fillStyle='#b3372c';x.font='700 22px '+F;x.fillText(fit('700 22px '+F,discHead(e),W-2*M-40),M+20,y+36);
+        x.fillStyle='#13201e';x.font='22px '+F;let ty=y+36;
+        bl.forEach(t=>{ty+=30;x.fillText(t,M+20,ty)});
+        if(md){ty+=30;x.fillStyle='#5a6a66';x.font='20px '+F;x.fillText(md,M+20,ty)}
+        ph.forEach((c,i)=>{
+          const col=i%3,row=Math.floor(i/3),sc=Math.min(CWp/c.width,CHp/c.height),dw=c.width*sc,dh=c.height*sc;
+          x.drawImage(c,M+20+col*(CWp+12)+(CWp-dw)/2,ty+14+row*(CHp+12)+(CHp-dh)/2,dw,dh);
+        });
+        y+=hh+10;
+      });
+    }
     y+=34;
   });
   const out=[];
@@ -2739,6 +2838,7 @@ async function sharePptx(){
 }
 
 async function pkPptx(ps){
+  const DPX=await discPics([].concat(...ps.map(p=>p.disc||[])));
   const showFin=finSee()&&ui.pkFin,title=(ui.pkTitle||'').trim(),E=v=>Math.round(v*9525);
   const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
   const run=(t,o={})=>`<a:r><a:rPr lang="az-Latn-AZ" sz="${Math.round((o.sz||16)*100)}" b="${o.b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${o.c||'13201E'}"/></a:solidFill><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t>${XNS(t)}</a:t></a:r>`;
@@ -2785,6 +2885,30 @@ async function pkPptx(ps){
       body+=shape(40,676,1200,30,para('Giriş-Çıxış Sistemi AA0'+(pagesN>1?' · '+(pg+1)+'/'+pagesN:''),{sz:11,c:'5A6A66',al:'ctr'}));
       slides.push({xml:wrapSlide(body),rels:rid?[rid]:[]});
     }
+    if(p.disc&&p.disc.length){
+      const rpic=(x,y,w,h,rid)=>`<p:pic><p:nvPicPr><p:cNvPr id="${sid++}" name="Img ${sid}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+      for(const e of p.disc){
+        const items=(e.m||[]).map(f=>DPX.get(f.id)).filter(Boolean),PP=8,chunks=Math.max(1,Math.ceil(items.length/PP));
+        for(let ck=0;ck<chunks;ck++){
+          sid=2;const rids=[];
+          let body=shape(0,0,1280,84,para(coName(),{sz:24,b:1,c:'FFFFFF'}),{fill:'13403A',ins:40})
+            +shape(760,0,480,84,para(title||fmt(TODAY()),{sz:14,c:'DCE8F7',al:'r'}))
+            +shape(40,100,1200,50,para(p.n+' — İntizamsızlıq / şübhəli hadisə'+(chunks>1?' ('+(ck+1)+'/'+chunks+')':''),{sz:22,b:1,c:'B3372C'}));
+          if(ck===0){
+            const tx=String(e.x||'').replace(/\s+/g,' '),md=discMedia(e);
+            body+=shape(40,160,1200,170,para(discHead(e),{sz:15,b:1,c:'B3372C'})+para(tx.length>600?tx.slice(0,599)+'…':tx,{sz:14})+(md?para(md,{sz:12,c:'5A6A66'}):''),{fill:'FBE3E0',ins:14});
+          }
+          const y0=ck===0?345:165;
+          items.slice(ck*PP,(ck+1)*PP).forEach((c,i)=>{
+            media.push(cvBytes(c));const rid='m'+media.length;rids.push(rid);
+            const col=i%4,row=Math.floor(i/4),cw=290,chh=150,sc=Math.min(cw/c.width,chh/c.height),dw=c.width*sc,dh=c.height*sc;
+            body+=rpic(40+col*(cw+13)+(cw-dw)/2,y0+row*(chh+10)+(chh-dh)/2,dw,dh,rid);
+          });
+          body+=shape(40,676,1200,30,para('Giriş-Çıxış Sistemi AA0',{sz:11,c:'5A6A66',al:'ctr'}));
+          slides.push({xml:wrapSlide(body),rels:rids});
+        }
+      }
+    }
   }
   const T=(s)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${s}`,RELNS='http://schemas.openxmlformats.org/package/2006/relationships',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
   const grp='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
@@ -2810,6 +2934,7 @@ async function pkPptx(ps){
   return new File([await zipWrite(files)],pkFile('pptx'),{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
 }
 async function pkXlsx(ps){
+  const DPX=await discPics([].concat(...ps.map(q=>q.disc||[])));
   const recs=[].concat(...ps.map(p=>p.ents)),cos=[...new Set(recs.map(r=>r.c).filter(Boolean))].sort(az);
   let data=await xlsxBuild(recs,cos);
   /* İlk vərəq: seçilmiş şirkətlərin adı və paylaşım başlığı */
@@ -2821,14 +2946,41 @@ async function pkXlsx(ps){
   const ridNums=[...rels.matchAll(/Id="rId(\d+)"/g)].map(m=>+m[1]);
   const rid='rId'+(Math.max(0,...ridNums)+1);
   const title=(ui.pkTitle||'Seçilmiş şirkətlərin işçiləri').trim();
+  const showFinX=finSee()&&ui.pkFin;
   const rows=[title,'Seçilmiş şirkət(lər)',...(cos.length?cos:['Şirkət göstərilməyib']),'İşçi sayı: '+ps.length,'Qeyd sayı: '+recs.length];
+  const COLS=[['İşçi',30],['FİN',16],['Şirkət',22],['Növ',16],['Tarix',12],['Saat',8],['Təsvir',60],['Qeydiyyatçı',24],['Foto/video sayı',14]].filter((c,i)=>!(i===1&&!showFinX));
+  const dEnt=[];ps.forEach(q=>(q.disc||[]).forEach(e=>dEnt.push({q,e})));
+  const colL=i=>String.fromCharCode(65+i),nC=COLS.length,PXN=8;
+  const sn2=sn+1,rid2='rId'+(Math.max(0,...ridNums)+2),dPics=[];
+  const rowVals=({q,e})=>[q.n,showFinX?(q.f||''):null,q.c||'',e.k||'',fmt(e.d),e.t||'',e.x||'',e.by||'',String((e.m||[]).length||'')].filter((v,i)=>!(i===1&&!showFinX));
+  let dAnch='';
+  const dRowsXml=[COLS.map(c=>c[0])].concat(dEnt.map(rowVals)).map((r,ri)=>{
+    let ht='';
+    if(ri>0){
+      const ph=(dEnt[ri-1].e.m||[]).map(f=>DPX.get(f.id)).filter(Boolean).slice(0,PXN);
+      if(ph.length)ht=' ht="125" customHeight="1"';
+      ph.forEach((c,k)=>{
+        const sc=Math.min(150/c.width,150/c.height),w=Math.round(c.width*sc*9525),h=Math.round(c.height*sc*9525);
+        dPics.push(cvBytes(c));const n=dPics.length;
+        dAnch+='<xdr:oneCellAnchor><xdr:from><xdr:col>'+(nC+k)+'</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>'+ri+'</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="'+w+'" cy="'+h+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(n+1)+'" name="Foto '+n+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+n+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+      });
+    }
+    return '<row r="'+(ri+1)+'"'+ht+'>'+r.map((v,ci)=>'<c r="'+colL(ci)+(ri+1)+'" t="inlineStr"><is><t xml:space="preserve">'+XNS(v)+'</t></is></c>').join('')+'</row>';
+  }).join('');
+  const colsXml='<cols>'+COLS.map((c,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c[1]+'" customWidth="1"/>').join('')+(dPics.length?'<col min="'+(nC+1)+'" max="'+(nC+PXN)+'" width="22" customWidth="1"/>':'')+'</cols>';
+  const xml2=dEnt.length?'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+colsXml+'<sheetData>'+dRowsXml+'</sheetData>'+(dPics.length?'<drawing r:id="rId1"/>':'')+'</worksheet>':'';
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="72" customWidth="1"/></cols><sheetData>'+
     rows.map((v,i)=>'<row r="'+(i+1)+'"><c r="A'+(i+1)+'" t="inlineStr"><is><t xml:space="preserve">'+XNS(v)+'</t></is></c></row>').join('')+
     '</sheetData></worksheet>';
-  wb=wb.replace('<sheets>','<sheets><sheet name="Paylaşım" sheetId="'+(Math.max(0,...[...wb.matchAll(/sheetId="(\d+)"/g)].map(m=>+m[1]))+1)+'" r:id="'+rid+'"/>');
-  rels=rels.replace('</Relationships>','<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+sn+'.xml"/></Relationships>');
-  ct=ct.replace('</Types>','<Override PartName="/xl/worksheets/sheet'+sn+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+  const sidMax=Math.max(0,...[...wb.matchAll(/sheetId="(\d+)"/g)].map(m=>+m[1]));
+  wb=wb.replace('<sheets>','<sheets><sheet name="Paylaşım" sheetId="'+(sidMax+1)+'" r:id="'+rid+'"/>'+(xml2?'<sheet name="İntizamsızlıq" sheetId="'+(sidMax+2)+'" r:id="'+rid2+'"/>':''));
+  rels=rels.replace('</Relationships>','<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+sn+'.xml"/>'+(xml2?'<Relationship Id="'+rid2+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+sn2+'.xml"/>':'')+'</Relationships>');
+  ct=ct.replace('</Types>','<Override PartName="/xl/worksheets/sheet'+sn+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+(xml2?'<Override PartName="/xl/worksheets/sheet'+sn2+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':'')+'</Types>');
+  if(xml2&&dPics.length){
+    if(!/Extension="jpeg"/i.test(ct))ct=ct.replace(/(<Types[^>]*>)/,'$1<Default Extension="jpeg" ContentType="image/jpeg"/>');
+    ct=ct.replace('</Types>','<Override PartName="/xl/drawings/drawing9001.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
+  }
   const files=[];
   for(const [name,ent] of z.entries()){
     if(name==='xl/workbook.xml')files.push({name,data:wb});
@@ -2837,6 +2989,14 @@ async function pkXlsx(ps){
     else files.push(ent);
   }
   files.push({name:'xl/worksheets/sheet'+sn+'.xml',data:xml});
+  if(xml2)files.push({name:'xl/worksheets/sheet'+sn2+'.xml',data:xml2});
+  if(xml2&&dPics.length){
+    const RNS='http://schemas.openxmlformats.org/package/2006/relationships',RT2='http://schemas.openxmlformats.org/officeDocument/2006/relationships/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    files.push({name:'xl/worksheets/_rels/sheet'+sn2+'.xml.rels',data:H+'<Relationships xmlns="'+RNS+'"><Relationship Id="rId1" Type="'+RT2+'drawing" Target="../drawings/drawing9001.xml"/></Relationships>'});
+    files.push({name:'xl/drawings/drawing9001.xml',data:H+'<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+dAnch+'</xdr:wsDr>'});
+    files.push({name:'xl/drawings/_rels/drawing9001.xml.rels',data:H+'<Relationships xmlns="'+RNS+'">'+dPics.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RT2+'image" Target="../media/disc'+(i+1)+'.jpeg"/>').join('')+'</Relationships>'});
+    dPics.forEach((b,i)=>files.push({name:'xl/media/disc'+(i+1)+'.jpeg',data:b}));
+  }
   data=await zipWrite(files);
   const safe=cos.join('-').toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,60)||'sec ilmis-sirketler';
   return new File([data],'isci-melumati-'+safe+'-'+TODAY()+'.xlsx',{type:XLSX_MIME});
@@ -6769,6 +6929,7 @@ function discFormHTML(){
   <label>Təsvir<textarea id="dc-x" rows="4" style="font-family:inherit;font-size:15px" placeholder="Nə baş verdi, harada və necə aşkarlandı…"></textarea></label>
   <div class="two"><button type="button" class="act a-scan mini" id="dc-cam">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" id="dc-gal">${ICON_IMG}<span>Qaleryadan seç</span></button></div>
   <div id="dc-files" class="note" style="margin:0">Heç bir fayl əlavə edilməyib.</div>
+  ${ROLE==='admin'?regPickHTML('dc-reg'):`<p class="note" style="margin:0">Qeydiyyatçı: <b>${esc(regVal(regNow()))}</b> (avtomatik)</p>`}
   <div id="dc-msg"></div>
   <button type="button" class="btn primary block" id="dc-save">Qeydi yadda saxla</button></div>`;
 }
@@ -6805,15 +6966,16 @@ async function discAdd(r){
   const err=t=>{m.innerHTML='<div class="msg err">'+t+'</div>'};
   if(!x&&!DCFILES.length){err('Təsvir yazın və ya foto / video əlavə edin.');return}
   if(!d||!t){err('Tarix və saatı seçin.');return}
+  const rp=regPick('dc-reg');if(!rp.ok){err(REG_ERR);return}
   const btn=$('#dc-save');btn.disabled=true;btn.textContent=DCFILES.length?'Fayllar saxlanılır…':'Saxlanılır…';
   const id='dc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),media=[];let failed=0;
   for(const f of DCFILES){try{const it=await mediaSave('dc:'+id,f,'d');media.push({id:it.id,s:it.blob.size,n:it.name,y:it.type})}catch(e){failed++}}
-  const by=regNow();
+  const by=regNow(rp.u);
   const e={id,ts:Date.now(),n:r.n,f:r.f||'',k,d,t,x,m:media,by:by.n||'',bp:by.pos||'',bu:by.u||''};
   DPEND.push(e);DISC={list:DISC.list.concat(e)};
   await discSave();
   DCFILES=[];
-  if($('#dc-x')){$('#dc-x').value='';$('#dc-d').value=TODAY();$('#dc-t').value=nowHM();discFilesDraw();m.innerHTML=failed?'<div class="msg warn">Qeyd saxlandı, lakin '+failed+' fayl əlavə edilə bilmədi.</div>':'';btn.disabled=false;btn.textContent='Qeydi yadda saxla'}
+  if($('#dc-x')){$('#dc-x').value='';$('#dc-d').value=TODAY();$('#dc-t').value=nowHM();if($('#dc-reg'))$('#dc-reg').value='';discFilesDraw();m.innerHTML=failed?'<div class="msg warn">Qeyd saxlandı, lakin '+failed+' fayl əlavə edilə bilmədi.</div>':'';btn.disabled=false;btn.textContent='Qeydi yadda saxla'}
   toast('Qeyd əlavə edildi');
   discRender();
 }

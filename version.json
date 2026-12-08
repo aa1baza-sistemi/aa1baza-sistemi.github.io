@@ -5,7 +5,8 @@
       "v": "v166",
       "d": "08.12.2026",
       "items": [
-        "İşçi kartında yeni «İntizamsızlıq / şübhəli hadisələr» bölməsi (yalnız Admin və Mühafizə hesablarında). İşçinin kartına girəndə onunla bağlı intizamsızlıq və ya şübhəli halın növü, tarixi, saatı və təsviri qeyd olunur, kamera ilə foto/video çəkmək və ya qalereyadan seçmək olur. Qeydlər və fayllar ortaq serverdə saxlanır və hər iki rolun bütün cihazlarında görünür; qeydi yalnız Admin silə bilir."
+        "İşçi kartında yeni «İntizamsızlıq / şübhəli hadisələr» bölməsi (yalnız Admin və Mühafizə hesablarında). İşçinin kartına girəndə onunla bağlı intizamsızlıq və ya şübhəli halın növü, tarixi, saatı və təsviri qeyd olunur, kamera ilə foto/video çəkmək və ya qalereyadan seçmək olur. Qeydlər və fayllar ortaq serverdə saxlanır və hər iki rolun bütün cihazlarında görünür; qeydi yalnız Admin silə bilir. Qeydiyyatçı Mühafizə hesabında avtomatik yazılır; Admin isə qeydi hansı Mühafizə hesabı adından apardığını siyahıdan seçir. İşçi kartlarını paylaşdıqda: şəkildə intizamsızlıq / şübhəli hadisələrin yalnız sayı göstərilir; PDF, PPT və Excel-də isə qeydlər detallı (növ, tarix, saat, təsvir, qeydiyyatçı) və əlavə edilmiş foto/video (videodan kadr) faylın içinə yerləşdirilmiş şəkildə verilir.",
+        "Giriş ekranı planşet və kompüter üçün uyğunlaşdırıldı: geniş ekranda solda loqolu təqdimat paneli, sağda giriş formu iki sütunda göstərilir; dar planşetdə (şaquli) forma mərkəzdə iri sahələrlə düzülür. Telefon görünüşü dəyişmir."
       ]
     },
     {
