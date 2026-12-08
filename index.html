@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v164', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v166', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -3196,8 +3196,10 @@ function personSheet(id){
   <div class="tiles"><div class="tile g"><b style="font-size:19px;line-height:1.3">${fmtMs(total)}</b><span>Ümumi işlədiyi müddət</span></div><div class="tile b"><b>${L.length}</b><span>Giriş sayı</span></div><div class="tile ${cur?'o':'v'}"><b style="font-size:15px;line-height:1.25">${cur?'Ərazidədir':'Çıxış edib'}</b><span>Hazırkı status</span></div></div>
   ${cos.length>1?`<h3>Şirkətlər üzrə</h3><div class="list">${cos.map(c=>{const ls=L.filter(x=>x.c===c);return `<div class="row" style="cursor:default"><div class="who"><span class="nm">${esc(c)}</span><span class="sub">${ls.length} giriş · ${fmtMs(totalMs(ls))}</span></div></div>`}).join('')}</div>`:''}
   <h3>Giriş zamanı qeydə alınmış avadanlıq / ləvazimat</h3><div id="person-media"><div class="empty">Görüntülər yoxlanılır…</div></div>
+  ${discSectionHTML(r)}
   <h3>Giriş-çıxış tarixləri</h3><div class="list">`+L.map(x=>`<div class="row" style="cursor:default"><div class="who"><span class="nm">${esc(x.c||'—')}</span><span class="sub">Giriş: ${fmtT(x.i,x.it)}</span><span class="sub">Çıxış: ${x.o?fmtT(x.o,x.ot):x.m==='Araşdırma'&&x.md?'araşdırma '+fmt(x.md):'hələ ərazidədir'}</span><span class="meta">İşlədiyi müddət: ${dur(x)}${x.q?' · '+esc(x.q):''}${x.xq?' · <b>Çıxış qeydi:</b> '+esc(x.xq):''}${x.equipmentMedia&&x.equipmentMedia.length&&x.o?' · Avadanlıq: '+(x.equipmentTaken?'özü ilə apardı':'özü ilə aparmadı'):''}</span>${regLine(x)}</div>${pill(x)}${RO?'':`<button class="btn small" data-act="edit" data-id="${x.id}">Dəyiş</button>`}</div>`).join('')+'</div>');
   renderPersonMedia(id);
+  discInit(r);
 }
 function statSubset(k){
   const t=TODAY(),R=S.recs,P=perRange(),inR=d=>!!d&&d>=P.from&&d<=t;
@@ -6492,7 +6494,7 @@ async function shrinkImg(file){
 }
 async function mediaSave(workerId,file,kind){
   file=await shrinkImg(file);
-  const item={kind:kind==='x'?'x':'m',id:(kind==='x'?'x':'m')+Date.now().toString(36)+Math.random().toString(36).slice(2,7),workerId,name:file.name||'media',type:file.type||'application/octet-stream',created:Date.now(),blob:file,sy:0};
+  const pf=kind==='x'?'x':kind==='d'?'d':'m';const item={kind:pf,id:pf+Date.now().toString(36)+Math.random().toString(36).slice(2,7),workerId,name:file.name||'media',type:file.type||'application/octet-stream',created:Date.now(),blob:file,sy:0};
   await mediaPut(item);
   mediaSyncRun(mediaWids());
   return item;
@@ -6508,7 +6510,7 @@ async function mApi(b){
 }
 const blobB64=bl=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(fr.error);fr.readAsDataURL(bl)});
 function b64U8(t){const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
-function mWids(){const s=new Set();if(document.getElementById('media-photo')&&window.__tornadoMediaWorker)s.add(window.__tornadoMediaWorker);if(document.getElementById('person-media')&&window.__pmIds)window.__pmIds.forEach(x=>s.add(x));if(document.getElementById('bulkx')&&window.__bxIds)window.__bxIds.forEach(x=>s.add(x));if(document.getElementById('xentry')&&window.__xeId)s.add(window.__xeId);if(window.__txOn&&window.__txIds)window.__txIds.forEach(x=>s.add(x));if(window.__vfMid&&document.getElementById('vfm-list'))s.add(window.__vfMid);return s}
+function mWids(){const s=new Set();if(document.getElementById('media-photo')&&window.__tornadoMediaWorker)s.add(window.__tornadoMediaWorker);if(document.getElementById('person-media')&&window.__pmIds)window.__pmIds.forEach(x=>s.add(x));if(document.getElementById('bulkx')&&window.__bxIds)window.__bxIds.forEach(x=>s.add(x));if(document.getElementById('xentry')&&window.__xeId)s.add(window.__xeId);if(window.__txOn&&window.__txIds)window.__txIds.forEach(x=>s.add(x));if(window.__vfMid&&document.getElementById('vfm-list'))s.add(window.__vfMid);if(document.getElementById('disc-box')&&window.__dcIds)window.__dcIds.forEach(x=>s.add(x));return s}
 function mediaWids(){return mWids()}
 function mDelQ(){try{return JSON.parse(localStorage.getItem(MDELK)||'[]')}catch(e){return[]}}
 function mDelSet(a){try{localStorage.setItem(MDELK,JSON.stringify(a))}catch(e){}}
@@ -6523,7 +6525,7 @@ async function mediaUpload(it){
 async function mediaDownload(m){
   const parts=[];
   for(let i=0;i<m.total;i++){const j=await mApi({a:'fget',id:m.id,idx:i});parts.push(b64U8(j.data))}
-  await mediaPut({kind:m.id[0]==='x'?'x':'m',id:m.id,workerId:m.wid,name:m.name,type:m.type,created:m.created,blob:new Blob(parts,{type:m.type||'application/octet-stream'}),sy:1});
+  await mediaPut({kind:(m.id[0]==='x'||m.id[0]==='d')?m.id[0]:'m',id:m.id,workerId:m.wid,name:m.name,type:m.type,created:m.created,blob:new Blob(parts,{type:m.type||'application/octet-stream'}),sy:1});
 }
 async function mediaSyncRun(wids){
   if(!syncCfg())return;
@@ -6554,10 +6556,11 @@ async function mediaSyncRun(wids){
     else if(document.getElementById('xentry')&&window.__xeId)renderExitEntry(window.__xeId);
     else if(document.getElementById('tx-media')&&window.__txMid)txMediaRender(window.__txMid);
     else if(document.getElementById('bulkx'))renderBulkEntry();
+    if(document.getElementById('disc-box'))try{discRender()}catch(e){}
   }
   if(mAgain){mAgain=false;mediaSyncRun(mediaWids())}
 }
-setInterval(()=>{if((MEDIA_ENABLED||window.__txOn)&&document.visibilityState==='visible')mediaSyncRun(mediaWids())},20000);
+setInterval(()=>{if((MEDIA_ENABLED||window.__txOn||document.getElementById('disc-box'))&&document.visibilityState==='visible')mediaSyncRun(mediaWids())},20000);
 document.addEventListener('visibilitychange',()=>{if((MEDIA_ENABLED||window.__txOn)&&document.visibilityState==='visible')mediaSyncRun(mediaWids())});
 async function mediaDelete(id){
   const all=await mediaAll(),it=all.find(x=>x.id===id);
@@ -6744,6 +6747,111 @@ async function mediaSheet(workerId){
   }catch(e){sheet(listHead('Avadanlıq / ləvazimat')+`<div class="msg err">${esc(e.message||'Media yaddaşına giriş alınmadı.')}</div>`)}
 }
 
+/* ---------- İşçi kartı: intizamsızlıq / şübhəli hadisələr (yalnız Admin və Mühafizə) ---------- */
+const DISC_KEY='tornado-disc-v1',DISC_T=['İntizamsızlıq','Şübhəli hadisə','Digər'];
+let DISC={list:[]},discDoc=null,DPEND=[],DCURLS=[],DCFILES=[],DCTOK=0;
+const discOn=()=>ROLE==='admin'||ROLE==='emp';
+function discLoad(){try{const x=JSON.parse(localStorage.getItem(DISC_KEY)||'{}');DISC={list:Array.isArray(x.list)?x.list:[]}}catch(e){DISC={list:[]}}}
+function discSave(){if(discDoc)return discDoc.set({list:DISC.list}).catch(dbFail);try{localStorage.setItem(DISC_KEY,JSON.stringify(DISC))}catch(e){}return Promise.resolve()}
+function discSnap(snap){
+  const d=snap.exists?snap.data():null,remote=(d&&Array.isArray(d.list))?d.list:[],ids=new Set(remote.map(x=>x.id));
+  DPEND=DPEND.filter(x=>!ids.has(x.id));
+  DISC={list:DPEND.length?remote.concat(DPEND):remote};
+  if(DPEND.length)discSave();/* eyni anda yazılan qeyd itərsə, təkrar əlavə olunur */
+  if(document.getElementById('disc-box'))discRender();
+}
+const discMine=(e,r)=>!!e&&((r.f&&e.f&&String(e.f).toUpperCase()===String(r.f).toUpperCase())||norm(e.n)===norm(r.n));
+const discFor=r=>DISC.list.filter(e=>discMine(e,r)).sort((a,b)=>(b.ts||0)-(a.ts||0));
+function discFormHTML(){
+  return `<div class="card stack" id="disc-form"><b>Yeni qeyd</b>
+  <label>Növ<select id="dc-k">${DISC_T.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>
+  <div class="two"><label>Tarix<input type="date" id="dc-d" value="${TODAY()}"></label><label>Saat<input type="time" id="dc-t" value="${nowHM()}"></label></div>
+  <label>Təsvir<textarea id="dc-x" rows="4" style="font-family:inherit;font-size:15px" placeholder="Nə baş verdi, harada və necə aşkarlandı…"></textarea></label>
+  <div class="two"><button type="button" class="act a-scan mini" id="dc-cam">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" id="dc-gal">${ICON_IMG}<span>Qaleryadan seç</span></button></div>
+  <div id="dc-files" class="note" style="margin:0">Heç bir fayl əlavə edilməyib.</div>
+  <div id="dc-msg"></div>
+  <button type="button" class="btn primary block" id="dc-save">Qeydi yadda saxla</button></div>`;
+}
+function discSectionHTML(r){
+  if(!discOn())return '';
+  const n=discFor(r).length;
+  return `<details class="grp" id="disc-box" data-disc="${esc(r.id)}" style="margin:12px 0"${n?' open':''}><summary><span class="gn">⚠ İntizamsızlıq / şübhəli hadisələr</span><b class="cnt" id="disc-cnt">${n}</b></summary><div class="inner">${RO?'<div class="msg warn">Yalnız baxış icazəniz var.</div>':discFormHTML()}<div id="disc-list" class="list" style="margin-top:10px"><div class="empty">Yüklənir…</div></div></div></details>`;
+}
+function discFilesDraw(){
+  const e=$('#dc-files');if(!e)return;
+  e.innerHTML=DCFILES.length?DCFILES.map((f,i)=>esc(f.name||'fayl')+' · '+(f.size/1048576).toFixed(1)+' MB · <a href="#" data-dcrm="'+i+'">sil</a>').join('<br>'):'Heç bir fayl əlavə edilməyib.';
+}
+function discSink(fs){
+  let big=false;fs.forEach(f=>{if(f.size>50*1024*1024)big=true;else DCFILES.push(f)});
+  const m=$('#dc-msg');if(m)m.innerHTML=big?'<div class="msg err">50 MB-dan böyük fayl əlavə edilmədi. Daha qısa video çəkin.</div>':'';
+  discFilesDraw();
+}
+function discInit(r){
+  if(!discOn()||!$('#disc-box'))return;
+  DCFILES=[];
+  const L=$('#disc-list');
+  if(L)L.onclick=ev=>{const b=ev.target.closest('[data-dcdel]');if(!b)return;arm(b,()=>discDel(b.dataset.dcdel),'Qeydi sil?')};
+  if(!RO&&$('#dc-save')){
+    const put=adjusted(discSink);
+    $('#dc-cam').onclick=()=>openMediaCam(put);
+    $('#dc-gal').onclick=()=>pickMulti('image/*,video/*',false,true,put);
+    $('#dc-files').onclick=ev=>{const a=ev.target.closest('[data-dcrm]');if(!a)return;ev.preventDefault();DCFILES.splice(+a.dataset.dcrm,1);discFilesDraw()};
+    $('#dc-save').onclick=()=>discAdd(r);
+  }
+  discRender();
+}
+async function discAdd(r){
+  const m=$('#dc-msg'),x=($('#dc-x').value||'').trim(),d=$('#dc-d').value,t=$('#dc-t').value,k=$('#dc-k').value;
+  const err=t=>{m.innerHTML='<div class="msg err">'+t+'</div>'};
+  if(!x&&!DCFILES.length){err('Təsvir yazın və ya foto / video əlavə edin.');return}
+  if(!d||!t){err('Tarix və saatı seçin.');return}
+  const btn=$('#dc-save');btn.disabled=true;btn.textContent=DCFILES.length?'Fayllar saxlanılır…':'Saxlanılır…';
+  const id='dc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),media=[];let failed=0;
+  for(const f of DCFILES){try{const it=await mediaSave('dc:'+id,f,'d');media.push({id:it.id,s:it.blob.size,n:it.name,y:it.type})}catch(e){failed++}}
+  const by=regNow();
+  const e={id,ts:Date.now(),n:r.n,f:r.f||'',k,d,t,x,m:media,by:by.n||'',bp:by.pos||'',bu:by.u||''};
+  DPEND.push(e);DISC={list:DISC.list.concat(e)};
+  await discSave();
+  DCFILES=[];
+  if($('#dc-x')){$('#dc-x').value='';$('#dc-d').value=TODAY();$('#dc-t').value=nowHM();discFilesDraw();m.innerHTML=failed?'<div class="msg warn">Qeyd saxlandı, lakin '+failed+' fayl əlavə edilə bilmədi.</div>':'';btn.disabled=false;btn.textContent='Qeydi yadda saxla'}
+  toast('Qeyd əlavə edildi');
+  discRender();
+}
+async function discDel(id){
+  const e=DISC.list.find(x=>x.id===id);if(!e||ROLE!=='admin')return;
+  DPEND=DPEND.filter(x=>x.id!==id);DISC={list:DISC.list.filter(x=>x.id!==id)};
+  await discSave();
+  for(const f of (e.m||[])){
+    try{
+      const loc=(await mediaAll()).find(x=>x.id===f.id);
+      if(loc)await mediaDelete(f.id);
+      else{const q=mDelQ();q.push({id:f.id,total:Math.max(1,Math.ceil((f.s||1)/MCH))});mDelSet(q);mediaSyncRun(mediaWids())}
+    }catch(x){}
+  }
+  toast('Qeyd silindi');discRender();
+}
+async function discRender(){
+  const host=$('#disc-list'),box=$('#disc-box');if(!host||!box)return;
+  const r=S.recs.find(x=>x.id===box.dataset.disc);if(!r)return;
+  const tok=++DCTOK,list=discFor(r),c=$('#disc-cnt');
+  if(c)c.textContent=list.length;
+  window.__dcIds=new Set(list.map(e=>'dc:'+e.id));
+  let all=[];try{all=await mediaAll()}catch(e){}
+  if(tok!==DCTOK||!$('#disc-list'))return;
+  DCURLS.forEach(u=>URL.revokeObjectURL(u));DCURLS=[];
+  const have=new Map(all.map(x=>[x.id,x]));let missing=false;
+  const cls={'İntizamsızlıq':'inv','Şübhəli hadisə':'sus'};
+  host.innerHTML=list.length?list.map(e=>{
+    const md=(e.m||[]).map(f=>{
+      const x=have.get(f.id);
+      if(!x){missing=true;return `<div class="note">Fayl yüklənir… (${esc(f.n||'')})</div>`}
+      const url=URL.createObjectURL(x.blob);DCURLS.push(url);return mvEl(x,url,260);
+    }).join('');
+    return `<div class="card stack"><div class="bkbar"><span class="pill ${cls[e.k]||'out'}">${esc(e.k||'Qeyd')}</span><span class="note" style="margin:0">${fmt(e.d)} ${esc(e.t||'')}</span></div>${e.x?`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.x)}</div>`:''}${md}<div class="bkbar"><span class="note" style="margin:0">Qeyd edən: ${esc(e.by||'—')}${e.bp?' · '+esc(e.bp):''}</span>${ROLE==='admin'&&!RO?`<button type="button" class="btn danger small" data-dcdel="${esc(e.id)}">Sil</button>`:''}</div></div>`;
+  }).join(''):'<div class="empty">Bu işçi üçün hələ intizamsızlıq və ya şübhəli hadisə qeydi yoxdur.</div>';
+  if(missing)mediaSyncRun(mWids());
+}
+
 /* ---------- əməkdaş ikonları və sıralama ---------- */
 const sRank=s=>{const p=norm(s.pos);return p.includes('bolme')?0:(p.includes('novbe')&&p.includes('reis'))?1:2};
 const shRank=s=>{const h=norm(s.sh);return h.includes('gunduz')?0:h.startsWith('1')?1:h.startsWith('2')?2:h.startsWith('3')?3:h.includes('gece')?4:h.includes('24')?5:9};
@@ -6802,8 +6910,23 @@ function dmAllowed(peer){
   if(lim[theirs])return lim[theirs].includes(mine);
   return true;
 }
-function dmReadMap(){try{return JSON.parse(lsGet(DMK+'-'+meU(),'{}'))||{}}catch(e){return {}}}
-function dmReadSet(peer,ts){const m=dmReadMap();if((m[peer]||0)<ts){m[peer]=ts;lsSet(DMK+'-'+meU(),JSON.stringify(m))}}
+function dmReadLocal(){try{return JSON.parse(lsGet(DMK+'-'+meU(),'{}'))||{}}catch(e){return {}}}
+/* v165: «oxundu» işarəsi serverdə də saxlanır (öz göndərən faylımda «rd» sahəsi), beləliklə bütün cihazlarda eyni olur */
+function dmReadMap(){
+  const m=dmReadLocal(),me=meU();
+  if(me)Object.keys(DMD).forEach(p=>{const f=p.slice(3).split('~');if(f.length===2&&f[0]===me){const v=+(DMD[p]&&DMD[p].rd)||0;if(v>(m[f[1]]||0))m[f[1]]=v}});
+  return m;
+}
+function dmReadPush(peer,ts){
+  const me=meU();if(!me||!DMDB||!DMINIT||!peer||!ts)return;
+  const p='dm/'+me+'~'+peer,cur=DMD[p];
+  if(((cur&&+cur.rd)||0)>=ts)return;
+  const list=(cur&&Array.isArray(cur.list))?cur.list:[];
+  DMD[p]={list,rd:ts};
+  try{DMDB.doc(p).set({list,rd:ts}).catch(()=>{})}catch(e){}
+}
+function dmReadSync(){const l=dmReadLocal();Object.keys(l).forEach(k=>dmReadPush(k,l[k]))}
+function dmReadSet(peer,ts){const m=dmReadMap();if((m[peer]||0)<ts){m[peer]=ts;lsSet(DMK+'-'+meU(),JSON.stringify(m))}dmReadPush(peer,ts)}
 const dmClrMap=()=>{try{return JSON.parse(lsGet(DMK+'-clr-'+meU(),'{}'))||{}}catch(e){return {}}};
 function dmThreads(){
   const me=meU(),t=new Map(),clr=dmClrMap();
@@ -6833,7 +6956,7 @@ function dmSnap(arr){
       if(!viewing&&nm.ts>(r[nm.peer]||0)){toast('Yeni mesaj: '+dmName(nm.peer));notify(dmName(nm.peer),prevTxt(nm))}
     }
   }
-  DMINIT=true;dmRefresh();
+  DMINIT=true;try{dmReadSync()}catch(e){}dmRefresh();
 }
 function dmSend(peer,msg){
   if(!dmAllowed(peer)){toast('Bu hesabla yazışmağa icazə yoxdur');return}
@@ -6841,8 +6964,9 @@ function dmSend(peer,msg){
   if(!me||!DMDB){toast('Mesajlaşma yalnız server rejimində işləyir');return}
   const p='dm/'+me+'~'+peer,cur=(DMD[p]&&Array.isArray(DMD[p].list))?DMD[p].list:[];
   const list=cur.filter(cfresh).concat(msg).slice(-CMAX);
-  DMD[p]={list};
-  DMDB.doc(p).set({list}).catch(dbFail);
+  const rd=(DMD[p]&&+DMD[p].rd)||0,nd=rd?{list,rd}:{list};
+  DMD[p]=nd;
+  DMDB.doc(p).set(nd).catch(dbFail);
   dmRefresh();
 }
 /* ---------- çatda işçi kartı: yalnız göndərənin rolunda görünən kartlar seçilir ---------- */
@@ -7108,8 +7232,9 @@ function dmDelete(peer){
   /* 2) öz göndərdiyim mesaj faylını serverdə boşalt (serverdə dəyişiklik tələb olunmur) */
   const p='dm/'+me+'~'+peer;
   if(DMD[p]&&Array.isArray(DMD[p].list)&&DMD[p].list.length){
-    DMD[p]={list:[]};
-    try{if(DMDB)DMDB.doc(p).set({list:[]}).catch(()=>{})}catch(e){}
+    const rd0=(DMD[p]&&+DMD[p].rd)||0,nd0=rd0?{list:[],rd:rd0}:{list:[]};
+    DMD[p]=nd0;
+    try{if(DMDB)DMDB.doc(p).set(nd0).catch(()=>{})}catch(e){}
   }
   closeSheet();ui.mt=null;
   const root=document.getElementById('dmroot');if(root)root.dataset.th='';
@@ -8298,6 +8423,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v165',d:'08.12.2026',items:[
+    'Mesajlar: «oxundu» vəziyyəti artıq serverdə saxlanır. Bir cihazda oxuduğunuz mesajlar hesaba başqa cihazdan daxil olanda da oxunmuş görünür, oxunmamış sayı və bildirişlər cihazlar arasında eyni olur. Köhnə cihazda artıq oxunmuş mesajlar həmin cihaz yenilənəndə serverə köçürülür.'
+  ]},
   {v:'v164',d:'08.12.2026',items:[
     'Planşet və kompüter üçün uyğunlaşma: tətbiq daxil olanda cihazın növünü (telefon, planşet, kompüter) özü aşkar edir və ekrana uyğun düzülür. Planşetdə tab paneli aşağıda qalır, elementlər iri və iki sütunlu olur; kompüterdə geniş ekranda tab paneli solda sütun kimi yerləşir, siyahılar bir neçə sütunda göstərilir. Pəncərənin ölçüsü və ya ekranın istiqaməti dəyişəndə düzülüş avtomatik yenilənir.'
   ]},
@@ -10645,6 +10773,7 @@ async function init(){
   authDoc=db.doc('auth/cfg');
   cosDoc=db.doc('cfg/cos');
   hrLoad();hrDoc=db.doc('cfg/hr');hrDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;HRDATA={employees:d&&Array.isArray(d.employees)?d.employees:[],companies:d&&Array.isArray(d.companies)?d.companies:[],checks:d&&Array.isArray(d.checks)?d.checks:[],pending:d&&Array.isArray(d.pending)?d.pending:[],left:d&&Array.isArray(d.left)?d.left:[],drafts:d&&Array.isArray(d.drafts)?d.drafts:[],areas:d&&Array.isArray(d.areas)?d.areas:[],checkLog:d&&Array.isArray(d.checkLog)?d.checkLog:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))&&!document.querySelector('#overlay .sheet')){if(['hr','hrE','hrS','hrR'].includes(ui.tab))vHr();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='pf')vPf();else refresh()}},e=>{});
+  discLoad();discDoc=db.doc('cfg/disc');discDoc.onSnapshot(discSnap,e=>{});
   contractorLoad();contractorDoc=db.doc('cfg/contractor-duty');contractorDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;CONTRACTOR={items:d&&Array.isArray(d.items)?d.items:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))){if(ui.tab==='contractor')vContractor();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='st')vSt();else if(ui.tab==='on')drawOn();else if(ui.tab==='log')drawLog()}},e=>{});
   staffDoc=db.doc('cfg/staff');staffDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;STAFF=(d&&Array.isArray(d.list))?d.list.slice():[];const ae=document.activeElement;if(ROLE&&ui.tab==='pf'&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf();else if(ROLE==='sitem'&&ui.tab==='verify'&&!LOADING)vVerify();else if(ROLE==='lead'&&ui.tab==='lead'&&!LOADING)vLeadership()},e=>{});
   {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES))rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})},e=>{})}

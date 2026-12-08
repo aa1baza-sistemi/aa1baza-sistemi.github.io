@@ -1,6 +1,20 @@
 {
-  "v": "v164",
+  "v": "v166",
   "log": [
+    {
+      "v": "v166",
+      "d": "08.12.2026",
+      "items": [
+        "İşçi kartında yeni «İntizamsızlıq / şübhəli hadisələr» bölməsi (yalnız Admin və Mühafizə hesablarında). İşçinin kartına girəndə onunla bağlı intizamsızlıq və ya şübhəli halın növü, tarixi, saatı və təsviri qeyd olunur, kamera ilə foto/video çəkmək və ya qalereyadan seçmək olur. Qeydlər və fayllar ortaq serverdə saxlanır və hər iki rolun bütün cihazlarında görünür; qeydi yalnız Admin silə bilir."
+      ]
+    },
+    {
+      "v": "v165",
+      "d": "08.12.2026",
+      "items": [
+        "Mesajlar: «oxundu» vəziyyəti artıq serverdə saxlanır. Bir cihazda oxuduğunuz mesajlar hesaba başqa cihazdan daxil olanda da oxunmuş görünür, oxunmamış sayı və bildirişlər cihazlar arasında eyni olur. Köhnə cihazda artıq oxunmuş mesajlar həmin cihaz yenilənəndə serverə köçürülür."
+      ]
+    },
     {
       "v": "v164",
       "d": "08.12.2026",
