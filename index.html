@@ -214,7 +214,37 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
   nav.tabs button{font-size:10px}
   .toast{bottom:calc(var(--tab-h) + 8px + env(safe-area-inset-bottom,0px))}
 }
-</style><link rel="manifest" href="manifest.json">
+</style><script id="aa1-device">
+/* v164: cihaz növünü aşkar edir (telefon / planşet / kompüter) və səhifəyə uyğunlaşdırır */
+(function(){
+  var d=document.documentElement,w=window,n=navigator,ua=n.userAgent||'',t=0;
+  function mm(q){try{return w.matchMedia(q).matches}catch(e){return false}}
+  function kind(){
+    var sw=(w.screen&&w.screen.width)||w.innerWidth,sh=(w.screen&&w.screen.height)||w.innerHeight,short=Math.min(sw,sh);
+    var mp=n.maxTouchPoints||0,coarse=mm('(pointer:coarse)'),fine=mm('(pointer:fine)');
+    var iPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&mp>1);
+    var android=/Android/.test(ua),aTab=android&&!/Mobile/.test(ua);
+    var phoneUA=/iPhone|iPod|Windows Phone|Android.+Mobile|Mobile.+Android/.test(ua);
+    if(iPad||aTab)return 'tablet';
+    if(phoneUA)return short>=600?'tablet':'phone';
+    if(coarse&&!fine)return short>=600?'tablet':'phone';
+    if(fine||!mp)return 'desktop';
+    return short>=600?'tablet':'phone';
+  }
+  function tier(v){return v<480?'xs':v<768?'s':v<1100?'m':v<1500?'l':'xl'}
+  function apply(){
+    var vw=w.innerWidth||d.clientWidth||360,vh=w.innerHeight||d.clientHeight||640;
+    d.setAttribute('data-device',kind());
+    d.setAttribute('data-vw',tier(vw));
+    d.setAttribute('data-orient',vw>vh?'land':'port');
+  }
+  apply();
+  function later(){clearTimeout(t);t=setTimeout(apply,120)}
+  w.addEventListener('resize',later);
+  w.addEventListener('orientationchange',later);
+  w.AA1_DEVICE=function(){return d.getAttribute('data-device')};
+})();
+</script><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d5fd1">
 <meta name="application-name" content="AA0">
 <meta name="mobile-web-app-capable" content="yes">
@@ -227,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v163', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v164', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1306,6 +1336,101 @@ label{font-weight:600;letter-spacing:.01em}
 .vfpend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .vfchip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 11px;font-size:12.5px}
 .vfchip button{border:0;background:var(--grey-bg);color:var(--ink);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1}
+</style>
+<style id="aa1-adaptive">
+/* ===== v164: planşet və kompüter üçün uyğunlaşma (cihaz növü avtomatik aşkarlanır) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;min-width:0}
+video,canvas{max-width:100%}
+.wrap,#view,.card,.row,.tile{min-width:0}
+.sheet{max-height:min(92%,100dvh)}
+
+/* ---------- PLANŞET ---------- */
+html[data-device=tablet]{--tab-h:68px}
+html[data-device=tablet] body{font-size:16px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+html[data-device=tablet] .wrap{max-width:min(1100px,100%)}
+html[data-device=tablet] nav.tabs .in{max-width:min(960px,100%)}
+html[data-device=tablet] nav.tabs button{font-size:12.5px;gap:3px}
+html[data-device=tablet] nav.tabs button svg{width:22px;height:22px}
+html[data-device=tablet] header.top{padding:18px 22px;margin-top:14px}
+html[data-device=tablet] header.top h1{font-size:22px!important}
+html[data-device=tablet] .iconbtn{width:48px;height:48px;border-radius:12px}
+html[data-device=tablet] .btn{min-height:48px}
+html[data-device=tablet] .sheet{max-width:min(680px,94vw);border-radius:18px}
+html[data-device=tablet] .scrim{align-items:center}
+html[data-device=tablet] .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+html[data-device=tablet] .tile{padding:16px 16px 14px}
+html[data-device=tablet] .tile b{font-size:32px}
+html[data-device=tablet] .actions{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+html[data-device=tablet] .act{min-height:96px;font-size:14.5px}
+html[data-device=tablet] .tools,html[data-device=tablet] .tools.three{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+html[data-device=tablet] .sa-grid,html[data-device=tablet] .pf-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html[data-device=tablet] #view.sa-dashboard,html[data-device=tablet] .pf-dash,html[data-device=tablet] .st2{max-width:none}
+html[data-device=tablet] .lbox{max-width:520px;margin-top:8vh}
+html[data-device=tablet] .lgx-body{max-width:860px}
+html[data-device=tablet] .dsx-body,html[data-device=tablet] .dsx-nav{padding-left:24px;padding-right:24px}
+@media (min-width:820px){
+  html[data-device=tablet] .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}
+  html[data-device=tablet] .list>.empty,html[data-device=tablet] .list>h2,html[data-device=tablet] .list>h3,html[data-device=tablet] .list>.note,html[data-device=tablet] .list>.msg{grid-column:1/-1}
+  html[data-device=tablet] .st2-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1000px){
+  html[data-device=tablet][data-orient=land] .st2-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ---------- KOMPÜTER ---------- */
+html[data-device=desktop] *{scrollbar-width:thin}
+html[data-device=desktop] .wrap{max-width:min(1240px,100%)}
+html[data-device=desktop] header.top{padding:18px 24px;margin-top:20px;margin-bottom:18px}
+html[data-device=desktop] header.top h1{font-size:23px!important}
+html[data-device=desktop] .iconbtn{cursor:pointer;transition:background .15s,border-color .15s}
+html[data-device=desktop] .iconbtn:hover{border-color:var(--accent)}
+html[data-device=desktop] .row:hover,html[data-device=desktop] .tile:hover,html[data-device=desktop] .sa-action:hover,html[data-device=desktop] .pf-tile:hover{border-color:var(--accent)}
+html[data-device=desktop] .btn:hover{border-color:var(--accent)}
+html[data-device=desktop] .btn{min-height:42px}
+html[data-device=desktop] input[type=text],html[data-device=desktop] input[type=search],html[data-device=desktop] input[type=date],html[data-device=desktop] input[type=password],html[data-device=desktop] select{min-height:42px}
+html[data-device=desktop] .sheet{max-width:min(720px,92vw);border-radius:18px}
+html[data-device=desktop] .scrim{align-items:center}
+html[data-device=desktop] .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+html[data-device=desktop] .actions{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+html[data-device=desktop] .tools,html[data-device=desktop] .tools.three{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+html[data-device=desktop] .sa-grid,html[data-device=desktop] .pf-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+html[data-device=desktop] #view.sa-dashboard,html[data-device=desktop] .pf-dash,html[data-device=desktop] .st2{max-width:none}
+html[data-device=desktop] .tblwrap.tall{max-height:min(62dvh,640px)}
+html[data-device=desktop] .lbox{max-width:480px;margin-top:8vh}
+html[data-device=desktop] .lgx-body{max-width:960px}
+html[data-device=desktop] .dsx-body{max-width:1280px;width:100%;margin:0 auto}
+html[data-device=desktop] .dsx-top,html[data-device=desktop] .dsx-nav{padding-left:max(24px,calc((100% - 1280px)/2));padding-right:max(24px,calc((100% - 1280px)/2))}
+@media (min-width:760px){
+  html[data-device=desktop] .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}
+  html[data-device=desktop] .list>.empty,html[data-device=desktop] .list>h2,html[data-device=desktop] .list>h3,html[data-device=desktop] .list>.note,html[data-device=desktop] .list>.msg{grid-column:1/-1}
+  html[data-device=desktop] .st2-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1200px){
+  html[data-device=desktop] .st2-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Kompüterdə geniş ekran: tab paneli solda sütun kimi (dar pəncərədə aşağıda qalır) */
+@media (min-width:900px){
+  html[data-device=desktop]{--tab-h:0px;--side-w:240px}
+  html[data-device=desktop] body{padding-left:calc(var(--side-w) + 28px);padding-right:28px;padding-bottom:36px}
+  html[data-device=desktop] nav.tabs{top:0;bottom:0;left:0;right:auto;width:var(--side-w);flex-direction:column;justify-content:flex-start;align-items:stretch;padding:18px 12px;border-top:0;border-right:3px solid var(--rc,var(--line));overflow-y:auto;overflow-x:hidden}
+  html[data-device=desktop] nav.tabs .in{flex-direction:column;width:100%;max-width:none;gap:4px}
+  html[data-device=desktop] nav.tabs button[data-t]{flex:none;width:100%;height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 10px;border-radius:12px;text-align:left;font-size:13.5px;letter-spacing:0;line-height:1.15;transition:background .15s}
+  html[data-device=desktop] nav.tabs button[data-t]:hover{background:color-mix(in srgb,var(--tc) 9%,transparent)}
+  html[data-device=desktop] nav.tabs button[data-t].act{background:color-mix(in srgb,var(--tc) 14%,transparent)}
+  html[data-device=desktop] nav.tabs button svg{flex:none;width:20px;height:20px;padding:6px 8px;transform:none!important}
+  html[data-device=desktop] nav.tabs .badge{position:static;margin-left:auto}
+  html[data-device=desktop] .toast{left:calc(50% + var(--side-w)/2)}
+  html[data-device=desktop] #pkfix{left:var(--side-w)}
+  html[data-device=desktop] #confbar{left:calc(var(--side-w) + 12px)!important}
+  html[data-device=desktop] .lgx-body{padding-left:24px;padding-right:24px}
+}
+
+/* ---------- Qısa ekranlar (alçaq landscape) ---------- */
+@media (max-height:520px){
+  html[data-device=tablet] header.top,html[data-device=desktop] header.top{padding-top:10px;padding-bottom:10px;margin-top:8px}
+}
 </style>
 
 <div class="wrap">
@@ -8173,6 +8298,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v164',d:'08.12.2026',items:[
+    'Planşet və kompüter üçün uyğunlaşma: tətbiq daxil olanda cihazın növünü (telefon, planşet, kompüter) özü aşkar edir və ekrana uyğun düzülür. Planşetdə tab paneli aşağıda qalır, elementlər iri və iki sütunlu olur; kompüterdə geniş ekranda tab paneli solda sütun kimi yerləşir, siyahılar bir neçə sütunda göstərilir. Pəncərənin ölçüsü və ya ekranın istiqaməti dəyişəndə düzülüş avtomatik yenilənir.'
+  ]},
   {v:'v163',d:'07.12.2026',items:[
     'Giriş ekranı: şirkət kodu və digər xanalar yeni cihazda boş gəlir («KBM» avtomatik yazılmır). İstifadəçi şirkət kodunu bir dəfə əl ilə yazıb uğurla daxil olduqdan sonra həmin cihazda kod avtomatik doldurulur.'
   ]},

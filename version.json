@@ -1,6 +1,13 @@
 {
-  "v": "v163",
+  "v": "v164",
   "log": [
+    {
+      "v": "v164",
+      "d": "08.12.2026",
+      "items": [
+        "Planşet və kompüter üçün uyğunlaşma: tətbiq daxil olanda cihazın növünü (telefon, planşet, kompüter) özü aşkar edir və ekrana uyğun düzülür. Planşetdə tab paneli aşağıda qalır, elementlər iri və iki sütunlu olur; kompüterdə geniş ekranda tab paneli solda sütun kimi yerləşir, siyahılar bir neçə sütunda göstərilir. Pəncərənin ölçüsü və ya ekranın istiqaməti dəyişəndə düzülüş avtomatik yenilənir."
+      ]
+    },
     {
       "v": "v163",
       "d": "07.12.2026",
