@@ -1,7 +1,16 @@
 {
-  "v": "v178",
+  "v": "v179",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v179",
+      "d": "09.12.2026",
+      "items": [
+        "Menecer Qeydiyyat tabı: qeydiyyatdakı texnika və n/v-nı redaktə etmək olur (mülkiyyətçi, model, marka, nömrə, tarix/saat); nömrə dəyişəndə əvvəlki davamiyyət qeydləri də yeni nömrəyə köçürülür. Forma və siyahı müasir dizayna keçirildi, siyahıda axtarış əlavə edildi.",
+        "Davamiyyət jurnalı: ay seçimi və süzgəc çərçivəsi ilə aşağıdakı cədvəl çərçivəsi müasir dizaynda yeniləndi (əvvəlki/sonrakı ay düymələri əlavə olundu).",
+        "Texnikaların davamiyyəti: «Yeni texnika qeydiyyatı» düyməsi ləğv edildi. Statistika bölməsi Mühafizənin AA4 məlumatlarını deyil, menecerin öz qeydiyyatındakı texnikaların məlumatlarını göstərir."
+      ]
+    },
     {
       "v": "v178",
       "d": "09.12.2026",
