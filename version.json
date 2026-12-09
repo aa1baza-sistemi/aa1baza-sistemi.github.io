@@ -1,7 +1,34 @@
 {
-  "v": "v173",
+  "v": "v176",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v176",
+      "d": "09.12.2026",
+      "items": [
+        "Menecer üçün Qeydiyyat formasının sorğuları İcarə texnikalar Excel faylındakı kimi oldu: Mülkiyyətçi, Model, Marka, Nömrə (nömrəsiz texnika üçün ayrıca seçim).",
+        "Davamiyyət jurnalı Excel nümunəsinə uyğunlaşdırıldı: İCARƏ TEXNİKALAR başlığı, günlər, rəngli statuslar, CƏMİ GÜN (V + T) və izah cədvəli. Excel və PDF paylaşmaq mümkündür; filtrlər Mülkiyyətçi, Model, Marka və Status üzrədir.",
+        "Menecer səhifəsində Konfrans tabı gizlədildi."
+      ]
+    },
+    {
+      "v": "v175",
+      "d": "09.12.2026",
+      "items": [
+        "Aylıq davamiyyət statistikası «Dekabr 2026» formatında göstərilir; rəqəmlərə toxunanda hansı texnikanın hansı gün həmin statusda olduğu detallı açılır.",
+        "Yeni «Davamiyyət jurnalı» bölməsi: ay seçimi, axtarış, şirkət / texnika / status sorğuları, texnika × gün cədvəli və status cəmləri. Excel və PDF kimi paylaşmaq olur.",
+        "Menecer üçün ayrıca «Qeydiyyat» tabı açıldı: texnika və n/v qeydiyyata alınır, bazaya yazılır və qeydiyyatdakı siyahıda görünür."
+      ]
+    },
+    {
+      "v": "v174",
+      "d": "09.12.2026",
+      "items": [
+        "Gündəlik işçi sayı səhifəsi yığcamlaşdırıldı: podratçı cədvəli sətir kartlarına çevrildi, günlər üzrə müqayisə qatlanan oldu.",
+        "Yuxarıdakı göstəricilərə (yazılan işçi cəmi, podratçı sayı, SƏTƏM təsdiqi, ərazidə yoxdur, yoxlanılmayıb, ən çox yazan) və podratçı kartlarına toxunanda detallı işçi siyahısı açılır.",
+        "Mühafizə giriş-çıxış sistemi tabının bölmələri: Ərazidə işçi sayı, İşçi jurnalı, Ərazidə texnika-yük N/V, Jurnal."
+      ]
+    },
     {
       "v": "v173",
       "d": "09.12.2026",
