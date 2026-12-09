@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v176', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v178', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1759,7 +1759,7 @@ const tabName=(k,t)=>(ROLE==='adminmgr'&&({on:'Mühafizə giriş-çıxış siste
 const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a',adminmgr:'#0f766e'};
 const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
 function drawTabs(){
-  txHeaderSync();
+  txSplit();txHeaderSync();
   if(ROLE==='superadmin'){if(!['pf','sast'].includes(ui.tab))ui.tab='pf';const n=$('#tabs');if(n){n.dataset.role=ROLE;n.style.setProperty('--rc',ROLE_RC.superadmin);const b=(k,t,ic)=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc)" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</button>`;$('#tabs .in').innerHTML=b('pf','Super Admin','<path d="M3 18h18M4 7l4 4 4-6 4 6 4-4-2 11H6z"/>')+b('sast','Platforma statistikası','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}return;}
   if(ui.tab==='conf'&&!confTabOn())ui.tab=pageHome();
   {const n=$('#tabs');if(n){n.dataset.role=ROLE||'';ROLE&&ROLE_RC[ROLE]?n.style.setProperty('--rc',ROLE_RC[ROLE]):n.style.removeProperty('--rc')}}
@@ -9776,7 +9776,7 @@ document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hk')ui.hkOpen
    Ayrıca "tech" kolleksiyasında saxlanılır; əsas versiyanın məlumatlarına toxunmur.
    Foto/video mövcud media sistemi ilə (IndexedDB + server) ötürülür. */
 const TXK='aa1-page';
-const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt:'',lim:60,urls:[],sel:'',plates:[],auto:{},ops:[],known:0,gate:[],daily:[],statuses:[],dailyDate:'',dailyMonth:'',gauto:{},gcargo:false,gdrvs:[],gdrv:[],gq:'',glim:30};
+const TX={items:[],mgr:[],mgrKeys:new Set(),raw:[],sig:'',col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt:'',lim:60,urls:[],sel:'',plates:[],auto:{},ops:[],known:0,gate:[],daily:[],statuses:[],dailyDate:'',dailyMonth:'',gauto:{},gcargo:false,gdrvs:[],gdrv:[],gq:'',glim:30};
 /* ---- SƏHİFƏLƏR (AA1, AA4, ...) ----
    Yeni səhifə əlavə etmək üçün PAGES siyahısına bir sətir əlavə etmək kifayətdir:
    id, name (başlıqda görünən ad), home (açılış tabı), own (yalnız bu səhifəyə aid tablar), tabs (səhifənin tabları; null = standart),
@@ -9794,7 +9794,7 @@ const pagesFor=()=>PAGES.filter(pageOk);
 const pageHome=p=>{p=p||pageCur();let h=(p.homeBy&&p.homeBy[ROLE])||p.home;if(h==='conf'&&!confTabOn()){const tb=pageTabs(p)||[];h=tb.find(k=>k!=='conf')||h}return h};
 const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
 const pageCur=()=>{const p=PAGES.find(x=>x.id===ui.page);return p&&pageOk(p)?p:(PAGES.find(pageOk)||PAGES[0])};
-const pageHas=(p,k)=>{if(k==='chat')return true;if(k==='conf'&&p.id==='aa1'&&ROLE==='admin')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&k!=='conf'};
+const pageHas=(p,k)=>{if(k==='chat')return true;if(k==='conf'&&p.id==='aa1'&&ROLE==='admin')return true;const tb=pageTabs(p);if(tb)return tb.includes(k)||(ROLE==='adminmgr'&&p.id==='hm'&&Object.keys(MGR_GROUPS).some(g=>MGR_GROUPS[g].some(x=>x[0]===k)));return !PAGES.some(q=>q.own.includes(k))&&k!=='conf'};
 const pageNext=()=>{const L=pagesFor();if(L.length<2)return null;const i=L.findIndex(x=>x.id===pageCur().id);return L[(i+1)%L.length]};
 const txWrite=()=>ROLE==='emp'||ROLE==='admin'||ROLE==='adminmgr';
 const txRole=()=>txWrite()||ROLE==='lead';
@@ -9856,7 +9856,7 @@ function txSwitch(to){
 /* ---- məlumat ---- */
 function txInit(db){
   const ingest=a=>{
-    TX.items=a.filter(r=>!['gate','status-option','daily-status'].includes(r.kind));
+    TX.raw=a;txSplit(true);
     TX.gate=a.filter(r=>r.kind==='gate');
     TX.daily=a.filter(r=>r.kind==='daily-status');
     TX.statuses=a.filter(r=>r.kind==='status-option'&&r.active!==false);
@@ -9873,6 +9873,17 @@ function txInit(db){
   TX.col={doc:id=>({set:d=>{o[id]=d;flush();return Promise.resolve()},delete:()=>{delete o[id];flush();return Promise.resolve()}})};
   flush();
 }
+/* Menecerin qeydiyyata aldığı texnika (TX.mgr) Mühafizə siyahılarından (TX.items), Mühafizənin qeydiyyatları isə menecer jurnalından ayrılır */
+function txIsMgrRec(r){return r.kind==='arrival'&&(r.mgr===true||(!!r.bu&&!!AUTH&&!!AUTH.accts&&!!AUTH.accts[r.bu]&&accountRole(AUTH.accts[r.bu])==='adminmgr'))}
+function txSplit(force){
+  const raw=TX.raw||[],sig=raw.length+'|'+Object.keys((AUTH&&AUTH.accts)||{}).length;
+  if(!force&&TX.sig===sig)return;TX.sig=sig;
+  const a=raw.filter(r=>!['gate','status-option','daily-status'].includes(r.kind));
+  TX.mgr=a.filter(txIsMgrRec);TX.mgrKeys=new Set(TX.mgr.map(r=>txPlateKey(r.plate)));
+  TX.items=a.filter(r=>!txIsMgrRec(r));
+}
+const txDailyVis=r=>(ROLE==='adminmgr')===TX.mgrKeys.has(txPlateKey(r.plate));
+const txSrc=()=>ROLE==='adminmgr'?TX.mgr:TX.items;
 function txOnData(){
   const recent=Date.now()-3*864e5;
   window.__txIds=TX.items.filter(r=>(r.sm||r.em)&&(txIsOn(r)||(r.fts||r.t||0)>recent)).map(r=>r.id);
@@ -10888,13 +10899,13 @@ const txDailyId=(d,p)=>{const s=txPlateKey(p);let h=2166136261;for(let i=0;i<s.l
 const txDailyFor=(date,plate)=>TX.daily.find(x=>x.date===date&&txPlateKey(x.plate)===txPlateKey(plate));
 function txDailyMachines(date){
   const d=date||TX.dailyDate||TODAY(),m=new Map();
-  TX.items.filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=d)&&(!r.assetClosed||!r.assetExitDate||d<=r.assetExitDate)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{
+  txSrc().filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=d)&&(!r.assetClosed||!r.assetExitDate||d<=r.assetExitDate)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{
     const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r);
   });
   return [...m.values()].sort((a,b)=>az(a.plate,b.plate));
 }
 function txDailyStatsHtml(month){
-  const rows=TX.daily.filter(r=>String(r.date||'').slice(0,7)===month);
+  const rows=TX.daily.filter(r=>String(r.date||'').slice(0,7)===month&&txDailyVis(r));
   const statuses=txAllStatuses();
   const counts=statuses.map(s=>({code:s.code,label:s.label,n:rows.filter(r=>r.code===s.code).length})).filter(x=>x.n||statuses.length<=6);
   return `<div class="card stack" style="margin-top:14px"><b>Aylıq davamiyyət statistikası · ${esc(azMonth(month))}</b><div class="tiles">${counts.map(x=>`<button type="button" class="tile" data-act="tx-dstat" data-m="${esc(month)}" data-c="${esc(x.code)}" style="font:inherit;cursor:pointer" aria-label="${esc(x.code)}: ${x.n}. Ətraflı üçün toxunun"><b>${x.n}</b><span>${esc(x.code)} · ${esc(x.label)}</span></button>`).join('')}</div><button type="button" class="btn block" data-act="tx-dstat" data-m="${esc(month)}" data-c="">${rows.length} ümumi qeyd · ətraflı bax</button></div>`;
@@ -10930,15 +10941,15 @@ const txJShow=c=>c==='TM'?'Tm':c;
 const TXJ_LEG=[['FF0000','İSTİRAHƏT / İŞLƏMƏYİB  ( I )'],['9DC3E6','TƏMİR GÜNLƏRİ  ( Tm )'],['FFFF00','TAM OLMAYAN İŞ GÜNLƏRİ'],['0070C0','HAVA ŞƏRAİTİ İLƏ ƏLAQƏDAR İŞLƏMƏYƏN GÜNLƏR  ( H )'],['BF9000','NASAZ OLDUĞU ÜÇÜN İŞLƏMƏYƏN GÜNLƏR  ( N )'],['00B050','İŞLƏYİB  ( V, T )']],TXJ_NOTE=['İşarələr: V - işə çıxıb; T - MGH-Turan şirkətinə yük gətirib; I - işləməyib/istirahət; H - hava; N - nasaz; Tm - təmir.','Qeyd: Cəmi gün = işə çıxdığı günlərin sayı (V və T).'];
 const txLabelOf=c=>(txAllStatuses().find(s=>s.code===c)||{}).label||'';
 function txDStatSheet(month,code){
-  const rows=TX.daily.filter(r=>String(r.date||'').slice(0,7)===month&&(!code||r.code===code)),g=new Map();
+  const rows=TX.daily.filter(r=>String(r.date||'').slice(0,7)===month&&txDailyVis(r)&&(!code||r.code===code)),g=new Map();
   rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(r=>{const k=txPlateKey(r.plate),o=g.get(k)||{plate:r.plate,type:r.type,co:r.co,L:[]};o.L.push(r);g.set(k,o)});
   const G=[...g.values()].sort((a,b)=>az(a.plate,b.plate));
   sheet(`<div class="head"><h2>${esc(azMonth(month))} · ${esc(code?code+' · '+txLabelOf(code):'Bütün qeydlər')}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="count">${G.length} texnika · ${rows.length} qeyd</div><div class="list">${G.map(o=>`<div class="card stack" style="margin-bottom:8px"><div class="who"><b>${esc(o.plate)} · ${esc(o.type||'Texnika')}</b><span class="meta">${esc(o.co||'Şirkət qeyd edilməyib')} · ${o.L.length} gün</span></div><div style="display:flex;gap:5px;flex-wrap:wrap">${o.L.map(r=>{const c=txJCol(r.code);return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(r.date.slice(8))}.${esc(r.date.slice(5,7))} · ${esc(r.code)}</span>`}).join('')}</div></div>`).join('')||'<div class="empty">Bu ay üçün qeyd yoxdur.</div>'}</div>`);
 }
 function txJData(month){
   const dim=txDim(month),first=month+'-01',last=month+'-'+pad2(dim),m=new Map(),cell=new Map();
-  TX.items.filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=last)&&(!r.assetClosed||!r.assetExitDate||r.assetExitDate>=first)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.model||r.type||'',brand:r.brand||''})});
-  TX.daily.forEach(r=>{if(String(r.date||'').slice(0,7)!==month)return;const k=txPlateKey(r.plate);cell.set(r.date+'|'+k,r.code);if(!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.type||'',brand:''})});
+  txSrc().filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=last)&&(!r.assetClosed||!r.assetExitDate||r.assetExitDate>=first)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.model||r.type||'',brand:r.brand||''})});
+  TX.daily.forEach(r=>{if(String(r.date||'').slice(0,7)!==month||!txDailyVis(r))return;const k=txPlateKey(r.plate);cell.set(r.date+'|'+k,r.code);if(!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.type||'',brand:''})});
   const rows=[...m.values()].sort((a,b)=>az(a.owner,b.owner)||az(a.plate,b.plate));
   rows.forEach(o=>{o.days=[];o.cnt={};for(let d=1;d<=dim;d++){const c=cell.get(month+'-'+pad2(d)+'|'+o.key)||'';o.days.push(c);if(c)o.cnt[c]=(o.cnt[c]||0)+1}o.tot=(o.cnt.V||0)+(o.cnt.T||0)});
   return {month,dim,all:rows};
@@ -11036,7 +11047,7 @@ async function txJPdf(){
   }catch(e){endBusy();toast('PDF hazırlanmadı. Yenidən cəhd edin.')}
 }
 /* ---- Qeydiyyat (menecer): Mülkiyyətçi · Model · Marka · Nömrə ---- */
-function txMgrOpts(k){const o=new Set();TX.items.filter(r=>r.kind==='arrival').forEach(r=>{const v=k==='co'?r.co:k==='model'?(r.model||r.type):r.brand;if(v)o.add(v)});return [...o].sort(az)}
+function txMgrOpts(k){const o=new Set();TX.mgr.filter(r=>r.kind==='arrival').forEach(r=>{const v=k==='co'?r.co:k==='model'?(r.model||r.type):r.brand;if(v)o.add(v)});return [...o].sort(az)}
 function vTxMgrIn(){
   const f=TX.mf||(TX.mf={}),dl=(id,k)=>`<datalist id="${id}">${txMgrOpts(k).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`,inp=(id,lab,ph,list)=>`<label>${lab}<input type="text" id="${id}" autocomplete="off"${list?` list="${list}"`:''} placeholder="${esc(ph)}" value="${esc(f[id]||'')}"></label>`;
   $('#view').innerHTML=`<div class="card stack"><b>Texnika və n/v qeydiyyatı</b><p class="note" style="margin:0">Qeydiyyata alınan texnika bazaya yazılır, «Davamiyyət» və «Davamiyyət jurnalı» bölmələrində görünür.</p>
@@ -11054,17 +11065,17 @@ async function txMgrAdd(btn){
   if(!f.co)return err('Mülkiyyətçini yazın.');
   if(!f.model)return err('Modeli yazın.');
   if(!f.brand)return err('Markanı yazın.');
-  if(nn){const n=TX.items.filter(r=>r.kind==='arrival'&&txPlateKey(r.plate).indexOf('NÖMRƏSIZ')===0).length;plate=n?'nömrəsiz-'+(n+1):'nömrəsiz'}
+  if(nn){const n=TX.items.concat(TX.mgr).filter(r=>r.kind==='arrival'&&txPlateKey(r.plate).indexOf('NÖMRƏSIZ')===0).length;plate=n?'nömrəsiz-'+(n+1):'nömrəsiz'}
   else if(!plate)return err('Nömrəni yazın və ya «Nömrəsizdir» seçin.');
-  if(TX.items.some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(plate)&&!r.assetClosed))return err('Bu nömrə artıq qeydiyyatdadır.');
+  if(TX.items.concat(TX.mgr).some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(plate)&&!r.assetClosed))return err('Bu nömrə artıq qeydiyyatdadır.');
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   btn.disabled=true;
-  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),rec=Object.assign({},f,{kind:'arrival',plate:plate,type:(f.model+' '+f.brand).trim(),op:'',by:regBy(''),bu:meU(),reg:regNow(''),t:Date.now(),sm:0});
+  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),rec=Object.assign({},f,{kind:'arrival',mgr:true,plate:plate,type:(f.model+' '+f.brand).trim(),op:'',by:regBy(''),bu:meU(),reg:regNow(''),t:Date.now(),sm:0});
   try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.mf={};toast('Texnika qeydiyyata alındı');vTxMgrIn();
 }
 function txRegListHTML(){
-  const m=new Map();TX.items.filter(r=>r.kind==='arrival'&&!r.assetClosed).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r)});
+  const m=new Map();TX.mgr.filter(r=>r.kind==='arrival'&&!r.assetClosed).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r)});
   const L=[...m.values()].sort((a,b)=>az(a.plate,b.plate));
   return `<div id="txreg-list" class="card stack" style="margin-top:14px"><b>Qeydiyyatdakı texnika və n/v (${L.length})</b><p class="note" style="margin:0">Burada qeydiyyata alınan texnika bazaya yazılır və «Davamiyyət» və «Davamiyyət jurnalı» bölmələrində görünür.</p>${L.slice(0,80).map(r=>`<div class="who"><b>${esc(r.plate)} · ${esc(((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika')}</b><span class="meta">${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}${r.sd?' · '+esc(fmt(r.sd)):''}</span></div>`).join('')||'<div class="empty">Hələ texnika qeydiyyata alınmayıb.</div>'}</div>`;
 }

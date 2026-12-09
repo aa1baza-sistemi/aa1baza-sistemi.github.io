@@ -1,7 +1,22 @@
 {
-  "v": "v176",
+  "v": "v178",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v178",
+      "d": "09.12.2026",
+      "items": [
+        "Menecer rolunda Mühafizə giriş-çıxış sistemi tabının alt bölmələri (İşçi jurnalı, Ərazidə texnika-yük N/V, Jurnal) və Texnikaların davamiyyəti tabındakı Statistika bölməsi açılmayıb «Ərazidə işçi sayı»na qayıdırdı; düzəldildi."
+      ]
+    },
+    {
+      "v": "v177",
+      "d": "09.12.2026",
+      "items": [
+        "Mühafizənin qeydiyyata aldığı texnika və n/v menecerin Davamiyyət və Davamiyyət jurnalında görünmür.",
+        "Menecerin qeydiyyata aldığı texnika yalnız menecerin Davamiyyət və Davamiyyət jurnalında görünür; Mühafizə giriş-çıxış sisteminin siyahılarına (ərazidə, jurnal, giriş-çıxış və s.) düşmür."
+      ]
+    },
     {
       "v": "v176",
       "d": "09.12.2026",
