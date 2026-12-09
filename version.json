@@ -1,6 +1,34 @@
 {
-  "v": "v166",
+  "v": "v169",
   "log": [
+    {
+      "v": "v169",
+      "d": "09.12.2026",
+      "items": [
+        "İnzibati işlər üzrə Meneceri üçün «Gündəlik işə çıxacaq işçilər» bölməsi əlavə edildi. Menecer Podratçı/Şirkət hesablarının seçilmiş tarix üzrə tərtib etdiyi işçi siyahılarını bütün şirkətlər üzrə görə bilir.",
+        "Hər işçinin yanında SƏTƏM-in yoxlama reaksiyası göstərilir: ərazidə təsdiqlənib, ərazidə yoxdur və ya yoxlanılmayıb. Yoxlayan SƏTƏM əməkdaşı, ərazi və yoxlama vaxtı da görünür.",
+        "Yeni bölmə yalnız baxış üçündür. Menecer Podratçı/Şirkət siyahılarına işçi əlavə edə, onları dəyişə və ya silə bilmir. Mövcud server oxuma icazələri kifayət etdiyi üçün Code.gs dəyişdirilmədi."
+      ]
+    },
+    {
+      "v": "v168",
+      "d": "09.12.2026",
+      "items": [
+        "İnzibati işlər üzrə Meneceri bütün aktiv adi hesablarla (Kadrlar, Sətəm, Podratçı/Şirkət, Mühafizə, Rəhbərlik və İstifadəçi) şəxsi mesajlaşa bilir. Mətn, səs, şəkil və fayl göndərilməsi mövcud çat imkanları ilə aktivdir.",
+        "Menecer üçün Konfrans bölməsi açıldı: planlı və canlı konfransları görə, dinləyici kimi qoşula və təcili konfransa avtomatik qoşula bilir. Konfrans yaratmaq, planlaşdırmaq, bitirmək və iştirakçı idarə etmək hüququ yoxdur; danışmaq üçün aparıcının icazəsi tələb olunur.",
+        "Serverdə DM yazışma icazələri yeniləndi: Menecer digər aktiv adi rollarla sərbəst yazışa bilər və Podratçı/Sətəm rolunun mövcud yazışma məhdudiyyətləri Menecerə yazışmaya mane olmur."
+      ]
+    },
+    {
+      "v": "v167",
+      "d": "09.12.2026",
+      "items": [
+        "Yeni «İnzibati işlər üzrə Meneceri» rolu əlavə edildi. Bu rol Mühafizə bölməsinin işçi və giriş-çıxış qeydlərinə baxa bilir, lakin həmin qeydləri redaktə və silə bilmir.",
+        "AA4 bölməsində texnikanın ilk qeydiyyatından sonra gündəlik davamiyyətinin aparılması əlavə edildi. Statuslar: V — İşə çıxıb; H — Hava şəraiti ilə əlaqədar işə çıxmayıb; TM — Təmir; N — Nasaz olduğu üçün işləmir; I — İstirahət günləri istirahətə çıxıb; T — MGH-Turan şirkətinə işləyib.",
+        "Mexanik/İnzibati işlər üzrə Meneceri əlavə davamiyyət statuslarını qısa kod və adla yarada, deaktiv edə bilir. Statuslar serverdə ortaq saxlanır və bütün cihazlarda görünür. Gündəlik qeydlər və aylıq status statistikası əlavə edildi.",
+        "Server icazələri yeniləndi: yeni rol texnika qeydiyyatı, gündəlik davamiyyət və status siyahısını idarə edə bilir; mövcud texnika iş qeydlərini redaktə etmək və silmək icazəsi verilmir."
+      ]
+    },
     {
       "v": "v166",
       "d": "08.12.2026",

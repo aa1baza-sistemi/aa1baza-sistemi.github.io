@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v166', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v169', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1608,15 +1608,15 @@ function load(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let col=null,cosDoc=null,RO=false,LOADING=false;
-const ROLES={admin:'Admin',superadmin:'Super Admin',emp:'Mühafizə',hr:'Kadrlar',sitem:'Sətəm',contractor:'Podratçı/Şirkət',lead:'Rəhbərlik',user:'İstifadəçi'};
-const ROLE_BASE=Object.assign({},ROLES),ROLE_LIST=['emp','hr','sitem','contractor','lead','user'];
+const ROLES={admin:'Admin',superadmin:'Super Admin',emp:'Mühafizə',hr:'Kadrlar',sitem:'Sətəm',contractor:'Podratçı/Şirkət',lead:'Rəhbərlik',user:'İstifadəçi',adminmgr:'İnzibati işlər üzrə Meneceri'};
+const ROLE_BASE=Object.assign({},ROLES),ROLE_LIST=['emp','hr','sitem','contractor','lead','user','adminmgr'];
 const roleKey=k=>k==='guardCab'?'emp':k==='hrCab'?'hr':(['company','vendor','podratci'].includes(k)?'contractor':k);
 const accountRole=a=>roleKey(a&&a.r||'emp');
 const adminProfile=()=>Object.assign({name:'',login:'admin'},AUTH.adminProfile||{});
 const adminLabel=()=>adminProfile().name||'Admin';
 let ROLE=null,AUTH={users:{}},authReady=false,dbRO=false,authDoc=null,SESSH='',ADMIN_ROLE_RETURN=false;
 const AKEY='tornado-auth-v1';
-function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead'].includes(ROLE);const home={admin:'on',superadmin:'pf',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');let _lp='';try{_lp=localStorage.getItem('aa1-last-page')||''}catch(e){}const _l=PAGES.find(p=>p.id===_lp);ui.page=(_l&&pageOk(_l))?_l.id:((_h&&pageOk(_h))?'hm':'aa1');sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE==='superadmin')ui.tab='pf';if(ROLE&&ROLE!=='superadmin')presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
+function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead','adminmgr'].includes(ROLE);const home={admin:'on',superadmin:'pf',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on',adminmgr:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');let _lp='';try{_lp=localStorage.getItem('aa1-last-page')||''}catch(e){}const _l=PAGES.find(p=>p.id===_lp);ui.page=(_l&&pageOk(_l))?_l.id:((_h&&pageOk(_h))?'hm':'aa1');sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE==='superadmin')ui.tab='pf';if(ROLE&&ROLE!=='superadmin')presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
 const finSee=()=>ROLE==='admin'||ROLE==='hr';
 const finTxt=r=>finSee()?esc(r.f||'FİN yoxdur'):'FİN gizlidir';
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1741,17 +1741,20 @@ const ICON={
   verify:'<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',
   lead:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/>',
   contractor:'<path d="M3 21h18M6 21V9l6-5 6 5v12M10 21v-5h4v5M9 12h.01M15 12h.01"/>',
+  duty:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h8"/>',
   hr:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
   hrE:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/>',
   hrS:'<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
   hrR:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
-  conf:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>'
+  conf:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8 21h8"/>',
+  txDaily:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M8 17h8"/>',
+  txStatus:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1"/><circle cx="14" cy="12" r="1"/><circle cx="10" cy="18" r="1"/>'
 };
-const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on','Mühafizə','--green'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txIn','Qeydiyyat','--blue'],['txOn','Ərazidə','--green'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
+const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on','Mühafizə','--green'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['duty','Gündəlik işçi siyahısı','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txIn','Qeydiyyat','--blue'],['txOn','Ərazidə','--green'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['txDaily','Davamiyyət','--green'],['txStatus','Statuslar','--orange'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
 
 const tabName=(k,t)=>(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbər AA1',txLead:'Rəhbər AA4'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
-const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a'};
-const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
+const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a',adminmgr:'#0f766e'};
+const confTabOn=()=>(ROLE==='admin'||ROLE==='lead'||ROLE==='adminmgr')&&devOn('conf');
 function drawTabs(){
   txHeaderSync();
   if(ROLE==='superadmin'){if(!['pf','sast'].includes(ui.tab))ui.tab='pf';const n=$('#tabs');if(n){n.dataset.role=ROLE;n.style.setProperty('--rc',ROLE_RC.superadmin);const b=(k,t,ic)=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc)" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</button>`;$('#tabs .in').innerHTML=b('pf','Super Admin','<path d="M3 18h18M4 7l4 4 4-6 4 6 4-4-2 11H6z"/>')+b('sast','Platforma statistikası','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}return;}
@@ -1777,6 +1780,7 @@ function refresh(){
   else if(['hr','hrE','hrS','hrR'].includes(ui.tab))vHr();
   else if(ui.tab==='verify'){const ae=document.activeElement;if(!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))vVerify()}
   else if(ui.tab==='contractor')vContractor();
+  else if(ui.tab==='duty')vManagerPlans();
   else if(ui.tab==='lead')vLeadership();
   else if(ui.tab==='conf')vConf(true);
   else draw();
@@ -1790,7 +1794,7 @@ function draw(){
   const d=new Date();
   brandApply();
   drawTabs();
-  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,lead:vLeadership,conf:()=>{CF.vs='';vConf(true)},pf:vPf,sast:vSaStats})[ui.tab]();bkCheck();adminReturnButton();
+  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,txDaily:vTxDaily,txStatus:vTxStatus,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,duty:vManagerPlans,lead:vLeadership,conf:()=>{CF.vs='';vConf(true)},pf:vPf,sast:vSaStats})[ui.tab]();bkCheck();adminReturnButton();
 }
 function adminReturnButton(){
   const host=$('#view');if(!host)return;
@@ -5760,6 +5764,18 @@ function leadDetail(k){
   }
   sheet(`<div class="head"><h2>${esc(title)}</h2><button class="btn small" data-act="close">Bağla</button></div>${body}`);
 }
+function vManagerPlans(){
+  if(ROLE!=='adminmgr'){go('on');return}
+  const host=$('#view');if(!host)return;
+  const date=MANAGER_DUTY_DATE||TODAY();
+  const items=(CONTRACTOR.items||[]).filter(x=>x.status!=='cancelled'&&(x.workDate||'')===date).sort((a,b)=>az(a.company||'',b.company||'')||az(a.n||'',b.n||''));
+  const ok=items.filter(x=>x.ver==='ok').length,no=items.filter(x=>x.ver==='no').length,pending=items.length-ok-no;
+  const companies=[...new Set(items.map(x=>x.company||'Şirkət göstərilməyib'))].sort(az);
+  const groups=companies.map(c=>{const arr=items.filter(x=>(x.company||'Şirkət göstərilməyib')===c);return `<details class="grp" open style="margin:8px 0"><summary><span class="gn">${esc(c)}</span><b class="cnt">${arr.length}</b></summary><div class="inner">${arr.map(w=>`<div class="row" style="cursor:default;align-items:flex-start"><div class="who"><b>${esc(w.n||'Ad göstərilməyib')}</b><span class="sub">Mənbə: ${esc(w.source||w.sourceKind||'—')} · Siyahını tərtib edən: ${esc(w.by||'—')}</span><span class="meta">İş tarixi: ${esc(w.workDate||'—')} · Siyahıya əlavə olunub: ${w.created?fmtDT(w.created):'—'}</span><div style="margin-top:5px">${verPill(w)}</div></div></div>`).join('')}</div></details>`}).join('');
+  host.innerHTML=`<h2 style="margin:4px 0 4px;font-size:19px">Gündəlik işə çıxacaq işçilər</h2><p class="note" style="margin:0 0 12px">Podratçı/Şirkət hesablarının tərtib etdiyi gündəlik siyahı. SƏTƏM-in yoxlama reaksiyası, yoxlayan şəxs və ərazi məlumatı göstərilir. Bu bölmə yalnız baxış üçündür.</p><div class="card stack"><label>İş tarixi<input id="manager-duty-date" type="date" value="${esc(date)}"></label><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile b"><b>${items.length}</b><span>Planlaşdırılmış işçi</span></div><div class="tile g"><b>${ok}</b><span>SƏTƏM təsdiqləyib</span></div><div class="tile o"><b>${no}</b><span>Ərazidə yoxdur</span></div><div class="tile v"><b>${pending}</b><span>Yoxlanılmayıb</span></div></div></div><div style="margin-top:12px">${groups||'<div class="empty">Seçilmiş tarix üçün işə çıxacaq işçi siyahısı yoxdur.</div>'}</div><div class="msg" style="margin-top:12px">Menecer işçi siyahısını və SƏTƏM reaksiyalarını görə bilər, lakin siyahıya işçi əlavə edə, onu dəyişə və ya silə bilməz.</div>`;
+  const inp=$('#manager-duty-date');if(inp)inp.addEventListener('change',()=>{MANAGER_DUTY_DATE=inp.value||TODAY();vManagerPlans()});
+}
+let MANAGER_DUTY_DATE='';
 function vLeadership(){
   if(ROLE!=='lead'){go('on');return}
   const host=$('#view');if(!host)return;
@@ -7066,6 +7082,8 @@ function dmAllowed(peer){
   const mine=roleKey(ROLE||''),theirs=dmRole(peer);
   if(!peer||peer===meU()||!theirs)return false;
   if(theirs==='superadmin'||mine==='superadmin')return false;/* Super Admin ilə yazışma yalnız "Platforma sahibi" kartı vasitəsilə */
+  /* İnzibati işlər üzrə Meneceri bütün adi rollarla sərbəst yazışa bilər. */
+  if(mine==='adminmgr'||theirs==='adminmgr')return true;
   /* Sətəm: Admin, Kadrlar və Rəhbərliyə yaza bilər; Podratçı: yalnız Kadrlar və Rəhbərlik */
   const lim={contractor:['hr','lead'],sitem:['admin','hr','lead']};
   if(lim[mine])return lim[mine].includes(theirs);
@@ -9707,7 +9725,7 @@ document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hk')ui.hkOpen
    Ayrıca "tech" kolleksiyasında saxlanılır; əsas versiyanın məlumatlarına toxunmur.
    Foto/video mövcud media sistemi ilə (IndexedDB + server) ötürülür. */
 const TXK='aa1-page';
-const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt:'',lim:60,urls:[],sel:'',plates:[],auto:{},ops:[],known:0,gate:[],gauto:{},gcargo:false,gdrvs:[],gdrv:[],gq:'',glim:30};
+const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt:'',lim:60,urls:[],sel:'',plates:[],auto:{},ops:[],known:0,gate:[],daily:[],statuses:[],dailyDate:'',dailyMonth:'',gauto:{},gcargo:false,gdrvs:[],gdrv:[],gq:'',glim:30};
 /* ---- SƏHİFƏLƏR (AA1, AA4, ...) ----
    Yeni səhifə əlavə etmək üçün PAGES siyahısına bir sətir əlavə etmək kifayətdir:
    id, name (başlıqda görünən ad), home (açılış tabı), own (yalnız bu səhifəyə aid tablar), tabs (səhifənin tabları; null = standart),
@@ -9715,9 +9733,9 @@ const TX={items:[],col:null,per:'d',pend:{s:[],e:[]},form:{},q:'',st:'',df:'',dt
    Başlıq (loqo, ad, saat, zəng, mesaj, paylaş, onlayn/oflayn hesab işıqları), keçid ikonu və Profil tabı
    (hesablar, rollar, parametrlər) bütün səhifələrdə eynidir. */
 const PAGES=[
-  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'conf',homeBy:{emp:'pf',lead:'lead',hr:'hrE',sitem:'verify'},own:[],tabs:['conf','pf'],tabsBy:{emp:['pf'],lead:['lead','txLead','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf']},roles:['admin','emp','lead','hr','sitem']},
+  {id:'hm',name:'Əsas səhifə',to:'Əsas səhifəyə',title:'Əsas səhifə',home:'conf',homeBy:{emp:'pf',lead:'lead',hr:'hrE',sitem:'verify',adminmgr:'on'},own:[],tabs:['conf','pf'],tabsBy:{emp:['pf'],lead:['lead','txLead','conf'],hr:['hrE','hrS','hrR','pf'],sitem:['verify','st','pf'],adminmgr:['on','log','st','duty','conf','pf']},roles:['admin','emp','lead','hr','sitem','adminmgr']},
   {id:'aa1',name:'AA1',to:'AA1-ə',title:'Giriş-Çıxış Sistemi',home:'in',homeBy:{contractor:'contractor',user:'on'},own:[],tabs:null,roles:['admin','emp','user','contractor']},
-  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnika və yük nəqliyyat vasitələri',home:'txIn',own:['txOn','txIn','txLog','txSt','txLead'],tabs:['txIn','txOn','txLog','txSt','pf'],roles:['admin','emp']}
+  {id:'aa4',name:'AA4',to:'AA4-ə',title:'Xüsusi izlənilən texnika və yük nəqliyyat vasitələri',home:'txIn',homeBy:{adminmgr:'txDaily'},own:['txOn','txIn','txLog','txSt','txLead','txDaily','txStatus'],tabs:['txIn','txOn','txLog','txSt','txLead','txDaily','txStatus','pf'],tabsBy:{adminmgr:['txDaily','txIn','txOn','txLog','txSt','txStatus','pf']},roles:['admin','emp','adminmgr']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
 const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
@@ -9727,7 +9745,7 @@ const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
 const pageCur=()=>{const p=PAGES.find(x=>x.id===ui.page);return p&&pageOk(p)?p:(PAGES.find(pageOk)||PAGES[0])};
 const pageHas=(p,k)=>{if(k==='chat')return true;if(k==='conf'&&p.id==='aa1'&&ROLE==='admin')return true;const tb=pageTabs(p);if(tb)return tb.includes(k);return !PAGES.some(q=>q.own.includes(k))&&k!=='conf'};
 const pageNext=()=>{const L=pagesFor();if(L.length<2)return null;const i=L.findIndex(x=>x.id===pageCur().id);return L[(i+1)%L.length]};
-const txWrite=()=>ROLE==='emp'||ROLE==='admin';
+const txWrite=()=>ROLE==='emp'||ROLE==='admin'||ROLE==='adminmgr';
 const txRole=()=>txWrite()||ROLE==='lead';
 const txMode=()=>pageCur().id==='aa4'||/^tx/.test(ui.tab);
 const txTabOk=k=>pageHas(pageCur(),k);
@@ -9786,14 +9804,21 @@ function txSwitch(to){
 
 /* ---- məlumat ---- */
 function txInit(db){
+  const ingest=a=>{
+    TX.items=a.filter(r=>!['gate','status-option','daily-status'].includes(r.kind));
+    TX.gate=a.filter(r=>r.kind==='gate');
+    TX.daily=a.filter(r=>r.kind==='daily-status');
+    TX.statuses=a.filter(r=>r.kind==='status-option'&&r.active!==false);
+    txOnData();
+  };
   if(db){
     TX.col=db.collection('tech');
-    TX.col.onSnapshot(s=>{const a=s.docs.map(d=>Object.assign({id:d.id},d.data()));TX.items=a.filter(r=>r.kind!=='gate');TX.gate=a.filter(r=>r.kind==='gate');txOnData()},e=>{});
+    TX.col.onSnapshot(s=>ingest(s.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{});
     return;
   }
   const K='aa1-tx-local';let o={};
   try{o=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
-  const flush=()=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}const a=Object.keys(o).map(i=>Object.assign({id:i},o[i]));TX.items=a.filter(r=>r.kind!=='gate');TX.gate=a.filter(r=>r.kind==='gate');txOnData()};
+  const flush=()=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}ingest(Object.keys(o).map(i=>Object.assign({id:i},o[i])))};
   TX.col={doc:id=>({set:d=>{o[id]=d;flush();return Promise.resolve()},delete:()=>{delete o[id];flush();return Promise.resolve()}})};
   flush();
 }
@@ -9813,6 +9838,8 @@ function txRefresh(){
   else if(ui.tab==='txLog'){$('#txlist')?txDrawLog():vTxLog()}
   else if(ui.tab==='txSt')vTxSt();
   else if(ui.tab==='txLead')vTxLead();
+  else if(ui.tab==='txDaily')vTxDaily();
+  else if(ui.tab==='txStatus')vTxStatus();
   else if(ui.tab==='txIn'){if(TX.formMode==='gate')txgDrawList();else if(!$('#tx-plate'))vTxIn()}
 }
 
@@ -9887,7 +9914,7 @@ function txPick(k,m){
 /* ---- kart ---- */
 function txRow(r){
   const on=txIsOn(r),mc=(r.sm||0)+(r.em||0);
-  return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.type)}</span><span class="sub">${esc(r.op)} · ${esc(r.area)}${r.earea&&r.earea!==r.area?' → '+esc(r.earea):''}</span>${r.co?`<span class="meta">Şirkət: ${esc(r.co)}</span>`:''}<span class="meta">Başladı ${fmtT(r.sd,r.st)}${on?'':' → '+txEndTxt(r)} · ${on?'işləyir '+txDur(r):(txDurMs(r)==null?'müddət bilinmir':txDur(r))}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-fin-open" data-id="${esc(r.id)}">İşi bitir</button>`:''}</div>`;
+  return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.type)}</span><span class="sub">${esc(r.op)} · ${esc(r.area)}${r.earea&&r.earea!==r.area?' → '+esc(r.earea):''}</span>${r.co?`<span class="meta">Şirkət: ${esc(r.co)}</span>`:''}<span class="meta">Başladı ${fmtT(r.sd,r.st)}${on?'':' → '+txEndTxt(r)} · ${on?'işləyir '+txDur(r):(txDurMs(r)==null?'müddət bilinmir':txDur(r))}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>${on&&txWrite()&&ROLE!=='adminmgr'?`<button type="button" class="btn exit" data-act="tx-fin-open" data-id="${esc(r.id)}">İşi bitir</button>`:''}</div>`;
 }
 
 /* ---- Ərazidə (işləyən texnikalar) ---- */
@@ -9928,12 +9955,12 @@ function txActivePlateOptions(selected){
 }
 /* ---- Qeydiyyat (yeni texnika) ---- */
 function vTxIn(){
-  const f=TX.form,now=new Date(),mode=TX.formMode||'new';
+  const f=TX.form,now=new Date(),mode=ROLE==='adminmgr'?'arrival':(TX.formMode||'new');
   if(mode==='gate')return vTxGate();
   $('#view').innerHTML=`${txHeadHTML()}
   <div class="card stack" style="margin-bottom:12px">
     <b>Qeydiyyat növünü seçin</b>
-    ${txModeBtns(mode)}${mode==='arrival'||mode==='close'?txSubBtns(mode):''}
+    ${ROLE==='adminmgr'?'':txModeBtns(mode)}${ROLE==='adminmgr'?'':(mode==='arrival'||mode==='close'?txSubBtns(mode):'')}
     <p class="note" style="margin:0">${mode==='arrival'?'Bu, texnika və nəqliyyat vasitələrinin ilk gəliş qeydiyyatıdır. İşə başlama və ərazidə işləmə vaxtları ayrıca qeyd olunur. Giriş-Çıxış qeydiyyatında nişan məhz bu qeydiyyatdan seçilir.':mode==='close'?'Qeydiyyata alınmış texnika və ya nəqliyyat vasitəsinə birdəfəlik çıxış verilir, artıq aktiv sayılmır.':'Texnikanın konkret ərazidə işə başladığı vaxtı qeyd edin. İş bitdikdə «İşi bitir» ilə bağlanır.'}</p>
   </div>
   <div class="card stack">
@@ -10135,7 +10162,7 @@ async function txgAdd(btn){
 }
 function txgRow(r){
   const on=!r.ed,mc=(r.sm||0)+(r.em||0);
-  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(txgWco(r))}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
+  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(txgWco(r))}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()&&ROLE!=='adminmgr'?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
 }
 function txgMatch(r,q){
   if(!q)return true;const k=norm(q),pk=txPlateKey(q);
@@ -10202,7 +10229,7 @@ function txgOpen(id){
   <div style="margin-bottom:8px"><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${grid}</div>
   <div id="tx-media" style="margin-top:6px"><div class="empty">Foto/video yüklənir…</div></div>
-  ${txWrite()?`<div class="stack" style="margin-top:12px">${on?`<button type="button" class="btn primary block" data-act="tx-gexit-open" data-id="${esc(id)}">Çıxış ver</button>`:''}
+  ${txWrite()&&ROLE!=='adminmgr'?`<div class="stack" style="margin-top:12px">${on?`<button type="button" class="btn primary block" data-act="tx-gexit-open" data-id="${esc(id)}">Çıxış ver</button>`:''}
   ${ROLE==='admin'?`<button type="button" class="btn block" data-act="tx-gedit" data-id="${esc(id)}">✏️ Qeydi redaktə et</button>`:''}
   <button type="button" class="btn danger block" data-act="tx-del" data-id="${esc(id)}">Qeydi sil</button></div>`:''}`);
   txMediaRender(id);
@@ -10330,7 +10357,7 @@ function txOpen(id){
   <div style="margin-bottom:8px"><span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${grid}</div>
   <div id="tx-media" style="margin-top:6px"><div class="empty">Foto/video yüklənir…</div></div>
-  ${txWrite()?`<div class="stack" style="margin-top:12px">${on?`<button type="button" class="btn primary block" data-act="tx-fin-open" data-id="${esc(id)}">İşi bitir</button>`:''}
+  ${txWrite()&&ROLE!=='adminmgr'?`<div class="stack" style="margin-top:12px">${on?`<button type="button" class="btn primary block" data-act="tx-fin-open" data-id="${esc(id)}">İşi bitir</button>`:''}
   <button type="button" class="btn block" data-act="tx-edit" data-id="${esc(id)}">✏️ Qeydi redaktə et</button>
   <button type="button" class="btn danger block" data-act="tx-del" data-id="${esc(id)}">Qeydi sil</button></div>`:''}`);
   txMediaRender(id);
@@ -10378,7 +10405,7 @@ async function txMediaRender(id){
 
 /* ---- qeydi redaktə et ---- */
 function txEditOpen(id){
-  const r=TX.items.find(x=>x.id===id);if(!r||!txWrite())return;
+  const r=TX.items.find(x=>x.id===id);if(!r||!txWrite()||ROLE==='adminmgr')return;
   const on=txIsOn(r),v=x=>esc(x==null?'':x);
   sheet(`<div class="head"><h2>Qeydi redaktə et</h2><button type="button" class="btn small" data-act="tx-open" data-id="${esc(id)}">Geri</button></div>
   <div class="stack">
@@ -10399,7 +10426,7 @@ function txEditOpen(id){
   <button type="button" class="btn primary block" data-act="tx-edit-save" data-id="${esc(id)}">Yadda saxla</button></div>`);
 }
 async function txEditSave(id,btn){
-  const r=TX.items.find(x=>x.id===id);if(!r||!txWrite())return;
+  const r=TX.items.find(x=>x.id===id);if(!r||!txWrite()||ROLE==='adminmgr')return;
   const on=txIsOn(r),g=i=>(($('#'+i)||{}).value||'').trim(),m=$('#txdmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
   const f={sd:g('txd-sd'),st:g('txd-st'),plate:g('txd-plate').toUpperCase(),type:g('txd-type'),op:g('txd-op'),co:g('txd-co'),area:g('txd-area'),note:g('txd-note')};
   if(!f.sd||!f.st)return err('İşə başlama tarixini və saatını seçin.');
@@ -10790,13 +10817,101 @@ function txLeadAll(){
   $('#tl-q').addEventListener('input',draw);$('#tl-f').addEventListener('change',draw);draw();
 }
 
+
+/* ================= v167 · TEXNİKA GÜNDƏLİK DAVAMİYYƏTİ ================= */
+const TX_DEFAULT_STATUSES=[
+  {code:'V',label:'İşə çıxıb'},
+  {code:'H',label:'Hava şəraiti ilə əlaqədar işə çıxmayıb'},
+  {code:'TM',label:'Təmir'},
+  {code:'N',label:'Nasaz olduğu üçün işləmir'},
+  {code:'I',label:'İstirahət günləri istirahətə çıxıb'},
+  {code:'T',label:'MGH-Turan şirkətinə işləyib'}
+];
+const txAllStatuses=()=>TX_DEFAULT_STATUSES.concat(TX.statuses||[]);
+const txDayKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const txDailyId=(d,p)=>{const s=txPlateKey(p);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'day_'+String(d||'').replace(/-/g,'')+'_'+(h>>>0).toString(36)};
+const txDailyFor=(date,plate)=>TX.daily.find(x=>x.date===date&&txPlateKey(x.plate)===txPlateKey(plate));
+function txDailyMachines(date){
+  const d=date||TX.dailyDate||TODAY(),m=new Map();
+  TX.items.filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=d)&&(!r.assetClosed||!r.assetExitDate||d<=r.assetExitDate)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{
+    const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r);
+  });
+  return [...m.values()].sort((a,b)=>az(a.plate,b.plate));
+}
+function txDailyStatsHtml(month){
+  const rows=TX.daily.filter(r=>String(r.date||'').slice(0,7)===month);
+  const statuses=txAllStatuses();
+  const counts=statuses.map(s=>({code:s.code,label:s.label,n:rows.filter(r=>r.code===s.code).length})).filter(x=>x.n||statuses.length<=6);
+  return `<div class="card stack" style="margin-top:14px"><b>Aylıq davamiyyət statistikası · ${esc(month)}</b><div class="tiles">${counts.map(x=>`<div class="tile"><b>${x.n}</b><span>${esc(x.code)} · ${esc(x.label)}</span></div>`).join('')}</div><div class="count">${rows.length} ümumi qeyd</div></div>`;
+}
+function vTxDaily(){
+  if(!TX.dailyDate)TX.dailyDate=TODAY();
+  const date=TX.dailyDate,month=date.slice(0,7),machines=txDailyMachines(date),statuses=txAllStatuses();
+  const opts=code=>'<option value="">Status seçin</option>'+statuses.map(s=>`<option value="${esc(s.code)}"${s.code===code?' selected':''}>${esc(s.code)} · ${esc(s.label)}</option>`).join('');
+  $('#view').innerHTML=`${txHeadHTML()}<div class="card stack" style="margin-bottom:12px">
+    <b>Texnikaların gündəlik davamiyyəti</b>
+    <label>Tarix<input type="date" id="txday-date" value="${esc(date)}"></label>
+    <p class="note" style="margin:0">Əvvəlcə texnikanı «Qeydiyyat» bölməsində qeydiyyata alın. Burada yalnız qeydiyyatda olan aktiv texnikalar görünür.</p>
+  </div>
+  <div class="count">${machines.length} qeydiyyatlı texnika · ${TX.daily.filter(r=>r.date===date).length} davamiyyət qeydi</div>
+  <div class="list">${machines.map(r=>{
+    const key=txDayKey(r.plate),old=txDailyFor(date,r.plate);
+    return `<div class="card stack" style="margin-bottom:9px">
+      <div class="who"><b>${esc(r.plate)} · ${esc(r.type||'Texnika')}</b><span class="meta">${esc(r.co||'Şirkət qeyd edilməyib')} · ${esc(r.op||'Operator qeyd edilməyib')}</span></div>
+      <label>Davamiyyət statusu<select id="txday-status-${key}">${opts(old&&old.code||'')}</select></label>
+      ${old?`<p class="note" style="margin:0">Son qeyd: ${esc(old.code)} · ${esc(old.label)}${old.by?' · '+esc(old.by):''}</p>`:''}
+      <button type="button" class="btn primary block" data-act="tx-day-save" data-plate="${esc(r.plate)}">Yadda saxla</button>
+    </div>`;
+  }).join('')||'<div class="empty">Qeydiyyatda aktiv texnika yoxdur. Əvvəlcə «Qeydiyyat» bölməsində texnika əlavə edin.</div>'}</div>
+  ${txDailyStatsHtml(month)}`;
+}
+async function txDailySave(plate,btn){
+  const date=TX.dailyDate||TODAY(),key=txDayKey(plate),sel=$('#txday-status-'+key),code=sel&&sel.value;
+  if(!code){toast('Davamiyyət statusunu seçin');return}
+  const status=txAllStatuses().find(s=>s.code===code);if(!status)return;
+  const machine=txDailyMachines(date).find(r=>txPlateKey(r.plate)===txPlateKey(plate));if(!machine)return;
+  if(!TX.col){toast('Baza əlçatan deyil');return}
+  const id=txDailyId(date,plate),rec={kind:'daily-status',date,plate:machine.plate,plateKey:txPlateKey(plate),type:machine.type||'',co:machine.co||'',code:status.code,label:status.label,by:meN(),bu:meU(),t:Date.now()};
+  btn.disabled=true;
+  try{await TX.col.doc(id).set(rec);toast('Davamiyyət yadda saxlanıldı')}
+  catch(e){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı')}
+}
+function vTxStatus(){
+  const custom=TX.statuses||[];
+  $('#view').innerHTML=`${txHeadHTML()}<div class="card stack">
+    <b>Davamiyyət statuslarının idarəsi</b>
+    <p class="note" style="margin:0">Standart statuslar bütün istifadəçilərdə eynidir. Yeni status əlavə etdikdə o, digər cihazlarda da seçim siyahısında görünəcək.</p>
+    <div class="two"><label>Qısa kod<input id="tx-status-code" maxlength="4" placeholder="məs. YS"></label><label>Statusun adı<input id="tx-status-label" maxlength="100" placeholder="Yeni statusun adı"></label></div>
+    <button type="button" class="btn primary block" data-act="tx-status-add">Yeni status əlavə et</button>
+  </div>
+  <h3>Standart statuslar</h3><div class="list">${TX_DEFAULT_STATUSES.map(s=>`<div class="row" style="cursor:default"><div class="who"><b>${esc(s.code)} · ${esc(s.label)}</b></div><span class="pill on">Standart</span></div>`).join('')}</div>
+  <h3>Əlavə edilmiş statuslar</h3><div class="list">${custom.map(s=>`<div class="row" style="cursor:default"><div class="who"><b>${esc(s.code)} · ${esc(s.label)}</b><span class="meta">Əlavə edən: ${esc(s.by||'—')}</span></div><button type="button" class="btn danger small" data-act="tx-status-off" data-id="${esc(s.id)}">Deaktiv et</button></div>`).join('')||'<div class="empty">Əlavə status yoxdur.</div>'}</div>`;
+}
+async function txStatusAdd(btn){
+  const code=String(($('#tx-status-code')||{}).value||'').trim().toUpperCase(),label=String(($('#tx-status-label')||{}).value||'').trim();
+  if(!/^[A-Z0-9]{1,4}$/.test(code)){toast('Kod 1–4 latın hərfi və ya rəqəm olmalıdır');return}
+  if(label.length<2){toast('Statusun adını yazın');return}
+  if(txAllStatuses().some(s=>s.code===code)){toast('Bu status kodu artıq mövcuddur');return}
+  if(!TX.col){toast('Baza əlçatan deyil');return}
+  const id='status_'+code,rec={kind:'status-option',code,label,active:true,by:meN(),bu:meU(),t:Date.now()};
+  btn.disabled=true;
+  try{await TX.col.doc(id).set(rec);toast('Yeni status bütün cihazlar üçün əlavə edildi');vTxStatus()}
+  catch(e){btn.disabled=false;toast('Status əlavə edilmədi')}
+}
+async function txStatusOff(id){
+  const r=(TX.statuses||[]).find(x=>x.id===id);if(!r||!TX.col)return;
+  try{const d=Object.assign({},r);delete d.id;d.active=false;d.mt=Date.now();await TX.col.doc(id).set(d);toast('Status deaktiv edildi');vTxStatus()}
+  catch(e){toast('Status deaktiv edilmədi')}
+}
+
 /* ---- hadisələr ---- */
 document.addEventListener('click',e=>{
   const el=e.target.closest&&e.target.closest('[data-act^="tx-"]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a==='tx-switch')txTap();
-  else if(a==='tx-regmode'){TX.formMode=['arrival','close','gate'].includes(el.dataset.mode)?el.dataset.mode:'new';TX.form={};TX.auto={};TX.ops=[];TX.known=0;TX.gauto={};TX.gcargo=false;TX.gdrvs=[];vTxIn()}
+  else if(a==='tx-regmode'){TX.formMode=ROLE==='adminmgr'?'arrival':(['arrival','close','gate'].includes(el.dataset.mode)?el.dataset.mode:'new');TX.form={};TX.auto={};TX.ops=[];TX.known=0;TX.gauto={};TX.gcargo=false;TX.gdrvs=[];vTxIn()}
   else if(!txRole())return;
+  else if(ROLE==='adminmgr'&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore','tx-day-save','tx-status-add','tx-status-off','tx-regmode','tx-add'].includes(a))return;
   else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore'].includes(a))return;
   else if(a==='tx-lead')txLeadList(el.dataset.k);
   else if(a==='tx-grp')txGrpList(el.dataset.d,el.dataset.l);
@@ -10829,6 +10944,9 @@ document.addEventListener('click',e=>{
   else if(a==='tx-pdel'){TX.pend[el.dataset.k].splice(+el.dataset.i,1);txPendDraw(el.dataset.k)}
   else if(a==='tx-per'){TX.per=el.dataset.p;ui.tab==='txLead'?vTxLead():vTxSt()}
   else if(a==='tx-more'){TX.lim+=60;ui.tab==='txLog'?txDrawLog():txDrawOn()}
+  else if(a==='tx-day-save')txDailySave(el.dataset.plate,el);
+  else if(a==='tx-status-add')txStatusAdd(el);
+  else if(a==='tx-status-off')txStatusOff(id);
   else if(a==='tx-dq'){
     const t=TODAY(),k=el.dataset.k,y=addDays(t,-1);
     const r=k==='t'?[t,t]:k==='y'?[y,y]:k==='w'?[addDays(t,-6),t]:k==='m'?[addDays(t,-29),t]:['',''];
@@ -10853,7 +10971,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;if(!t||!t.id||!txRole())return;
-  if(t.id==='tx-co'){TX.form['tx-co']=t.value;TX.auto.co=false}
+  if(t.id==='txday-date'){TX.dailyDate=t.value||TODAY();vTxDaily()}
+  else if(t.id==='tx-co'){TX.form['tx-co']=t.value;TX.auto.co=false}
   else if(/^txg-(sd|tm|vt|co|wco|dco|plate|area)$/.test(t.id)){TX.form[t.id]=t.value;if(/^txg-(co|wco|vt)$/.test(t.id))TX.gauto[t.id.slice(4)]=false;if(t.id==='txg-plate')txgAutoApply()}
   else if(t.id==='txe-unk'){const e2=$('#txe-t');if(e2){e2.disabled=t.checked;if(t.checked)e2.value='';else if(!e2.value)e2.value=nowHM()}}
   else if(t.id==='tx-st'&&t.tagName==='SELECT'){TX.st=t.value;txDrawLog()}
@@ -10936,7 +11055,7 @@ async function init(){
   cosDoc=db.doc('cfg/cos');
   hrLoad();hrDoc=db.doc('cfg/hr');hrDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;HRDATA={employees:d&&Array.isArray(d.employees)?d.employees:[],companies:d&&Array.isArray(d.companies)?d.companies:[],checks:d&&Array.isArray(d.checks)?d.checks:[],pending:d&&Array.isArray(d.pending)?d.pending:[],left:d&&Array.isArray(d.left)?d.left:[],drafts:d&&Array.isArray(d.drafts)?d.drafts:[],areas:d&&Array.isArray(d.areas)?d.areas:[],checkLog:d&&Array.isArray(d.checkLog)?d.checkLog:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))&&!document.querySelector('#overlay .sheet')){if(['hr','hrE','hrS','hrR'].includes(ui.tab))vHr();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='pf')vPf();else refresh()}},e=>{});
   discLoad();discDoc=db.doc('cfg/disc');discDoc.onSnapshot(discSnap,e=>{});
-  contractorLoad();contractorDoc=db.doc('cfg/contractor-duty');contractorDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;CONTRACTOR={items:d&&Array.isArray(d.items)?d.items:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))){if(ui.tab==='contractor')vContractor();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='st')vSt();else if(ui.tab==='on')drawOn();else if(ui.tab==='log')drawLog()}},e=>{});
+  contractorLoad();contractorDoc=db.doc('cfg/contractor-duty');contractorDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;CONTRACTOR={items:d&&Array.isArray(d.items)?d.items:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))){if(ui.tab==='contractor')vContractor();else if(ui.tab==='duty')vManagerPlans();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='st')vSt();else if(ui.tab==='on')drawOn();else if(ui.tab==='log')drawLog()}},e=>{});
   staffDoc=db.doc('cfg/staff');staffDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;STAFF=(d&&Array.isArray(d.list))?d.list.slice():[];const ae=document.activeElement;if(ROLE&&ui.tab==='pf'&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf();else if(ROLE==='sitem'&&ui.tab==='verify'&&!LOADING)vVerify();else if(ROLE==='lead'&&ui.tab==='lead'&&!LOADING)vLeadership()},e=>{});
   {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES))rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})},e=>{})}
   secDoc=db.doc('cfg/sec');secDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;SEC={empOff:!!(d&&d.empOff),off:objOf(d&&d.off),names:objOf(d&&d.names),del:objOf(d&&d.del),ips:(d&&Array.isArray(d.ips))?d.ips.slice():[]};applyNames();if(authReady)gate();if(ROLE&&ROLE!=='admin'&&SEC.off[ROLE]){roleOffOut();return}if(ROLE&&ROLE!=='admin'&&PS.ip&&ipBlocked(PS.ip)){blockOut();return}const ae=document.activeElement;if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(ui.tab!=='pf')refresh();else if(ROLE==='admin')vPf();else drawTabs()}},e=>{});
@@ -11078,7 +11197,7 @@ async function init(){
 @media(max-width:380px){.cf-date{width:62px}.cf-ring{width:78px;height:78px}.cf-ring b{font-size:20px}}
 
 `;document.head.appendChild(st)})();
-/* ---------- Konfrans: planlı canlı səsli yayım (Rəhbərlik və Admin yaradır, bütün hesablar bildiriş vasitəsilə dinləyir) ---------- */
+/* ---------- Konfrans: Admin və Rəhbərlik yaradır; Menecer və digər hesablar dinləyici kimi qoşulur ---------- */
 const CFKEY='tornado-conf-v1',CFREAD='tornado-conf-read-v1',CFSEEN='tornado-conf-seen-v1';
 const CF_LIVE_MAX=8*36e5,CF_LATE_MAX=3*36e5,CF_DIRECT=8,CF_RELAY=3;
 let CONF={list:[]},confDoc=null,CINIT=false,CS=null,CWL=null;
