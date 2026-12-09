@@ -1,7 +1,15 @@
 {
-  "v": "v180",
+  "v": "v181",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v181",
+      "d": "09.12.2026",
+      "items": [
+        "Mühafizənin qeydiyyata aldığı texnikanı menecer də öz qeydiyyatına ala bilir: iki rolun qeydiyyat siyahıları ayrıdır, eyni nömrə hər ikisində ola bilər.",
+        "Davamiyyət qeydləri rollar üzrə ayrıldı: menecerin işarələdiyi status Mühafizənin davamiyyətinə qarışmır və əksinə."
+      ]
+    },
     {
       "v": "v180",
       "d": "09.12.2026",

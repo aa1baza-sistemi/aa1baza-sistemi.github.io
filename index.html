@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v180', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v181', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -9882,7 +9882,8 @@ function txSplit(force){
   TX.mgr=a.filter(txIsMgrRec);TX.mgrKeys=new Set(TX.mgr.map(r=>txPlateKey(r.plate)));
   TX.items=a.filter(r=>!txIsMgrRec(r));
 }
-const txDailyVis=r=>(ROLE==='adminmgr')===TX.mgrKeys.has(txPlateKey(r.plate));
+const txDailyIsMgr=r=>{if(r.mgr===true)return true;const a=r.bu&&AUTH&&AUTH.accts&&AUTH.accts[r.bu];if(a)return accountRole(a)==='adminmgr';return TX.mgrKeys.has(txPlateKey(r.plate))};
+const txDailyVis=r=>(ROLE==='adminmgr')===txDailyIsMgr(r);
 const txSrc=()=>ROLE==='adminmgr'?TX.mgr:TX.items;
 function txOnData(){
   const recent=Date.now()-3*864e5;
@@ -10917,8 +10918,8 @@ const txStatusDefault=c=>TX_DEFAULT_STATUSES.find(s=>s.code===c);
 const txStatusCustom=()=>(TX.statuses||[]).filter(s=>!txStatusDefault(s.code));
 const txAllStatuses=()=>{const ov=new Map((TX.statuses||[]).map(s=>[s.code,s]));return TX_DEFAULT_STATUSES.map(s=>ov.has(s.code)&&ov.get(s.code).label?{code:s.code,label:ov.get(s.code).label}:s).concat(txStatusCustom())};
 const txDayKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const txDailyId=(d,p)=>{const s=txPlateKey(p);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return 'day_'+String(d||'').replace(/-/g,'')+'_'+(h>>>0).toString(36)};
-const txDailyFor=(date,plate)=>TX.daily.find(x=>x.date===date&&txPlateKey(x.plate)===txPlateKey(plate));
+const txDailyId=(d,p)=>{const s=txPlateKey(p);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (ROLE==='adminmgr'?'mday_':'day_')+String(d||'').replace(/-/g,'')+'_'+(h>>>0).toString(36)};
+const txDailyFor=(date,plate)=>TX.daily.find(x=>x.date===date&&txPlateKey(x.plate)===txPlateKey(plate)&&txDailyVis(x));
 function txDailyMachines(date){
   const d=date||TX.dailyDate||TODAY(),m=new Map();
   txSrc().filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=d)&&(!r.assetClosed||!r.assetExitDate||d<=r.assetExitDate)).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{
@@ -10941,7 +10942,7 @@ function vTxDaily(){
     <label>Tarix<input type="date" id="txday-date" value="${esc(date)}"></label>
     ${ROLE==='adminmgr'?'<p class="note" style="margin:0">Burada yalnız «Qeydiyyat» tabında qeydiyyata alınmış aktiv texnikalar göstərilir.</p>':'<p class="note" style="margin:0">Əvvəlcə texnikanı «Qeydiyyat» bölməsində qeydiyyata alın. Burada yalnız qeydiyyatda olan aktiv texnikalar görünür.</p>'}
   </div>
-  <div class="count">${machines.length} qeydiyyatlı texnika · ${TX.daily.filter(r=>r.date===date).length} davamiyyət qeydi</div>
+  <div class="count">${machines.length} qeydiyyatlı texnika · ${TX.daily.filter(r=>r.date===date&&txDailyVis(r)).length} davamiyyət qeydi</div>
   <div class="list">${machines.map(r=>{
     const key=txDayKey(r.plate),old=txDailyFor(date,r.plate);
     return `<div class="card stack" style="margin-bottom:9px">
@@ -11192,7 +11193,7 @@ function txMgrEdit(id){
 function txMgrDelAsk(id){
   const r=TX.mgr.find(x=>x.id===id);if(!r||ROLE!=='adminmgr')return;
   txMCss();
-  const n=TX.daily.filter(d=>txPlateKey(d.plate)===txPlateKey(r.plate)).length;
+  const n=TX.daily.filter(d=>txPlateKey(d.plate)===txPlateKey(r.plate)&&txDailyVis(d)).length;
   sheet(`<div class="head"><h2>Qeydiyyatı sil</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="txm-sheet"><div class="txm-it"><div class="top"><span class="txm-pl">${esc(r.plate)}</span></div><b class="ttl">${esc(((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika')}</b><div class="chs"><span class="txm-ch">${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span></div></div><p class="note" style="margin:0">Bu texnika qeydiyyatdan silinəcək${n?' və ona aid '+n+' davamiyyət qeydi də silinəcək':''}. Bu əməliyyatı geri qaytarmaq olmur.</p><div id="txemsg"></div><button type="button" class="txm-go del" data-act="tx-mdelgo" data-id="${esc(id)}">${txmI(TXM_P.trash,18)} Bəli, sil</button><button type="button" class="btn block" data-act="close">Ləğv et</button></div>`);
 }
 async function txMgrDelGo(btn){
@@ -11200,7 +11201,7 @@ async function txMgrDelGo(btn){
   if(!TX.col){const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Baza əlçatan deyil. İnterneti yoxlayın.</div>';return}
   btn.disabled=true;const key=txPlateKey(r.plate);
   try{
-    for(const d of TX.daily.filter(x=>txPlateKey(x.plate)===key))await TX.col.doc(d.id).delete();
+    for(const d of TX.daily.filter(x=>txPlateKey(x.plate)===key&&txDailyVis(x)))await TX.col.doc(d.id).delete();
     for(const x of TX.mgr.filter(x=>txPlateKey(x.plate)===key))await TX.col.doc(x.id).delete();
   }catch(e){btn.disabled=false;const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Silinmədi. Yenidən cəhd edin.</div>';return}
   closeSheet();toast('Qeydiyyat silindi');
@@ -11217,15 +11218,15 @@ async function txMgrEditSave(btn){
   if(!brand)return err('Markanı yazın.');
   if(!plate){if(wasNn)plate=r.plate;else return err('Nömrəni yazın.')}
   const newKey=txPlateKey(plate);
-  if(newKey!==oldKey&&TX.items.concat(TX.mgr).some(x=>x.id!==r.id&&x.kind==='arrival'&&!x.assetClosed&&txPlateKey(x.plate)===newKey))return err('Bu nömrə artıq qeydiyyatdadır.');
+  if(newKey!==oldKey&&TX.mgr.some(x=>x.id!==r.id&&x.kind==='arrival'&&!x.assetClosed&&txPlateKey(x.plate)===newKey))return err('Bu nömrə artıq qeydiyyatdadır.');
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   btn.disabled=true;
   const type=(model+' '+brand).trim(),rec=Object.assign({},r,{sd:sd,st:st,co:co,model:model,brand:brand,plate:plate,type:type,editBy:meN(),editT:Date.now()});delete rec.id;
   try{
     await TX.col.doc(r.id).set(rec);
-    const olds=TX.daily.filter(d=>txPlateKey(d.plate)===oldKey);
+    const olds=TX.daily.filter(d=>txPlateKey(d.plate)===oldKey&&txDailyVis(d));
     for(const d of olds){
-      const nd=Object.assign({},d);delete nd.id;nd.plate=plate;nd.plateKey=newKey;nd.co=co;nd.type=type;
+      const nd=Object.assign({},d,{mgr:true});delete nd.id;nd.plate=plate;nd.plateKey=newKey;nd.co=co;nd.type=type;
       if(newKey===oldKey){if(d.co!==co||d.type!==type||d.plate!==plate)await TX.col.doc(d.id).set(nd)}
       else{const nid=txDailyId(d.date,plate);if(!TX.daily.some(x=>x.id===nid)){await TX.col.doc(nid).set(nd);await TX.col.doc(d.id).delete()}}
     }
@@ -11242,7 +11243,7 @@ async function txMgrAdd(btn){
   if(!f.brand)return err('Markanı yazın.');
   if(nn){const n=TX.items.concat(TX.mgr).filter(r=>r.kind==='arrival'&&txPlateKey(r.plate).indexOf('NÖMRƏSIZ')===0).length;plate=n?'nömrəsiz-'+(n+1):'nömrəsiz'}
   else if(!plate)return err('Nömrəni yazın və ya «Nömrəsizdir» seçin.');
-  if(TX.items.concat(TX.mgr).some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(plate)&&!r.assetClosed))return err('Bu nömrə artıq qeydiyyatdadır.');
+  if(TX.mgr.some(r=>r.kind==='arrival'&&txPlateKey(r.plate)===txPlateKey(plate)&&!r.assetClosed))return err('Bu nömrə menecer qeydiyyatında artıq var.');
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   btn.disabled=true;
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),rec=Object.assign({},f,{kind:'arrival',mgr:true,plate:plate,type:(f.model+' '+f.brand).trim(),op:'',by:regBy(''),bu:meU(),reg:regNow(''),t:Date.now(),sm:0});
@@ -11264,7 +11265,7 @@ async function txDailySave(plate,btn){
   const status=txAllStatuses().find(s=>s.code===code);if(!status)return;
   const machine=txDailyMachines(date).find(r=>txPlateKey(r.plate)===txPlateKey(plate));if(!machine)return;
   if(!TX.col){toast('Baza əlçatan deyil');return}
-  const id=txDailyId(date,plate),rec={kind:'daily-status',date,plate:machine.plate,plateKey:txPlateKey(plate),type:machine.type||'',co:machine.co||'',code:status.code,label:status.label,by:meN(),bu:meU(),t:Date.now()};
+  const id=txDailyId(date,plate),rec={kind:'daily-status',date,plate:machine.plate,plateKey:txPlateKey(plate),type:machine.type||'',co:machine.co||'',code:status.code,label:status.label,by:meN(),bu:meU(),t:Date.now()};if(ROLE==='adminmgr')rec.mgr=true;
   btn.disabled=true;
   try{await TX.col.doc(id).set(rec);toast('Davamiyyət yadda saxlanıldı')}
   catch(e){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı')}
