@@ -1,7 +1,25 @@
 {
-  "v": "v171",
+  "v": "v173",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v173",
+      "d": "09.12.2026",
+      "items": [
+        "İnzibati işlər üzrə Menecer üçün AA1/AA4 bölgüsü yoxdur: vahid səhifədə 3 əsas tab var — Mühafizə giriş-çıxış sistemi, Gündəlik işçi sayı, Texnikaların davamiyyəti.",
+        "Texnikaların davamiyyəti tabında «Yeni texnika qeydiyyatı» var; qeydiyyata alınan texnika Mühafizə rolunun bazasında da görünür.",
+        "«Statuslar» tabı Profilə köçürüldü: «Davamiyyət statusları» kartında yeni status əlavə etmək və bütün statusların adını redaktə etmək olur."
+      ]
+    },
+    {
+      "v": "v172",
+      "d": "09.12.2026",
+      "items": [
+        "Gündəlik işçi siyahısı yalnız «İnzibati işlər üzrə Meneceri» rolunda görünür; digər rollarda tab da, bölmənin açılması da bağlıdır.",
+        "Gündəlik işçi siyahısına detallar əlavə edildi: hansı podratçı neçə işçi yazıb, payı, SƏTƏM təsdiqi/yoxdur/gözləyir, siyahını təqdim edən və son əlavə vaxtı.",
+        "Orta göstərici, ən çox işçi yazan podratçı və günlər üzrə müqayisə cədvəli əlavə edildi; Dünən / Bu gün / Sabah sürətli seçimi."
+      ]
+    },
     {
       "v": "v171",
       "d": "09.12.2026",
