@@ -1,7 +1,15 @@
 {
-  "v": "v179",
+  "v": "v180",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v180",
+      "d": "09.12.2026",
+      "items": [
+        "Menecer Qeydiyyat tabında «Redaktə» düyməsi işləmirdi (icazə siyahısında yox idi); düzəldildi.",
+        "Qeydiyyatdakı texnika və n/v-nı silmək funksiyası əlavə edildi (təsdiq pəncərəsi ilə; aid davamiyyət qeydləri də silinir)."
+      ]
+    },
     {
       "v": "v179",
       "d": "09.12.2026",

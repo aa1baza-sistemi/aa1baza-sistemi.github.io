@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v179', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v180', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -11076,7 +11076,7 @@ async function txJPdf(){
 }
 /* ---- Qeydiyyat (menecer): Mülkiyyətçi · Model · Marka · Nömrə ---- */
 function txMgrOpts(k){const o=new Set();TX.mgr.filter(r=>r.kind==='arrival').forEach(r=>{const v=k==='co'?r.co:k==='model'?(r.model||r.type):r.brand;if(v)o.add(v)});return [...o].sort(az)}
-const TXM_P={truck:'<path d="M1 6h13v10H1zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12l5 5 9-10"/>'};
+const TXM_P={truck:'<path d="M1 6h13v10H1zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12l5 5 9-10"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
 const txmI=(d,s)=>'<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const txMShift=(m,d)=>{const p=String(m).split('-'),dt=new Date(+p[0],+p[1]-1+d,1);return dt.getFullYear()+'-'+pad2(dt.getMonth()+1)};
 function txMCss(){
@@ -11113,7 +11113,7 @@ function txMCss(){
 .txm-pl.nn{border-style:dashed;border-color:var(--muted);color:var(--muted);background:var(--bg)}
 .txm-pl.nn::before{background:var(--muted)}
 .txm-ed{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;cursor:pointer}
-.txm-ed:active{transform:scale(.97)}
+.txm-ed:active{transform:scale(.97)}.txm-bt{display:flex;gap:8px}.txm-ed.del{background:var(--red-bg);color:var(--red)}.txm-go.del{background:linear-gradient(135deg,#dc2626,#b3261e);box-shadow:0 8px 20px rgba(179,38,30,.28)}
 .txm-it .ttl{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
 .txm-it .chs{display:flex;flex-wrap:wrap;gap:6px}
 .txm-ch{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);background:var(--bg);border-radius:9px;padding:4px 9px}
@@ -11187,7 +11187,24 @@ function txMgrEdit(id){
   <label class="txm-f">Nömrə<input type="text" id="txe-plate" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${nn?'Real nömrəni yazın (boş qalsa nömrəsiz qalır)':'məs. 10-AB-084'}" value="${esc(nn?'':r.plate)}"></label>
   ${nn?'<p class="note" style="margin:0">Bu texnika nömrəsiz qeydiyyatdadır. Nömrəsi bəlli olanda yuxarıya yazın.</p>':'<p class="note" style="margin:0">Nömrəni dəyişsəniz, bu texnikanın əvvəlki davamiyyət qeydləri də yeni nömrəyə köçürülür.</p>'}
   ${dl('txe-col','co')}${dl('txe-mol','model')}${dl('txe-brl','brand')}<div id="txemsg"></div>
-  <button type="button" class="txm-go" data-act="tx-msave" data-id="${esc(id)}">${txmI(TXM_P.check,19)} Yadda saxla</button></div>`);
+  <button type="button" class="txm-go" data-act="tx-msave" data-id="${esc(id)}">${txmI(TXM_P.check,19)} Yadda saxla</button><button type="button" class="txm-ed del" data-act="tx-mdel" data-id="${esc(id)}" style="justify-content:center;height:46px">${txmI(TXM_P.trash,16)}<span>Qeydiyyatı sil</span></button></div>`);
+}
+function txMgrDelAsk(id){
+  const r=TX.mgr.find(x=>x.id===id);if(!r||ROLE!=='adminmgr')return;
+  txMCss();
+  const n=TX.daily.filter(d=>txPlateKey(d.plate)===txPlateKey(r.plate)).length;
+  sheet(`<div class="head"><h2>Qeydiyyatı sil</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="txm-sheet"><div class="txm-it"><div class="top"><span class="txm-pl">${esc(r.plate)}</span></div><b class="ttl">${esc(((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika')}</b><div class="chs"><span class="txm-ch">${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span></div></div><p class="note" style="margin:0">Bu texnika qeydiyyatdan silinəcək${n?' və ona aid '+n+' davamiyyət qeydi də silinəcək':''}. Bu əməliyyatı geri qaytarmaq olmur.</p><div id="txemsg"></div><button type="button" class="txm-go del" data-act="tx-mdelgo" data-id="${esc(id)}">${txmI(TXM_P.trash,18)} Bəli, sil</button><button type="button" class="btn block" data-act="close">Ləğv et</button></div>`);
+}
+async function txMgrDelGo(btn){
+  const r=TX.mgr.find(x=>x.id===btn.dataset.id);if(!r||ROLE!=='adminmgr')return;
+  if(!TX.col){const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Baza əlçatan deyil. İnterneti yoxlayın.</div>';return}
+  btn.disabled=true;const key=txPlateKey(r.plate);
+  try{
+    for(const d of TX.daily.filter(x=>txPlateKey(x.plate)===key))await TX.col.doc(d.id).delete();
+    for(const x of TX.mgr.filter(x=>txPlateKey(x.plate)===key))await TX.col.doc(x.id).delete();
+  }catch(e){btn.disabled=false;const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Silinmədi. Yenidən cəhd edin.</div>';return}
+  closeSheet();toast('Qeydiyyat silindi');
+  const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML();
 }
 async function txMgrEditSave(btn){
   const id=btn.dataset.id,r=TX.mgr.find(x=>x.id===id);if(!r||ROLE!=='adminmgr')return;
@@ -11235,7 +11252,7 @@ async function txMgrAdd(btn){
 function txRegItemsHTML(){
   const q=norm(TX.mq||''),L=txMgrList().filter(r=>!q||norm([r.plate,r.model,r.type,r.brand,r.co].join(' ')).includes(q));
   return L.slice(0,150).map(r=>{const nn=/^NÖMRƏSIZ/.test(txPlateKey(r.plate)),title=((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika';
-    return `<div class="txm-it"><div class="top"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span><button type="button" class="txm-ed" data-act="tx-medit" data-id="${esc(r.id)}" aria-label="Redaktə et">${txmI(TXM_P.pen,16)}<span>Redaktə</span></button></div><b class="ttl">${esc(title)}</b><div class="chs"><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span>${r.sd?`<span class="txm-ch">${txmI(TXM_P.cal,13)}${esc(fmt(r.sd))}${r.st?' · '+esc(r.st):''}</span>`:''}</div></div>`}).join('')||`<div class="empty">${q?'Axtarışa uyğun texnika tapılmadı.':'Hələ texnika qeydiyyata alınmayıb.'}</div>`;
+    return `<div class="txm-it"><div class="top"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span><div class="txm-bt"><button type="button" class="txm-ed" data-act="tx-medit" data-id="${esc(r.id)}" aria-label="Redaktə et">${txmI(TXM_P.pen,16)}<span>Redaktə</span></button><button type="button" class="txm-ed del" data-act="tx-mdel" data-id="${esc(r.id)}" aria-label="Sil">${txmI(TXM_P.trash,16)}<span>Sil</span></button></div></div><b class="ttl">${esc(title)}</b><div class="chs"><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span>${r.sd?`<span class="txm-ch">${txmI(TXM_P.cal,13)}${esc(fmt(r.sd))}${r.st?' · '+esc(r.st):''}</span>`:''}</div></div>`}).join('')||`<div class="empty">${q?'Axtarışa uyğun texnika tapılmadı.':'Hələ texnika qeydiyyata alınmayıb.'}</div>`;
 }
 function txRegListHTML(){
   return `<div id="txreg-list" class="txm-card" style="margin-top:14px"><div class="txm-sec">Qeydiyyatdakı texnika və n/v <span class="txm-n">${txMgrList().length}</span></div><label class="txm-sr">${txmI(TXM_P.search,18)}<input type="search" id="txm-q" autocomplete="off" placeholder="Nömrə, model, marka və ya mülkiyyətçi axtar" value="${esc(TX.mq||'')}"></label><div id="txreg-items" class="txm-items">${txRegItemsHTML()}</div></div>`;
@@ -11314,7 +11331,7 @@ document.addEventListener('click',e=>{
   if(a==='tx-switch')txTap();
   else if(a==='tx-regmode'){TX.formMode=ROLE==='adminmgr'?'arrival':(['arrival','close','gate'].includes(el.dataset.mode)?el.dataset.mode:'new');TX.form={};TX.auto={};TX.ops=[];TX.known=0;TX.gauto={};TX.gcargo=false;TX.gdrvs=[];vTxIn()}
   else if(!txRole())return;
-  else if(ROLE==='adminmgr'&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore','tx-day-save','tx-status-add','tx-status-off','tx-status-ren','tx-regmode','tx-add','tx-dstat','tx-jxl','tx-jpdf','tx-madd'].includes(a))return;
+  else if(ROLE==='adminmgr'&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore','tx-day-save','tx-status-add','tx-status-off','tx-status-ren','tx-regmode','tx-add','tx-dstat','tx-jxl','tx-jpdf','tx-madd','tx-medit','tx-msave','tx-mdel','tx-mdelgo'].includes(a))return;
   else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore'].includes(a))return;
   else if(a==='tx-lead')txLeadList(el.dataset.k);
   else if(a==='tx-grp')txGrpList(el.dataset.d,el.dataset.l);
@@ -11348,7 +11365,7 @@ document.addEventListener('click',e=>{
   else if(a==='tx-per'){TX.per=el.dataset.p;ui.tab==='txLead'?vTxLead():vTxSt()}
   else if(a==='tx-more'){TX.lim+=60;ui.tab==='txLog'?txDrawLog():txDrawOn()}
   else if(a==='tx-dstat')txDStatSheet(el.dataset.m,el.dataset.c||'');
-  else if(a==='tx-madd')txMgrAdd(el);else if(a==='tx-medit')txMgrEdit(el.dataset.id);else if(a==='tx-msave')txMgrEditSave(el);
+  else if(a==='tx-madd')txMgrAdd(el);else if(a==='tx-medit')txMgrEdit(el.dataset.id);else if(a==='tx-msave')txMgrEditSave(el);else if(a==='tx-mdel')txMgrDelAsk(el.dataset.id);else if(a==='tx-mdelgo')txMgrDelGo(el);
   else if(a==='tx-jxl')txJXls();
   else if(a==='tx-jpdf')txJPdf();
   else if(a==='tx-day-save')txDailySave(el.dataset.plate,el);
