@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v181', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v183', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -10933,8 +10933,50 @@ function txDailyStatsHtml(month){
   const counts=statuses.map(s=>({code:s.code,label:s.label,n:rows.filter(r=>r.code===s.code).length})).filter(x=>x.n||statuses.length<=6);
   return `<div class="card stack" style="margin-top:14px"><b>Aylıq davamiyyət statistikası · ${esc(azMonth(month))}</b><div class="tiles">${counts.map(x=>`<button type="button" class="tile" data-act="tx-dstat" data-m="${esc(month)}" data-c="${esc(x.code)}" style="font:inherit;cursor:pointer" aria-label="${esc(x.code)}: ${x.n}. Ətraflı üçün toxunun"><b>${x.n}</b><span>${esc(x.code)} · ${esc(x.label)}</span></button>`).join('')}</div><button type="button" class="btn block" data-act="tx-dstat" data-m="${esc(month)}" data-c="">${rows.length} ümumi qeyd · ətraflı bax</button></div>`;
 }
+function vTxMgrDaily(){
+  txMCss();
+  const date=TX.dailyDate||(TX.dailyDate=TODAY()),sel=TX.msel||(TX.msel=new Set()),statuses=txAllStatuses(),machines=txDailyMachines(date);
+  const keys=new Set(machines.map(r=>txPlateKey(r.plate)));[...sel].forEach(k=>{if(!keys.has(k))sel.delete(k)});
+  const vis=()=>{const q=norm(TX.mdq||'');return machines.filter(r=>!q||norm([r.plate,r.model,r.type,r.brand,r.co].join(' ')).includes(q))};
+  if(TX.mbulk&&!statuses.some(x=>x.code===TX.mbulk))TX.mbulk='';
+  $('#view').innerHTML=`<div class="txjf"><div class="txm-sec">${txmI(TXM_P.cal,18)} Texnikaların gündəlik davamiyyəti</div>
+  <div class="txs-top" style="margin:0"><button type="button" class="txs-nav" data-dd="-1" aria-label="Əvvəlki gün">${txmI(TXM_P.prev,20)}</button><label class="mo"><input type="date" id="txday-date" value="${esc(date)}"></label><button type="button" class="txs-nav" data-dd="1" aria-label="Sonrakı gün">${txmI(TXM_P.next,20)}</button></div>
+  <label class="txm-sr">${txmI(TXM_P.search,18)}<input type="search" id="txd-q" autocomplete="off" placeholder="Nömrə, model, marka və ya mülkiyyətçi axtar" value="${esc(TX.mdq||'')}"></label>
+  <p class="note" style="margin:0">Texnikalara toxunub seçin, aşağıdan status seçib hamısına birdən qeyd edin. Yalnız «Qeydiyyat» tabındakı aktiv texnikalar göstərilir.</p></div>
+  <div class="txd-sum"><span id="txd-cnt"></span><button type="button" class="txd-all" id="txd-all"></button></div>
+  <div class="txd-list" id="txd-list"></div>
+  <div class="txd-bar" id="txd-bar"><div class="top"><span id="txd-sel"></span><span style="font-weight:600;font-size:12px;color:var(--muted)">Status seçin</span></div>
+  <div class="txd-chips">${statuses.map(x=>{const c=txJCol(x.code);return `<button type="button" class="txd-chip" data-c="${esc(x.code)}" title="${esc(x.label)}" style="background:${c[0]};color:${c[1]}">${esc(txJShow(x.code))}</button>`}).join('')}</div>
+  <p class="note" id="txd-lab" style="margin:0"></p><button type="button" class="txm-go" id="txd-go">${txmI(TXM_P.check,19)} Seçilmişlərə qeyd et</button></div>`;
+  const list=$('#txd-list'),draw=()=>{
+    const V=vis(),marked=machines.filter(r=>txDailyFor(date,r.plate)).length,allOn=V.length>0&&V.every(r=>sel.has(txPlateKey(r.plate)));
+    $('#txd-cnt').textContent=machines.length+' texnika · '+marked+' qeyd olunub';
+    const ab=$('#txd-all');ab.textContent=allOn?'Seçimi ləğv et':'Hamısını seç ('+V.length+')';ab.style.display=V.length?'':'none';
+    list.innerHTML=V.map(r=>{const k=txPlateKey(r.plate),on=sel.has(k),cur=txDailyFor(date,r.plate),nn=k.indexOf('NÖMRƏSIZ')===0,c=cur?txJCol(cur.code):null,title=((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika';
+      return `<div class="txd-it${on?' on':''}" data-k="${esc(k)}" role="button" tabindex="0"><span class="txd-ck">${on?txmI(TXM_P.check,15):''}</span><div class="bd"><div class="r1"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span>${cur?`<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(cur.code))}</span>`:'<span class="txd-no">Qeyd yoxdur</span>'}</div><b class="ttl">${esc(title)}</b><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span></div></div>`}).join('')||`<div class="empty">${machines.length?'Axtarışa uyğun texnika tapılmadı.':'Qeydiyyatda aktiv texnika yoxdur. Əvvəlcə «Qeydiyyat» tabında texnika əlavə edin.'}</div>`;
+    $('#txd-sel').textContent=sel.size+' texnika seçilib';
+    document.querySelectorAll('#txd-bar .txd-chip').forEach(b=>b.classList.toggle('on',b.dataset.c===TX.mbulk));
+    const st=statuses.find(x=>x.code===TX.mbulk);$('#txd-lab').textContent=st?st.code+' · '+st.label:'';
+    $('#txd-go').disabled=!(sel.size&&st);
+  };
+  list.addEventListener('click',e=>{const it=e.target.closest('.txd-it');if(!it)return;const k=it.dataset.k;if(sel.has(k))sel.delete(k);else sel.add(k);draw()});
+  $('#txd-all').addEventListener('click',()=>{const V=vis(),allOn=V.every(r=>sel.has(txPlateKey(r.plate)));V.forEach(r=>{const k=txPlateKey(r.plate);if(allOn)sel.delete(k);else sel.add(k)});draw()});
+  $('#txd-bar').addEventListener('click',e=>{const b=e.target.closest('.txd-chip');if(!b)return;TX.mbulk=TX.mbulk===b.dataset.c?'':b.dataset.c;draw()});
+  $('#txd-q').addEventListener('input',e=>{TX.mdq=e.target.value;draw()});
+  $('#view').querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',()=>{TX.dailyDate=addDays(date,+b.dataset.dd);vTxMgrDaily()}));
+  $('#txd-go').addEventListener('click',async e=>{
+    const btn=e.currentTarget,st=statuses.find(x=>x.code===TX.mbulk),rows=machines.filter(r=>sel.has(txPlateKey(r.plate)));
+    if(!st||!rows.length)return;if(!TX.col){toast('Baza əlçatan deyil');return}
+    btn.disabled=true;
+    try{await Promise.all(rows.map(m=>TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true})))}
+    catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
+    sel.clear();toast(rows.length+' texnika üçün «'+st.code+'» qeyd olundu');vTxMgrDaily();
+  });
+  draw();
+}
 function vTxDaily(){
   if(!TX.dailyDate)TX.dailyDate=TODAY();
+  if(ROLE==='adminmgr')return vTxMgrDaily();
   const date=TX.dailyDate,month=date.slice(0,7),machines=txDailyMachines(date),statuses=txAllStatuses();
   const opts=code=>'<option value="">Status seçin</option>'+statuses.map(s=>`<option value="${esc(s.code)}"${s.code===code?' selected':''}>${esc(s.code)} · ${esc(s.label)}</option>`).join('');
   $('#view').innerHTML=`${txHeadHTML()}<div class="card stack" style="margin-bottom:12px">
@@ -10959,7 +11001,11 @@ const AZ_MONTHS=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust'
 const azMonth=m=>{const p=String(m||'').split('-');return AZ_MONTHS[(+p[1]||1)-1]+' '+p[0]};
 const txDim=m=>{const p=m.split('-');return new Date(+p[0],+p[1],0).getDate()};
 const TXJ_COL={V:['#00B050','#000'],T:['#00B050','#000'],I:['#FF0000','#fff'],H:['#0070C0','#fff'],N:['#BF9000','#fff'],TM:['#9DC3E6','#000']};
-const txJCol=c=>TXJ_COL[c]||['#FFFF00','#000'];
+const txCtr=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000<150?'#fff':'#000'};
+const txJCol=c=>{const o=(TX.statuses||[]).find(x=>x.code===c&&/^#[0-9a-fA-F]{6}$/.test(x.color||''));if(o)return [o.color,txCtr(o.color)];return TXJ_COL[c]||['#FFFF00','#000']};
+const TXST_PAL=['#00B050','#FF0000','#0070C0','#BF9000','#9DC3E6','#FFFF00','#8b5cf6','#ec4899','#f97316','#14b8a6','#64748b','#111827'];
+const txStSw=(forId,cur)=>`<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><input type="color" id="${forId}" value="${esc(cur)}" style="width:46px;height:38px;padding:2px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer">${TXST_PAL.map(c=>`<button type="button" class="txst-sw" data-for="${forId}" data-col="${c}" aria-label="${c}" style="width:28px;height:28px;border-radius:9px;border:2px solid var(--line);background:${c};padding:0;cursor:pointer"></button>`).join('')}</div>`;
+if(!window.__txstSw){window.__txstSw=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.txst-sw');if(!b)return;const i=document.getElementById(b.dataset.for);if(i)i.value=b.dataset.col})}
 const txJShow=c=>c==='TM'?'Tm':c;
 const TXJ_LEG=[['FF0000','İSTİRAHƏT / İŞLƏMƏYİB  ( I )'],['9DC3E6','TƏMİR GÜNLƏRİ  ( Tm )'],['FFFF00','TAM OLMAYAN İŞ GÜNLƏRİ'],['0070C0','HAVA ŞƏRAİTİ İLƏ ƏLAQƏDAR İŞLƏMƏYƏN GÜNLƏR  ( H )'],['BF9000','NASAZ OLDUĞU ÜÇÜN İŞLƏMƏYƏN GÜNLƏR  ( N )'],['00B050','İŞLƏYİB  ( V, T )']],TXJ_NOTE=['İşarələr: V - işə çıxıb; T - MGH-Turan şirkətinə yük gətirib; I - işləməyib/istirahət; H - hava; N - nasaz; Tm - təmir.','Qeyd: Cəmi gün = işə çıxdığı günlərin sayı (V və T).'];
 const txLabelOf=c=>(txAllStatuses().find(s=>s.code===c)||{}).label||'';
@@ -11137,6 +11183,22 @@ function txMCss(){
 .txs-li .nm{flex:1;min-width:0;display:grid;gap:2px}.txs-li .nm b{font-size:14px;overflow-wrap:anywhere}.txs-li .nm small{color:var(--muted);font-size:12px}
 .txs-li .bg{flex:none;background:var(--accent-soft);color:var(--accent);border-radius:11px;padding:6px 11px;font-weight:800;font-size:13px;text-align:center}
 .txs-h{margin:16px 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
+.txd-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+.txd-all{border:0;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:12.5px;border-radius:11px;padding:8px 12px;cursor:pointer}
+.txd-list{display:grid;gap:9px}
+.txd-it{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.txd-it.on{border-color:var(--accent);background:var(--accent-soft)}
+.txd-ck{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;background:var(--surface)}
+.txd-it.on .txd-ck{background:var(--accent);border-color:var(--accent)}
+.txd-it .bd{flex:1;min-width:0;display:grid;gap:6px}
+.txd-it .r1{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.txd-it .ttl{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.txd-no{font-size:11.5px;color:var(--muted);background:var(--bg);border-radius:8px;padding:3px 9px}
+.txd-bar{position:sticky;bottom:calc(var(--tab-h,54px) + env(safe-area-inset-bottom,0px) + 8px);z-index:5;margin-top:14px;display:grid;gap:10px;padding:13px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,40,60,.18)}
+.txd-bar .top{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:14px;color:var(--ink)}
+.txd-chips{display:flex;flex-wrap:wrap;gap:7px}
+.txd-chip{border:2px solid transparent;border-radius:11px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer;opacity:.82}
+.txd-chip.on{opacity:1;border-color:var(--ink);transform:scale(1.05)}
 /* Davamiyyət jurnalı */
 #view .txjf{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 6px 22px rgba(20,40,60,.06);display:grid;gap:11px;margin-bottom:14px}
 #view .txjf .txm-sel,#view .txjf select{box-sizing:border-box;width:100%;height:46px;border-radius:14px;border:1.5px solid var(--line);background-color:var(--bg);padding:0 14px;font-size:14px;font-weight:500;color:var(--ink)}
@@ -11276,13 +11338,15 @@ function txStatusEditorHTML(){
     <b>Yeni status əlavə et</b>
     <p class="note" style="margin:0">Yeni status bütün cihazlarda davamiyyət seçim siyahısında görünəcək.</p>
     <div class="two"><label>Qısa kod<input id="tx-status-code" maxlength="4" placeholder="məs. YS"></label><label>Statusun adı<input id="tx-status-label" maxlength="100" placeholder="Yeni statusun adı"></label></div>
+    <div class="stack" style="gap:6px"><span class="note" style="margin:0">Statusun rəngi (jurnalda və davamiyyətdə bu rənglə görünür)</span>${txStSw('tx-status-color','#8b5cf6')}</div>
     <button type="button" class="btn primary block" data-act="tx-status-add">Yeni status əlavə et</button>
   </div>
   <h3 style="margin:14px 0 8px">Statuslar (${all.length})</h3>
-  <p class="note" style="margin:0 0 8px">Statusun adını dəyişib «Saxla» düyməsinə basın. Dəyişiklik bütün cihazlarda və köhnə davamiyyət qeydlərində də yeni adla görünür.</p>
+  <p class="note" style="margin:0 0 8px">Statusun adını və ya rəngini dəyişib «Saxla» düyməsinə basın. Dəyişiklik bütün cihazlarda və köhnə davamiyyət qeydlərində də yeni adla görünür.</p>
   <div class="list">${all.map(s=>{const def=txStatusDefault(s.code),custom=!def,changed=def&&ov.has(s.code);return `<div class="card stack" style="margin-bottom:8px">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(s.code)}</b><span class="pill ${custom?'':'on'}">${custom?'Əlavə edilmiş':(changed?'Standart · adı dəyişdirilib':'Standart')}</span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="background:${txJCol(s.code)[0]};color:${txJCol(s.code)[1]};border-radius:9px;padding:3px 11px;font-weight:800">${esc(txJShow(s.code))}</span><span class="pill ${custom?'':'on'}">${custom?'Əlavə edilmiş':(changed?'Standart · adı dəyişdirilib':'Standart')}</span></div>
     <label>Statusun adı<input id="tx-st-ed-${esc(s.code)}" maxlength="100" value="${esc(s.label)}"></label>
+    <div class="stack" style="gap:6px"><span class="note" style="margin:0">Rəng</span>${txStSw('tx-st-col-'+esc(s.code),txJCol(s.code)[0].length===7?txJCol(s.code)[0].toLowerCase():'#ffff00')}</div>
     <div class="btns"><button type="button" class="btn primary small" data-act="tx-status-ren" data-code="${esc(s.code)}">Saxla</button>${custom?`<button type="button" class="btn danger small" data-act="tx-status-off" data-id="status_${esc(s.code)}">Deaktiv et</button>`:(changed?`<button type="button" class="btn small" data-act="tx-status-off" data-id="status_${esc(s.code)}">Standart ada qaytar</button>`:'')}</div>
   </div>`}).join('')}</div>`;
 }
@@ -11298,14 +11362,15 @@ async function txStatusRename(code,btn){
   const inp=$('#tx-st-ed-'+code),label=String((inp||{}).value||'').trim();
   if(label.length<2){toast('Statusun adını yazın');return}
   const cur=txAllStatuses().find(x=>x.code===code);if(!cur)return;
-  if(cur.label===label){toast('Ad dəyişməyib');return}
+  const col=String((($('#tx-st-col-'+code))||{}).value||'').toLowerCase(),curCol=txJCol(code)[0].toLowerCase(),colOk=/^#[0-9a-f]{6}$/.test(col),colChg=colOk&&col!==curCol;
+  if(cur.label===label&&!colChg){toast('Dəyişiklik yoxdur');return}
   if(!TX.col){toast('Baza əlçatan deyil');return}
   const id='status_'+code,ex=(TX.statuses||[]).find(x=>x.code===code);
   let rec;
-  if(ex){rec=Object.assign({},ex);delete rec.id;rec.label=label;rec.active=true;rec.mt=Date.now();rec.mby=meN()}
-  else rec={kind:'status-option',code,label,active:true,override:true,by:meN(),bu:meU(),t:Date.now()};
+  if(ex){rec=Object.assign({},ex);delete rec.id;rec.label=label;if(colChg)rec.color=col;rec.active=true;rec.mt=Date.now();rec.mby=meN()}
+  else{rec={kind:'status-option',code,label,active:true,override:true,by:meN(),bu:meU(),t:Date.now()};if(colChg)rec.color=col}
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec);toast('Status adı yeniləndi');txStatusRefresh()}
+  try{await TX.col.doc(id).set(rec);toast('Status yeniləndi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status adı yenilənmədi')}
 }
 async function txStatusAdd(btn){
@@ -11314,7 +11379,7 @@ async function txStatusAdd(btn){
   if(label.length<2){toast('Statusun adını yazın');return}
   if(txAllStatuses().some(s=>s.code===code)){toast('Bu status kodu artıq mövcuddur');return}
   if(!TX.col){toast('Baza əlçatan deyil');return}
-  const id='status_'+code,rec={kind:'status-option',code,label,active:true,by:meN(),bu:meU(),t:Date.now()};
+  const col=String((($('#tx-status-color'))||{}).value||'').toLowerCase(),id='status_'+code,rec={kind:'status-option',code,label,active:true,by:meN(),bu:meU(),t:Date.now()};if(/^#[0-9a-f]{6}$/.test(col))rec.color=col;
   btn.disabled=true;
   try{await TX.col.doc(id).set(rec);toast('Yeni status bütün cihazlar üçün əlavə edildi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status əlavə edilmədi')}

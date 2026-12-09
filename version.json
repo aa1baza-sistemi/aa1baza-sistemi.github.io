@@ -1,7 +1,21 @@
 {
-  "v": "v181",
+  "v": "v183",
   "d": "09.12.2026",
   "log": [
+    {
+      "v": "v183",
+      "d": "09.12.2026",
+      "items": [
+        "Davamiyyət statusları: yeni statusa rəng təyin etmək olur; mövcud statusların rəngini də dəyişmək mümkündür. Rəng davamiyyət siyahısında, jurnalda, statistikada və Excel/PDF-də görünür."
+      ]
+    },
+    {
+      "v": "v182",
+      "d": "09.12.2026",
+      "items": [
+        "Menecer üçün Texnikaların davamiyyəti: texnikaları axtarmaq, bir neçəsini (və ya hamısını) seçib bir statusu (məs. V) hamısına birdən qeyd etmək olur. Tarix üçün əvvəlki/sonrakı gün oxları əlavə edildi."
+      ]
+    },
     {
       "v": "v181",
       "d": "09.12.2026",
