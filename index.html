@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v184', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v185', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8654,6 +8654,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v185',d:'10.12.2026',items:[
+    'AA4 → Jurnal → «Qeydə alınmış texnika və yük nəqliyyat vasitələri»: «Cəmi iş günü» artıq həm Giriş-Çıxış, həm də İşə başlama qeydiyyatından hesablanır (eyni gün hər iki qeydiyyatda olsa, bir gün sayılır).'
+  ]},
   {v:'v184',d:'10.12.2026',items:[
     'AA4: «Rəhbərlik», «Davamiyyət» və «Statuslar» tabları ləğv edildi.'
   ]},
@@ -10770,8 +10773,8 @@ function txPlateData(key){
   const activeMs=Math.max(0,activeEnd-firstEntryMs);
   let ms=0,unk=0;
   work.forEach(r=>{const m=txDurMs(r);if(m!=null)ms+=m;else if(r.ed)unk++});
-  /* Cəmi iş günü: yalnız Giriş-Çıxış qeydlərindən; nəqliyyatın ərazidə olduğu fərqli günlərin sayı (çıxış verilməyibsə bu günə qədər) */
-  const gates=L.filter(r=>r.kind==='gate'&&r.sd),gset=new Set();
+  /* Cəmi iş günü: Giriş-Çıxış və İşə başlama qeydlərinin hər ikisindən; eyni gün iki mənbədə olsa da bir dəfə sayılır (bitmə tarixi yoxdursa bu günə qədər) */
+  const gates=L.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&r.sd),gset=new Set();
   gates.forEach(r=>{const e=r.ed&&r.ed<t?r.ed:t;for(let d=r.sd,n=0;d<=e&&n<3660;d=addDays(d,1),n++)gset.add(d);if(r.sd>t)gset.add(r.sd)});
   const days=gset.size,hasGate=gates.length>0;
   const uniq=f=>{const seen=new Set(),o=[];L.forEach(r=>{const v=String(f(r)||'').trim(),k=norm(v);if(v&&!seen.has(k)){seen.add(k);o.push(v)}});return o};
@@ -10807,7 +10810,7 @@ function txPlateSheet(k){
   const areaHtml=[...areaTimes.entries()].sort((a,b)=>b[1].ms-a[1].ms).map(([ar,o])=>cell('Ərazi · '+ar,hm(o.ms)+(o.unknown?' · '+o.unknown+' qeyddə müddət bilinmir':''))).join('');
   const rows=d.L.slice().reverse().map(r=>{const x=txpRowTxt(r);return `<div class="row" data-act="${r.kind==='gate'?'tx-gopen':'tx-open'}" data-id="${esc(r.id)}"><div class="who"><b>${esc(x.a)} → ${esc(x.b)}</b><span class="meta">Müddət: ${esc(x.d)}${x.ar?' · '+esc(x.ar):''}</span><span class="meta">${r.kind==='gate'?'🚪 Giriş-Çıxış · ':''}${esc(x.op)}${x.co?' · '+esc(x.co):''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}</div><span class="pill ${txIsOn(r)?'on':'out'}">${txIsOn(r)?'İşləyir':'Bitib'}</span></div>`}).join('');
   sheet(`<div class="head"><h2><span aria-hidden="true" style="display:inline-flex;width:22px;height:22px;flex:none">${TX_TRUCK.replace('<svg ','<svg width="22" height="22" ')}</span>${esc(d.plate)}</h2><button class="btn small" data-act="close">Bağla</button></div>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${cell('Gəliş / İlk giriş tarixi',d.firstEntry?fmtT(d.firstEntry.sd,d.firstEntry.st):fmt(d.first))}${cell('İşə başlama tarixi',d.firstWork?fmtT(d.firstWork.sd,d.firstWork.st):'İşə başlama qeydi yoxdur')}${cell('Aktiv / Giriş müddəti',txElapsedCalendar(d.firstEntryMs,d.activeEnd))}${cell('Cəmi iş günü',d.hasGate?d.days+' gün':'Giriş-Çıxış qeydi yoxdur')}${cell('Qeyd sayı',String(d.L.length))}${cell('Cəmi iş vaxtı',hm(d.ms))}${cell('Marka / növ',d.types.join(', '))}${cell('Şirkət',d.cos.join(', '))}${cell('Operatorlar',d.ops.join(', '))}${cell('Ərazilər',d.areas.join(', '))}</div><h3 style="margin:12px 0 6px">Ərazilər üzrə işləmə müddəti</h3><div class="list">${areaHtml||'<div class="empty">Ərazi məlumatı yoxdur.</div>'}</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${cell('Gəliş / İlk giriş tarixi',d.firstEntry?fmtT(d.firstEntry.sd,d.firstEntry.st):fmt(d.first))}${cell('İşə başlama tarixi',d.firstWork?fmtT(d.firstWork.sd,d.firstWork.st):'İşə başlama qeydi yoxdur')}${cell('Aktiv / Giriş müddəti',txElapsedCalendar(d.firstEntryMs,d.activeEnd))}${cell('Cəmi iş günü',d.hasGate?d.days+' gün':'İş qeydi yoxdur')}${cell('Qeyd sayı',String(d.L.length))}${cell('Cəmi iş vaxtı',hm(d.ms))}${cell('Marka / növ',d.types.join(', '))}${cell('Şirkət',d.cos.join(', '))}${cell('Operatorlar',d.ops.join(', '))}${cell('Ərazilər',d.areas.join(', '))}</div><h3 style="margin:12px 0 6px">Ərazilər üzrə işləmə müddəti</h3><div class="list">${areaHtml||'<div class="empty">Ərazi məlumatı yoxdur.</div>'}</div>
   ${d.unk?`<p class="note" style="margin:6px 0 0">Bitmə saatı bilinməyən ${d.unk} qeyd iş vaxtına daxil deyil.</p>`:''}
   ${ROLE==='admin'?`<div class="card stack" style="margin:12px 0"><b>Paylaş</b><p class="note" style="margin:0">Şəkil: qısa xülasə. PDF və Excel: bütün qeydlərin ətraflı siyahısı.</p><div class="pkicons c3"><button type="button" class="btn pkic" data-act="tx-pimg" data-k="${esc(k)}" aria-label="Şəkil kimi paylaş" title="Şəkil kimi paylaş">${ic('<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>')}</button><button type="button" class="btn pkic" data-act="tx-pxl" data-k="${esc(k)}" aria-label="Excel kimi paylaş" title="Excel kimi paylaş">${ic('<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/>')}</button><button type="button" class="btn pkic" data-act="tx-ppdf" data-k="${esc(k)}" aria-label="PDF kimi paylaş" title="PDF kimi paylaş">${ic('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17.5h4"/>')}</button></div></div>`:''}
   <h3 style="margin:8px 0">İşlədiyi tarixlər (${d.L.length})</h3><div class="list">${rows}</div>`);

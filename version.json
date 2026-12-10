@@ -1,7 +1,14 @@
 {
-  "v": "v184",
+  "v": "v185",
   "d": "10.12.2026",
   "log": [
+    {
+      "v": "v185",
+      "d": "10.12.2026",
+      "items": [
+        "AA4 → Jurnal → «Qeydə alınmış texnika və yük nəqliyyat vasitələri»: «Cəmi iş günü» artıq həm Giriş-Çıxış, həm də İşə başlama qeydiyyatından hesablanır (eyni gün hər iki qeydiyyatda olsa, bir gün sayılır)."
+      ]
+    },
     {
       "v": "v184",
       "d": "10.12.2026",
