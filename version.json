@@ -1,7 +1,17 @@
 {
-  "v": "v185",
+  "v": "v186",
   "d": "10.12.2026",
   "log": [
+    {
+      "v": "v186",
+      "d": "10.12.2026",
+      "items": [
+        "Profil şəkilləri: hər hesab Profil → Profilim (Admin üçün «Admin profili») bölməsindən şəkil seçib yükləyə bilir. Şəkil avtomatik kiçildilir və mərkəzdən kvadrat kəsilir. Admin «Rollar və hesablar» bölməsində istənilən hesabın şəklini yükləyib silə bilir.",
+        "Şəkillər bütün cihazlarda eyni görünür: onlayn/oflayn hesablar siyahısında, Mesajlar və bildirişlərdə, Profil başlığında və hesablar siyahısında. Cihaz yalnız dəyişən şəkilləri yükləyir, sinxron yüngül qalır.",
+        "Daxil olanda «Xoş gəlmisiniz» pəncərəsində ad soyadla yanaşı profil şəkli də görünür.",
+        "Bu yenilik üçün server v91 lazımdır: Google Apps Script-də Code.gs yenilənib yeni versiya (New version) kimi dərc olunmalıdır."
+      ]
+    },
     {
       "v": "v185",
       "d": "10.12.2026",

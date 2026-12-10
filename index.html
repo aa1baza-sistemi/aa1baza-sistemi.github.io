@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v185', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v186', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1552,7 +1552,103 @@ function phMap(){
   return PHC.m;
 }
 const phFor=(n,f)=>{const m=phMap();const a=(f&&m.get('f:'+String(f).toUpperCase()))||m.get('n:'+norm(n));return a?a.ph:''};
+/* ===== v186: PROFİL ŞƏKİLLƏRİ (avatar) =====
+   Şəkillər serverdə ayrıca 'avatars' faylında saxlanır; pull cavabındakı 'av' nömrəsi dəyişəndə cihaz yalnız dəyişən şəkilləri yükləyir.
+   Hesab açarı (login) ilə işləyir: av({n:ad, au:login}) şəkil varsa şəkli, yoxdursa baş hərfləri göstərir. */
+const AV_LSK='aa1-av1:',AV_PX=128,AV_MAXC=50000,AV_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+let AV={},AVV='',AV_K='',AVBUSY=false,AVFAILT=0;
+const avKey=()=>AV_LSK+(TENANT_CODE||'');
+const avOk=d=>typeof d==='string'&&d.length<=60000&&AV_RE.test(d);
+function avEnsure(){const k=avKey();if(k===AV_K)return;AV_K=k;AV={};AVV='';try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.m&&typeof o.m==='object'){Object.keys(o.m).forEach(u=>{const e=o.m[u];if(e&&avOk(e.d))AV[u]={d:e.d,t:+e.t||0}});AVV=String(o.v||'')}}catch(e){}}
+function avSave(){try{localStorage.setItem(avKey(),JSON.stringify({v:AVV,m:AV}))}catch(e){}}
+function avReset(){AV={};AVV='';AV_K=''}
+const avGet=u=>{if(!u)return null;avEnsure();const e=Object.prototype.hasOwnProperty.call(AV,u)?AV[u]:null;return e&&e.d?e:null};
+function avHave(){avEnsure();const h={};Object.keys(AV).forEach(u=>{h[u]=AV[u].t||0});return h}
+function avIni(n){return String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('az')||'?'}
+function avBgOf(k){let h=0;k=String(k||'');for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%360;return 'hsl('+h+' 52% 40%)'}
+function avHTML(u,name,size){
+  const e=avGet(u),ini=avIni(name),bg=avBgOf(name),sz=size?'width:'+size+'px;height:'+size+'px;font-size:'+Math.max(10,Math.round(size*.36))+'px;':'';
+  return `<span class="av" data-avu="${esc(u||'')}" data-ini="${esc(ini)}" data-bg="${esc(bg)}" style="${sz}${e?'':'background:'+bg}">${e?`<img src="${e.d}" alt="">`:esc(ini)}</span>`;
+}
+/* ekranda görünən bütün hesab şəkillərini yerindəcə yeniləyir */
+function avPatch(root){
+  (root||document).querySelectorAll('.av[data-avu]').forEach(el=>{
+    const u=el.dataset.avu,e=u?avGet(u):null,im=el.querySelector('img');
+    if(e){if(im){if(im.getAttribute('src')!==e.d)im.src=e.d}else{el.textContent='';const i=document.createElement('img');i.alt='';i.src=e.d;el.appendChild(i);el.style.background=''}}
+    else if(im){el.textContent=el.dataset.ini||'?';el.style.background=el.dataset.bg||''}
+  });
+}
+function avRefreshUI(){
+  try{avPatch(document)}catch(e){}
+  try{if(typeof ui!=='undefined'&&ui.pfPanel&&document.getElementById('pf-panel-body'))pfPanelRefresh()}catch(e){}
+  try{if(typeof ui!=='undefined'&&ui.tab==='pf'&&typeof pfRefresh==='function')pfRefresh()}catch(e){}
+}
+/* sinxron: serverin av nömrəsi dəyişibsə yalnız dəyişən şəkilləri çək */
+function avSeen(v,post){
+  if(v===undefined||v===null||!post)return;avEnsure();
+  if(String(v)===AVV||AVBUSY||Date.now()<AVFAILT)return;
+  AVBUSY=true;
+  post({a:'avPull',have:avHave()}).then(r=>{
+    avEnsure();let ch=false;
+    Object.keys((r&&r.items)||{}).forEach(u=>{const it=r.items[u];if(it&&avOk(it.d)){AV[u]={d:it.d,t:+it.t||0};ch=true}});
+    ((r&&r.gone)||[]).forEach(u=>{if(Object.prototype.hasOwnProperty.call(AV,u)){delete AV[u];ch=true}});
+    AVV=String(r&&r.av!==undefined?r.av:v);avSave();if(ch)avRefreshUI();
+  }).catch(()=>{AVFAILT=Date.now()+30000}).finally(()=>{AVBUSY=false});
+}
+/* giriş cavabında gələn öz şəkli (Xoş gəlmisiniz pəncərəsi üçün dərhal hazır olur) */
+function avFromLogin(j){if(j&&j.u&&typeof j.av==='string'&&avOk(j.av)){avEnsure();AV[ROLE==='admin'?'admin':j.u]={d:j.av,t:+j.avt||0};avSave()}}
+/* şəkli seç → mərkəzdən kvadrat kəs → 128px JPEG */
+function avMake(file){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{try{
+    const w=im.naturalWidth,h=im.naturalHeight,S=Math.min(w,h);if(!S)throw new Error('bad');
+    const c=document.createElement('canvas');c.width=c.height=AV_PX;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,AV_PX,AV_PX);x.imageSmoothingQuality='high';x.drawImage(im,(w-S)/2,(h-S)/2,S,S,0,0,AV_PX,AV_PX);
+    let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>AV_MAXC&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}
+    URL.revokeObjectURL(url);if(!avOk(d))throw new Error('bad');res(d);
+  }catch(e){URL.revokeObjectURL(url);rej(e)}};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url;
+})}
+function avErr(e){const c=String(e&&e.message||'');toast(c==='wait'?'Çox tez-tez cəhd edildi. Bir az sonra yenidən yoxlayın':c==='bad'?'Şəkil formatı uyğun deyil':c==='forbidden'||c==='noacct'?'Bu hesab üçün icazə yoxdur':c==='nosync'?'Şəkil üçün server qoşulması lazımdır':'Şəkil yüklənmədi. İnterneti yoxlayın')}
+async function avSend(target,d){
+  const mine=target===meU();
+  if(!mine&&ROLE!=='admin')throw new Error('forbidden');
+  const j=await mApi(Object.assign({a:'avSet',img:d||''},mine?{}:{u:target}));
+  avEnsure();if(d)AV[target]={d:d,t:+j.t||Date.now()};else delete AV[target];
+  if(j.av!==undefined)AVV=String(j.av);avSave();avRefreshUI();
+}
+function avPick(u){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    if(f.type&&!/^image\//.test(f.type)){toast('Yalnız şəkil faylı seçin');return}
+    toast('Şəkil hazırlanır…');
+    try{const d=await avMake(f);await avSend(u,d);toast('Profil şəkli yeniləndi')}catch(e){avErr(e)}
+  };
+  inp.click();
+}
+document.addEventListener('click',e=>{
+  const el=e.target&&e.target.closest?e.target.closest('[data-act="avpick"],[data-act="avdel"]'):null;if(!el)return;
+  e.preventDefault();e.stopPropagation();
+  const u=(el.dataset.u&&el.dataset.u!=='me')?el.dataset.u:meU();
+  if(!u||(u!==meU()&&ROLE!=='admin'))return;
+  if(el.dataset.act==='avpick')avPick(u);
+  else{const go=()=>avSend(u,'').then(()=>toast('Profil şəkli silindi')).catch(avErr);if(typeof arm==='function')arm(el,go,'Əminsiniz? Şəkli sil');else go()}
+},true);
+function avCardHTML(u,name){
+  if(!u||typeof SYNC==='undefined'||!SYNC)return '';
+  const has=!!avGet(u);
+  return `<div class="card stack av-card"><div class="av-card-row">${avHTML(u,name||u,84)}<div class="stack" style="gap:6px;min-width:0"><b>Profil şəkli</b><span class="note" style="margin:0">Şəkil mərkəzdən kvadrat kəsilir və bütün hesablarda görünür.</span><div class="btns"><button type="button" class="btn small primary" data-act="avpick" data-u="me">📷 ${has?'Şəkli dəyiş':'Şəkil seç'}</button>${has?'<button type="button" class="btn small danger" data-act="avdel" data-u="me">Sil</button>':''}</div></div></div></div>`;
+}
+function pfCrown(){
+  const u=meU(),e=u?avGet(u):null,can=!!(u&&typeof SYNC!=='undefined'&&SYNC);
+  if(e)return `<div class="pf-crown has-av" onclick="pfPanelOpen('myprof')" title="Profil şəklini dəyiş" style="cursor:pointer"><img src="${e.d}" alt=""></div>`;
+  return `<div class="pf-crown"${can?` onclick="pfPanelOpen('myprof')" title="Profil şəkli əlavə et" style="cursor:pointer"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>`;
+}
+(function(){const c=document.createElement('style');c.id='av-css';c.textContent='.pf-crown.has-av{width:68px;height:68px;border-radius:50%;padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.55)}.pf-crown.has-av img{width:100%;height:100%;object-fit:cover;display:block}.av-card-row{display:flex;gap:14px;align-items:center}.av-card-row .av{width:84px;height:84px;font-size:28px}.av-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gn .av{display:inline-grid;vertical-align:middle;margin-right:8px}#welcome-toast .av{width:42px;height:42px;font-size:15px;box-shadow:0 0 0 2px rgba(255,255,255,.7)}';document.head.appendChild(c)})();
+/* ===== /v186 avatar ===== */
 function av(r){
+  if(r&&r.au!==undefined)return avHTML(r.au,r.n,r.s);
   if(r&&r.f!==undefined){
     const showPhoto=['admin','lead','emp'].includes(roleKey(ROLE));
     const ph=showPhoto?(r.ph||phFor(r.n,r.f)):'';
@@ -1822,7 +1918,7 @@ function adminReturnButton(){
 function go(t){try{const cp=pageCur();if(t!=='chat'&&!pageHas(cp,t)){const pp=PAGES.find(x=>pageOk(x)&&pageHas(x,t));if(pp&&pp.id!==cp.id){ui.page=pp.id;try{sessionStorage.setItem(TXK,pp.id)}catch(e){}}}}catch(e){}pkReset();ui.tab=t;ui.hkOpen=false;ui.df='';ui.dt='';ui.q='';ui.co='';ui.cos=[];ui.st='';ui.lim=60;draw();window.scrollTo(0,0)}
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
-function welcomeShow(){if(!ROLE)return;const name=ROLE==='admin'?(adminProfile().name||ACCT.n||'Admin'):(ACCT.n||ROLES[ROLE]);if(!document.getElementById('welcome-css')){const c=document.createElement('style');c.id='welcome-css';c.textContent='@keyframes welcomeflash{0%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}33%{background:rgba(34,197,94,.82);box-shadow:0 6px 26px rgba(34,197,94,.6)}66%{background:rgba(16,185,129,.7);box-shadow:0 6px 20px rgba(16,185,129,.4)}100%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}}';document.head.appendChild(c)}const old=document.getElementById('welcome-toast');if(old)old.remove();const n=document.createElement('div');n.id='welcome-toast';n.setAttribute('role','status');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99999;max-width:520px;margin:0 auto;background:rgba(22,163,74,.8);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:welcomeflash 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.35);text-align:center;font-weight:700;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none';n.textContent='Xoş gəlmisiniz '+name;document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+function welcomeShow(){if(!ROLE)return;const name=ROLE==='admin'?(adminProfile().name||ACCT.n||'Admin'):(ACCT.n||ROLES[ROLE]);if(!document.getElementById('welcome-css')){const c=document.createElement('style');c.id='welcome-css';c.textContent='@keyframes welcomeflash{0%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}33%{background:rgba(34,197,94,.82);box-shadow:0 6px 26px rgba(34,197,94,.6)}66%{background:rgba(16,185,129,.7);box-shadow:0 6px 20px rgba(16,185,129,.4)}100%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}}';document.head.appendChild(c)}const old=document.getElementById('welcome-toast');if(old)old.remove();const n=document.createElement('div');n.id='welcome-toast';n.setAttribute('role','status');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99999;max-width:520px;margin:0 auto;background:rgba(22,163,74,.8);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:welcomeflash 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.35);text-align:center;font-weight:700;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:10px';{const au=meU();if(au)n.insertAdjacentHTML('beforeend',avHTML(au,name,42))}const wt=document.createElement('span');wt.textContent='Xoş gəlmisiniz '+name;n.appendChild(wt);document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 let WELPEND=false;
 /* Qeydiyyatı aparan hesab */
 /* Admin üçün qeydiyyatçı seçimi: yalnız aktiv Mühafizə hesabları */
@@ -4806,7 +4902,7 @@ function lampListShow(wantOnline){
   const live=lampLive(),rows=lampContacts().filter(x=>live.has(x.key)===wantOnline);
   const title=wantOnline?'Onlayn hesablar':'Oflayn hesablar';
   const canMsg=devOn('chat');
-  sheet(`<div class="head"><h2>${title} (${rows.length})</h2><button class="btn small" data-act="close">Bağla</button></div>${rows.length?'<div class="list">'+rows.map(x=>{const p=live.get(x.key);return `<div class="row" style="cursor:default"><span class="dot${wantOnline?'':' off'}"></span><div class="who"><span class="nm">${esc(x.name)}</span><span class="sub">${esc(ROLES[x.role]||String(x.role||''))}</span>${(p&&ROLE==='admin')?`<span class="meta">${esc(p.dev||'Cihaz')} · ${fmtDT(p.seen||p.t0)}</span>`:''}</div>${canMsg?`<button type="button" class="lamp-msg" data-act="lampmsg" data-u="${esc(x.u||'')}" ${!x.u?'disabled':''} title="Mesaj göndər" aria-label="Mesaj göndər"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 21l1.9-5.1A8.4 8.4 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg></button>`:''}</div>`}).join('')+'</div>':'<div class="empty">Bu siyahıda hesab yoxdur.</div>'}`);
+  sheet(`<div class="head"><h2>${title} (${rows.length})</h2><button class="btn small" data-act="close">Bağla</button></div>${rows.length?'<div class="list">'+rows.map(x=>{const p=live.get(x.key);return `<div class="row" style="cursor:default"><span class="dot${wantOnline?'':' off'}"></span>${av({n:x.name,au:x.u||''})}<div class="who"><span class="nm">${esc(x.name)}</span><span class="sub">${esc(ROLES[x.role]||String(x.role||''))}</span>${(p&&ROLE==='admin')?`<span class="meta">${esc(p.dev||'Cihaz')} · ${fmtDT(p.seen||p.t0)}</span>`:''}</div>${canMsg?`<button type="button" class="lamp-msg" data-act="lampmsg" data-u="${esc(x.u||'')}" ${!x.u?'disabled':''} title="Mesaj göndər" aria-label="Mesaj göndər"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 21l1.9-5.1A8.4 8.4 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg></button>`:''}</div>`}).join('')+'</div>':'<div class="empty">Bu siyahıda hesab yoxdur.</div>'}`);
 }
 setInterval(()=>{if(ROLE){try{if(!pcol)presLoadLocal();lampDraw()}catch(e){}}},10000);
 
@@ -4816,7 +4912,7 @@ function sessHTML(p,live){
 }
 const presenceSelected=new Set();
 const pfMe=()=>{const rc=(typeof ROLE_RC!=='undefined'&&ROLE_RC[ROLE])||'#0f766e',rn=ROLES[ROLE]||'',bits=['Profil rolu: '+esc(rn)+(ACCT.u?' · '+esc(ACCT.u):'')];if(ACCT.pos)bits.push('Vəzifəsi: '+esc(ACCT.pos));if(ACCT.org)bits.push('Şirkət/Qurum: '+esc(ACCT.org));
-  return `<section class="pf-hero" style="--rc:${rc}"><div class="pf-crown"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><div class="pf-top"><div class="pf-kicker">PROFİL · ${esc(rn.toLocaleUpperCase('az'))}</div><button type="button" class="pf-edit" aria-label="Profili redaktə et" title="Redaktə et" onclick="pfPanelOpen('myprof')"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.pencil}</svg></button></div><h2>${esc(ACCT.n||rn)}</h2><p>${bits.join('<br>')}</p></section>${ROLE==='admin'?`<div class="card pf-sess" style="margin-top:12px">${sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true)}</div>`:''}`};
+  return `<section class="pf-hero" style="--rc:${rc}">${pfCrown()}<div class="pf-top"><div class="pf-kicker">PROFİL · ${esc(rn.toLocaleUpperCase('az'))}</div><button type="button" class="pf-edit" aria-label="Profili redaktə et" title="Redaktə et" onclick="pfPanelOpen('myprof')"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.pencil}</svg></button></div><h2>${esc(ACCT.n||rn)}</h2><p>${bits.join('<br>')}</p></section>${ROLE==='admin'?`<div class="card pf-sess" style="margin-top:12px">${sessHTML({dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},true)}</div>`:''}`};
 function pfSess(){
   if(ROLE!=='admin'&&ROLE!=='superadmin')return '';
   const lim=Date.now()-6048e5,visible=PRES.filter(p=>(p.seen||0)>lim&&!p._last&&p.id!==PS.id&&roleOn(p.role)),ids=visible.map(p=>p.id),all=ids.length>0&&ids.every(id=>presenceSelected.has(id));
@@ -5651,9 +5747,9 @@ const PF_IC={
   pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
 };
 const pfAcctRow=()=>`<div class="pf-acts"><button type="button" class="btn pf-out" data-act="logout"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.out}</svg>Hesabdan çıx</button><button type="button" class="btn pf-add" onclick="accAddOpen()"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.addu}</svg>Hesab əlavə et</button></div>`;
-function pfMyProfHTML(){const rows=[['Ad Soyad',ACCT.n],['Loqin',ACCT.u],['Profil rolu',ROLES[ROLE]],['Vəzifəsi',ACCT.pos],['Şirkət/Qurum',ACCT.org]].filter(x=>x[1]);return `<div class="card stack">${rows.map(([k,v])=>`<div class="pf-kv"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}<p class="note" style="margin:0">Ad, loqin və şifrənin dəyişdirilməsi Admin tərəfindən aparılır (Rollar və hesablar bölməsi).</p></div>`}
+function pfMyProfHTML(){const rows=[['Ad Soyad',ACCT.n],['Loqin',ACCT.u],['Profil rolu',ROLES[ROLE]],['Vəzifəsi',ACCT.pos],['Şirkət/Qurum',ACCT.org]].filter(x=>x[1]);return avCardHTML(meU(),ACCT.n)+`<div class="card stack">${rows.map(([k,v])=>`<div class="pf-kv"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}<p class="note" style="margin:0">Ad, loqin və şifrənin dəyişdirilməsi Admin tərəfindən aparılır (Rollar və hesablar bölməsi).</p></div>`}
 const pfOpen=h=>String(h||'').replace('<details','<details open');
-function pfAdminProfHTML(){return `<div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div>`}
+function pfAdminProfHTML(){return avCardHTML(meU(),adminProfile().name||ACCT.n)+`<div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div>`}
 function pfExportHTML(){return `<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
     <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
     <button class="btn primary" id="s-pdf">PDF yüklə</button>
@@ -6507,7 +6603,7 @@ function syncDb(cfg){
       if(j.main){st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{localStorage.setItem(ckey(),JSON.stringify({sv:j.sv,main:j.main,dir:j.dir}))}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
-      ready=true;emitAll();
+      ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
     }catch(e){fails++;if(!ready||fails>=3)errAll(e)}
   }
   async function kick(){
@@ -7362,7 +7458,7 @@ function noticeReadHTML0(){
   const L=nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')).sort((a,b)=>b.ts-a.ts),rd=nRead();
   if(!L.length)return '<div class="rq-empty"><span class="big">🔔</span>Hələ bildiriş yoxdur.<br><small>Bildirişlər 24 saatdan sonra avtomatik silinir.</small></div>';
   return L.map(n=>{const del=!n.sa&&(ROLE==='admin'||(ROLE==='lead'&&nMine(n))),fresh=n.ts>rd&&!nMine(n),nm=n.f||ROLES[n.r]||'?';
-    return `<div class="nr-card${fresh?' fresh':''}${n.sa?' sa':''}" style="--kc:${ROLE_RC[n.r]||'#6366f1'}"><div class="nr-top">${av({n:nm})}<div class="nr-t"><b>${esc(nm)}${fresh?'<span class="nr-new">YENİ</span>':''}</b><span class="nr-role">${esc(ROLES[n.r]||'')}</span></div><span class="nr-time">${ctm(n.ts)}</span></div>${n.text?`<div class="nr-txt">${esc(n.text)}</div>`:''}${n.att?attHTML(n.att):''}${del?`<button type="button" class="btn small danger xic nr-del" data-act="ntdel" data-id="${esc(n.id)}" aria-label="Sil" title="Sil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}</div>`}).join('');
+    return `<div class="nr-card${fresh?' fresh':''}${n.sa?' sa':''}" style="--kc:${ROLE_RC[n.r]||'#6366f1'}"><div class="nr-top">${av({n:nm,au:n.u||''})}<div class="nr-t"><b>${esc(nm)}${fresh?'<span class="nr-new">YENİ</span>':''}</b><span class="nr-role">${esc(ROLES[n.r]||'')}</span></div><span class="nr-time">${ctm(n.ts)}</span></div>${n.text?`<div class="nr-txt">${esc(n.text)}</div>`:''}${n.att?attHTML(n.att):''}${del?`<button type="button" class="btn small danger xic nr-del" data-act="ntdel" data-id="${esc(n.id)}" aria-label="Sil" title="Sil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}</div>`}).join('');
 }
 function noticeReadDraw(){const b=$('#nread');if(!b)return;b.innerHTML=noticeReadHTML();hydrateAtt(b)}
 function noticeRead(){
@@ -7409,7 +7505,7 @@ function dmDrawList(root){
   }).sort((a,b)=>(b.last?b.last.ts:0)-(a.last?a.last.ts:0)||a.d.n.localeCompare(b.d.n,'az'));
   const el=document.getElementById('dmlist');if(!el)return;
   const owner=(ROLE==='admin'&&(!q||norm('platforma sahibi super admin').includes(q)))?saOwnerCardHTML():'';
-  el.innerHTML=(owner||rows.length)?`<div class="list">${owner}${rows.map(({d,last,u})=>{const lead=roleKey(d.r)==='lead';return `<div class="row dm-row ${lead?'dm-lead-row':''}" style="--rc:${ROLE_RC[d.r]||'#6b7f7a'}" data-act="dmopen" data-u="${esc(d.u)}">${av({n:d.n})}<div class="who"><span class="nm">${esc(d.n)} ${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}</span><span class="meta">${esc(ROLES[d.r]||'')}${last?' · '+(last.mine?'Siz: ':'')+esc(prevTxt(last)).slice(0,40)+' · '+ctm(last.ts):''}</span></div>${u?`<span class="pill on">${u} yeni</span>`:''}</div>`}).join('')}</div>`:'<div class="empty">Başqa hesab tapılmadı.</div>';
+  el.innerHTML=(owner||rows.length)?`<div class="list">${owner}${rows.map(({d,last,u})=>{const lead=roleKey(d.r)==='lead';return `<div class="row dm-row ${lead?'dm-lead-row':''}" style="--rc:${ROLE_RC[d.r]||'#6b7f7a'}" data-act="dmopen" data-u="${esc(d.u)}">${av({n:d.n,au:d.u})}<div class="who"><span class="nm">${esc(d.n)} ${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}</span><span class="meta">${esc(ROLES[d.r]||'')}${last?' · '+(last.mine?'Siz: ':'')+esc(prevTxt(last)).slice(0,40)+' · '+ctm(last.ts):''}</span></div>${u?`<span class="pill on">${u} yeni</span>`:''}</div>`}).join('')}</div>`:'<div class="empty">Başqa hesab tapılmadı.</div>';
 }
 function dmDrawThread(root){
   const peer=ui.mt;if(!dmAllowed(peer)){ui.mt=null;toast('Bu rolla yazışmağa icazə yoxdur');dmDrawList(root);return}
@@ -7417,7 +7513,7 @@ function dmDrawThread(root){
   if(root.dataset.th!==peer){
     root.dataset.th=peer;
     root.innerHTML=`<button class="btn small" data-act="dmback" style="margin-bottom:10px">← Geri</button>
-    <div class="card dm-head ${dmRole(peer)==='lead'?'dm-lead-head':''}" style="--rc:${ROLE_RC[dmRole(peer)]||'#6366f1'};display:flex;gap:10px;align-items:center;margin-bottom:10px">${av({n:dmName(peer)})}<div style="min-width:0"><b>${esc(dmName(peer))}</b><div class="note" style="margin:2px 0 0">${esc(ROLES[dmRole(peer)]||'')}</div></div>${dmRole(peer)==='lead'?'<span class="dm-lead-tag" style="margin-left:auto">★ RƏHBƏR</span>':''}</div>
+    <div class="card dm-head ${dmRole(peer)==='lead'?'dm-lead-head':''}" style="--rc:${ROLE_RC[dmRole(peer)]||'#6366f1'};display:flex;gap:10px;align-items:center;margin-bottom:10px">${av({n:dmName(peer),au:peer,s:44})}<div style="min-width:0"><b>${esc(dmName(peer))}</b><div class="note" style="margin:2px 0 0">${esc(ROLES[dmRole(peer)]||'')}</div></div>${dmRole(peer)==='lead'?'<span class="dm-lead-tag" style="margin-left:auto">★ RƏHBƏR</span>':''}</div>
     ${dmRole(peer)==='lead'?'<div class="msg" style="margin:0 0 9px;background:#fffbeb;border-color:#f59e0b;color:#92400e;font-weight:700">Diqqət: Siz Rəhbərlik hesabına mesaj yazırsınız.</div>':''}
     <p class="note">Mesajlar 24 saatdan sonra avtomatik silinir.</p>
     <div class="chat" id="dmmsgs" style="max-height:48vh"></div>
@@ -8411,7 +8507,7 @@ setInterval(()=>{const a=CHAT.in.length+CHAT.out.length;CHAT.in=CHAT.in.filter(c
 
 /* ---------- serverə token ilə qoşulma (açar HTML-də yoxdur) ---------- */
 let TOK='',SETUPN=false,SYNCGO=null,INFOPEND=false;const TK='tornado-tok-v1',WHOK='tornado-who-v1';
-function tokClear(){TOK='';try{localStorage.removeItem(TK);localStorage.removeItem(WHOK);sessionStorage.removeItem('tornado-tok');Object.keys(localStorage).filter(k=>k.indexOf('tc1:')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function tokClear(){TOK='';try{localStorage.removeItem(TK);localStorage.removeItem(WHOK);sessionStorage.removeItem('tornado-tok');Object.keys(localStorage).filter(k=>k.indexOf('tc1:')===0||k.indexOf('aa1-av1:')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}try{avReset()}catch(e){}}
 function tokBad(){if(!TOK)return;tokClear();location.reload()}
 /* server yenilənmiş (sürüşən) token göndərəndə saxla */
 function tokRenew(j){try{const n=j&&j.ntok;if(typeof n!=='string'||n.length<60||!TOK||n===TOK)return;const st=sessionStorage.getItem('tornado-tok'),lt=localStorage.getItem(TK),cur=st!==null?st:lt;if(cur===null){TOK=n;return}const i=cur.indexOf(':');TOK=n;const v=cur.slice(0,i)+':'+n;if(st!==null)sessionStorage.setItem('tornado-tok',v);else localStorage.setItem(TK,v)}catch(e){}}
@@ -9403,7 +9499,7 @@ function lastCoSet(c){try{if(c)localStorage.setItem(LASTCO_K,c)}catch(e){}}
 function tenantCodeField(){return `<label>Şirkət kodu<input type="text" id="tenant-code" value="${esc(lastCo())}" maxlength="20" autocapitalize="characters" autocomplete="organization" onchange="checkTenantSetup(this.value)" placeholder="Şirkət kodunu yazın (Super Admin üçün boş buraxın)"></label>`}
 function loginFields(){return tenantCodeField()+'<label>Loqin<input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs. admin"></label>'}
 async function checkTenantSetup(v){const c=String(v||'').trim().toUpperCase();if(!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(c))return;TENANT_CODE=c;try{brandLoad(c);brandFetch(c)}catch(e){}try{const old=SETUPN,st=await srv({a:'status',co:c});SETUPN=!!st.setup;if(old!==SETUPN)showLogin0()}catch(e){const m=$('#lmsg');if(m)m.innerHTML='<div class="msg err">Şirkət kodu tapılmadı və ya deaktivdir.</div>'}}
-function acctApply(j){const a=(AUTH.accts||{})[j.u||'']||{};ACCT={u:j.u||'',n:j.n||a.n||'',pos:j.pos||a.pos||'',org:j.org||a.org||''};if(ROLE==='user'&&ACCT.n){CNAME=ACCT.n;lsSet(CNK,ACCT.n)}}
+function acctApply(j){const a=(AUTH.accts||{})[j.u||'']||{};ACCT={u:j.u||'',n:j.n||a.n||'',pos:j.pos||a.pos||'',org:j.org||a.org||''};if(ROLE==='user'&&ACCT.n){CNAME=ACCT.n;lsSet(CNK,ACCT.n)}try{avFromLogin(j)}catch(e){}}
 async function acctSave(accts){const next=Object.assign({},AUTH,{accts});await saveAuth(next);AUTH=next}
 function accountCompanyList(){return accountCompanyListAll().filter(c=>!coIsOff(c))}
 function accountCompanyListAll(){
@@ -9436,8 +9532,9 @@ function acctRow(u){
   const blocked=a.off||!roleOn(r);
   const roleOpts=ROLE_LIST.filter(k=>k===r||(!roleDel(k)&&roleOn(k))).map(k=>`<option value="${k}"${k===r?' selected':''}>${ROLES[k]}${roleDel(k)?' (silinib)':''}</option>`).join('');
   const comps=accountCompanyList();if(a.org&&!comps.some(c=>norm(c)===norm(a.org)))comps.unshift(a.org);
-  return `<details class="grp" ${dAttr('acc:'+u)}><summary><span class="gn">${esc(a.n||u)}<small class="note"> · ${e}</small></span><span class="pill ${a.off?'sus':blocked?'out':on?'on':'out'}">${a.off?'Bloklu':blocked?'Rol bağlıdır':on?'Onlayn':'Aktiv'}</span></summary><div class="inner">
+  return `<details class="grp" ${dAttr('acc:'+u)}><summary><span class="gn">${av({n:a.n||u,au:u,s:30})}${esc(a.n||u)}<small class="note"> · ${e}</small></span><span class="pill ${a.off?'sus':blocked?'out':on?'on':'out'}">${a.off?'Bloklu':blocked?'Rol bağlıdır':on?'Onlayn':'Aktiv'}</span></summary><div class="inner">
   ${r==='emp'&&!blocked?`<button class="btn small primary" data-act="admin-acct-switch" data-u="${e}">Bu hesaba keçid et</button>`:''}
+  <div class="av-ctl">${av({n:a.n||u,au:u,s:46})}<button type="button" class="btn small primary" data-act="avpick" data-u="${e}">📷 Şəkil</button><button type="button" class="btn small" data-act="avdel" data-u="${e}">Sil</button></div>
   <span class="note" style="margin:0">Loqin: ${e} · ${last?'Son giriş: '+fmtDT(last):'Hələ daxil olmayıb'}</span>
   <label>Ad Soyad<input type="text" id="ace-n-${e}" value="${esc(a.n||'')}" autocomplete="off"></label>
   <label>Vəzifəsi<input type="text" id="ace-pos-${e}" value="${esc(a.pos||'')}" autocomplete="off"></label>
@@ -9508,7 +9605,7 @@ function avZoom(src,name){
 document.addEventListener('click',e=>{
   const t=e.target;
   if(!t||t.tagName!=='IMG'||!(t.closest('.av')||t.hasAttribute('data-zoom')))return;
-  if(t.closest('#avz')||(typeof ui!=='undefined'&&ui.pickMode)||t.closest('[data-act="isug"],[data-act="pkpick"],[role="checkbox"]'))return;
+  if(t.closest('#avz')||(typeof ui!=='undefined'&&ui.pickMode)||t.closest('[data-act="isug"],[data-act="pkpick"],[data-act="dmopen"],[role="checkbox"],summary'))return;
   const row=t.closest('.row'),nm=row&&row.querySelector('.nm');
   e.preventDefault();e.stopPropagation();
   avZoom(t.currentSrc||t.src,(nm&&nm.textContent)||'');
