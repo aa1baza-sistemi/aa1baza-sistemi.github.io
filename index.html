@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v186', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v187', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -4714,8 +4714,57 @@ function settingsHTML(){
     <button class="btn danger" id="s-seed">İlkin Excel məlumatlarını bərpa et</button></div>`:''}
 `);
 }
+function companyDataDownload(pack,kind){
+  const code=pack.tenant||TENANT_CODE,stamp=(new Date()).toISOString().replace(/[:.]/g,'-');
+  const name='tornado-'+kind+'-'+code+'-'+stamp+'.json';
+  const blob=new Blob([JSON.stringify(pack)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);return name;
+}
+function companyDataBind(){
+  const msg=$('#co-msg'),say=(t,c='ok')=>{if(msg)msg.innerHTML=`<div class="msg ${c}">${esc(t)}</div>`};
+  const busy=(el,on)=>{if(!el)return;if(on){el.dataset.old=el.textContent;el.disabled=true;el.textContent='Gözləyin…'}else{el.disabled=false;el.textContent=el.dataset.old||el.textContent}};
+  const backup=async(action,kind)=>{
+    const el=action==='companyBackup'?$('#co-backup'):$('#co-export');busy(el,true);
+    try{const j=await srv({a:action});const name=companyDataDownload(j.package,kind);
+      say(action==='companyBackup'?'Serverdə ehtiyat nüsxə yaradıldı və fayl yüklənməyə göndərildi: '+(j.saved||name):'Tam məlumat bazası ixrac edildi: '+name);
+    }catch(e){const m={'backup-too-large':'Yedək 8.5 MB limitini keçir. Faylların həcmini azaldıb yenidən cəhd edin.','backup-file-missing':'Yedək zamanı serverdə fayl hissəsi tapılmadı. Məlumat dəyişdirilməyib.'};say(m[e.message]||('Əməliyyat alınmadı: '+(e.message||'server')),'err')}
+    finally{busy(el,false)}
+  };
+  if($('#co-backup'))$('#co-backup').onclick=()=>backup('companyBackup','yedek');
+  if($('#co-export'))$('#co-export').onclick=()=>backup('companyExport','ixrac');
+  if($('#co-file'))$('#co-file').onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const box=$('#co-restore-preview'),rd=new FileReader();box.innerHTML='<div class="msg ok">Yedək yoxlanılır…</div>';
+    rd.onload=()=>{
+      try{
+        const o=JSON.parse(rd.result);
+        if(!o||o.app!=='tornado-aa-company'||o.schema!==1||!o.main||!o.pres||!Array.isArray(o.reqs)||!Array.isArray(o.files)||!o.avatars)throw new Error('backup-invalid');
+        if(o.tenant!==TENANT_CODE)throw new Error('tenant-mismatch');
+        box.innerHTML=`<div class="msg warn">Yedək düzgündür. Şirkət: <b>${esc(o.tenant)}</b> · Tarix: ${esc(o.createdAt||'—')} · Qeyd: ${Object.keys(o.main.recs||{}).length} · Hesab: ${Object.keys(((o.main.docs||{})['auth/cfg']||{}).accts||{}).length}. Bərpa cari məlumatları tam əvəz edəcək.</div><label>Təsdiq üçün şirkət kodunu yazın<input id="co-restore-code" autocomplete="off" placeholder="${esc(TENANT_CODE)}"></label><button class="btn danger block" id="co-restore-go">Yedəkdən bərpa et</button><div id="co-restore-msg"></div>`;
+        $('#co-restore-go').onclick=async()=>{
+          const m=$('#co-restore-msg');if($('#co-restore-code').value.trim().toUpperCase()!==TENANT_CODE){m.innerHTML='<div class="msg err">Şirkət kodu uyğun deyil.</div>';return}
+          const b=$('#co-restore-go');b.disabled=true;b.textContent='Bərpa olunur…';
+          try{const r=await srv({a:'companyRestore',package:o});m.innerHTML=`<div class="msg ok">Bərpa tamamlandı. ${r.records||0} qeyd və ${r.accounts||0} hesab. Tətbiq yenilənir…</div>`;setTimeout(()=>location.reload(),1200)}
+          catch(x){const map={'backup-invalid':'Yedək faylının quruluşu düzgün deyil.','backup-too-large':'Yedək serverin ölçü limitini keçir.','tenant-mismatch':'Yedək başqa şirkət koduna aiddir.','backup-file-missing':'Yedəkdə fayl hissəsi çatışmır.'};m.innerHTML=`<div class="msg err">${esc(map[x.message]||('Bərpa alınmadı: '+(x.message||'server')))}</div>`;b.disabled=false;b.textContent='Yedəkdən bərpa et'}
+        };
+      }catch(x){box.innerHTML=`<div class="msg err">${esc(x.message==='tenant-mismatch'?'Bu yedək başqa şirkət koduna aiddir.':'Fayl tam şirkət yedəyi deyil və ya zədələnib.')}</div>`}
+    };
+    rd.onerror=()=>box.innerHTML='<div class="msg err">Fayl oxunmadı.</div>';rd.readAsText(f);
+  };
+  if($('#co-reset'))$('#co-reset').onclick=async()=>{
+    const code=$('#co-reset-code').value.trim().toUpperCase(),m=$('#co-reset-msg'),b=$('#co-reset');
+    if(code!==TENANT_CODE){m.innerHTML='<div class="msg err">Şirkət kodu uyğun deyil.</div>';return}
+    if(!confirm('Diqqət! Bu şirkətin bütün əməliyyat məlumatları silinəcək. Serverdə əvvəlcədən yedək yaradılacaq. Davam edilsin?'))return;
+    b.disabled=true;b.textContent='Sıfırlanır…';
+    try{await srv({a:'companyReset',confirm:code});m.innerHTML='<div class="msg ok">Şirkət məlumatları sıfırlandı. Hesablar saxlanılıb. Tətbiq yenilənir…</div>';setTimeout(()=>location.reload(),1200)}
+    catch(x){m.innerHTML=`<div class="msg err">${esc(x.message==='backup-too-large'?'Sıfırlamadan əvvəl yedək yaradıla bilmədi: məlumat həcmi limitdən böyükdür. Heç nə silinməyib.':'Sıfırlama alınmadı: '+(x.message||'server'))}</div>`;b.disabled=false;b.textContent='Şirkət məlumatlarını sıfırla'}
+  };
+}
 function settingsBind(){
   bkBind();
+  companyDataBind();
   if($('#music-volume'))$('#music-volume').onchange=musicVolumeSave;
   if($('#s-xlsx'))$('#s-xlsx').onclick=exportXlsx;
   if($('#s-pdf'))$('#s-pdf').onclick=exportPdf;
@@ -5760,6 +5809,24 @@ function pfExportHTML(){return `<div class="card stack"><b>Məlumatların ixrac�
     <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, FİN kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
     <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`}
 function pfDelHTML(){return `<div class="card stack"><b>Qeydləri sil</b><p class="note" style="margin:0">Qeydləri seçib silin və ya hamısını seçib birdəfəyə silin.</p><button class="btn danger" data-act="delwin">Qeydləri sil pəncərəsini aç</button></div>${pfOpen(satChecksCard())}`}
+function pfCompanyDataHTML(){return `<div class="card stack">
+  <b>Şirkət üzrə tam ehtiyat nüsxə</b>
+  <p class="note" style="margin:0">Şirkət kodu: <b>${esc(TENANT_CODE)}</b>. Bütün hesabların məlumatları, giriş-çıxış qeydləri, davamiyyət, parametrlər, mesaj və bildiriş məlumatları, profil şəkilləri və serverə yüklənmiş fayllar birlikdə götürülür.</p>
+  <button class="btn primary block" id="co-backup">Tam yedək yarat və yüklə</button>
+  <button class="btn block" id="co-export">Tam məlumat bazasını ixrac et (.json)</button>
+  <p class="note" style="margin:0">Yedək serverdə ayrıca ehtiyat qovluğunda saxlanılır. İxrac olunan JSON faylı başqa cihazda saxlanıla və eyni şirkət koduna bərpa edilə bilər.</p>
+  <div id="co-msg"></div></div>
+  <div class="card stack">
+  <b>Yedək faylından bərpa et</b>
+  <p class="note" style="margin:0">Yalnız bu şirkət kodu üçün yaradılmış tam Tornado şirkət yedəyi qəbul edilir. Bərpa cari şirkətin məlumatlarını fayldakı məlumatlarla əvəz edəcək. Əməliyyatdan əvvəl serverdə avtomatik təhlükəsizlik nüsxəsi yaradılır.</p>
+  <input type="file" id="co-file" accept=".json,application/json">
+  <div id="co-restore-preview"></div></div>
+  <div class="card stack">
+  <b>Şirkət məlumatlarını sıfırla</b>
+  <p class="note" style="margin:0">Bütün şirkət məlumatları, qeydlər, davamiyyətlər, texnika bazası, fayllar, mesajlar və parametrlər təmizlənəcək. Şirkət Admini və digər hesabların giriş məlumatları saxlanılacaq. Əməliyyatdan əvvəl tam server yedəyi yaradılır.</p>
+  <label>Təsdiq üçün şirkət kodunu yazın<input id="co-reset-code" autocomplete="off" placeholder="${esc(TENANT_CODE)}"></label>
+  <button class="btn danger block" id="co-reset">Şirkət məlumatlarını sıfırla</button>
+  <div id="co-reset-msg"></div></div>`}
 function pfRestoreHTML(){return `<div class="card stack"><b>Yedəkdən bərpa et</b>
     <textarea id="s-paste" placeholder="Kopyaladığınız yedək mətnini bura yapışdırın"></textarea>
     <button class="btn" id="s-restore">Yapışdırılan yedəkdən bərpa et</button></div>
@@ -5779,6 +5846,7 @@ function pfPanelDefs(){
     add('cos','#fef3c7',PF_IC.cos,'Şirkətlər','Şirkət siyahısı və yeni şirkət',()=>pfOpen(coCard()),S.cos.length+' şirkət');
     add('areas','#cffafe',PF_IC.area,'Ərazilər','Sətəm yoxlaması üçün ərazilər',()=>pfOpen(areaCard()),areaList().length+' ərazi');
     add('export','#ecfccb',PF_IC.exp,'İxrac və idxal','Excel, PDF, yedək və fayl yükləmə',pfExportHTML);
+    add('companydata','#dbeafe',PF_IC.sync,'Şirkət məlumatlarının idarə edilməsi','Tam yedək, ixrac, bərpa və sıfırlama',pfCompanyDataHTML);
     add('del','#ffe4e6',PF_IC.del,'Qeydləri sil','Qeydlər və Sətəm yoxlamaları',pfDelHTML);
     if(!col)add('restore','#e2e8f0',PF_IC.sync,'Bərpa və sıfırlama','Yedəkdən bərpa, ilkin məlumatlar',pfRestoreHTML);
   }

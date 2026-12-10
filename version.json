@@ -1,7 +1,16 @@
 {
-  "v": "v186",
+  "v": "v187",
   "d": "10.12.2026",
   "log": [
+    {
+      "v": "v187",
+      "d": "10.12.2026",
+      "items": [
+        "Şirkət Admini Profilinə «Şirkət məlumatlarının idarə edilməsi» əlavə edildi: şirkət koduna aid bütün hesabların tam yedəyi, JSON ixracı, yedəkdən bərpası və şirkət məlumatlarının sıfırlanması.",
+        "Yedək serverdə ayrıca saxlanılır və yedəkdən əvvəl/sonra təhlükəsizlik yoxlaması aparılır. Bərpa yalnız eyni şirkət koduna tətbiq olunur; sıfırlama zamanı şirkət hesablarının giriş məlumatları saxlanılır.",
+        "Bu yenilik üçün server v91 tələb olunur: Code.gs yenilənib New version kimi dərc edilməlidir."
+      ]
+    },
     {
       "v": "v186",
       "d": "10.12.2026",
