@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v189', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v190', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8818,6 +8818,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v190',d:'11.12.2026',items:['Davamiyyət jurnalı → «Qeydlər»: bölmə yuxarıdakı cədvəl kimi göstərilir (texnika × günlər). Hər gün xanasında başlama və bitmə saatı statusun rəngi ilə görünür; Excel-dəki «Qeydlər» vərəqi də eyni formadadır.']},
   {v:'v189',d:'11.12.2026',items:[
     'Menecer → Texnikaların davamiyyəti: tarixlə yanaşı başlama və bitmə saatını da qeyd etmək olur (məcburi deyil). Saat seçilmiş texnikaların hamısına birdən yazılır və siyahıda statusun yanında görünür.',
     'Davamiyyət jurnalında yeni «Qeydlər» bölməsi: saat qeyd edilmiş günlər tarix, nömrə, status, başlama, bitmə və müddətlə göstərilir; Excel paylaşımında ayrıca «Qeydlər» vərəqi var.'
@@ -11399,9 +11400,10 @@ function txJNotes(rows,F){
   return TX.daily.filter(r=>String(r.date||'').slice(0,7)===F.m&&txDailyVis(r)&&(r.ts||r.te)&&m.has(txPlateKey(r.plate))&&(!F.c||r.code===F.c))
     .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:az(a.plate,b.plate)).map(r=>({r,o:m.get(txPlateKey(r.plate))}));
 }
+function txJNMap(rows,F){const N=txJNotes(rows,F),mp=new Map(),ks=new Set();N.forEach(({r,o})=>{mp.set(r.date+'|'+o.key,r);ks.add(o.key)});return {N,mp,pl:rows.filter(x=>ks.has(x.key))}}
 function txJNotesHTML(rows,F){
-  const N=txJNotes(rows,F);
-  return `<div class="txjc" style="margin-top:12px"><div class="txjh"><div><small>${esc(azMonth(F.m).toLocaleUpperCase('az'))}</small><b>QEYDLƏR</b></div><span class="txjn">${N.length} qeyd</span></div>${N.length?`<div class="txjw"><table class="txj"><thead><tr><th>TARİX</th><th>NÖMRƏ</th><th>MODEL / MARKA</th><th>STATUS</th><th>BAŞLAMA</th><th>BİTMƏ</th><th>MÜDDƏT</th></tr></thead><tbody>${N.map(({r,o})=>{const k=txJCol(r.code);return `<tr><td>${esc(fmt(r.date))}</td><td class="pl">${esc(o.plate)}</td><td class="l">${esc((o.model+' '+o.brand).trim())}</td><td class="c" style="background:${k[0]};color:${k[1]}">${esc(txJShow(r.code))}</td><td>${esc(r.ts||'—')}</td><td>${esc(r.te||'—')}</td><td>${esc(txJDur(r)||'—')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Başlama və ya bitmə saatı qeyd edilmiş davamiyyət yoxdur.</div>'}</div>`;
+  const {N,mp,pl}=txJNMap(rows,F),days=[...Array(txDim(F.m))].map((_,i)=>i+1);
+  return `<div class="txjc" style="margin-top:12px"><div class="txjh"><div><small>${esc(azMonth(F.m).toLocaleUpperCase('az'))} · başlama / bitmə saatı</small><b>QEYDLƏR</b></div><span class="txjn">${N.length} qeyd</span></div>${pl.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${pl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${days.map(d=>{const x=mp.get(F.m+'-'+pad2(d)+'|'+r.key);if(!x)return '<td class="c"></td>';const k=txJCol(x.code);return `<td class="c" style="background:${k[0]};color:${k[1]};font-size:10px;line-height:1.25;min-width:42px">${esc(x.ts||'—')}<br>${esc(x.te||'—')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Başlama və ya bitmə saatı qeyd edilmiş davamiyyət yoxdur.</div>'}</div>`;
 }
 function txJCtx(){const F=txJF(),D=txJData(F.m);return {F,D,rows:txJRows(D,F)}}
 function loadXS(){return new Promise((res,rej)=>{if(window.XLSX&&XLSX.__xs)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';t.onload=()=>{try{window.XLSX.__xs=true}catch(e){}res()};t.onerror=()=>rej(new Error('xs'));document.head.appendChild(t)})}
@@ -11437,7 +11439,10 @@ async function txJXls(){
     ws['!cols']=[4,26,16,12,13].map(w=>({wch:w})).concat(days.map(()=>({wch:3.8})),[{wch:9}]);
     ws['!rows']=[];ws['!rows'][2]={hpt:42};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,azMonth(F.m));
-    {const nt=txJNotes(rows,F);if(nt.length){const w2=XLSX.utils.aoa_to_sheet([['Tarix','Nömrə','Model','Marka','Mülkiyyətçi','Status','Başlama saatı','Bitmə saatı','Müddət']].concat(nt.map(({r,o})=>[fmt(r.date),o.plate,o.model,o.brand,o.owner,txJShow(r.code),r.ts||'',r.te||'',txJDur(r)])));w2['!cols']=[12,14,16,12,22,8,13,12,12].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,'Qeydlər')}}
+    {const {mp,pl}=txJNMap(rows,F);if(pl.length){const key=(r,d)=>mp.get(F.m+'-'+pad2(d)+'|'+r.key);
+      const w2=XLSX.utils.aoa_to_sheet([['№','MÜLKİYYƏTÇİ','MODEL','MARKA','NÖMRƏ'].concat(days)].concat(pl.map((r,i)=>[i+1,r.owner,r.model,r.brand,r.plate].concat(days.map(d=>{const x=key(r,d);return x?(x.ts||'—')+'\n'+(x.te||'—'):''})))));
+      pl.forEach((r,i)=>days.forEach((d,j)=>{const x=key(r,d),c=x&&w2[XLSX.utils.encode_cell({r:i+1,c:5+j})];if(c){const k=txJCol(x.code);c.s={fill:fl(k[0].slice(1)),font:{name:'Arial',sz:8,color:{rgb:k[1]==='#fff'?'FFFFFF':'000000'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:bd}}}));
+      w2['!cols']=[4,26,16,12,13].map(w=>({wch:w})).concat(days.map(()=>({wch:7})));XLSX.utils.book_append_sheet(wb,w2,'Qeydlər')}}
     const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     endBusy();shareOut(new File([data],nm+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   }catch(e){endBusy();toast('Excel hazırlanmadı. Yenidən cəhd edin.')}
