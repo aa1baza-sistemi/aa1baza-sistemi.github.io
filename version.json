@@ -1,7 +1,32 @@
 {
-  "v": "v191",
+  "v": "v194",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v194",
+      "d": "11.12.2026",
+      "items": [
+        "Davamiyyət jurnalını şəkil kimi paylaşanda texnikalar yalnız qeydiyyat nişanı ilə göstərilir (mülkiyyətçi, model və marka sütunları şəkildə yoxdur). Həm əsas cədvəldə, həm də «Qeydlər» bölməsində. PDF və Excel əvvəlki kimidir."
+      ]
+    },
+    {
+      "v": "v193",
+      "d": "11.12.2026",
+      "items": [
+        "Davamiyyət jurnalında Gün / Həftə / Ay seçimi: istənilən günün, həftənin (bazar ertəsi–bazar) və ya ayın jurnalına baxmaq, əvvəlki/sonrakı oxları ilə keçmək olur.",
+        "Şəkil, PDF və Excel kimi paylaşım seçilmiş dövrə uyğun hazırlanır: gün seçilibsə həmin günün jurnalı, həftə seçilibsə həmin həftənin, ay seçilibsə ayın jurnalı. Süzgəclər (mülkiyyətçi, model, marka, status) də nəzərə alınır.",
+        "Paylaşılan faylda jurnalın aşağı hissəsində həmin dövrün «Qeydlər» bölməsi (işə başlama / bitirmə saatları, cəmi müddət) yer alır. Yeni «Şəkil ilə paylaş» düyməsi əlavə edildi."
+      ]
+    },
+    {
+      "v": "v192",
+      "d": "11.12.2026",
+      "items": [
+        "Yeni saat əlavə etdikdə əvvəlki saatlar silinmir: eyni gün üçün saatlar üst-üstə yığılır, status dəyişəndə də saatlar qalır. Forma sahələrinə yazılmış saatlar «əlavə et» düyməsinə basanda itmir.",
+        "Menecer siyahısında qeyd olunmuş texnikada «✎ Saatlar» düyməsi: saatları redaktə etmək, silmək, yenisini əlavə etmək və «İndi bitir» ilə açıq saatı bağlamaq olur.",
+        "Bitmə saatı yazılmayıbsa cəmi saat göstərilmir, əvəzində taymer kimi canlı sayğac (SS:DD:SN) işləyir; siyahıda və jurnalın «Qeydlər» bölməsində. Excel/PDF-də belə günlər üçün «davam edir» yazılır."
+      ]
+    },
     {
       "v": "v191",
       "d": "11.12.2026",
