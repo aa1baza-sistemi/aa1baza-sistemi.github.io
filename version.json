@@ -1,7 +1,16 @@
 {
-  "v": "v195",
+  "v": "v196",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v196",
+      "d": "11.12.2026",
+      "items": [
+        "Davamiyyət jurnalının «Qeydlər» bölməsində hər gün üçün cəmi işlənmiş vaxt (saat və dəqiqə) həmişə göstərilir; gündə 2–3 başlama–bitmə saatı olduqda hamısı toplanır.",
+        "Menecer → Profil → Davamiyyət statusları: yeni «İş vaxtı» kartı. İş vaxtını başlama–bitmə saatı və ya müddət kimi təyin etmək, gecikmə həddini dəqiqə ilə yazmaq olur (məs. 08:00, hədd 30 dəq).",
+        "Bitmə saatından (və ya müddətdən) sonra işləyənlərdə «əlavə saat» vaxtı, hədd keçilərək başlayanlarda «gecikmə» vaxtı göstərilir. Jurnalda əlavə saat yaşıl, gecikmə qırmızı işıqla yanır; Şəkil, PDF və Excel paylaşımına da keçir."
+      ]
+    },
     {
       "v": "v195",
       "d": "11.12.2026",

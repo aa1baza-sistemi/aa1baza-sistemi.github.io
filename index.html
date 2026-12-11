@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v195', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v196', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8818,6 +8818,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v196',d:'11.12.2026',items:['Davamiyyət jurnalının «Qeydlər» bölməsində hər gün üçün cəmi işlənmiş vaxt (saat və dəqiqə) həmişə göstərilir; gündə 2–3 başlama–bitmə saatı olduqda hamısı toplanır.', 'Menecer → Profil → Davamiyyət statusları: yeni «İş vaxtı» kartı. İş vaxtını başlama–bitmə saatı və ya müddət kimi təyin etmək, gecikmə həddini dəqiqə ilə yazmaq olur (məs. 08:00, hədd 30 dəq).', 'Bitmə saatından (və ya müddətdən) sonra işləyənlərdə «əlavə saat» vaxtı, hədd keçilərək başlayanlarda «gecikmə» vaxtı göstərilir. Jurnalda əlavə saat yaşıl, gecikmə qırmızı işıqla yanır; Şəkil, PDF və Excel paylaşımına da keçir.']},
   {v:'v195',d:'11.12.2026',items:['Davamiyyət jurnalını şəkil kimi paylaşanda cədvəl artıq səhifələrə bölünmür: bütün texnikalar bir uzun şəkildə, aralarında başlıq təkrarı olmadan görünür.','Nömrəsiz texnikalar şəkildə model və marka ilə göstərilir (məs. «Ekskavator Hitachi»).']},
   {v:'v194',d:'11.12.2026',items:['Davamiyyət jurnalını şəkil kimi paylaşanda texnikalar yalnız qeydiyyat nişanı ilə göstərilir (mülkiyyətçi, model və marka sütunları şəkildə yoxdur). Həm əsas cədvəldə, həm də «Qeydlər» bölməsində. PDF və Excel əvvəlki kimidir.']},
   {v:'v193',d:'11.12.2026',items:['Davamiyyət jurnalında Gün / Həftə / Ay seçimi: istənilən günün, həftənin (bazar ertəsi–bazar) və ya ayın jurnalına baxmaq, əvvəlki/sonrakı oxları ilə keçmək olur.','Şəkil, PDF və Excel kimi paylaşım seçilmiş dövrə uyğun hazırlanır: gün seçilibsə həmin günün jurnalı, həftə seçilibsə həmin həftənin, ay seçilibsə ayın jurnalı. Süzgəclər (mülkiyyətçi, model, marka, status) də nəzərə alınır.','Paylaşılan faylda jurnalın aşağı hissəsində həmin dövrün «Qeydlər» bölməsi (işə başlama / bitirmə saatları, cəmi müddət) yer alır. Yeni «Şəkil ilə paylaş» düyməsi əlavə edildi.']},
@@ -10044,7 +10045,7 @@ function txInit(db){
     TX.raw=a;txSplit(true);
     TX.gate=a.filter(r=>r.kind==='gate');
     TX.daily=a.filter(r=>r.kind==='daily-status');
-    TX.statuses=a.filter(r=>r.kind==='status-option'&&r.active!==false);
+    TX.statuses=a.filter(r=>r.kind==='status-option'&&r.active!==false&&!r.cfg);TX.wt=a.find(r=>r.kind==='status-option'&&r.cfg&&r.code==='WTCFG')||null;
     txOnData();
   };
   if(db){
@@ -11298,8 +11299,22 @@ const txClock=ms=>{const t=Math.max(0,Math.floor(ms/1000));return pad2(Math.floo
 const txLiveHtml=r=>{const o=txOpenS(r).map(x=>txLiveOK(r,x)).filter(Boolean);if(!o.length)return '';const b=txClosedMs(r);return `<span class="tx-live" data-b="${b}" data-o="${o.join(',')}">${txClock(b+o.reduce((a,v)=>a+Math.max(0,Date.now()-v),0))}</span>`};
 const txOpenTxt=r=>txOpenS(r).some(x=>txLiveOK(r,x))?'davam edir':'bitmə saatı yoxdur';
 if(!window.__txTick){window.__txTick=setInterval(()=>{const L=document.querySelectorAll('.tx-live');if(!L.length)return;const n=Date.now();L.forEach(el=>{let t=+el.dataset.b||0;(el.dataset.o||'').split(',').filter(Boolean).forEach(v=>{t+=Math.max(0,n-(+v))});el.textContent=txClock(t)})},1000)}
-const txSessLines=r=>{const S=txSess(r),a=S.map(p=>(p.s||'—')+'–'+(p.e||'—')),t=txSessTot(r);if(txOpenS(r).length)a.push('Cəmi: '+txOpenTxt(r));else if(S.length>1&&t)a.push('Cəmi: '+hm(t*6e4));return a};
-const txSessHtml=r=>{const S=txSess(r),a=S.map(p=>esc((p.s||'—')+'–'+(p.e||'—'))),t=txSessTot(r);if(txOpenS(r).length){const lv=txLiveHtml(r);a.push(lv?'⏱ '+lv:'bitmə yoxdur')}else if(S.length>1&&t)a.push('Cəmi: '+esc(hm(t*6e4)));return a.join('<br>')};
+/* ---- v195 · iş vaxtı: əlavə saat / gecikmə ---- */
+const txT2m=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const txWT=()=>{const w=TX.wt;if(!w||w.active===false)return null;const T=/^\d\d:\d\d$/,st=T.test(w.st||'')?w.st:'',en=T.test(w.en||'')?w.en:'',dur=+w.dur||0,md=w.mode==='dur'?'dur':'range';if(md==='range'&&!(st&&en))return null;if(md==='dur'&&!dur)return null;return {md,st,en,dur,gr:Math.max(0,+w.gr||0)}};
+function txWork(r){
+  const W=txWT();if(!W||!r)return null;const S=txSess(r);if(!S.length)return null;
+  const open=S.some(x=>x.s&&!x.e);let tot=0,ot=0,late=0;
+  S.filter(x=>x.s&&x.e).forEach(x=>{const a=txT2m(x.s);let b=txT2m(x.e);if(b<a)b+=1440;tot+=b-a;if(W.md==='range'){const en=txT2m(W.en);ot+=Math.max(0,b-Math.max(a,en))}});
+  if(W.md==='dur'&&!open)ot=Math.max(0,tot-W.dur);
+  if(W.st){const f=S.filter(x=>x.s).map(x=>x.s).sort()[0];if(f){const d=txT2m(f)-txT2m(W.st);if(d>W.gr)late=d}}
+  return {tot,ot,late,open};
+}
+const txFlags=r=>{const w=txWork(r);return {g:!!(w&&w.ot>0),r:!!(w&&w.late>0)}};
+const txDotHtml=r=>{const f=txFlags(r);return (f.g?'<i class="txdot g" title="Əlavə saat"></i>':'')+(f.r?'<i class="txdot r" title="İşə gecikmə"></i>':'')};
+const txJExtra=r=>{const w=txWork(r);if(!w)return '';const a=[];if(w.ot>0)a.push('+'+hm(w.ot*6e4));if(w.late>0)a.push('gec '+hm(w.late*6e4));return a.join(' / ')};
+const txSessLines=r=>{const S=txSess(r),a=S.map(p=>(p.s||'—')+'–'+(p.e||'—')),t=txSessTot(r);if(txOpenS(r).length)a.push('Cəmi: '+txOpenTxt(r));else if(t)a.push('Cəmi: '+hm(t*6e4));const w=txWork(r);if(w){if(w.ot>0)a.push('Əlavə saat: '+hm(w.ot*6e4));if(w.late>0)a.push('Gecikmə: '+hm(w.late*6e4))}return a};
+const txSessHtml=r=>{const S=txSess(r),a=S.map(p=>esc((p.s||'—')+'–'+(p.e||'—'))),t=txSessTot(r);if(txOpenS(r).length){const lv=txLiveHtml(r);a.push(lv?'⏱ '+lv:'bitmə yoxdur')}else if(t)a.push('Cəmi: '+esc(hm(t*6e4)));const w=txWork(r),pl='border-radius:6px;padding:0 5px;font-weight:800;background:#fff;display:inline-block;margin-top:2px';if(w){if(w.ot>0)a.push('<span style="'+pl+';color:#15803d">+ əlavə: '+esc(hm(w.ot*6e4))+'</span>');if(w.late>0)a.push('<span style="'+pl+';color:#dc2626">gec: '+esc(hm(w.late*6e4))+'</span>')}return a.join('<br>')+txDotHtml(r)};
 const txSessBadge=r=>{if(!txSess(r).length)return '';if(txOpenS(r).length){const lv=txLiveHtml(r);return lv?`<span class="pill" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74">⏱ ${lv}</span>`:''}const t=txSessTot(r);return t?`<span class="note" style="margin:0">Cəmi: ${esc(hm(t*6e4))}</span>`:''};
 const txSlSort=L=>L.sort((a,b)=>{const x=a.s||'99:99',y=b.s||'99:99';return x<y?-1:x>y?1:0});
 function txSlMerge(date,plate,add){
@@ -11444,20 +11459,20 @@ function txJTitle(F,ds){
 const txJFile=F=>'icare-texnikalar-'+(F.p==='day'?F.d:F.p==='week'?'hefte-'+txJDates(F)[0]:F.m);
 const txJSheetName=(F,ds)=>F.p==='day'?txJDMY(ds[0]):F.p==='week'?'Həftə '+ds[0].slice(8)+'.'+ds[0].slice(5,7)+'-'+txJDMY(ds[ds.length-1]):azMonth(F.m);
 function txJData(a){
-  const F=typeof a==='string'?{p:'month',m:a}:a,dates=txJDates(F),first=dates[0],last=dates[dates.length-1],ds=new Set(dates),m=new Map(),cell=new Map();
+  const F=typeof a==='string'?{p:'month',m:a}:a,dates=txJDates(F),first=dates[0],last=dates[dates.length-1],ds=new Set(dates),m=new Map(),cell=new Map(),rec=new Map();
   txSrc().filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=last)&&(!r.assetClosed||!r.assetExitDate||r.assetExitDate>=first)).sort((x,y)=>(y.t||0)-(x.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.model||r.type||'',brand:r.brand||''})});
-  TX.daily.forEach(r=>{if(!ds.has(r.date)||!txDailyVis(r))return;const k=txPlateKey(r.plate);cell.set(r.date+'|'+k,r.code);if(!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.type||'',brand:''})});
+  TX.daily.forEach(r=>{if(!ds.has(r.date)||!txDailyVis(r))return;const k=txPlateKey(r.plate);cell.set(r.date+'|'+k,r.code);rec.set(r.date+'|'+k,r);if(!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.type||'',brand:''})});
   const rows=[...m.values()].sort((x,y)=>az(x.owner,y.owner)||az(x.plate,y.plate));
-  rows.forEach(o=>{o.days=[];o.cnt={};dates.forEach(d=>{const c=cell.get(d+'|'+o.key)||'';o.days.push(c);if(c)o.cnt[c]=(o.cnt[c]||0)+1});o.tot=(o.cnt.V||0)+(o.cnt.T||0)});
+  rows.forEach(o=>{o.days=[];o.recs=[];o.cnt={};dates.forEach(d=>{const c=cell.get(d+'|'+o.key)||'';o.recs.push(rec.get(d+'|'+o.key)||null);o.days.push(c);if(c)o.cnt[c]=(o.cnt[c]||0)+1});o.tot=(o.cnt.V||0)+(o.cnt.T||0)});
   return {month:F.m,dates,dim:dates.length,all:rows};
 }
 const txJF=()=>TX.jf||(TX.jf={p:'month',d:'',m:'',q:'',ow:'',mo:'',br:'',c:''});
 function txJRows(D,F){const q=norm(F.q||'');return D.all.filter(r=>(!q||norm([r.plate,r.owner,r.model,r.brand].join(' ')).includes(q))&&(!F.ow||r.owner===F.ow)&&(!F.mo||r.model===F.mo)&&(!F.br||r.brand===F.br)&&(!F.c||r.cnt[F.c]))}
-function txJCss(){if(document.getElementById('txj-css'))return;const c=document.createElement('style');c.id='txj-css';c.textContent='.txjw{overflow:auto;max-height:66vh;border:1px solid var(--line);border-radius:10px}.txjt{background:#F4B183;color:#000;font-weight:700;text-align:center;padding:8px;border-radius:10px 10px 0 0;line-height:1.5}table.txj{border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}table.txj th,table.txj td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 6px;text-align:center;background:var(--surface,#fff)}table.txj thead th{position:sticky;top:0;z-index:2;background:#F4B183;color:#000}table.txj td.l{text-align:left}table.txj td.c{min-width:26px;font-weight:700}nav.tabs button[data-t=txJur]{font-size:10px;letter-spacing:-.2px}.pkic[data-act=tx-jxl]{background:linear-gradient(135deg,#22c55e,#15803d)}.pkic[data-act=tx-jpdf]{background:linear-gradient(135deg,#fb7185,#dc2626)}.pkic[data-act=tx-jimg]{background:linear-gradient(135deg,#818cf8,#4338ca)}.txj-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.txj-sg{border:0;border-radius:10px;padding:10px 0;font-weight:800;font-size:13px;background:transparent;color:var(--muted);cursor:pointer}.txj-sg.on{background:var(--accent);color:#fff}';document.head.appendChild(c)}
+function txJCss(){if(document.getElementById('txj-css'))return;const c=document.createElement('style');c.id='txj-css';c.textContent='.txjw{overflow:auto;max-height:66vh;border:1px solid var(--line);border-radius:10px}.txjt{background:#F4B183;color:#000;font-weight:700;text-align:center;padding:8px;border-radius:10px 10px 0 0;line-height:1.5}table.txj{border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}table.txj th,table.txj td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 6px;text-align:center;background:var(--surface,#fff)}table.txj thead th{position:sticky;top:0;z-index:2;background:#F4B183;color:#000}table.txj td.l{text-align:left}table.txj td.c{min-width:26px;font-weight:700}.txdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px;vertical-align:middle;animation:txglow 1.6s ease-in-out infinite}.txdot.g{background:#22c55e;box-shadow:0 0 7px 3px #22c55e}.txdot.r{background:#ef4444;box-shadow:0 0 7px 3px #ef4444}@keyframes txglow{50%{opacity:.45}}nav.tabs button[data-t=txJur]{font-size:10px;letter-spacing:-.2px}.pkic[data-act=tx-jxl]{background:linear-gradient(135deg,#22c55e,#15803d)}.pkic[data-act=tx-jpdf]{background:linear-gradient(135deg,#fb7185,#dc2626)}.pkic[data-act=tx-jimg]{background:linear-gradient(135deg,#818cf8,#4338ca)}.txj-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.txj-sg{border:0;border-radius:10px;padding:10px 0;font-weight:800;font-size:13px;background:transparent;color:var(--muted);cursor:pointer}.txj-sg.on{background:var(--accent);color:#fff}';document.head.appendChild(c)}
 function txJDraw(){
   const out=$('#txj-out');if(!out)return;
   const F=txJF(),D=txJData(F),rows=txJRows(D,F),ds=D.dates;
-  out.innerHTML=`<div class="txjc"><div class="txjh"><div><small>İCARƏ TEXNİKALAR</small><b>${esc(txJTitle(F,ds))}</b></div><span class="txjn">${rows.length} texnika</span></div><div class="txjl">${txAllStatuses().map(s=>{const c=txJCol(s.code);return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(s.code))} · ${esc(s.label)}</span>`}).join('')}</div>${rows.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${ds.map(d=>`<th${txJWk(d)?' style="color:#c2410c"':''}>${esc(txJDL(F,d))}</th>`).join('')}<th>CƏMİ GÜN</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${r.days.map(c=>{const k=txJCol(c);return c?`<td class="c" style="background:${k[0]};color:${k[1]}">${esc(txJShow(c))}</td>`:'<td class="c"></td>'}).join('')}<td class="tt">${r.tot}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Bu sorğu üçün texnika tapılmadı.</div>'}</div>${txJNotesHTML(rows,F)}`;
+  out.innerHTML=`<div class="txjc"><div class="txjh"><div><small>İCARƏ TEXNİKALAR</small><b>${esc(txJTitle(F,ds))}</b></div><span class="txjn">${rows.length} texnika</span></div><div class="txjl">${txAllStatuses().map(s=>{const c=txJCol(s.code);return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(s.code))} · ${esc(s.label)}</span>`}).join('')}${txWT()?'<span class="pill"><i class="txdot g"></i> Əlavə saat</span><span class="pill"><i class="txdot r"></i> İşə gecikmə</span>':''}</div>${rows.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${ds.map(d=>`<th${txJWk(d)?' style="color:#c2410c"':''}>${esc(txJDL(F,d))}</th>`).join('')}<th>CƏMİ GÜN</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${r.days.map((c,ix)=>{const k=txJCol(c);return c?`<td class="c" style="background:${k[0]};color:${k[1]}">${esc(txJShow(c))}${txDotHtml(r.recs[ix])}</td>`:'<td class="c"></td>'}).join('')}<td class="tt">${r.tot}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Bu sorğu üçün texnika tapılmadı.</div>'}</div>${txJNotesHTML(rows,F)}`;
 }
 function vTxJur(){
   txJCss();txMCss();const F=txJNorm(txJF());
@@ -11489,7 +11504,7 @@ function txJNotes(rows,F){
 function txJNMap(rows,F){const N=txJNotes(rows,F),mp=new Map(),ks=new Set();N.forEach(({r,o})=>{mp.set(r.date+'|'+o.key,r);ks.add(o.key)});return {N,mp,pl:rows.filter(x=>ks.has(x.key))}}
 function txJNotesHTML(rows,F){
   const {N,mp,pl}=txJNMap(rows,F),ds=txJDates(F);
-  return `<div class="txjc" style="margin-top:12px"><div class="txjh"><div><small>${esc(txJTitle(F,ds))} · işə başlama / bitirmə saatları</small><b>QEYDLƏR</b></div><span class="txjn">${N.length} qeyd</span></div>${pl.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${ds.map(d=>`<th>${esc(txJDL(F,d))}</th>`).join('')}</tr></thead><tbody>${pl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${ds.map(d=>{const x=mp.get(d+'|'+r.key);if(!x)return '<td class="c"></td>';const k=txJCol(x.code);return `<td class="c" style="background:${k[0]};color:${k[1]};font-size:10px;line-height:1.3;min-width:70px;white-space:nowrap">${txSessHtml(x)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Bu dövr üçün başlama və ya bitirmə saatı qeyd edilmiş davamiyyət yoxdur.</div>'}</div>`;
+  return `<div class="txjc" style="margin-top:12px"><div class="txjh"><div><small>${esc(txJTitle(F,ds))} · işə başlama / bitirmə saatları</small><b>QEYDLƏR</b></div><span class="txjn">${N.length} qeyd</span></div>${pl.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${ds.map(d=>`<th>${esc(txJDL(F,d))}</th>`).join('')}</tr></thead><tbody>${pl.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${ds.map(d=>{const x=mp.get(d+'|'+r.key);if(!x)return '<td class="c"></td>';const k=txJCol(x.code);return `<td class="c" style="background:${k[0]};color:${k[1]};font-size:10px;line-height:1.3;min-width:96px;white-space:nowrap">${txSessHtml(x)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Bu dövr üçün başlama və ya bitirmə saatı qeyd edilmiş davamiyyət yoxdur.</div>'}</div>`;
 }
 function txJCtx(){const F=txJNorm(txJF()),D=txJData(F);return {F,D,rows:txJRows(D,F)}}
 function loadXS(){return new Promise((res,rej)=>{if(window.XLSX&&XLSX.__xs)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';t.onload=()=>{try{window.XLSX.__xs=true}catch(e){}res()};t.onerror=()=>rej(new Error('xs'));document.head.appendChild(t)})}
@@ -11535,10 +11550,11 @@ async function txJXls(){
   }catch(e){endBusy();toast('Excel hazırlanmadı. Yenidən cəhd edin.')}
 }
 async function txJRender(F,D,rows,foot,po){
-  const ds=D.dates,dim=ds.length,W0=2200,H=po?(140+44+rows.length*34+(26+TXJ_LEG.length*32+TXJ_NOTE.length*26)+(txJNMap(rows,F).N.length?24+50+44+txJNMap(rows,F).N.length*34:0)+120):1555,M=40,RH=34,HH=44,BOT=H-M-30,FN='Arial,"Segoe UI",Roboto,sans-serif',fw=po?[46,270]:[46,330,190,150,160],lw=110,sw=fw.reduce((a,b)=>a+b,0),ttl=txJTitle(F,ds),mxw=F.p==='month'?44:F.p==='week'?120:230;
+  const LEG=TXJ_LEG.concat(txWT()?[['22C55E','ƏLAVƏ SAAT İŞLƏYƏNLƏR  ( yaşıl işıq )'],['EF4444','İŞƏ GECİKƏNLƏR  ( qırmızı işıq )']]:[]);
+  const ds=D.dates,dim=ds.length,W0=2200,H=po?(140+44+rows.length*34+(26+LEG.length*32+TXJ_NOTE.length*26)+(txJNMap(rows,F).N.length?24+50+44+txJNMap(rows,F).N.length*34:0)+120):1555,M=40,RH=34,HH=44,BOT=H-M-30,FN='Arial,"Segoe UI",Roboto,sans-serif',fw=po?[46,270]:[46,330,190,150,160],lw=110,sw=fw.reduce((a,b)=>a+b,0),ttl=txJTitle(F,ds),mxw=F.p==='month'?44:F.p==='week'?120:230;
   const pLab=o=>(po&&String(o.key||'').indexOf('NÖMRƏSIZ')===0)?([o.model,o.brand].filter(Boolean).join(' ')||o.plate):o.plate;
   const dw=Math.max(24,Math.min(mxw,Math.floor((W0-2*M-sw-lw)/dim))),cols=fw.concat(ds.map(()=>dw),[lw]),tw=cols.reduce((a,b)=>a+b,0);
-  const nw=po?[46,270,120,80,660,150]:[46,300,170,130,150,120,80,660,150],ntw=nw.reduce((a,b)=>a+b,0),N=txJNMap(rows,F).N;let W=po?Math.max(700,Math.max(tw,N.length?ntw:0)+2*M):W0;const bw=Math.max(tw,N.length?ntw:0),BX=Math.floor((W-bw)/2);
+  const nw=po?[46,270,120,80,660,150,200]:[46,300,170,130,150,120,80,660,150,200],ntw=nw.reduce((a,b)=>a+b,0),N=txJNMap(rows,F).N;let W=po?Math.max(700,Math.max(tw,N.length?ntw:0)+2*M):W0;const bw=Math.max(tw,N.length?ntw:0),BX=Math.floor((W-bw)/2);
   const pages=[];let x,y=0;
   const fit=(t,w)=>{t=String(t==null?'':t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
   const box=(cx,yy,w,h,fill,txt,font,col,al)=>{if(fill){x.fillStyle=fill;x.fillRect(cx,yy,w,h)}x.strokeStyle='#000';x.strokeRect(cx+.5,yy+.5,w,h);if(txt!==''&&txt!=null){x.fillStyle=col||'#000';x.font=font;x.textAlign=al||'center';x.fillText(fit(txt,w-12),al==='left'?cx+8:cx+w/2,yy+h/2+1)}};
@@ -11558,23 +11574,23 @@ async function txJRender(F,D,rows,foot,po){
   table(cols,(po?['№','NÖMRƏ']:['№','MÜLKİYYƏTÇİ','MODEL','MARKA','NÖMRƏ']).concat(ds.map(d=>txJDL(F,d)),['CƏMİ GÜN']),rows,(r,i,t0)=>{
     let cx=t0;const cells=po?[i+1,pLab(r)]:[i+1,r.owner,r.model,r.brand,r.plate],pi=cells.length-1;
     cells.forEach((v,q)=>{box(cx,y,fw[q],RH,q===pi?'#70AD47':null,v,f17,'#000',(!po&&q>=1&&q<=3)?'left':'center');cx+=fw[q]});
-    r.days.forEach(c=>{const k=c?txJCol(c):null;box(cx,y,dw,RH,k&&k[0],c?txJShow(c):'','700 16px '+FN,k&&k[1]);cx+=dw});
+    r.days.forEach((c,ix)=>{const k=c?txJCol(c):null;box(cx,y,dw,RH,k&&k[0],c?txJShow(c):'','700 16px '+FN,k&&k[1]);const fl=c?txFlags(r.recs[ix]):{};[[fl.g,'#22c55e',cx+dw-8],[fl.r,'#ef4444',cx+8]].forEach(([on,col,px])=>{if(!on)return;x.save();x.shadowColor=col;x.shadowBlur=8;x.fillStyle=col;x.beginPath();x.arc(px,y+8,4.5,0,7);x.fill();x.restore()});cx+=dw});
     box(cx,y,lw,RH,'#00B050',r.tot,'700 17px '+FN);
   });
-  {const lh=26+TXJ_LEG.length*32+TXJ_NOTE.length*26,lx=Math.floor((W-tw)/2);
+  {const lh=26+LEG.length*32+TXJ_NOTE.length*26,lx=Math.floor((W-tw)/2);
     if(y+lh>BOT)newPage();
-    y+=26;TXJ_LEG.forEach(l=>{x.fillStyle='#'+l[0];x.fillRect(lx,y,40,24);x.strokeStyle='#000';x.strokeRect(lx+.5,y+.5,40,24);x.fillStyle='#000';x.font='700 18px '+FN;x.textAlign='left';x.fillText(l[1],lx+54,y+13);y+=32});
+    y+=26;LEG.forEach(l=>{x.fillStyle='#'+l[0];x.fillRect(lx,y,40,24);x.strokeStyle='#000';x.strokeRect(lx+.5,y+.5,40,24);x.fillStyle='#000';x.font='700 18px '+FN;x.textAlign='left';x.fillText(l[1],lx+54,y+13);y+=32});
     x.font='16px '+FN;x.fillStyle='#000';x.textAlign='left';TXJ_NOTE.forEach(t=>{x.fillText(t,lx,y+10);y+=26});
   }
   if(N.length){
     y+=24;if(y+50+HH+RH>BOT)newPage();
     const t0=Math.floor((W-ntw)/2);x.fillStyle='#F4B183';x.fillRect(t0,y,ntw,50);x.strokeStyle='#000';x.strokeRect(t0+.5,y+.5,ntw,50);x.fillStyle='#000';x.font='700 24px '+FN;x.textAlign='center';x.fillText('QEYDLƏR · İŞƏ BAŞLAMA / BİTİRMƏ SAATLARI',W/2,y+26);y+=50;
-    table(nw,po?['№','NÖMRƏ','TARİX','STATUS','İŞƏ BAŞLAMA – BİTİRMƏ','CƏMİ MÜDDƏT']:['№','MÜLKİYYƏTÇİ','MODEL','MARKA','NÖMRƏ','TARİX','STATUS','İŞƏ BAŞLAMA – BİTİRMƏ','CƏMİ MÜDDƏT'],N,({r,o},i,t0n)=>{
+    table(nw,po?['№','NÖMRƏ','TARİX','STATUS','İŞƏ BAŞLAMA – BİTİRMƏ','CƏMİ MÜDDƏT','ƏLAVƏ / GECİKMƏ']:['№','MÜLKİYYƏTÇİ','MODEL','MARKA','NÖMRƏ','TARİX','STATUS','İŞƏ BAŞLAMA – BİTİRMƏ','CƏMİ MÜDDƏT','ƏLAVƏ / GECİKMƏ'],N,({r,o},i,t0n)=>{
       let cx=t0n;const k=txJCol(r.code),vals=po?[i+1,pLab(o),txJDMY(r.date)]:[i+1,o.owner,o.model,o.brand,o.plate,txJDMY(r.date)],pi=po?1:4,n0=vals.length;
       vals.forEach((v,q)=>{box(cx,y,nw[q],RH,q===pi?'#70AD47':null,v,f17,'#000',(!po&&q>=1&&q<=3)?'left':'center');cx+=nw[q]});
       box(cx,y,nw[n0],RH,k[0],txJShow(r.code),'700 16px '+FN,k[1]);cx+=nw[n0];
       box(cx,y,nw[n0+1],RH,null,txSessTxt(r),f17,'#000','left');cx+=nw[n0+1];
-      box(cx,y,nw[n0+2],RH,null,txJDur(r),f17);
+      box(cx,y,nw[n0+2],RH,null,txJDur(r),f17);cx+=nw[n0+2];{const w=txWork(r),ex=txJExtra(r);box(cx,y,nw[n0+3],RH,null,ex,'700 15px '+FN,w&&w.ot>0&&!(w.late>0)?'#15803d':w&&w.late>0&&!(w.ot>0)?'#dc2626':'#000')}
     });
   }
   const lastY=y;
@@ -11818,9 +11834,21 @@ async function txDailySave(plate,btn){
   try{await TX.col.doc(id).set(rec);toast('Davamiyyət yadda saxlanıldı')}
   catch(e){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı')}
 }
+function txWtCardHTML(){
+  const w=TX.wt&&TX.wt.active!==false?TX.wt:null,md=w&&w.mode==='dur'?'dur':'range',dur=w?+w.dur||0:0,on=txWT();
+  return `<div class="card stack" style="margin-bottom:14px"><b>İş vaxtı</b>
+    <p class="note" style="margin:0">İş vaxtını başlama–bitmə saatı və ya müddət kimi təyin edin. Bitmədən (və ya müddətdən) sonra işləyənlərə «əlavə saat», gecikmə həddindən sonra başlayanlara «gecikmə» yazılır. Davamiyyət jurnalında əlavə saat yaşıl, gecikmə qırmızı işıqla göstərilir.</p>
+    <label>Təyin etmə üsulu<select id="tx-wt-md"><option value="range"${md==='range'?' selected':''}>Başlama – bitmə saatı</option><option value="dur"${md==='dur'?' selected':''}>Müddət (saat / dəqiqə)</option></select></label>
+    <div class="two"><label>İşə başlama saatı<input type="time" id="tx-wt-st" value="${esc(w?w.st||'':'')}"></label><label id="tx-wt-enw" style="${md==='dur'?'display:none':''}">İşin bitmə saatı<input type="time" id="tx-wt-en" value="${esc(w?w.en||'':'')}"></label></div>
+    <div class="two" id="tx-wt-duw" style="${md==='dur'?'':'display:none'}"><label>Müddət · saat<input type="number" min="0" max="24" id="tx-wt-dh" value="${dur?Math.floor(dur/60):''}"></label><label>dəqiqə<input type="number" min="0" max="59" id="tx-wt-dm" value="${dur?dur%60:''}"></label></div>
+    <label>Gecikmə həddi (dəqiqə)<input type="number" min="0" max="600" id="tx-wt-gr" placeholder="məs. 30" value="${w&&w.gr!=null?esc(String(w.gr)):''}"></label>
+    <p class="note" style="margin:0">Məsələn başlama 08:00, hədd 30 dəq: 08:30-a qədər başlayanlar gecikmiş sayılmır, 08:31 və sonrası gecikmə sayılır (gecikmə 08:00-dan hesablanır). Müddət üsulunda başlama saatı yalnız gecikməni hesablamaq üçündür.</p>
+    <div class="btns"><button type="button" class="btn primary small" data-act="tx-wt-save">Saxla</button>${on?'<button type="button" class="btn danger small" data-act="tx-wt-off">İş vaxtını ləğv et</button>':''}</div>
+  </div>`;
+}
 function txStatusEditorHTML(){
   const all=txAllStatuses(),ov=new Map((TX.statuses||[]).map(x=>[x.code,x]));
-  return `<div class="card stack">
+  return txWtCardHTML()+`<div class="card stack">
     <b>Yeni status əlavə et</b>
     <p class="note" style="margin:0">Yeni status bütün cihazlarda davamiyyət seçim siyahısında görünəcək.</p>
     <div class="two"><label>Qısa kod<input id="tx-status-code" maxlength="4" placeholder="məs. YS"></label><label>Statusun adı<input id="tx-status-label" maxlength="100" placeholder="Yeni statusun adı"></label></div>
@@ -11870,6 +11898,24 @@ async function txStatusAdd(btn){
   try{await TX.col.doc(id).set(rec);toast('Yeni status bütün cihazlar üçün əlavə edildi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status əlavə edilmədi')}
 }
+async function txWtSave(btn){
+  const g=id=>(($('#'+id))||{}).value||'',T=/^\d\d:\d\d$/,md=g('tx-wt-md')==='dur'?'dur':'range',st=g('tx-wt-st'),en=g('tx-wt-en'),dur=(+g('tx-wt-dh')||0)*60+(+g('tx-wt-dm')||0),gr=Math.max(0,Math.min(600,Math.round(+g('tx-wt-gr')||0)));
+  if(md==='range'&&!T.test(st)){toast('İşə başlama saatını seçin');return}
+  if(md==='range'&&!T.test(en)){toast('İşin bitmə saatını seçin');return}
+  if(md==='dur'&&dur<=0){toast('İş müddətini yazın');return}
+  if(!TX.col){toast('Baza əlçatan deyil');return}
+  const rec={kind:'status-option',code:'WTCFG',cfg:true,label:'İş vaxtı',active:true,mode:md,st:T.test(st)?st:'',en:md==='range'?en:'',dur:md==='dur'?dur:0,gr,by:meN(),bu:meU(),t:Date.now()};
+  btn.disabled=true;
+  try{await TX.col.doc('status_WTCFG').set(rec);TX.wt=rec;toast('İş vaxtı yadda saxlandı');txStatusRefresh()}
+  catch(e){btn.disabled=false;toast('İş vaxtı saxlanmadı')}
+}
+async function txWtOff(btn){
+  if(!TX.wt||!TX.col)return;if(!confirm('İş vaxtı ləğv edilsin? Əlavə saat və gecikmə işıqları görünməyəcək.'))return;
+  const rec=Object.assign({},TX.wt);delete rec.id;rec.active=false;rec.mt=Date.now();btn.disabled=true;
+  try{await TX.col.doc('status_WTCFG').set(rec);TX.wt=rec;toast('İş vaxtı ləğv edildi');txStatusRefresh()}
+  catch(e){btn.disabled=false;toast('Ləğv edilmədi')}
+}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='tx-wt-md'){const d=t.value==='dur',a=document.getElementById('tx-wt-enw'),b=document.getElementById('tx-wt-duw');if(a)a.style.display=d?'none':'';if(b)b.style.display=d?'':'none'}});
 async function txStatusOff(id){
   const r=(TX.statuses||[]).find(x=>x.id===id);if(!r||!TX.col)return;if(!txStatusDefault(r.code)&&!confirm('Bu status deaktiv edilsin?'))return;
   try{const d=Object.assign({},r);delete d.id;d.active=false;d.mt=Date.now();await TX.col.doc(id).set(d);toast('Status yeniləndi');txStatusRefresh()}
@@ -11883,7 +11929,7 @@ document.addEventListener('click',e=>{
   if(a==='tx-switch')txTap();
   else if(a==='tx-regmode'){TX.formMode=ROLE==='adminmgr'?'arrival':(['arrival','close','gate'].includes(el.dataset.mode)?el.dataset.mode:'new');TX.form={};TX.auto={};TX.ops=[];TX.known=0;TX.gauto={};TX.gcargo=false;TX.gdrvs=[];vTxIn()}
   else if(!txRole())return;
-  else if(ROLE==='adminmgr'&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore','tx-day-save','tx-status-add','tx-status-off','tx-status-ren','tx-regmode','tx-add','tx-dstat','tx-jxl','tx-jpdf','tx-jimg','tx-madd','tx-medit','tx-msave','tx-mdel','tx-mdelgo'].includes(a))return;
+  else if(ROLE==='adminmgr'&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore','tx-day-save','tx-status-add','tx-status-off','tx-status-ren','tx-wt-save','tx-wt-off','tx-regmode','tx-add','tx-dstat','tx-jxl','tx-jpdf','tx-jimg','tx-madd','tx-medit','tx-msave','tx-mdel','tx-mdelgo'].includes(a))return;
   else if(!txWrite()&&!['tx-open','tx-close','tx-per','tx-more','tx-dq','tx-cyc','tx-lead','tx-lead-all','tx-grp','tx-plate','tx-pimg','tx-ppdf','tx-pxl','tx-gopen','tx-gmore'].includes(a))return;
   else if(a==='tx-rmode'){TXR.on=true;txDrawLog()}
   else if(a==='tx-rdone'){txRReset();txDrawLog()}
@@ -11932,6 +11978,8 @@ document.addEventListener('click',e=>{
   else if(a==='tx-jimg')txJImg();
   else if(a==='tx-day-save')txDailySave(el.dataset.plate,el);
   else if(a==='tx-status-add')txStatusAdd(el);
+  else if(a==='tx-wt-save')txWtSave(el);
+  else if(a==='tx-wt-off')txWtOff(el);
   else if(a==='tx-status-ren')txStatusRename(el.dataset.code,el);
   else if(a==='tx-status-off')txStatusOff(id);
   else if(a==='tx-dq'){
