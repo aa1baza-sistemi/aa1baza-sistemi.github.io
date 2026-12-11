@@ -1,7 +1,15 @@
 {
-  "v": "v194",
+  "v": "v195",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v195",
+      "d": "11.12.2026",
+      "items": [
+        "Davamiyyət jurnalını şəkil kimi paylaşanda cədvəl artıq səhifələrə bölünmür: bütün texnikalar bir uzun şəkildə, aralarında başlıq təkrarı olmadan görünür.",
+        "Nömrəsiz texnikalar şəkildə model və marka ilə göstərilir (məs. «Ekskavator Hitachi»)."
+      ]
+    },
     {
       "v": "v194",
       "d": "11.12.2026",

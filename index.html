@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v194', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v195', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8818,6 +8818,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v195',d:'11.12.2026',items:['Davamiyyət jurnalını şəkil kimi paylaşanda cədvəl artıq səhifələrə bölünmür: bütün texnikalar bir uzun şəkildə, aralarında başlıq təkrarı olmadan görünür.','Nömrəsiz texnikalar şəkildə model və marka ilə göstərilir (məs. «Ekskavator Hitachi»).']},
   {v:'v194',d:'11.12.2026',items:['Davamiyyət jurnalını şəkil kimi paylaşanda texnikalar yalnız qeydiyyat nişanı ilə göstərilir (mülkiyyətçi, model və marka sütunları şəkildə yoxdur). Həm əsas cədvəldə, həm də «Qeydlər» bölməsində. PDF və Excel əvvəlki kimidir.']},
   {v:'v193',d:'11.12.2026',items:['Davamiyyət jurnalında Gün / Həftə / Ay seçimi: istənilən günün, həftənin (bazar ertəsi–bazar) və ya ayın jurnalına baxmaq, əvvəlki/sonrakı oxları ilə keçmək olur.','Şəkil, PDF və Excel kimi paylaşım seçilmiş dövrə uyğun hazırlanır: gün seçilibsə həmin günün jurnalı, həftə seçilibsə həmin həftənin, ay seçilibsə ayın jurnalı. Süzgəclər (mülkiyyətçi, model, marka, status) də nəzərə alınır.','Paylaşılan faylda jurnalın aşağı hissəsində həmin dövrün «Qeydlər» bölməsi (işə başlama / bitirmə saatları, cəmi müddət) yer alır. Yeni «Şəkil ilə paylaş» düyməsi əlavə edildi.']},
   {v:'v192',d:'11.12.2026',items:['Yeni saat əlavə etdikdə əvvəlki saatlar silinmir: eyni gün üçün saatlar üst-üstə yığılır, status dəyişəndə də saatlar qalır. Forma sahələrinə yazılmış saatlar «əlavə et» düyməsinə basanda itmir.','Menecer siyahısında qeyd olunmuş texnikada «✎ Saatlar» düyməsi: saatları redaktə etmək, silmək, yenisini əlavə etmək və «İndi bitir» ilə açıq saatı bağlamaq olur.','Bitmə saatı yazılmayıbsa cəmi saat göstərilmir, əvəzində taymer kimi canlı sayğac (SS:DD:SN) işləyir; siyahıda və jurnalın «Qeydlər» bölməsində. Excel/PDF-də belə günlər üçün «davam edir» yazılır.']},
@@ -11534,9 +11535,10 @@ async function txJXls(){
   }catch(e){endBusy();toast('Excel hazırlanmadı. Yenidən cəhd edin.')}
 }
 async function txJRender(F,D,rows,foot,po){
-  const ds=D.dates,dim=ds.length,W0=2200,H=1555,M=40,RH=34,HH=44,BOT=H-M-30,FN='Arial,"Segoe UI",Roboto,sans-serif',fw=po?[46,170]:[46,330,190,150,160],lw=110,sw=fw.reduce((a,b)=>a+b,0),ttl=txJTitle(F,ds),mxw=F.p==='month'?44:F.p==='week'?120:230;
+  const ds=D.dates,dim=ds.length,W0=2200,H=po?(140+44+rows.length*34+(26+TXJ_LEG.length*32+TXJ_NOTE.length*26)+(txJNMap(rows,F).N.length?24+50+44+txJNMap(rows,F).N.length*34:0)+120):1555,M=40,RH=34,HH=44,BOT=H-M-30,FN='Arial,"Segoe UI",Roboto,sans-serif',fw=po?[46,270]:[46,330,190,150,160],lw=110,sw=fw.reduce((a,b)=>a+b,0),ttl=txJTitle(F,ds),mxw=F.p==='month'?44:F.p==='week'?120:230;
+  const pLab=o=>(po&&String(o.key||'').indexOf('NÖMRƏSIZ')===0)?([o.model,o.brand].filter(Boolean).join(' ')||o.plate):o.plate;
   const dw=Math.max(24,Math.min(mxw,Math.floor((W0-2*M-sw-lw)/dim))),cols=fw.concat(ds.map(()=>dw),[lw]),tw=cols.reduce((a,b)=>a+b,0);
-  const nw=po?[46,170,120,80,660,150]:[46,300,170,130,150,120,80,660,150],ntw=nw.reduce((a,b)=>a+b,0),N=txJNMap(rows,F).N;let W=po?Math.max(700,Math.max(tw,N.length?ntw:0)+2*M):W0;const bw=Math.max(tw,N.length?ntw:0),BX=Math.floor((W-bw)/2);
+  const nw=po?[46,270,120,80,660,150]:[46,300,170,130,150,120,80,660,150],ntw=nw.reduce((a,b)=>a+b,0),N=txJNMap(rows,F).N;let W=po?Math.max(700,Math.max(tw,N.length?ntw:0)+2*M):W0;const bw=Math.max(tw,N.length?ntw:0),BX=Math.floor((W-bw)/2);
   const pages=[];let x,y=0;
   const fit=(t,w)=>{t=String(t==null?'':t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
   const box=(cx,yy,w,h,fill,txt,font,col,al)=>{if(fill){x.fillStyle=fill;x.fillRect(cx,yy,w,h)}x.strokeStyle='#000';x.strokeRect(cx+.5,yy+.5,w,h);if(txt!==''&&txt!=null){x.fillStyle=col||'#000';x.font=font;x.textAlign=al||'center';x.fillText(fit(txt,w-12),al==='left'?cx+8:cx+w/2,yy+h/2+1)}};
@@ -11554,7 +11556,7 @@ async function txJRender(F,D,rows,foot,po){
   newPage();
   const f17='17px '+FN;
   table(cols,(po?['№','NÖMRƏ']:['№','MÜLKİYYƏTÇİ','MODEL','MARKA','NÖMRƏ']).concat(ds.map(d=>txJDL(F,d)),['CƏMİ GÜN']),rows,(r,i,t0)=>{
-    let cx=t0;const cells=po?[i+1,r.plate]:[i+1,r.owner,r.model,r.brand,r.plate],pi=cells.length-1;
+    let cx=t0;const cells=po?[i+1,pLab(r)]:[i+1,r.owner,r.model,r.brand,r.plate],pi=cells.length-1;
     cells.forEach((v,q)=>{box(cx,y,fw[q],RH,q===pi?'#70AD47':null,v,f17,'#000',(!po&&q>=1&&q<=3)?'left':'center');cx+=fw[q]});
     r.days.forEach(c=>{const k=c?txJCol(c):null;box(cx,y,dw,RH,k&&k[0],c?txJShow(c):'','700 16px '+FN,k&&k[1]);cx+=dw});
     box(cx,y,lw,RH,'#00B050',r.tot,'700 17px '+FN);
@@ -11568,7 +11570,7 @@ async function txJRender(F,D,rows,foot,po){
     y+=24;if(y+50+HH+RH>BOT)newPage();
     const t0=Math.floor((W-ntw)/2);x.fillStyle='#F4B183';x.fillRect(t0,y,ntw,50);x.strokeStyle='#000';x.strokeRect(t0+.5,y+.5,ntw,50);x.fillStyle='#000';x.font='700 24px '+FN;x.textAlign='center';x.fillText('QEYDLƏR · İŞƏ BAŞLAMA / BİTİRMƏ SAATLARI',W/2,y+26);y+=50;
     table(nw,po?['№','NÖMRƏ','TARİX','STATUS','İŞƏ BAŞLAMA – BİTİRMƏ','CƏMİ MÜDDƏT']:['№','MÜLKİYYƏTÇİ','MODEL','MARKA','NÖMRƏ','TARİX','STATUS','İŞƏ BAŞLAMA – BİTİRMƏ','CƏMİ MÜDDƏT'],N,({r,o},i,t0n)=>{
-      let cx=t0n;const k=txJCol(r.code),vals=po?[i+1,o.plate,txJDMY(r.date)]:[i+1,o.owner,o.model,o.brand,o.plate,txJDMY(r.date)],pi=po?1:4,n0=vals.length;
+      let cx=t0n;const k=txJCol(r.code),vals=po?[i+1,pLab(o),txJDMY(r.date)]:[i+1,o.owner,o.model,o.brand,o.plate,txJDMY(r.date)],pi=po?1:4,n0=vals.length;
       vals.forEach((v,q)=>{box(cx,y,nw[q],RH,q===pi?'#70AD47':null,v,f17,'#000',(!po&&q>=1&&q<=3)?'left':'center');cx+=nw[q]});
       box(cx,y,nw[n0],RH,k[0],txJShow(r.code),'700 16px '+FN,k[1]);cx+=nw[n0];
       box(cx,y,nw[n0+1],RH,null,txSessTxt(r),f17,'#000','left');cx+=nw[n0+1];
