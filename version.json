@@ -1,7 +1,15 @@
 {
-  "v": "v201",
+  "v": "v202",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v202",
+      "d": "11.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı: «Statistika» jurnaldan çıxarıldı və ayrıca səhifəyə çevrildi. Jurnalın yuxarısında «Davamiyyət jurnalı» yazısının yanındakı «Statistika» düyməsinə toxunanda statistika səhifəsi sıfırdan açılır (bugünün məlumatı ilə).",
+        "Statistika səhifəsində öz dövr seçimi var: Bugün, Dünən, Həftə, Ay və Seçim (başlanğıc–son tarix, ən çox 62 gün). Ox düymələri ilə əvvəlki/sonrakı gün, həftə və aya keçmək olur. Mülkiyyətçi kartına toxunanda statistika həmin mülkiyyətçi üzrə süzülür; «Jurnal» düyməsi ilə geri qayıdılır."
+      ]
+    },
     {
       "v": "v201",
       "d": "11.12.2026",
