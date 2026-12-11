@@ -1,7 +1,14 @@
 {
-  "v": "v200",
+  "v": "v201",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v201",
+      "d": "11.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı: «Statistika» artıq ayrı bölmə kimi göstərilir və defolt olaraq bağlıdır; başlığına toxunanda açılır, yenidən toxunanda bağlanır. Açıq/bağlı vəziyyət dövr və süzgəc dəyişəndə də saxlanılır."
+      ]
+    },
     {
       "v": "v200",
       "d": "11.12.2026",
