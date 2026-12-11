@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v188', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v189', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8818,6 +8818,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v189',d:'11.12.2026',items:[
+    'Menecer → Texnikaların davamiyyəti: tarixlə yanaşı başlama və bitmə saatını da qeyd etmək olur (məcburi deyil). Saat seçilmiş texnikaların hamısına birdən yazılır və siyahıda statusun yanında görünür.',
+    'Davamiyyət jurnalında yeni «Qeydlər» bölməsi: saat qeyd edilmiş günlər tarix, nömrə, status, başlama, bitmə və müddətlə göstərilir; Excel paylaşımında ayrıca «Qeydlər» vərəqi var.'
+  ]},
   {v:'v188',d:'11.12.2026',items:[
     'AA4 → Jurnal: «Qeydləri seç, birləşdirib paylaş» əlavə edildi. Texnika və yük nəqliyyat qeydlərini seçib Şəkil, PDF və ya Excel kimi paylaşmaq olur.',
     'Seçilmiş qeydlər nişan və gün üzrə birləşir: gün ərzində cəmi iş vaxtı, giriş–çıxış saatları, çıxış və təkrar giriş sayı, olduğu ərazilər. Loqo və başlıq faylın yuxarısında göstərilir; başlığı dəyişmək olur.'
@@ -11284,6 +11288,7 @@ function vTxMgrDaily(){
   $('#view').innerHTML=`<div class="txjf"><div class="txm-sec">${txmI(TXM_P.cal,18)} Texnikaların gündəlik davamiyyəti</div>
   <div class="txs-top" style="margin:0"><button type="button" class="txs-nav" data-dd="-1" aria-label="Əvvəlki gün">${txmI(TXM_P.prev,20)}</button><label class="mo"><input type="date" id="txday-date" value="${esc(date)}"></label><button type="button" class="txs-nav" data-dd="1" aria-label="Sonrakı gün">${txmI(TXM_P.next,20)}</button></div>
   <label class="txm-sr">${txmI(TXM_P.search,18)}<input type="search" id="txd-q" autocomplete="off" placeholder="Nömrə, model, marka və ya mülkiyyətçi axtar" value="${esc(TX.mdq||'')}"></label>
+  <div class="two" style="margin:8px 0"><label style="margin:0">Başlama saatı <span class="note">(məcburi deyil)</span><input type="time" id="txd-ts" value="${esc(TX.mts||'')}"></label><label style="margin:0">Bitmə saatı <span class="note">(məcburi deyil)</span><input type="time" id="txd-te" value="${esc(TX.mte||'')}"></label></div>
   <p class="note" style="margin:0">Texnikalara toxunub seçin, aşağıdan status seçib hamısına birdən qeyd edin. Yalnız «Qeydiyyat» tabındakı aktiv texnikalar göstərilir.</p></div>
   <div class="txd-sum"><span id="txd-cnt"></span><button type="button" class="txd-all" id="txd-all"></button></div>
   <div class="txd-list" id="txd-list"></div>
@@ -11295,7 +11300,7 @@ function vTxMgrDaily(){
     $('#txd-cnt').textContent=machines.length+' texnika · '+marked+' qeyd olunub';
     const ab=$('#txd-all');ab.textContent=allOn?'Seçimi ləğv et':'Hamısını seç ('+V.length+')';ab.style.display=V.length?'':'none';
     list.innerHTML=V.map(r=>{const k=txPlateKey(r.plate),on=sel.has(k),cur=txDailyFor(date,r.plate),nn=k.indexOf('NÖMRƏSIZ')===0,c=cur?txJCol(cur.code):null,title=((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika';
-      return `<div class="txd-it${on?' on':''}" data-k="${esc(k)}" role="button" tabindex="0"><span class="txd-ck">${on?txmI(TXM_P.check,15):''}</span><div class="bd"><div class="r1"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span>${cur?`<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(cur.code))}</span>`:'<span class="txd-no">Qeyd yoxdur</span>'}</div><b class="ttl">${esc(title)}</b><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span></div></div>`}).join('')||`<div class="empty">${machines.length?'Axtarışa uyğun texnika tapılmadı.':'Qeydiyyatda aktiv texnika yoxdur. Əvvəlcə «Qeydiyyat» tabında texnika əlavə edin.'}</div>`;
+      return `<div class="txd-it${on?' on':''}" data-k="${esc(k)}" role="button" tabindex="0"><span class="txd-ck">${on?txmI(TXM_P.check,15):''}</span><div class="bd"><div class="r1"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span>${cur?`<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(cur.code))}</span>`:'<span class="txd-no">Qeyd yoxdur</span>'}${cur&&(cur.ts||cur.te)?`<span class="note" style="margin:0">${esc(cur.ts||'…')}–${esc(cur.te||'…')}</span>`:''}</div><b class="ttl">${esc(title)}</b><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span></div></div>`}).join('')||`<div class="empty">${machines.length?'Axtarışa uyğun texnika tapılmadı.':'Qeydiyyatda aktiv texnika yoxdur. Əvvəlcə «Qeydiyyat» tabında texnika əlavə edin.'}</div>`;
     $('#txd-sel').textContent=sel.size+' texnika seçilib';
     document.querySelectorAll('#txd-bar .txd-chip').forEach(b=>b.classList.toggle('on',b.dataset.c===TX.mbulk));
     const st=statuses.find(x=>x.code===TX.mbulk);$('#txd-lab').textContent=st?st.code+' · '+st.label:'';
@@ -11305,14 +11310,15 @@ function vTxMgrDaily(){
   $('#txd-all').addEventListener('click',()=>{const V=vis(),allOn=V.every(r=>sel.has(txPlateKey(r.plate)));V.forEach(r=>{const k=txPlateKey(r.plate);if(allOn)sel.delete(k);else sel.add(k)});draw()});
   $('#txd-bar').addEventListener('click',e=>{const b=e.target.closest('.txd-chip');if(!b)return;TX.mbulk=TX.mbulk===b.dataset.c?'':b.dataset.c;draw()});
   $('#txd-q').addEventListener('input',e=>{TX.mdq=e.target.value;draw()});
+  $('#txd-ts').addEventListener('input',e=>{TX.mts=e.target.value});$('#txd-te').addEventListener('input',e=>{TX.mte=e.target.value});
   $('#view').querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',()=>{TX.dailyDate=addDays(date,+b.dataset.dd);vTxMgrDaily()}));
   $('#txd-go').addEventListener('click',async e=>{
     const btn=e.currentTarget,st=statuses.find(x=>x.code===TX.mbulk),rows=machines.filter(r=>sel.has(txPlateKey(r.plate)));
     if(!st||!rows.length)return;if(!TX.col){toast('Baza əlçatan deyil');return}
     btn.disabled=true;
-    try{await Promise.all(rows.map(m=>TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true})))}
+    try{await Promise.all(rows.map(m=>TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:TX.mts||'',te:TX.mte||''})))}
     catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
-    sel.clear();toast(rows.length+' texnika üçün «'+st.code+'» qeyd olundu');vTxMgrDaily();
+    sel.clear();TX.mts=TX.mte='';toast(rows.length+' texnika üçün «'+st.code+'» qeyd olundu');vTxMgrDaily();
   });
   draw();
 }
@@ -11371,7 +11377,7 @@ function txJCss(){if(document.getElementById('txj-css'))return;const c=document.
 function txJDraw(){
   const out=$('#txj-out');if(!out)return;
   const F=txJF(),D=txJData(F.m),rows=txJRows(D,F),days=[...Array(D.dim)].map((_,i)=>i+1),wk=d=>{const w=new Date(+F.m.slice(0,4),+F.m.slice(5,7)-1,d).getDay();return w===0||w===6};
-  out.innerHTML=`<div class="txjc"><div class="txjh"><div><small>İCARƏ TEXNİKALAR</small><b>${esc(azMonth(F.m).toLocaleUpperCase('az'))}</b></div><span class="txjn">${rows.length} texnika</span></div><div class="txjl">${txAllStatuses().map(s=>{const c=txJCol(s.code);return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(s.code))} · ${esc(s.label)}</span>`}).join('')}</div>${rows.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${days.map(d=>`<th${wk(d)?' style="color:#c2410c"':''}>${d}</th>`).join('')}<th>CƏMİ GÜN</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${r.days.map(c=>{const k=txJCol(c);return c?`<td class="c" style="background:${k[0]};color:${k[1]}">${esc(txJShow(c))}</td>`:'<td class="c"></td>'}).join('')}<td class="tt">${r.tot}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Bu sorğu üçün texnika tapılmadı.</div>'}</div>`;
+  out.innerHTML=`<div class="txjc"><div class="txjh"><div><small>İCARƏ TEXNİKALAR</small><b>${esc(azMonth(F.m).toLocaleUpperCase('az'))}</b></div><span class="txjn">${rows.length} texnika</span></div><div class="txjl">${txAllStatuses().map(s=>{const c=txJCol(s.code);return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(s.code))} · ${esc(s.label)}</span>`}).join('')}</div>${rows.length?`<div class="txjw"><table class="txj"><thead><tr><th>№</th><th>MÜLKİYYƏTÇİ</th><th>MODEL</th><th>MARKA</th><th>NÖMRƏ</th>${days.map(d=>`<th${wk(d)?' style="color:#c2410c"':''}>${d}</th>`).join('')}<th>CƏMİ GÜN</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.owner)}</td><td class="l">${esc(r.model)}</td><td class="l">${esc(r.brand)}</td><td class="pl">${esc(r.plate)}</td>${r.days.map(c=>{const k=txJCol(c);return c?`<td class="c" style="background:${k[0]};color:${k[1]}">${esc(txJShow(c))}</td>`:'<td class="c"></td>'}).join('')}<td class="tt">${r.tot}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Bu sorğu üçün texnika tapılmadı.</div>'}</div>${txJNotesHTML(rows,F)}`;
 }
 function vTxJur(){
   txJCss();txMCss();const F=txJF();if(!F.m)F.m=(TX.dailyDate||TODAY()).slice(0,7);
@@ -11386,6 +11392,16 @@ function vTxJur(){
   on('txj-m','m','change');on('txj-q','q','input');on('txj-ow','ow','change');on('txj-mo','mo','change');on('txj-br','br','change');on('txj-c','c','change');
   $('#view').querySelectorAll('.txs-nav[data-mo]').forEach(b=>b.addEventListener('click',()=>{F.m=txMShift(F.m,+b.dataset.mo);F.ow=F.mo=F.br='';vTxJur()}));
   txJDraw();
+}
+const txJDur=r=>{if(!r.ts||!r.te)return '';const a=+r.ts.slice(0,2)*60+ +r.ts.slice(3,5);let b=+r.te.slice(0,2)*60+ +r.te.slice(3,5);if(b<a)b+=1440;return hm((b-a)*6e4)};
+function txJNotes(rows,F){
+  const m=new Map(rows.map(r=>[r.key,r]));
+  return TX.daily.filter(r=>String(r.date||'').slice(0,7)===F.m&&txDailyVis(r)&&(r.ts||r.te)&&m.has(txPlateKey(r.plate))&&(!F.c||r.code===F.c))
+    .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:az(a.plate,b.plate)).map(r=>({r,o:m.get(txPlateKey(r.plate))}));
+}
+function txJNotesHTML(rows,F){
+  const N=txJNotes(rows,F);
+  return `<div class="txjc" style="margin-top:12px"><div class="txjh"><div><small>${esc(azMonth(F.m).toLocaleUpperCase('az'))}</small><b>QEYDLƏR</b></div><span class="txjn">${N.length} qeyd</span></div>${N.length?`<div class="txjw"><table class="txj"><thead><tr><th>TARİX</th><th>NÖMRƏ</th><th>MODEL / MARKA</th><th>STATUS</th><th>BAŞLAMA</th><th>BİTMƏ</th><th>MÜDDƏT</th></tr></thead><tbody>${N.map(({r,o})=>{const k=txJCol(r.code);return `<tr><td>${esc(fmt(r.date))}</td><td class="pl">${esc(o.plate)}</td><td class="l">${esc((o.model+' '+o.brand).trim())}</td><td class="c" style="background:${k[0]};color:${k[1]}">${esc(txJShow(r.code))}</td><td>${esc(r.ts||'—')}</td><td>${esc(r.te||'—')}</td><td>${esc(txJDur(r)||'—')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty" style="margin:14px">Başlama və ya bitmə saatı qeyd edilmiş davamiyyət yoxdur.</div>'}</div>`;
 }
 function txJCtx(){const F=txJF(),D=txJData(F.m);return {F,D,rows:txJRows(D,F)}}
 function loadXS(){return new Promise((res,rej)=>{if(window.XLSX&&XLSX.__xs)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';t.onload=()=>{try{window.XLSX.__xs=true}catch(e){}res()};t.onerror=()=>rej(new Error('xs'));document.head.appendChild(t)})}
@@ -11421,6 +11437,7 @@ async function txJXls(){
     ws['!cols']=[4,26,16,12,13].map(w=>({wch:w})).concat(days.map(()=>({wch:3.8})),[{wch:9}]);
     ws['!rows']=[];ws['!rows'][2]={hpt:42};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,azMonth(F.m));
+    {const nt=txJNotes(rows,F);if(nt.length){const w2=XLSX.utils.aoa_to_sheet([['Tarix','Nömrə','Model','Marka','Mülkiyyətçi','Status','Başlama saatı','Bitmə saatı','Müddət']].concat(nt.map(({r,o})=>[fmt(r.date),o.plate,o.model,o.brand,o.owner,txJShow(r.code),r.ts||'',r.te||'',txJDur(r)])));w2['!cols']=[12,14,16,12,22,8,13,12,12].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,'Qeydlər')}}
     const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     endBusy();shareOut(new File([data],nm+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   }catch(e){endBusy();toast('Excel hazırlanmadı. Yenidən cəhd edin.')}

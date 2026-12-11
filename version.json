@@ -1,7 +1,15 @@
 {
-  "v": "v188",
+  "v": "v189",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v189",
+      "d": "11.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: tarixlə yanaşı başlama və bitmə saatını da qeyd etmək olur (məcburi deyil). Saat seçilmiş texnikaların hamısına birdən yazılır və siyahıda statusun yanında görünür.",
+        "Davamiyyət jurnalında yeni «Qeydlər» bölməsi: saat qeyd edilmiş günlər tarix, nömrə, status, başlama, bitmə və müddətlə göstərilir; Excel paylaşımında ayrıca «Qeydlər» vərəqi var."
+      ]
+    },
     {
       "v": "v188",
       "d": "11.12.2026",
