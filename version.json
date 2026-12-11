@@ -1,7 +1,15 @@
 {
-  "v": "v190",
+  "v": "v191",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v191",
+      "d": "11.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: eyni gün üçün bir neçə işə başlama və bitirmə saatı əlavə etmək olur («+ Başlama / bitirmə əlavə et»). Saatlar seçilmiş texnikaların hamısına birdən yazılır.",
+        "Davamiyyət jurnalı → «Qeydlər»: hər gün xanasında bütün başlama–bitirmə saatları və 2 və daha çox olduqda gün üzrə cəmi müddət göstərilir. Excel-in «Qeydlər» vərəqində və PDF-də də eyni görünür (PDF-də ayrıca «Qeydlər» səhifələri əlavə edildi)."
+      ]
+    },
     {
       "v": "v190",
       "d": "11.12.2026",
