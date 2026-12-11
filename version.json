@@ -1,7 +1,15 @@
 {
-  "v": "v187",
-  "d": "10.12.2026",
+  "v": "v188",
+  "d": "11.12.2026",
   "log": [
+    {
+      "v": "v188",
+      "d": "11.12.2026",
+      "items": [
+        "AA4 → Jurnal: «Qeydləri seç, birləşdirib paylaş» əlavə edildi. Texnika və yük nəqliyyat qeydlərini seçib Şəkil, PDF və ya Excel kimi paylaşmaq olur.",
+        "Seçilmiş qeydlər nişan və gün üzrə birləşir: gün ərzində cəmi iş vaxtı, giriş–çıxış saatları, çıxış və təkrar giriş sayı, olduğu ərazilər. Loqo və başlıq faylın yuxarısında göstərilir; başlığı dəyişmək olur."
+      ]
+    },
     {
       "v": "v187",
       "d": "10.12.2026",
