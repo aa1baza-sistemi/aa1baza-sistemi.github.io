@@ -1,7 +1,41 @@
 {
-  "v": "v196",
+  "v": "v200",
   "d": "11.12.2026",
   "log": [
+    {
+      "v": "v200",
+      "d": "11.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: «Statistika» bölməsi oradan çıxarıldı və Davamiyyət jurnalına köçürüldü. Statistika seçilmiş dövrə (gün / həftə / ay / seçim) və süzgəclərə uyğun hesablanır: texnika və mülkiyyətçi sayı, işlədiyi gün, davamiyyətin doldurulma faizi, cəmi iş vaxtı, əlavə saat və gecikmə.",
+        "Yeni bölmələr: status paylanması (toxunanda hansı texnikanın hansı gün həmin statusda olduğu açılır), gün-gün işləyən texnika qrafiki, mülkiyyətçi və model/marka üzrə müqayisə, ən çox işləyən, işləməyən və qeydi olmayan texnikalar. Mülkiyyətçi kartına toxunanda jurnal həmin mülkiyyətçiyə süzülür. Excel paylaşımına ayrıca «Statistika» vərəqi əlavə edildi."
+      ]
+    },
+    {
+      "v": "v199",
+      "d": "11.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: yuxarıdakı işə başlama / bitirmə saatı bölməsi ləğv edildi. Əvəzində «Seç» düyməsi ilə seçim rejimi açılır: bir neçə texnika seçib onlara eyni saatı («Saat təyin et») və ya statusu birdən təyin etmək olur.",
+        "Seçim rejimi standart olaraq bağlıdır, yalnız «Seç» basanda aktiv olur. Axtarış xanasındakı ikon yazı ilə qarışırdı, düzəldildi."
+      ]
+    },
+    {
+      "v": "v198",
+      "d": "11.12.2026",
+      "items": [
+        "Davamiyyət jurnalında dövr seçimi: Bugün, Dünən, Həftə, Ay və Seçim. «Seçim»də başlanğıc və son tarixi özünüz seçirsiniz (ən çox 62 gün).",
+        "Şəkil, PDF və Excel paylaşımı seçilmiş tarix aralığına uyğun hazırlanır; 14 gündən uzun aralıqda gün sütunları ay kimi yığcam göstərilir."
+      ]
+    },
+    {
+      "v": "v197",
+      "d": "11.12.2026",
+      "items": [
+        "Davamiyyət jurnalını paylaşanda «TAM OLMAYAN İŞ GÜNLƏRİ» (sarı) izahı çıxarıldı.",
+        "Şəkil/PDF-də «İŞƏ BAŞLAMA – BİTİRMƏ» sütunu saatların uzunluğuna uyğun daralır.",
+        "Gün seçilibsə işarələrin izahı cədvəlin sağ tərəfində göstərilir; həftə və ay seçimində cədvəlin altında qalır.",
+        "Bugünün jurnalında başlıq «GÜNLÜK» əvəzinə «BUGÜN» yazılır."
+      ]
+    },
     {
       "v": "v196",
       "d": "11.12.2026",
