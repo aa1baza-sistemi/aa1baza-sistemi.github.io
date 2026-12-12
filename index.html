@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v202', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v203', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8819,6 +8819,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v203',d:'12.12.2026',items:['Menecer → Texnikaların davamiyyəti: texnikanın üzərinə toxunanda pəncərə açılır. Orada statusu seçib işə başlama vaxtını (istəsəniz bitirmə vaxtını da) qeyd etmək olur; «İndi başla» və «İndi bitir» düymələri cari saatı yazır. Əvvəlki qeyd varsa, status və saatlar pəncərədə hazır görünür və dəyişdirilə bilər. Çoxlu seçim üçün «Seç» düyməsi əvvəlki kimi işləyir.']},
   {v:'v202',d:'11.12.2026',items:['Menecer → Davamiyyət jurnalı: «Statistika» jurnaldan çıxarıldı və ayrıca səhifəyə çevrildi. Jurnalın yuxarısında «Davamiyyət jurnalı» yazısının yanındakı «Statistika» düyməsinə toxunanda statistika səhifəsi sıfırdan açılır (bugünün məlumatı ilə).','Statistika səhifəsində öz dövr seçimi var: Bugün, Dünən, Həftə, Ay və Seçim (başlanğıc–son tarix, ən çox 62 gün). Ox düymələri ilə əvvəlki/sonrakı gün, həftə və aya keçmək olur. Mülkiyyətçi kartına toxunanda statistika həmin mülkiyyətçi üzrə süzülür; «Jurnal» düyməsi ilə geri qayıdılır.']},
   {v:'v201',d:'11.12.2026',items:['Menecer → Davamiyyət jurnalı: «Statistika» artıq ayrı bölmə kimi göstərilir və defolt olaraq bağlıdır; başlığına toxunanda açılır, yenidən toxunanda bağlanır. Açıq/bağlı vəziyyət dövr və süzgəc dəyişəndə də saxlanılır.']},
   {v:'v200',d:'11.12.2026',items:['Menecer → Texnikaların davamiyyəti: «Statistika» bölməsi oradan çıxarıldı və Davamiyyət jurnalına köçürüldü. Statistika seçilmiş dövrə (gün / həftə / ay / seçim) və süzgəclərə uyğun hesablanır: texnika və mülkiyyətçi sayı, işlədiyi gün, davamiyyətin doldurulma faizi, cəmi iş vaxtı, əlavə saat və gecikmə.','Yeni bölmələr: status paylanması (toxunanda hansı texnikanın hansı gün həmin statusda olduğu açılır), gün-gün işləyən texnika qrafiki, mülkiyyətçi və model/marka üzrə müqayisə, ən çox işləyən, işləməyən və qeydi olmayan texnikalar. Mülkiyyətçi kartına toxunanda jurnal həmin mülkiyyətçiyə süzülür. Excel paylaşımına ayrıca «Statistika» vərəqi əlavə edildi.']},
@@ -11353,6 +11354,45 @@ function txSlSheet(date,plate){
   });
   draw();
 }
+function txOneSheet(date,m){
+  if(!TX.col){toast('Baza əlçatan deyil');return}
+  const cur=txDailyFor(date,m.plate),sts=txAllStatuses();
+  let code=cur?cur.code:'';
+  const L=cur&&txSess(cur).length?txSess(cur).map(x=>({s:x.s||'',e:x.e||''})):[{s:'',e:''}];
+  const title=((m.model||m.type||'')+' '+(m.brand||'')).trim()||'Texnika';
+  const nowT=()=>{const t=new Date();return pad2(t.getHours())+':'+pad2(t.getMinutes())};
+  sheet(`<div id="txone-sheet"><div class="head"><h2>${esc(m.plate)}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div>
+  <p class="note" style="margin:0 0 10px">${esc(title)} · ${esc(m.co||'Mülkiyyətçi qeyd edilməyib')} · ${esc(txJDMY(date))}</p>
+  <b style="font-size:13px">Status</b>
+  <div class="txd-chips" id="txone-chips" style="margin:6px 0 4px">${sts.map(x=>{const c=txJCol(x.code);return `<button type="button" class="txd-chip" data-c="${esc(x.code)}" title="${esc(x.label)}" style="background:${c[0]};color:${c[1]}">${esc(txJShow(x.code))}</button>`}).join('')}</div>
+  <p class="note" id="txone-lab" style="margin:0 0 10px;min-height:16px"></p>
+  <b style="font-size:13px">İşə başlama vaxtı <span class="note">(bitirmə məcburi deyil)</span></b>
+  <div id="txone-list" style="margin-top:6px"></div>
+  <button type="button" class="btn block" id="txone-add" style="margin:4px 0 10px">+ Başlama / bitirmə əlavə et</button>
+  <button type="button" class="txm-go" id="txone-save">${txmI(TXM_P.check,19)} Yadda saxla</button></div>`);
+  const root=document.getElementById('txone-sheet'),list=document.getElementById('txone-list');
+  const sync=()=>list.querySelectorAll('input[type=time]').forEach(i=>{const x=L[+i.dataset.i];if(x)x[i.dataset.f]=i.value});
+  const drawSt=()=>{root.querySelectorAll('#txone-chips .txd-chip').forEach(b=>b.classList.toggle('on',b.dataset.c===code));const st=sts.find(x=>x.code===code);document.getElementById('txone-lab').textContent=st?st.code+' · '+st.label:'Status seçilməyib'};
+  const draw=()=>{list.innerHTML=L.map((x,i)=>`<div class="card" style="padding:10px;margin-bottom:8px"><div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:end"><b style="padding-bottom:12px;font-size:13px">${i+1}.</b><label style="margin:0">İşə başlama<input type="time" data-i="${i}" data-f="s" value="${esc(x.s)}"></label><label style="margin:0">Bitirmə<input type="time" data-i="${i}" data-f="e" value="${esc(x.e)}"></label></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${!x.s?`<button type="button" class="btn small" data-snow="${i}">İndi başla</button>`:''}${x.s&&!x.e?`<button type="button" class="btn small" data-now="${i}">İndi bitir</button>`:''}${L.length>1||x.s||x.e?`<button type="button" class="btn small" data-del="${i}">Sil</button>`:''}</div></div>`).join('')};
+  const h=e=>{const t=e.target;if(t&&t.dataset&&t.dataset.f&&L[+t.dataset.i])L[+t.dataset.i][t.dataset.f]=t.value};
+  list.addEventListener('input',h);list.addEventListener('change',h);
+  list.addEventListener('click',e=>{const d=e.target.closest('[data-del]'),n=e.target.closest('[data-now]'),sn=e.target.closest('[data-snow]');
+    if(d){sync();L.splice(+d.dataset.del,1);if(!L.length)L.push({s:'',e:''});draw()}
+    else if(n){sync();L[+n.dataset.now].e=nowT();draw()}
+    else if(sn){sync();L[+sn.dataset.snow].s=nowT();draw()}});
+  root.querySelector('#txone-chips').addEventListener('click',e=>{const b=e.target.closest('.txd-chip');if(!b)return;code=b.dataset.c;drawSt()});
+  document.getElementById('txone-add').addEventListener('click',()=>{sync();L.push({s:'',e:''});draw()});
+  document.getElementById('txone-save').addEventListener('click',async e=>{
+    const btn=e.currentTarget;sync();
+    const st=sts.find(x=>x.code===code);if(!st){toast('Əvvəlcə statusu seçin');return}
+    const all=txSlSort(L.filter(x=>x.s||x.e).map(x=>({s:x.s,e:x.e})));
+    btn.disabled=true;
+    try{await TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
+    catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
+    closeSheet();toast(m.plate+' · «'+st.code+'» qeyd olundu');vTxMgrDaily();
+  });
+  drawSt();draw();
+}
 const txSlGet=()=>TX.msl&&TX.msl.length?TX.msl:(TX.msl=[{s:'',e:''}]);
 const txSlClean=()=>txSlGet().filter(x=>x.s||x.e).map(x=>({s:x.s||'',e:x.e||''}));
 function txSlDraw(){
@@ -11368,7 +11408,7 @@ function vTxMgrDaily(){
   $('#view').innerHTML=`<div class="txjf"><div class="txm-sec">${txmI(TXM_P.cal,18)} Texnikaların gündəlik davamiyyəti</div>
   <div class="txs-top" style="margin:0"><button type="button" class="txs-nav" data-dd="-1" aria-label="Əvvəlki gün">${txmI(TXM_P.prev,20)}</button><label class="mo"><input type="date" id="txday-date" value="${esc(date)}"></label><button type="button" class="txs-nav" data-dd="1" aria-label="Sonrakı gün">${txmI(TXM_P.next,20)}</button></div>
   <label class="txm-sr">${txmI(TXM_P.search,18)}<input type="search" id="txd-q" autocomplete="off" placeholder="Nömrə, model, marka və ya mülkiyyətçi axtar" value="${esc(TX.mdq||'')}"></label>
-  <p class="note" style="margin:0">Bir neçə texnikaya eyni status və ya eyni saat təyin etmək üçün «Seç» düyməsini aktiv edin. Yalnız «Qeydiyyat» tabındakı aktiv texnikalar göstərilir.</p></div>
+  <p class="note" style="margin:0">Texnikanın üzərinə toxunub onun statusunu və işə başlama vaxtını qeyd edin. Bir neçə texnikaya eyni status və ya eyni saat təyin etmək üçün «Seç» düyməsini aktiv edin. Yalnız «Qeydiyyat» tabındakı aktiv texnikalar göstərilir.</p></div>
   <div class="txd-sum"><span id="txd-cnt"></span><span style="display:flex;gap:6px"><button type="button" class="txd-all" id="txd-all"></button><button type="button" class="txd-all" id="txd-mode"></button></span></div>
   <div class="txd-list" id="txd-list"></div>
   <div class="txd-bar" id="txd-bar" style="display:none"><div class="top"><span id="txd-sel"></span><button type="button" class="txd-all" id="txd-x">Bağla</button></div>
@@ -11389,7 +11429,7 @@ function vTxMgrDaily(){
     const st=statuses.find(x=>x.code===TX.mbulk);$('#txd-lab').textContent=st?st.code+' · '+st.label:'';
     $('#txd-go').disabled=!(sel.size&&st);$('#txd-tgo').disabled=!sel.size;
   };
-  list.addEventListener('click',e=>{const eb=e.target.closest('[data-sled]');if(eb){e.stopPropagation();const m=machines.find(r=>txPlateKey(r.plate)===eb.dataset.sled);if(m)txSlSheet(date,m.plate);return}const it=e.target.closest('.txd-it');if(!it||!TX.msm)return;const k=it.dataset.k;if(sel.has(k))sel.delete(k);else sel.add(k);draw()});
+  list.addEventListener('click',e=>{const eb=e.target.closest('[data-sled]');if(eb){e.stopPropagation();const m=machines.find(r=>txPlateKey(r.plate)===eb.dataset.sled);if(m)txSlSheet(date,m.plate);return}const it=e.target.closest('.txd-it');if(!it)return;const k=it.dataset.k;if(!TX.msm){const m=machines.find(r=>txPlateKey(r.plate)===k);if(m)txOneSheet(date,m);return}if(sel.has(k))sel.delete(k);else sel.add(k);draw()});
   $('#txd-all').addEventListener('click',()=>{const V=vis(),allOn=V.every(r=>sel.has(txPlateKey(r.plate)));V.forEach(r=>{const k=txPlateKey(r.plate);if(allOn)sel.delete(k);else sel.add(k)});draw()});
   $('#txd-bar').addEventListener('click',e=>{const b=e.target.closest('.txd-chip');if(!b)return;TX.mbulk=TX.mbulk===b.dataset.c?'':b.dataset.c;draw()});
   $('#txd-q').addEventListener('input',e=>{TX.mdq=e.target.value;draw()});

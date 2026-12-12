@@ -1,7 +1,14 @@
 {
-  "v": "v202",
-  "d": "11.12.2026",
+  "v": "v203",
+  "d": "12.12.2026",
   "log": [
+    {
+      "v": "v203",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: texnikanın üzərinə toxunanda pəncərə açılır. Orada statusu seçib işə başlama vaxtını (istəsəniz bitirmə vaxtını da) qeyd etmək olur; «İndi başla» və «İndi bitir» düymələri cari saatı yazır. Əvvəlki qeyd varsa, status və saatlar pəncərədə hazır görünür və dəyişdirilə bilər. Çoxlu seçim üçün «Seç» düyməsi əvvəlki kimi işləyir."
+      ]
+    },
     {
       "v": "v202",
       "d": "11.12.2026",
