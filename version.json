@@ -1,7 +1,35 @@
 {
-  "v": "v206",
+  "v": "v210",
   "d": "12.12.2026",
   "log": [
+    {
+      "v": "v210",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı: Excel, PDF və Şəkil paylaşımının aşağı hissəsinə «Qeyd: işə başlama / bitirmə saatları … tarixindən yazılmağa başlayıb, cəmi iş saatı həmin tarixdən hesablanır» əlavə edildi."
+      ]
+    },
+    {
+      "v": "v209",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı → Excel paylaşımı: «Qeydlər» vərəqi rəngli oldu — başlıq və günlər yuxarıda, xanalar statusun rəngində, texnika nömrəsi yaşıl, sonda «CƏMİ İŞ SAATI» və rəng izahı."
+      ]
+    },
+    {
+      "v": "v208",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı → Qeydlər: son gündən sonra hər texnika üçün «CƏMİ İŞ SAATI» sütunu əlavə edildi (dövr üzrə bitmə saatı qeyd olunmuş günlərin cəmi)."
+      ]
+    },
+    {
+      "v": "v207",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı: PDF/Şəkil paylaşımında «Qeydlər» bölməsi tətbiqdəki kimi göstərilir — günlər yuxarıda sütun, texnikalar sətir, hər xanada işə başlama/bitirmə saatı (gecikmə və əlavə saat ilə). Çox gün olduqda günlər bir neçə hissəyə bölünür."
+      ]
+    },
     {
       "v": "v206",
       "d": "12.12.2026",
