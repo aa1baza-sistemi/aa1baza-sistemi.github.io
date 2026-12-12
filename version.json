@@ -1,7 +1,21 @@
 {
-  "v": "v204",
+  "v": "v206",
   "d": "12.12.2026",
   "log": [
+    {
+      "v": "v206",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: bitmə saatı yazılmayıbsa taymer işləyir, lakin Profil → Davamiyyət statusları → «İş vaxtı»nda göstərilən bitmə saatına (məs. 18:00) çatanda avtomatik dayanır və «izlənilmir» yazılır. Davamiyyət jurnalında belə qeydlərdə «izlənilmir» yazılır; işə başlama saatı yalnız gecikmə olduqda göstərilir."
+      ]
+    },
+    {
+      "v": "v205",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti və Davamiyyət jurnalı: bitmə saatı qeyd olunmayan texnikalarda canlı sayğac (taymer) və «bitmə yoxdur» yazısı götürüldü. Belə texnikalarda yalnız işə çıxma (başlama) saatı göstərilir, onların nə qədər işlədiyi göstərilmir və cəmi iş vaxtına daxil edilmir. Bitmə saatı yazılandan sonra müddət əvvəlki kimi hesablanır."
+      ]
+    },
     {
       "v": "v204",
       "d": "12.12.2026",
