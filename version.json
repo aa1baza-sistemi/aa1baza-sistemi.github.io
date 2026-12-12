@@ -1,7 +1,14 @@
 {
-  "v": "v203",
+  "v": "v204",
   "d": "12.12.2026",
   "log": [
+    {
+      "v": "v204",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer və Mühafizə → Qeydiyyat və Davamiyyət: «Qeydiyyata al», «Yadda saxla», «Sil», status və saat təyin etmə düymələri dərhal işləyir; ekran serverin cavabını gözləmir, qeyd arxa planda yazılır. Əvvəlki əməliyyatın cavabı gec gələndə istifadəçini hazırkı səhifədən geri qaytarmır və açıq pəncərəni bağlamır. Düymələrdə toxunuş gecikməsi aradan qaldırıldı."
+      ]
+    },
     {
       "v": "v203",
       "d": "12.12.2026",

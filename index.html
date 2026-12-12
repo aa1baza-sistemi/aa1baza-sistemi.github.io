@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v203', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v204', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1242,6 +1242,7 @@ header.top.hasSw{padding-top:50px}
 .txlab{position:absolute;left:-6px;top:-46px;z-index:3;font:800 12px/1 var(--font-head,inherit);letter-spacing:.6px;color:#fff;pointer-events:none;white-space:nowrap}
 .txlab[hidden]{display:none}
 .txsw{position:absolute;top:-31px;left:-6px;width:24px;height:24px;padding:0;border-radius:50%;border:1.5px solid #fff;background:#22c55e;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:3}
+:where(button,a,label,summary,select,[data-act],[role=button]){touch-action:manipulation}
 .txsw{touch-action:manipulation}.txsw::after{content:"";position:absolute;inset:-9px}
 .txsw svg{width:14px;height:14px}
 .txsw[hidden]{display:none}
@@ -8819,6 +8820,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v204',d:'12.12.2026',items:['Menecer və Mühafizə → Qeydiyyat və Davamiyyət: «Qeydiyyata al», «Yadda saxla», «Sil», status və saat təyin etmə düymələri dərhal işləyir; ekran serverin cavabını gözləmir, qeyd arxa planda yazılır. Əvvəlki əməliyyatın cavabı gec gələndə istifadəçini hazırkı səhifədən geri qaytarmır və açıq pəncərəni bağlamır. Düymələrdə toxunuş gecikməsi aradan qaldırıldı.']},
   {v:'v203',d:'12.12.2026',items:['Menecer → Texnikaların davamiyyəti: texnikanın üzərinə toxunanda pəncərə açılır. Orada statusu seçib işə başlama vaxtını (istəsəniz bitirmə vaxtını da) qeyd etmək olur; «İndi başla» və «İndi bitir» düymələri cari saatı yazır. Əvvəlki qeyd varsa, status və saatlar pəncərədə hazır görünür və dəyişdirilə bilər. Çoxlu seçim üçün «Seç» düyməsi əvvəlki kimi işləyir.']},
   {v:'v202',d:'11.12.2026',items:['Menecer → Davamiyyət jurnalı: «Statistika» jurnaldan çıxarıldı və ayrıca səhifəyə çevrildi. Jurnalın yuxarısında «Davamiyyət jurnalı» yazısının yanındakı «Statistika» düyməsinə toxunanda statistika səhifəsi sıfırdan açılır (bugünün məlumatı ilə).','Statistika səhifəsində öz dövr seçimi var: Bugün, Dünən, Həftə, Ay və Seçim (başlanğıc–son tarix, ən çox 62 gün). Ox düymələri ilə əvvəlki/sonrakı gün, həftə və aya keçmək olur. Mülkiyyətçi kartına toxunanda statistika həmin mülkiyyətçi üzrə süzülür; «Jurnal» düyməsi ilə geri qayıdılır.']},
   {v:'v201',d:'11.12.2026',items:['Menecer → Davamiyyət jurnalı: «Statistika» artıq ayrı bölmə kimi göstərilir və defolt olaraq bağlıdır; başlığına toxunanda açılır, yenidən toxunanda bağlanır. Açıq/bağlı vəziyyət dövr və süzgəc dəyişəndə də saxlanılır.']},
@@ -10287,7 +10289,7 @@ async function txAdd(btn){
   for(const file of TX.pend.s){try{await mediaSave(id,file,'m');n++}catch(e){}}
   if(n<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
   const rec=Object.assign({},f,{kind:mode==='arrival'?'arrival':'work',by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.auto={};TX.ops=[];TX.known=0;
   toast(mode==='arrival'?'İlk gəliş qeydiyyatı qeydə alındı':'İşə başlama qeydə alındı');
   go(mode==='arrival'?'txSt':'txOn');
@@ -10415,7 +10417,7 @@ async function txgAdd(btn){
   for(const file of TX.pend.s){try{await mediaSave(id,file,'m');n++}catch(e){}}
   if(n<TX.pend.s.length)toast('Bəzi foto/video yadda saxlanmadı');
   const rec=Object.assign({},f,{kind:'gate',idle:!f.wco,by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now(),sm:n});
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.s=[];TX.form={};TX.gauto={};TX.gcargo=false;TX.gdrvs=[];
   toast('Giriş qeydə alındı');
   vTxGate();
@@ -10531,7 +10533,7 @@ async function txgExit(id,btn){
   if(n<TX.pend.e.length)toast('Bəzi foto/video yadda saxlanmadı');
   const rec=Object.assign({},r);delete rec.id;
   Object.assign(rec,{ed,et,earea,xcargo:!!TX.gxcargo,enote:note,eby:regBy(rp.u),xreg:regNow(rp.u),eu:meU(),fts:Date.now(),em:(r.em||0)+n});
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.e=[];closeSheet();toast('Çıxış qeydə alındı');
   if(ui.tab==='txIn'&&TX.formMode==='gate')txgDrawList();
 }
@@ -10587,7 +10589,7 @@ async function txFin(id,btn){
   if(n<TX.pend.e.length)toast('Bəzi foto/video yadda saxlanmadı');
   const rec=Object.assign({},r);delete rec.id;
   Object.assign(rec,{ed,et:et||'',etu:!et,earea:area,enote:note,eby:regBy(rp.u),xreg:regNow(rp.u),eu:meU(),fts:Date.now(),em:n});
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   TX.pend.e=[];closeSheet();
   toast(et?'İş bitdi, jurnala yazıldı':'İş bitdi · saat: bilinmir');
 }
@@ -10709,7 +10711,7 @@ async function txEditSave(id,btn){
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   rec.mt=Date.now();rec.mby=meN();
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   Object.assign(r,rec);
   toast('Qeyd yeniləndi');txOpen(id);
   try{txRefresh()}catch(e){}
@@ -10767,7 +10769,7 @@ async function txgEditSave(id,btn){
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   rec.mt=Date.now();rec.mby=meN();
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
   Object.assign(r,rec);
   toast('Qeyd yeniləndi');txgOpen(id);
   try{txRefresh()}catch(e){}
@@ -11348,9 +11350,9 @@ function txSlSheet(date,plate){
   document.getElementById('txsl-save').addEventListener('click',async e=>{
     const btn=e.currentTarget;sync();btn.disabled=true;
     const all=txSlSort(L.filter(x=>x.s||x.e).map(x=>({s:x.s,e:x.e})));
-    try{await TX.col.doc(txDailyId(date,plate)).set({kind:'daily-status',date:cur.date,plate:cur.plate,plateKey:txPlateKey(cur.plate),type:cur.type||'',co:cur.co||'',code:cur.code,label:cur.label||'',by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
+    try{txPut(txDailyId(date,plate),{kind:'daily-status',date:cur.date,plate:cur.plate,plateKey:txPlateKey(cur.plate),type:cur.type||'',co:cur.co||'',code:cur.code,label:cur.label||'',by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
     catch(err){btn.disabled=false;toast('Saatlar yadda saxlanmadı');return}
-    closeSheet();toast('Saatlar yadda saxlanıldı');vTxMgrDaily();
+    closeSheet();toast('Saatlar yadda saxlanıldı');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   draw();
 }
@@ -11387,9 +11389,9 @@ function txOneSheet(date,m){
     const st=sts.find(x=>x.code===code);if(!st){toast('Əvvəlcə statusu seçin');return}
     const all=txSlSort(L.filter(x=>x.s||x.e).map(x=>({s:x.s,e:x.e})));
     btn.disabled=true;
-    try{await TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
+    try{txPut(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
     catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
-    closeSheet();toast(m.plate+' · «'+st.code+'» qeyd olundu');vTxMgrDaily();
+    closeSheet();toast(m.plate+' · «'+st.code+'» qeyd olundu');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   drawSt();draw();
 }
@@ -11444,9 +11446,9 @@ function vTxMgrDaily(){
     if(rows.some(m=>!txDailyFor(date,m.plate))&&!st){toast('Statusu olmayan texnikalar var: əvvəlcə aşağıdan status seçin');return}
     btn.disabled=true;
     try{await Promise.all(rows.map(m=>{const cur=txDailyFor(date,m.plate),s2=cur?{code:cur.code,label:cur.label||''}:st;
-      return TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:s2.code,label:s2.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})}))}
+      return txPut(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:s2.code,label:s2.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})}))}
     catch(err){btn.disabled=false;toast('Saatlar yadda saxlanmadı');return}
-    sel.clear();TX.msl=[{s:'',e:''}];TX.msm=false;toast(rows.length+' texnika üçün saat təyin edildi');vTxMgrDaily();
+    sel.clear();TX.msl=[{s:'',e:''}];TX.msm=false;toast(rows.length+' texnika üçün saat təyin edildi');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   txSlDraw();
   const slh=e=>{const t=e.target,L=txSlGet();if(t&&t.dataset&&t.dataset.f&&L[+t.dataset.i])L[+t.dataset.i][t.dataset.f]=t.value};
@@ -11458,9 +11460,9 @@ function vTxMgrDaily(){
     const btn=e.currentTarget,st=statuses.find(x=>x.code===TX.mbulk),rows=machines.filter(r=>sel.has(txPlateKey(r.plate)));
     if(!st||!rows.length)return;if(!TX.col){toast('Baza əlçatan deyil');return}
     btn.disabled=true;txSlSync();const sl=txSlClean();
-    try{await Promise.all(rows.map(m=>TX.col.doc(txDailyId(date,m.plate)).set({kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})))}
+    try{await Promise.all(rows.map(m=>txPut(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})))}
     catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
-    sel.clear();TX.msl=[{s:'',e:''}];TX.msm=false;toast(rows.length+' texnika üçün «'+st.code+'» qeyd olundu');vTxMgrDaily();
+    sel.clear();TX.msl=[{s:'',e:''}];TX.msm=false;toast(rows.length+' texnika üçün «'+st.code+'» qeyd olundu');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   draw();
 }
@@ -11916,6 +11918,21 @@ function txMCss(){
 `;
   document.head.appendChild(c);
 }
+/* Sürətli yazma: yerli vəziyyət və ekran dərhal yenilənir, server arxa planda təsdiqlənir (gözlənilmir) */
+function txPut(id,rec){
+  try{
+    const p=TX.col.doc(id).set(rec);
+    if(p&&p.catch)p.catch(()=>toast('Qeyd serverə çatmadı. İnterneti yoxlayıb yenidən cəhd edin.'));
+    return true;
+  }catch(e){return false}
+}
+function txDrop(id){
+  try{
+    const p=TX.col.doc(id).delete();
+    if(p&&p.catch)p.catch(()=>toast('Silmə serverə çatmadı. İnterneti yoxlayıb yenidən cəhd edin.'));
+    return true;
+  }catch(e){return false}
+}
 function txMgrList(){
   const m=new Map();TX.mgr.filter(r=>r.kind==='arrival'&&!r.assetClosed).sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,r)});
   return [...m.values()].sort((a,b)=>az(a.plate,b.plate));
@@ -11956,11 +11973,11 @@ async function txMgrDelGo(btn){
   if(!TX.col){const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Baza əlçatan deyil. İnterneti yoxlayın.</div>';return}
   btn.disabled=true;const key=txPlateKey(r.plate);
   try{
-    for(const d of TX.daily.filter(x=>txPlateKey(x.plate)===key&&txDailyVis(x)))await TX.col.doc(d.id).delete();
-    for(const x of TX.mgr.filter(x=>txPlateKey(x.plate)===key))await TX.col.doc(x.id).delete();
+    const dd=TX.daily.filter(x=>txPlateKey(x.plate)===key&&txDailyVis(x)),mm=TX.mgr.filter(x=>txPlateKey(x.plate)===key);
+    dd.forEach(d=>txDrop(d.id));mm.forEach(x=>txDrop(x.id));
   }catch(e){btn.disabled=false;const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Silinmədi. Yenidən cəhd edin.</div>';return}
   closeSheet();toast('Qeydiyyat silindi');
-  const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML();
+  if(ui.tab==='txIn'){const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML()}
 }
 async function txMgrEditSave(btn){
   const id=btn.dataset.id,r=TX.mgr.find(x=>x.id===id);if(!r||ROLE!=='adminmgr')return;
@@ -11978,16 +11995,16 @@ async function txMgrEditSave(btn){
   btn.disabled=true;
   const type=(model+' '+brand).trim(),rec=Object.assign({},r,{sd:sd,st:st,co:co,model:model,brand:brand,plate:plate,type:type,editBy:meN(),editT:Date.now()});delete rec.id;
   try{
-    await TX.col.doc(r.id).set(rec);
     const olds=TX.daily.filter(d=>txPlateKey(d.plate)===oldKey&&txDailyVis(d));
+    txPut(r.id,rec);
     for(const d of olds){
       const nd=Object.assign({},d,{mgr:true});delete nd.id;nd.plate=plate;nd.plateKey=newKey;nd.co=co;nd.type=type;
-      if(newKey===oldKey){if(d.co!==co||d.type!==type||d.plate!==plate)await TX.col.doc(d.id).set(nd)}
-      else{const nid=txDailyId(d.date,plate);if(!TX.daily.some(x=>x.id===nid)){await TX.col.doc(nid).set(nd);await TX.col.doc(d.id).delete()}}
+      if(newKey===oldKey){if(d.co!==co||d.type!==type||d.plate!==plate)txPut(d.id,nd)}
+      else{const nid=txDailyId(d.date,plate);if(!TX.daily.some(x=>x.id===nid)){txPut(nid,nd);txDrop(d.id)}}
     }
   }catch(e){btn.disabled=false;return err('Yadda saxlanmadı. Yenidən cəhd edin.')}
   closeSheet();toast('Dəyişikliklər yadda saxlanıldı');
-  const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML();
+  if(ui.tab==='txIn'){const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML()}
 }
 async function txMgrAdd(btn){
   const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#txmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`},nn=!!($('#txm-nn')||{}).checked;
@@ -12002,8 +12019,8 @@ async function txMgrAdd(btn){
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   btn.disabled=true;
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),rec=Object.assign({},f,{kind:'arrival',mgr:true,plate:plate,type:(f.model+' '+f.brand).trim(),op:'',by:regBy(''),bu:meU(),reg:regNow(''),t:Date.now(),sm:0});
-  try{await TX.col.doc(id).set(rec)}catch(e){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
-  TX.mf={};toast('Texnika qeydiyyata alındı');vTxMgrIn();
+  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  TX.mf={};toast('Texnika qeydiyyata alındı');if(ui.tab==='txIn'&&$('#txm-sd'))vTxMgrIn();
 }
 function txRegItemsHTML(){
   const q=norm(TX.mq||''),L=txMgrList().filter(r=>!q||norm([r.plate,r.model,r.type,r.brand,r.co].join(' ')).includes(q));
@@ -12022,7 +12039,7 @@ async function txDailySave(plate,btn){
   if(!TX.col){toast('Baza əlçatan deyil');return}
   const id=txDailyId(date,plate),rec={kind:'daily-status',date,plate:machine.plate,plateKey:txPlateKey(plate),type:machine.type||'',co:machine.co||'',code:status.code,label:status.label,by:meN(),bu:meU(),t:Date.now()};if(ROLE==='adminmgr')rec.mgr=true;
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec);toast('Davamiyyət yadda saxlanıldı')}
+  try{txPut(id,rec);toast('Davamiyyət yadda saxlanıldı')}
   catch(e){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı')}
 }
 function txWtCardHTML(){
