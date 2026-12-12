@@ -1,7 +1,14 @@
 {
-  "v": "v210",
+  "v": "v211",
   "d": "12.12.2026",
   "log": [
+    {
+      "v": "v211",
+      "d": "12.12.2026",
+      "items": [
+        "Menecer → Davamiyyət jurnalı → Excel paylaşımı: əsas və «Qeydlər» vərəqlərinə filtr/axtarış (nömrə və hər gün sütunu üzrə) əlavə edildi; yeni «Siyahı» vərəqində hər sətir bir texnikanın bir günüdür (Tarix, Nömrə, Status, saatlar) və tarix/nömrə üzrə filtrlənir."
+      ]
+    },
     {
       "v": "v210",
       "d": "12.12.2026",

@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v210', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v211', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8820,6 +8820,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v211',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı → Excel paylaşımı: əsas və «Qeydlər» vərəqlərinə filtr/axtarış (nömrə və hər gün sütunu üzrə) əlavə edildi; yeni «Siyahı» vərəqində hər sətir bir texnikanın bir günüdür (Tarix, Nömrə, Status, saatlar) və tarix/nömrə üzrə filtrlənir.']},
   {v:'v210',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı: Excel, PDF və Şəkil paylaşımının aşağı hissəsinə «Qeyd: işə başlama / bitirmə saatları … tarixindən yazılmağa başlayıb, cəmi iş saatı həmin tarixdən hesablanır» əlavə edildi.']},
   {v:'v209',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı → Excel paylaşımı: «Qeydlər» vərəqi rəngli oldu — başlıq və günlər yuxarıda, xanalar statusun rəngində, texnika nömrəsi yaşıl, sonda «CƏMİ İŞ SAATI» və rəng izahı.']},
   {v:'v208',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı → Qeydlər: son gündən sonra hər texnika üçün «CƏMİ İŞ SAATI» sütunu əlavə edildi (dövr üzrə bitmə saatı qeyd olunmuş günlərin cəmi).']},
@@ -11726,6 +11727,7 @@ async function txJXls(){
     {const sn=txStartNote();if(sn){R++;put(R,1,sn,{font:{name:'Arial',sz:9,bold:true},alignment:lf});R++}}
     ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:R-1,c:LC}});
     ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:LC}},{s:{r:1,c:0},e:{r:1,c:LC}}];
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:2+rows.length,c:LC}})};
     ws['!cols']=[4,26,16,12,13].map(w=>({wch:w})).concat(days.map(()=>({wch:txJDn(F)?3.8:(F.p==='week'||F.p==='range')?11:16})),[{wch:9}]);
     ws['!rows']=[];ws['!rows'][2]={hpt:42};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,txJSheetName(F,D.dates));
@@ -11743,8 +11745,20 @@ async function txJXls(){
       {const sn=txStartNote();if(sn){R2++;p2(R2,1,sn,{font:{name:'Arial',sz:9,bold:true},alignment:lf});R2++}}
       w2['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:R2-1,c:L2}});
       w2['!merges']=[{s:{r:0,c:0},e:{r:0,c:L2}},{s:{r:1,c:0},e:{r:1,c:L2}}];
+      w2['!autofilter']={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:2+pl.length,c:L2}})};
       w2['!cols']=[4,26,16,12,13].map(w=>({wch:w})).concat(dts.map(()=>({wch:14})),[{wch:14}]);w2['!rows']=rh;
       XLSX.utils.book_append_sheet(wb,w2,'Qeydlər')}}
+    {const w4={},H4=['Tarix','Mülkiyyətçi','Model','Marka','Nömrə','Status','İşə başlama – bitirmə','Cəmi müddət','Əlavə / gecikmə'];let R4=1;
+      const p4=(r,c,v,sy,z)=>{const o={v:v,t:typeof v==='number'?'n':'s',s:sy};if(z)o.z=z;w4[XLSX.utils.encode_cell({r:r,c:c})]=o};
+      H4.forEach((h,c)=>p4(0,c,h,hs));
+      D.dates.forEach((d,ix)=>{const ser=Math.round((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(1899,11,30))/864e5);
+        rows.forEach(r=>{const c=r.days[ix];if(!c)return;const rec=r.recs&&r.recs[ix],k=txJCol(c),ex=rec?txJExtra(rec):'';
+          p4(R4,0,ser,st(),'dd.mm.yyyy');p4(R4,1,r.owner||'',st({alignment:lf}));p4(R4,2,r.model||'',st({alignment:lf}));p4(R4,3,r.brand||'',st({alignment:lf}));p4(R4,4,r.plate||'',st({fill:fl('70AD47')}));
+          p4(R4,5,txJShow(c),st({fill:fl(k[0].slice(1)),font:{name:'Arial',sz:9,color:{rgb:k[1]==='#fff'?'FFFFFF':'000000'}}}));
+          p4(R4,6,rec?txSessTxt(rec,1):'',st());p4(R4,7,rec?txJDur(rec):'',st());p4(R4,8,ex,st());R4++})});
+      if(R4>1){w4['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:R4-1,c:8}});w4['!autofilter']={ref:w4['!ref']};
+        w4['!cols']=[12,26,16,12,13,9,24,14,16].map(w=>({wch:w}));w4['!rows']=[{hpt:26}];
+        XLSX.utils.book_append_sheet(wb,w4,'Siyahı')}}
     try{const S=txJStats(D,F,rows),sts=txAllStatuses(),wt=txWT(),pc=(a,b)=>b?Math.round(a*100/b)+'%':'';
       const A=[['STATİSTİKA'],[mon],[],['Göstərici','Dəyər'],['Texnika sayı',S.n],['Mülkiyyətçi sayı',S.owners],['İşlədiyi gün (V+T)',S.worked],['Orta gün / texnika',S.avg],['Davamiyyət doldurulması',S.fill+'%'],['Boş xana',Math.max(0,S.cells-S.marked)],['Cəmi iş vaxtı',S.min?hm(S.min*6e4):''],['Əlavə saat',wt&&S.ot?hm(S.ot*6e4):''],['İşə gecikmə (gün)',wt?S.lateN:''],[],['Status','Say','Faiz']];
       sts.forEach(s=>{if(S.cnt[s.code])A.push([s.code+' · '+s.label,S.cnt[s.code],pc(S.cnt[s.code],S.marked)])});
