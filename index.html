@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v217', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v221', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -6044,18 +6044,18 @@ function ldBodies(){
   const chips=txAllStatuses().filter(s=>m.cnt[s.code]).map(s=>{const k=txJCol(s.code);return `<span class="ld-pill" style="background:${k[0]};color:${k[1]}">${esc(txJShow(s.code))} · ${m.cnt[s.code]}</span>`}).join('');
   let types='';try{const mp=new Map();(TX.items||[]).filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&txIsOn(r)).forEach(r=>{const k=(r.type||'—');mp.set(k,(mp.get(k)||0)+1)});types=[...mp.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>`<div><span>${esc(k)}</span><b>${n}</b></div>`).join('')}catch(e){}
   const M={};
-  M.g={ic:'shield',gr:'linear-gradient(135deg,#15803d,#4ade80)',t:ROLES.emp+' · giriş-çıxış',s:'Hazırda ərazidə olanlar və seçilmiş dövrün giriş-çıxışı',n:g.on,l:'ərazidə',b:`<div class="ld-kg">${ldK(g.on,'Hazırda ərazidə','#15803d')}${ldK(g.cos,'Şirkət (ərazidə)')}${ldK(g.inN,'Bu gün giriş')}${ldK(g.outN,'Bu gün çıxış')}${ldK(g.sus,'Şübhəli hal',g.sus?'#b91c1c':'')}</div>${ldGo('Ərazidəki işçilərə bax','data-act="lead-all" data-k="on"')}`};
+  M.g={ic:'shield',gr:'linear-gradient(135deg,#15803d,#4ade80)',t:'Mühafizə · giriş-çıxış və texnika',s:'Mühafizə rolundan daxil olan işçi və AA4 texnika məlumatları',n:g.on,l:'işçi ərazidə',b:`<div class="ld-kg">${ldK(g.on,'İşçi ərazidə','#15803d')}${ldK(g.cos,'Şirkət (ərazidə)')}${ldK(g.inN,'Dövr üzrə giriş')}${ldK(g.outN,'Dövr üzrə çıxış')}${ldK(g.sus,'Şübhəli hal',g.sus?'#b91c1c':'')}${ldK(x.on,'Texnika ərazidə','#0369a1')}${ldK(x.st,'Texnika girişi')}${ldK(x.en,'Texnika çıxışı')}</div>${ldGo('Mühafizə və texnika məlumatlarına bax','data-act="lead-all" data-k="on"')}`};
   if(D.vH)M.h={ic:'users',gr:'linear-gradient(135deg,#1d5fd1,#4f8cf0)',t:ROLES.hr,s:'Qeydiyyatdan keçmiş işçilər',n:h.n,l:'işçi',b:`<div class="ld-kg">${ldK(h.n,'Aktiv işçi (cəmi)','#2563eb')}${ldK(h.period,'Dövr ərzində qeydiyyat')}${ldK(h.cos,'Şirkət')}${ldK(h.pend,'Təsdiq gözləyən',h.pend?'#b45309':'')}${ldK(h.left,'İşdən çıxarılan')}</div>${ldGo('Kadrlar siyahısına bax','data-act="lead-detail" data-k="hr"')}`};
   if(D.vS)M.s={ic:'sat',gr:'linear-gradient(135deg,#7c3aed,#a78bfa)',t:ROLES.sitem,s:'Sətəm yoxlamaları · seçilmiş dövr',n:D.s.n,l:'təsdiq',b:`<div class="ld-kg">${ldK(D.s.n,'Cəmi təsdiq','#7c3aed')}${ldK(D.s.today,'Seçilmiş dövrdə təsdiq')}${ldK(p.ok,'Bu günkü planda təsdiqlənib','#15803d')}${ldK(p.no,'Ərazidə yoxdur',p.no?'#b91c1c':'')}${ldK(p.wait,'Yoxlanılmayıb')}</div>${ldGo('Sətəm yoxlamasına bax','data-act="lead-detail" data-k="sitem"')}`};
   if(D.vC)M.p={ic:'brief',gr:'linear-gradient(135deg,#b45309,#f5a524)',t:ROLES.contractor,s:'Seçilmiş dövrün işə çıxış planı',n:p.n,l:'bu gün',b:`<div class="ld-kg">${ldK(p.n,'Dövr üzrə yazılan işçi','#b45309')}${ldK(p.cos,'Podratçı sayı')}${ldK(p.all,'Cəmi plan (bütün günlər)')}${ldK(p.cos?(p.n/p.cos).toFixed(1).replace('.',','):'0','Orta işçi / podratçı')}${ldK(pc(p.ok,p.n),'SƏTƏM təsdiqi','#15803d')}${ldK(pc(p.no,p.n),'Ərazidə yoxdur',p.no?'#b91c1c':'')}</div>${ldGo('Plana bax','data-act="lead-detail" data-k="contractor"')}`};
-  M.m={ic:'cal',gr:'linear-gradient(135deg,#0f766e,#22b8a5)',t:'Texnika davamiyyəti',s:'İnzibati işlər · seçilmiş dövrün qeydləri',n:m.work,l:'işləyir',b:`<div class="ld-kg">${ldK(m.reg,'Qeydiyyatdakı texnika','#0f766e')}${ldK(m.work,'Bu gün işləyir','#15803d')}${ldK(m.marked,'Qeyd olunub')}${ldK(Math.max(0,m.reg-m.marked),'Qeyd olunmayıb',m.reg>m.marked?'#b45309':'')}</div>${chips?'<div class="ld-ch">'+chips+'</div>':'<p class="ld-note">Bu gün üçün davamiyyət qeydi yoxdur.</p>'}`};
-  M.x={ic:'truck',gr:'linear-gradient(135deg,#0369a1,#38bdf8)',t:'Texnika və yük nəqliyyatı',s:'AA4 · seçilmiş dövrün texnika və nəqliyyat qeydləri',n:x.on,l:'ərazidə',b:`<div class="ld-kg">${ldK(x.on,'Ərazidə işləyən','#0369a1','data-act="tx-lead" data-k="on"')}${ldK(x.st,'Bu gün başlayan','','data-act="tx-lead" data-k="st"')}${ldK(x.en,'Bu gün bitirən','','data-act="tx-lead" data-k="en"')}${ldK(x.all,'Ümumi qeyd','','data-act="tx-lead" data-k="all"')}${ldK(x.assets,'Aktiv qeydiyyat','','data-act="tx-lead" data-k="assets-on"')}</div>${types?'<div class="ld-st" style="margin:2px 2px 0">Növ üzrə ərazidə</div><div class="ld-ty">'+types+'</div>':''}${ldGo(ldI('search',18)+' Bütün texnikalar: axtarış və süzgəc','data-act="tx-lead-all"','alt')}`};
+  M.m={ic:'cal',gr:'linear-gradient(135deg,#0f766e,#22b8a5)',t:'İnzibati işlər üzrə menecer',s:'Menecer rolundan daxil olan texnika davamiyyəti və gündəlik qeydlər',n:m.work,l:'işləyir',b:`<div class="ld-kg">${ldK(m.reg,'Qeydiyyatdakı texnika','#0f766e')}${ldK(m.work,'Dövr ərzində işləyib','#15803d')}${ldK(m.marked,'Menecerin davamiyyət qeydləri')}${ldK(Math.max(0,m.reg-m.marked),'Dövr ərzində qeydi olmayan',m.reg>m.marked?'#b45309':'')}</div>${chips?'<div class="ld-ch">'+chips+'</div>':'<p class="ld-note">Bu gün üçün davamiyyət qeydi yoxdur.</p>'}`};
+
   M.c={ic:'target',gr:'linear-gradient(135deg,#be123c,#fb7185)',t:'Uyğunluq analizi',s:'Mühafizə · Kadrlar · Sətəm müqayisəsi',n:c.pct+'%',l:'uyğun',b:`<div class="ld-kg">${ldK(c.pct+'%','Tam uyğunluq',sc)}${ldK(c.on,'Ərazidə')}${ldK(c.full,'Tam uyğun','#15803d')}${ldK(c.bad,'Uyğunsuz',c.bad?'#b91c1c':'')}</div>${ldGo('Ətraflı analiz','data-act="compl-run"')}`};
   return {D,M};
 }
 function ldHome(){
   ldCss();ldCss2();const {D,M}=ldBodies(),g=D.g,x=D.x,p=D.p,c=D.c,R=D.range;
-  const order=['g','h','s','p','m','x','c'].filter(k=>M[k]);
+  const order=['g','h','s','p','m','c'].filter(k=>M[k]);
   const tile=k=>{const o=M[k];return `<button type="button" class="ld-tile" data-ldm="${k}" style="--tg:${o.gr}"><span class="ld-ic" style="background:${o.gr}">${ldI(o.ic,23)}</span><span><span class="n">${o.n}</span> <span class="s">${esc(o.l)}</span></span><span class="t">${esc(o.t)}</span><span class="s">${esc(o.s)}</span><span class="go">${ldI('arrow',14)}</span></button>`};
   const mode=LD.period?.mode||'day';
   const pick=(k,label)=>`<button type="button" class="ld-period${mode===k?' active':''}" data-ldperiod="${k}">${label}</button>`;
@@ -6063,10 +6063,84 @@ function ldHome(){
   const dates=`<div class="ld-periodbar"><div class="ld-periodtop"><b>Məlumat dövrü</b><small>${esc(R.from)} — ${esc(R.to)}</small></div><div class="ld-periods">${pick('day','Gün')}${pick('week','Həftə')}${pick('month','Ay')}${pick('custom','Öz seçimim')}</div>${mode==='custom'?`<div class="ld-datepick"><label>Başlanğıc<input type="date" id="ld-from" value="${esc(R.from)}"></label><label>Son tarix<input type="date" id="ld-to" value="${esc(R.to)}"></label><button type="button" class="btn primary" data-ldperiod-apply> Tətbiq et </button></div>`:''}</div>`;
   return hero+dates+`<div class="ld-mh"><b>İdarəetmə menyusu</b><small>bölməyə toxunun</small></div><div class="ld-menu">${order.map(tile).join('')}<button type="button" class="ld-tile wide" data-ldm="q" style="--tg:linear-gradient(135deg,#475569,#94a3b8)"><span class="ld-ic" style="background:linear-gradient(135deg,#475569,#94a3b8)">${ldI('search',23)}</span><span style="display:grid;gap:2px"><span class="t">Bütün işçilər</span><span class="s">Axtarış və süzgəc</span></span><span class="go">${ldI('arrow',14)}</span></button></div>`;
 }
+function ldTxDetail(m,hist,R){
+  const title=((m.model||m.type||'')+' '+(m.brand||'')).trim()||'Texnika';
+  const rows=hist.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  sheet(`<div class="head"><h2>${esc(m.plate||'Nömrəsiz texnika')}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div>
+    <div class="ld-sh"><span class="ld-ic" style="background:linear-gradient(135deg,#0369a1,#38bdf8)">${ldI('truck',24)}</span><div><b>${esc(title)}</b><small>${esc(m.co||'Şirkət qeyd edilməyib')} · ${esc(R.from)} — ${esc(R.to)}</small></div></div>
+    <div class="ld-kg"><div class="ld-k"><b>${rows.length}</b><span>Davamiyyət qeydi</span></div><div class="ld-k"><b>${rows.filter(x=>txIsWork(x.code)).length}</b><span>İşlədiyi gün</span></div></div>
+    <h3 style="margin:14px 0 8px">Davamiyyət tarixçəsi</h3><div class="list">${rows.map(r=>{const c=txJCol(r.code);return `<div class="row" style="cursor:default"><span class="who"><b>${esc(txJDMY(r.date))} · ${esc(txJShow(r.code))}</b><span class="sub">${esc(r.label||txAllStatuses().find(x=>x.code===r.code)?.label||'')}</span><span class="meta">${esc(txSessTxt(r)||'Saat qeyd edilməyib')}</span></span><span class="pill" style="background:${c[0]};color:${c[1]}">${esc(r.code)}</span></div>`}).join('')||'<div class="empty">Seçilmiş dövrdə davamiyyət qeydi yoxdur.</div>'}</div>`);
+}
 function ldOpen(k){
+  if(k==='x')k='g';
   if(k==='q'){leadAll('all');return}
   const {M}=ldBodies(),o=M[k];if(!o)return;
-  sheet(`<div class="head"><h2>${esc(o.t)}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="ld-sh"><span class="ld-ic" style="background:${o.gr}">${ldI(o.ic,24)}</span><div><b>${o.n} ${esc(o.l)}</b><small>${esc(o.s)}</small></div></div><div class="ld-b" style="border:0;padding:0;animation:none">${o.b}</div>`);
+  const R=ldRange();
+  if(k==='m'){
+    const all=txMgrList(),daily=(TX.daily||[]).filter(r=>r.mgr===true&&r.date>=R.from&&r.date<=R.to),seen=new Map();
+    all.forEach(m=>seen.set(txPlateKey(m.plate),m));
+    daily.forEach(r=>{const key=txPlateKey(r.plate);if(!seen.has(key))seen.set(key,{plate:r.plate,model:r.type||'',brand:'',co:r.co||'',type:r.type||''})});
+    const machines=[...seen.values()].sort((a,b)=>az(a.plate,b.plate));
+    sheet(`<div class="head"><h2>İnzibati işlər üzrə menecer</h2><button type="button" class="btn small" data-act="close">Bağla</button></div>
+      <div class="ld-sh"><span class="ld-ic" style="background:${o.gr}">${ldI(o.ic,24)}</span><div><b>${machines.length} texnika</b><small>Menecer rolundan daxil olan davamiyyət · ${esc(R.from)} — ${esc(R.to)} · nömrə, marka, model və şirkət üzrə axtarış</small></div></div>
+      <div class="stack" style="gap:9px"><input id="ld-tx-q" type="search" autocomplete="off" placeholder="Texnika nömrəsi, marka, model və ya şirkət axtar…"><select id="ld-tx-f"><option value="all">Bütün texnikalar</option><option value="marked">Dövr ərzində davamiyyəti olan</option><option value="missing">Dövr ərzində qeydi olmayan</option></select></div>
+      <div id="ld-tx-out" style="margin-top:10px"></div>`);
+    const draw=()=>{const q=norm($('#ld-tx-q')?.value||''),f=$('#ld-tx-f')?.value||'all';const L=machines.filter(m=>{const hay=norm([m.plate,m.brand,m.model,m.type,m.co].join(' '));if(q&&!hay.includes(q))return false;const has=daily.some(r=>txPlateKey(r.plate)===txPlateKey(m.plate));return f==='all'||(f==='marked'&&has)||(f==='missing'&&!has)});
+      $('#ld-tx-out').innerHTML=`<div class="count">${L.length} nəticə · ${daily.length} davamiyyət qeydi</div><div class="list">${L.slice(0,250).map(m=>{const hist=daily.filter(r=>txPlateKey(r.plate)===txPlateKey(m.plate)).sort((a,b)=>b.date.localeCompare(a.date));const last=hist[0],st=last?txJCol(last.code):null;return `<button type="button" class="row" data-ldtx="${esc(txPlateKey(m.plate))}" style="width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer"><span class="who"><b>${esc(m.plate||'Nömrəsiz texnika')}</b><span class="sub">${esc([m.model||m.type,m.brand].filter(Boolean).join(' · ')||'Texnika')} · ${esc(m.co||'Şirkət qeyd edilməyib')}</span><span class="meta">${hist.length} davamiyyət qeydi${last?' · Son: '+esc(last.date)+' · '+esc(txJShow(last.code)):''}</span></span><span class="go">${ldI('arrow',15)}</span></button>`}).join('')||'<div class="empty">Axtarışa uyğun texnika tapılmadı.</div>'}</div>`;
+    };
+    $('#ld-tx-q').addEventListener('input',draw);$('#ld-tx-f').addEventListener('change',draw);
+    $('#ld-tx-out').addEventListener('click',e=>{const b=e.target.closest('[data-ldtx]');if(!b)return;const m=machines.find(x=>txPlateKey(x.plate)===b.dataset.ldtx);if(!m)return;const hist=daily.filter(r=>txPlateKey(r.plate)===b.dataset.ldtx).sort((a,b)=>b.date.localeCompare(a.date));ldTxDetail(m,hist,R)});draw();return;
+  }
+  const from=R.from,to=R.to;
+  const inPeriod=d=>!d||(String(d).slice(0,10)>=from&&String(d).slice(0,10)<=to);
+  const dateOf=v=>{if(!v)return '';if(typeof v==='number')return iso(new Date(v));const z=String(v);return z.length>=10?z.slice(0,10):''};
+  let rows=[],filterOptions=[['all','Hamısı']];
+  if(k==='g'){
+    rows=leadPeople().filter(x=>x.g).map(x=>({kind:'guard',name:x.n,sub:(x.hr&&x.hr.company)||(x.g&&x.g.c)||'Şirkət göstərilməyib',meta:x.on?'Hazırda ərazidə':'Son qeyd: '+(x.g.o?'Çıxış edib':'Giriş qeydi'),date:dateOf(x.g.o||x.g.i)||dateOf(x.g.t),status:x.on?'on':'off',personKey:x.k,record:x.g,person:x}));
+    rows=rows.concat((TX.items||[]).map(x=>({kind:'asset',name:x.plate||x.n||'Texnika',sub:[x.brand,x.model,x.type].filter(Boolean).join(' · ')||'Texnika',meta:(x.co||'Şirkət qeyd edilməyib')+' · '+(x.kind||'Nəqliyyat qeydi'),date:dateOf(x.sd||x.ed||txStartMs(x)||x.t),status:txIsOn(x)?'asset-on':(x.kind==='arrival'?'asset-registered':'asset-off'),record:x})));
+    filterOptions.push(['on','İşçi: ərazidə'],['off','İşçi: ərazidə deyil'],['asset-on','Texnika: ərazidə'],['asset-registered','Texnika: qeydiyyat / giriş'],['asset-off','Texnika: çıxış / bağlanıb']);
+  }else if(k==='h'){
+    rows=(HRDATA.employees||[]).map(x=>({kind:'hr',name:x.n,sub:x.company||'Şirkət qeyd edilməyib',meta:'Aktiv işçi · '+(x.pos||'Vəzifə qeyd edilməyib'),date:dateOf(x.createdAt||x.at||x.registeredAt||x.created||x.reg),status:'active',record:x}));
+    rows=rows.concat((HRDATA.pending||[]).map(x=>({kind:'pending',name:x.n,sub:x.company||'Şirkət qeyd edilməyib',meta:'Təsdiq gözləyir · '+(x.by||'Qeyd edən göstərilməyib'),date:dateOf(x.at),status:'pending',record:x})));
+    rows=rows.concat((HRDATA.left||[]).map(x=>({kind:'left',name:x.n,sub:x.company||'Şirkət qeyd edilməyib',meta:'İşdən çıxarılıb',date:dateOf(x.leftAt||x.at),status:'left',record:x})));
+    filterOptions.push(['active','Aktiv işçilər'],['pending','Təsdiq gözləyən'],['left','İşdən çıxarılan']);
+  }else if(k==='s'){
+    rows=(HRDATA.checks||[]).map(x=>{const w=contractorSources().find(y=>y.kind===x.kind&&String(y.id)===String(x.id));return {kind:'sitem',name:w?.n||'İşçi',sub:w?.company||'Şirkət qeyd edilməyib',meta:checkLine(x)+' · '+(x.area||'Ərazi qeyd edilməyib'),date:dateOf(x.at),status:x.status||x.result||'checked',record:x,source:w}});
+    filterOptions.push(['checked','Yoxlama qeydləri']);
+  }else if(k==='p'){
+    rows=(CONTRACTOR.items||[]).filter(x=>x.status!=='cancelled').map(x=>({kind:'plan',name:x.n,sub:x.company||'Şirkət qeyd edilməyib',meta:'İşə çıxış planı · '+(x.workDate||''),date:dateOf(x.workDate||x.created),status:x.ver==='ok'?'ok':x.ver==='no'?'no':'wait',record:x}));
+    filterOptions.push(['ok','SƏTƏM təsdiqləyib'],['no','Ərazidə yoxdur'],['wait','Yoxlanılmayıb']);
+  }else if(k==='x'){
+    rows=(TX.items||[]).map(x=>({kind:'asset',name:x.plate||x.n||'Texnika',sub:[x.brand,x.model,x.type].filter(Boolean).join(' · ')||'Texnika',meta:(x.co||'Şirkət qeyd edilməyib')+' · '+(x.kind||'Nəqliyyat qeydi'),date:dateOf(x.sd||x.ed||txStartMs(x)||x.t),status:txIsOn(x)?'on':(x.kind==='arrival'?'registered':'off'),record:x}));
+    filterOptions.push(['on','Ərazidə'],['registered','Qeydiyyatda / giriş'],['off','Çıxış edib / bağlanıb']);
+  }
+  // Tarix məlumdursa seçilmiş dövrə uyğunlaşdır; tarixsiz köhnə qeydləri gizlətmirik.
+  rows=rows.filter(x=>inPeriod(x.date));
+  const detail=(x)=>{
+    const r=x.record||{},kv=(a,b)=>`<div class="row" style="cursor:default"><div class="who"><span class="note">${esc(a)}</span><b>${esc(String(b??'—')||'—')}</b></div></div>`;
+    let extra='';
+    if(x.kind==='guard'){
+      const g=x.person||{};const hist=(S.recs||[]).filter(z=>hrKey(z.n)===x.personKey).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,20);extra=kv('Mühafizə statusu',g.on?'Hazırda ərazidə':'Hazırda ərazidə deyil')+kv('Giriş',r.i?`${r.i} ${r.it||''}`:'—')+kv('Çıxış',r.o?`${r.o} ${r.ot||''}`:'—')+kv('Post / qeyd',r.q||r.post||'—')+kv('Qeydiyyat şirkəti',r.c||x.sub)+`<h3 style="margin:14px 0 8px">Giriş-çıxış tarixçəsi</h3><div class="list">${hist.map(z=>`<div class="row" style="cursor:default"><span class="who"><b>${esc(z.i||'—')} ${esc(z.it||'')} → ${esc(z.o||'—')} ${esc(z.ot||'')}</b><span class="sub">${esc(z.c||'Şirkət göstərilməyib')}</span><span class="meta">${esc(z.q||'')}</span></span></div>`).join('')||'<div class="empty">Tarixçə yoxdur.</div>'}</div>`;
+    }else if(x.kind==='hr'){
+      extra=kv('Vəzifə',r.pos||r.position)+kv('Telefon',r.phone)+kv('Qeydiyyat tarixi',dateOf(r.createdAt||r.at||r.registeredAt||r.created||r.reg))+kv('İşçi statusu','Aktiv');
+    }else if(x.kind==='pending'){
+      extra=kv('Sorğunu göndərən',r.by)+kv('Sorğu tarixi',r.at?fmtDT(r.at):'—')+kv('Mənbə',r.src||'—')+kv('Status','Təsdiq gözləyir');
+    }else if(x.kind==='left'){
+      extra=kv('Vəzifə',r.pos)+kv('İşdən çıxarılma tarixi',r.leftAt?fmtDT(r.leftAt):'—')+kv('Qeyd edən',r.leftBy)+kv('Status','İşdən çıxarılıb');
+    }else if(x.kind==='sitem'){
+      extra=kv('Yoxlayan',r.by||r.user||'Sətəm')+kv('Yoxlama tarixi',r.at?fmtDT(r.at):'—')+kv('Ərazi',r.area)+kv('Nəticə',checkLine(r))+kv('Mənbə',x.source?.sub||r.kind||'—');
+    }else if(x.kind==='plan'){
+      extra=kv('İş tarixi',r.workDate)+kv('Siyahını təqdim edən',r.by)+kv('Mənbə',r.source||r.sourceKind)+kv('SƏTƏM yoxlaması',r.ver==='ok'?'Təsdiqlənib':r.ver==='no'?'Ərazidə yoxdur':'Yoxlanılmayıb')+kv('Yoxlayan',r.verBy)+kv('Yoxlama tarixi',r.verAt?fmtDT(r.verAt):'—');
+    }else if(x.kind==='asset'){
+      extra=kv('Texnika / nəqliyyat nömrəsi',r.plate||r.n)+kv('Marka',r.brand)+kv('Model / növ',r.model||r.type)+kv('Operator / sürücü',r.driver||r.operator||r.n)+kv('Şirkət',r.co)+kv('Ərazi',r.area)+kv('Başlama tarixi',r.sd)+kv('Bitmə tarixi',r.ed)+kv('Qeyd / status',r.status||r.note||r.kind);
+    }
+    const icon=x.kind==='guard'?'shield':x.kind==='hr'||x.kind==='pending'||x.kind==='left'?'users':x.kind==='sitem'?'sat':x.kind==='plan'?'brief':'truck';
+    const color=x.kind==='guard'?'linear-gradient(135deg,#15803d,#4ade80)':x.kind==='hr'?'linear-gradient(135deg,#1d5fd1,#4f8cf0)':x.kind==='sitem'?'linear-gradient(135deg,#7c3aed,#a78bfa)':x.kind==='plan'?'linear-gradient(135deg,#b45309,#f5a524)':'linear-gradient(135deg,#0369a1,#38bdf8)';
+    sheet(`<div class="head"><h2>${esc(x.name)}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="ld-sh"><span class="ld-ic" style="background:${color}">${ldI(icon,24)}</span><div><b>${esc(x.sub)}</b><small>${esc(x.meta)} · ${esc(x.date||'Tarix qeyd edilməyib')}</small></div></div><div class="ld-kg"><div class="ld-k"><b>${esc(x.date||'—')}</b><span>Qeyd tarixi</span></div><div class="ld-k"><b>${esc(x.status||'—')}</b><span>Status</span></div></div><h3 style="margin:14px 0 8px">Məlumat detalları</h3>${extra}`);
+  };
+  const searchMarkup=`<div class="stack" style="gap:9px"><input id="ld-generic-q" type="search" autocomplete="off" placeholder="Ad, soyad, nömrə, marka və ya şirkət üzrə axtar…"><select id="ld-generic-f">${filterOptions.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></div><div id="ld-generic-out" style="margin-top:10px"></div>`;
+  sheet(`<div class="head"><h2>${esc(o.t)}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="ld-sh"><span class="ld-ic" style="background:${o.gr}">${ldI(o.ic,24)}</span><div><b>${o.n} ${esc(o.l)}</b><small>${esc(o.s)} · ${esc(R.from)} — ${esc(R.to)}</small></div></div><div class="ld-b" style="border:0;padding:0;animation:none">${o.b}</div>${rows.length?searchMarkup:'<div class="empty">Seçilmiş dövr üzrə məlumat tapılmadı.</div>'}`);
+  if(rows.length){const draw=()=>{const q=norm($('#ld-generic-q')?.value||''),f=$('#ld-generic-f')?.value||'all',L=rows.filter(x=>(f==='all'||x.status===f)&&norm([x.name,x.sub,x.meta,x.date].join(' ')).includes(q));$('#ld-generic-out').innerHTML=`<div class="count">${L.length} nəticə · ${R.from} — ${R.to}</div><div class="list">${L.slice(0,300).map(x=>{const i=rows.indexOf(x);return `<button type="button" class="row" data-ldrow="${i}" style="width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer"><span class="who"><b>${esc(x.name)}</b><span class="sub">${esc(x.sub)}</span><span class="meta">${esc(x.meta)}${x.date?' · '+esc(x.date):''}</span></span><span class="go">${ldI('arrow',15)}</span></button>`}).join('')||'<div class="empty">Axtarışa uyğun məlumat tapılmadı.</div>'}</div>`};$('#ld-generic-q').addEventListener('input',draw);$('#ld-generic-f').addEventListener('change',draw);$('#ld-generic-out').addEventListener('click',e=>{const b=e.target.closest('[data-ldrow]');if(b)detail(rows[+b.dataset.ldrow])});draw()}
 }
 if(!window.__ldMenu){window.__ldMenu=1;document.addEventListener('click',e=>{
   if(ROLE!=='lead')return;
@@ -8891,6 +8965,10 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v221',d:'13.12.2026',items:['Rəhbərlik menyusunda İnzibati işlər üzrə menecer üçün ayrıca və aydın bölmə yaradıldı. Bölmə menecer rolundan gələn texnika davamiyyəti və gündəlik qeydləri seçilmiş dövr, axtarış və ayrıca texnika tarixçəsi ilə göstərir. AA4 isə Mühafizə bölməsində qalır.']},
+  {v:'v220',d:'13.12.2026',items:['Rəhbərlik panelində AA4 ayrıca menyu kartı olmaqdan çıxarıldı və Mühafizə bölməsinə birləşdirildi. İşçi və texnika məlumatları vahid axtarış, status süzgəci və ayrıca detal baxışı ilə göstərilir.']},
+  {v:'v219',d:'13.12.2026',items:['Rəhbərlikdə Mühafizə, Kadrlar, Sətəm, Podratçı və AA4 məlumatları vahid müasir detal interfeysinə keçirildi: dövrə uyğun siyahı, canlı axtarış, status süzgəci və hər qeyd üçün ayrıca detal pəncərəsi. Mövcud məlumatlar yalnız baxış rejimində göstərilir.']},
+  {v:'v218',d:'13.12.2026',items:['Rəhbərlik bölmələri yeniləndi: «Texnika davamiyyəti» açıldıqda müasir proqram üslubunda texnika siyahısı, nömrə/marka/model/şirkət üzrə canlı axtarış və davamiyyət süzgəci göstərilir. Texnika seçildikdə son davamiyyət qeydi və statusu əsasında detal pəncərəsi açılır. Digər rəhbərlik bölmələrində də axtarışlı detal siyahıları əlavə edildi.']},
   {v:'v217',d:'13.12.2026',items:['Rəhbərlik panelinə Gün / Həftə / Ay / Öz seçimim dövr filtri əlavə edildi. Seçilmiş dövr üzrə rolların statistik göstəriciləri yenidən hesablanır.','Rəhbərlik menyusu daha müasir proqram tipli idarəetmə panelinə keçirildi.']},
   {v:'v216',d:'13.12.2026',items:['Rəhbərlik: «Rəhbər AA4» tabı ləğv edildi, AA4 məlumatları vahid Rəhbərlik səhifəsindəki «Texnika və yük nəqliyyatı» bölməsinə köçürüldü (siyahılar, axtarış və süzgəc orada açılır).','Səhifənin altındakı «Şirkətlər üzrə müqayisə» və «Şirkətlər üzrə qeydlərin təfərrüatı» bölmələri ləğv edildi. Əvəzində müasir proqram üslubunda menyu: rəngli ikonlu, böyük rəqəmli bölmə kartları; toxunanda həmin bölmənin xülasəsi və keçid düymələri aşağıdan pəncərədə açılır.']},
   {v:'v215',d:'13.12.2026',items:['Rəhbərlik rolu yeniləndi: səhifənin yuxarısında bütün rolların yekun xülasəsi göstərilir. Mühafizə (ərazidə, bu gün giriş/çıxış, şübhəli hal), Kadrlar, Sətəm, Podratçı/Şirkət (bu günkü plan), Menecerin texnika davamiyyəti, AA4 texnika və yük nəqliyyatı və Uyğunluq analizi ayrı kartlarda toplanıb.','Yeni müasir proqram görünüşü: rəngli başlıq paneli, ümumi göstəricilər, toxunanda açılan kartlar, böyük rəqəmlər və sürətli keçid düymələri. AA4 Rəhbərlik səhifəsi də eyni üslubdadır. Məlumatlar dəyişdikcə xülasə avtomatik yenilənir.']},

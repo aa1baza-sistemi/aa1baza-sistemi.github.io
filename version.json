@@ -1,7 +1,35 @@
 {
-  "v": "v217",
+  "v": "v221",
   "d": "13.12.2026",
   "log": [
+    {
+      "v": "v221",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlik menyusunda İnzibati işlər üzrə menecer üçün ayrıca bölmə yaradıldı. Menecer rolundan gələn texnika davamiyyəti və gündəlik qeydlər dövr, axtarış və texnika tarixçəsi ilə göstərilir. AA4 Mühafizə bölməsində qalır."
+      ]
+    },
+    {
+      "v": "v220",
+      "d": "13.12.2026",
+      "items": [
+        "AA4 ayrıca menyu kartı olmaqdan çıxarıldı və Mühafizə bölməsinə birləşdirildi. İşçi və texnika məlumatları vahid axtarış, status süzgəci və ayrıca detal baxışı ilə göstərilir."
+      ]
+    },
+    {
+      "v": "v219",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlikdə Mühafizə, Kadrlar, Sətəm, Podratçı və AA4 məlumatları vahid müasir detal interfeysinə keçirildi: dövrə uyğun siyahı, canlı axtarış, status süzgəci və hər qeyd üçün ayrıca detal pəncərəsi. Mövcud məlumatlar yalnız baxış rejimində göstərilir."
+      ]
+    },
+    {
+      "v": "v218",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlik bölmələrində müasir axtarışlı detallar; texnika davamiyyətində nömrə, marka, model və şirkət üzrə axtarış və davamiyyət süzgəci."
+      ]
+    },
     {
       "v": "v217",
       "d": "13.12.2026",
@@ -375,5 +403,7 @@
         "Mühafizə və SƏTƏM məlumatları yalnız oxu rejimindədir; texnika davamiyyəti və qeydiyyatı mövcud ortaq texnika bazasından istifadə edir."
       ]
     }
-  ]
+  ],
+  "version": "v220",
+  "date": "13.12.2026"
 }
