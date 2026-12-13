@@ -1,7 +1,14 @@
 {
-  "v": "v221",
+  "v": "v222",
   "d": "13.12.2026",
   "log": [
+    {
+      "v": "v222",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlik pəncərələri müasir üslubda yenidən işləndi: işçi, texnika, Kadrlar, Sətəm və plan detalları üst kartla, ikonlu məlumat sahələri və tarixçə xətti ilə göstərilir; siyahı sətirləri hərf/ikon nişanı və status nişanı ilə yeniləndi. Rəhbərlik rolunda Profil tabı əlavə edildi."
+      ]
+    },
     {
       "v": "v221",
       "d": "13.12.2026",
