@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v211', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v214', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -8820,6 +8820,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v214',d:'13.12.2026',items:['Menecer → Profil → Davamiyyət statusları: yeni statusa «funksiya» təyin etmək olur. «İşləyib sayılır» seçilən status (məs. YG) V və T kimi CƏMİ GÜN-ə, statistikadakı «İşlədiyi gün»ə, gün-gün işləyən texnika sayına, orta göstəricilərə, Excel formuluna və izah sətirlərinə daxil edilir. Mövcud statusların (V və T istisna) funksiyasını da dəyişmək olur.']},
+  {v:'v213',d:'13.12.2026',items:['Menecer → Statistika: «Davamiyyət statusları», «Gün-gün işləyən texnika sayı», «Mülkiyyətçi üzrə», «Model / marka üzrə», «Ən çox işləyən», «işləməyən» və «qeydi olmayan texnikalar» bölmələri açıq göstərilmir, pəncərə (kart) halındadır: başlığına toxunanda açılır, yenidən toxunanda bağlanır. Açıq/bağlı vəziyyət dövr dəyişəndə də qalır.','Bölmələr proqram üslubunda yeniləndi: rəngli ikon, qısa xülasə, açılış animasiyası və toxunuş effekti.']},
+  {v:'v212',d:'13.12.2026',items:['Menecer → Statistika: səhifədəki bütün məlumatların üzərinə toxunanda detallar açılır. Yuxarıdakı rəqəm kartları (texnika sayı, işlədiyi gün, doldurulma, cəmi iş vaxtı, əlavə saat, gecikmə), gün-gün qrafikin sütunları, mülkiyyətçi və model/marka kartları, ən çox işləyən, işləməyən və qeydi olmayan texnikalar hansı texnikanın hansı gün nə qədər işlədiyini göstərən pəncərə açır.','Mülkiyyətçi kartına toxunanda detallar açılır, orada «Bu mülkiyyətçi üzrə süz» düyməsi ilə statistikanı həmin mülkiyyətçiyə süzmək olur.']},
   {v:'v211',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı → Excel paylaşımı: əsas və «Qeydlər» vərəqlərinə filtr/axtarış (nömrə və hər gün sütunu üzrə) əlavə edildi; yeni «Siyahı» vərəqində hər sətir bir texnikanın bir günüdür (Tarix, Nömrə, Status, saatlar) və tarix/nömrə üzrə filtrlənir.']},
   {v:'v210',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı: Excel, PDF və Şəkil paylaşımının aşağı hissəsinə «Qeyd: işə başlama / bitirmə saatları … tarixindən yazılmağa başlayıb, cəmi iş saatı həmin tarixdən hesablanır» əlavə edildi.']},
   {v:'v209',d:'12.12.2026',items:['Menecer → Davamiyyət jurnalı → Excel paylaşımı: «Qeydlər» vərəqi rəngli oldu — başlıq və günlər yuxarıda, xanalar statusun rəngində, texnika nömrəsi yaşıl, sonda «CƏMİ İŞ SAATI» və rəng izahı.']},
@@ -10062,7 +10065,7 @@ function txInit(db){
     TX.raw=a;txSplit(true);
     TX.gate=a.filter(r=>r.kind==='gate');
     TX.daily=a.filter(r=>r.kind==='daily-status');
-    TX.statuses=a.filter(r=>r.kind==='status-option'&&r.active!==false&&!r.cfg);TX.wt=a.find(r=>r.kind==='status-option'&&r.cfg&&r.code==='WTCFG')||null;
+    TX.statuses=a.filter(r=>r.kind==='status-option'&&r.active!==false&&!r.cfg);txWorkSync();TX.wt=a.find(r=>r.kind==='status-option'&&r.cfg&&r.code==='WTCFG')||null;
     txOnData();
   };
   if(db){
@@ -11287,6 +11290,10 @@ const TX_DEFAULT_STATUSES=[
 ];
 const txStatusDefault=c=>TX_DEFAULT_STATUSES.find(s=>s.code===c);
 const txStatusCustom=()=>(TX.statuses||[]).filter(s=>!txStatusDefault(s.code));
+const txIsWork=c=>c==='V'||c==='T'||!!(c&&(TX.statuses||[]).some(x=>x.code===c&&x.work===true));
+const txWorkCodes=()=>txAllStatuses().map(s=>s.code).filter(txIsWork);
+const txWorkTxt=sep=>txWorkCodes().map(txJShow).join(sep||', ');
+function txWorkSync(){try{const c=txWorkTxt(', ');if(TXJ_LEG[4])TXJ_LEG[4][1]='İŞLƏYİB  ( '+c+' )';TXJ_NOTE[1]='Qeyd: Cəmi gün = işlədiyi günlərin sayı ('+txWorkTxt(' və ')+').'}catch(e){}}
 const txAllStatuses=()=>{const ov=new Map((TX.statuses||[]).map(s=>[s.code,s]));return TX_DEFAULT_STATUSES.map(s=>ov.has(s.code)&&ov.get(s.code).label?{code:s.code,label:ov.get(s.code).label}:s).concat(txStatusCustom())};
 const txDayKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const txDailyId=(d,p)=>{const s=txPlateKey(p);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (ROLE==='adminmgr'?'mday_':'day_')+String(d||'').replace(/-/g,'')+'_'+(h>>>0).toString(36)};
@@ -11547,7 +11554,7 @@ function txJData(a){
   txSrc().filter(r=>r.kind==='arrival'&&(!r.sd||r.sd<=last)&&(!r.assetClosed||!r.assetExitDate||r.assetExitDate>=first)).sort((x,y)=>(y.t||0)-(x.t||0)).forEach(r=>{const k=txPlateKey(r.plate);if(k&&!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.model||r.type||'',brand:r.brand||''})});
   TX.daily.forEach(r=>{if(!ds.has(r.date)||!txDailyVis(r))return;const k=txPlateKey(r.plate);cell.set(r.date+'|'+k,r.code);rec.set(r.date+'|'+k,r);if(!m.has(k))m.set(k,{key:k,plate:r.plate,owner:r.co||'',model:r.type||'',brand:''})});
   const rows=[...m.values()].sort((x,y)=>az(x.owner,y.owner)||az(x.plate,y.plate));
-  rows.forEach(o=>{o.days=[];o.recs=[];o.cnt={};dates.forEach(d=>{const c=cell.get(d+'|'+o.key)||'';o.recs.push(rec.get(d+'|'+o.key)||null);o.days.push(c);if(c)o.cnt[c]=(o.cnt[c]||0)+1});o.tot=(o.cnt.V||0)+(o.cnt.T||0)});
+  rows.forEach(o=>{o.days=[];o.recs=[];o.cnt={};dates.forEach(d=>{const c=cell.get(d+'|'+o.key)||'';o.recs.push(rec.get(d+'|'+o.key)||null);o.days.push(c);if(c)o.cnt[c]=(o.cnt[c]||0)+1});o.tot=Object.keys(o.cnt).reduce((n,k)=>n+(txIsWork(k)?o.cnt[k]:0),0)});
   return {month:F.m,dates,dim:dates.length,all:rows};
 }
 const txJF=()=>TX.jf||(TX.jf={p:'month',d:'',m:'',q:'',ow:'',mo:'',br:'',c:''});
@@ -11570,7 +11577,7 @@ function txJStats(D,F,rows){
     r.days.forEach((c,i)=>{
       if(!c)return;
       S.marked++;cnt[c]=(cnt[c]||0)+1;days[i].m++;a.cnt[c]=(a.cnt[c]||0)+1;b.cnt[c]=(b.cnt[c]||0)+1;
-      if(c==='V'||c==='T'){S.worked++;days[i].w++}
+      if(txIsWork(c)){S.worked++;days[i].w++}
       const rc=r.recs[i];if(rc&&txSess(rc).length){
         const t=txSessTot(rc),w=txWork(rc);S.recN++;S.min+=t;a.min+=t;b.min+=t;b.ot+=0;
         if(w){if(w.ot>0){S.ot+=w.ot;S.otN++;a.ot+=w.ot;b.ot+=w.ot}if(w.late>0){S.lateN++;S.lateMin+=w.late}}
@@ -11588,39 +11595,62 @@ function txJStats(D,F,rows){
   return S;
 }
 function txJStatsCss(){if(document.getElementById('txjs-css'))return;const c=document.createElement('style');c.id='txjs-css';c.textContent='.txjs-tg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}.txjs-tg .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;flex:none}.txjs-tg .tx{flex:1;min-width:0;display:grid;gap:2px}.txjs-tg b{font-size:15px}.txjs-tg small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txjs-tg .chv{flex:none;transition:transform .2s}.txjs-tg.on .chv{transform:rotate(180deg)}.txjs-body{display:grid;gap:12px}.txjs-body[hidden]{display:none}.txjs{margin-top:14px;display:grid;gap:12px}.txjs-h{font-weight:800;font-size:14px;margin:6px 2px 0;color:var(--ink)}.txjs-h small{font-weight:600;color:var(--muted);margin-left:6px}.txjs-ch{display:flex;align-items:flex-end;gap:4px;height:120px;overflow-x:auto;padding:6px 4px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.txjs-col{flex:1 0 24px;max-width:46px;display:grid;grid-template-rows:1fr auto auto;justify-items:center;height:100%;gap:2px;font-size:10px;color:var(--muted)}.txjs-col .bw{align-self:end;width:100%;height:100%;display:flex;align-items:flex-end}.txjs-col i{display:block;width:100%;border-radius:6px 6px 0 0;background:#00B050;min-height:2px}.txjs-col b{color:var(--ink);font-size:10px}.txjs-col.we span{color:#c2410c}.txjs-ow{display:grid;gap:7px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;font:inherit}button.txjs-ow{cursor:pointer}.txjs-ow.on{border-color:var(--accent);background:var(--accent-soft)}.txjs-ow .t{display:flex;justify-content:space-between;gap:8px;align-items:center}.txjs-ow .t b{overflow-wrap:anywhere}.txjs-ow .t em{font-style:normal;font-weight:800;color:var(--accent);white-space:nowrap}.txjs-ow small{color:var(--muted);font-weight:600}.txjs-chips{display:flex;gap:5px;flex-wrap:wrap}.txjs-bar{height:7px;border-radius:5px;background:var(--bg);overflow:hidden}.txjs-bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}';document.head.appendChild(c)}
+function txJStats2Css(){if(document.getElementById('txjs2-css'))return;const c=document.createElement('style');c.id='txjs2-css';c.textContent='.txs2{background:var(--surface,#fff);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(20,40,60,.07);overflow:hidden}.txs2-h{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}.txs2-h:active{background:var(--bg)}.txs2-h .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#fff;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.14)}.txs2-h .tx{flex:1;min-width:0;display:grid;gap:2px}.txs2-h b{font-size:15px}.txs2-h small{color:var(--muted);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txs2-h .chv{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--muted);flex:none;transition:transform .25s}.txs2.on .chv{transform:rotate(180deg)}.txs2.on .txs2-h{background:linear-gradient(180deg,var(--bg),transparent)}.txs2-b{display:grid;gap:8px;padding:12px 12px 14px;border-top:1px solid var(--line);animation:txs2in .22s ease}.txs2-b[hidden]{display:none}@keyframes txs2in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}.txs2-b .txjs-ow,.txs2-b .txs-row{background:var(--bg);border-radius:14px}.txs2-b .txjs-ow:active,.txs2-b .txs-row:active{transform:scale(.985)}.txs2-b .txjs-ch{background:var(--bg)}.txs-t{transition:transform .12s,box-shadow .12s}.txs-t:active{transform:scale(.97)}';document.head.appendChild(c)}
 function txJStatsHTML(rows,D,F,pg){
-  txJStatsCss();
+  txJStatsCss();txJStats2Css();
   const S=txJStats(D,F,rows),ds=D.dates,sts=txAllStatuses(),wt=txWT(),mxD=Math.max(1,S.n),mxW=Math.max(1,S.ow.length?S.ow[0].w:1);
   if(!rows.length)return pg?'<div class="empty" style="margin:14px">Bu dövr üçün texnika tapılmadı.</div>':'';
   const tiles=[
-    ['Texnika sayı',S.n,'linear-gradient(135deg,#1d5fd1,#4f8cf0)',S.owners+' mülkiyyətçi'],
-    ['İşlədiyi gün (V+T)',S.worked,'linear-gradient(135deg,#0f766e,#22b8a5)','orta '+S.avg+' gün / texnika'],
-    ['Davamiyyət doldurulub',S.fill+'%','linear-gradient(135deg,#7c3aed,#a78bfa)',Math.max(0,S.cells-S.marked)+' boş xana'],
-    ['Cəmi iş vaxtı',S.min?hm(S.min*6e4):'—','linear-gradient(135deg,#d97706,#f5a524)',S.recN+' gün üzrə saat qeydi'],
-    ['Əlavə saat',wt?(S.ot?hm(S.ot*6e4):'—'):'—','linear-gradient(135deg,#15803d,#4ade80)',wt?S.otN+' gün':'iş vaxtı təyin edilməyib'],
-    ['İşə gecikmə',wt?S.lateN:'—','linear-gradient(135deg,#dc2626,#f87171)',wt?(S.lateMin?'cəmi '+hm(S.lateMin*6e4):'gecikmə yoxdur'):'iş vaxtı təyin edilməyib']
+    ['Texnika sayı',S.n,'linear-gradient(135deg,#1d5fd1,#4f8cf0)',S.owners+' mülkiyyətçi','n'],
+    ['İşlədiyi gün ('+txWorkTxt(' + ')+')',S.worked,'linear-gradient(135deg,#0f766e,#22b8a5)','orta '+S.avg+' gün / texnika','w'],
+    ['Davamiyyət doldurulub',S.fill+'%','linear-gradient(135deg,#7c3aed,#a78bfa)',Math.max(0,S.cells-S.marked)+' boş xana','f'],
+    ['Cəmi iş vaxtı',S.min?hm(S.min*6e4):'—','linear-gradient(135deg,#d97706,#f5a524)',S.recN+' gün üzrə saat qeydi','h'],
+    ['Əlavə saat',wt?(S.ot?hm(S.ot*6e4):'—'):'—','linear-gradient(135deg,#15803d,#4ade80)',wt?S.otN+' gün':'iş vaxtı təyin edilməyib','ot'],
+    ['İşə gecikmə',wt?S.lateN:'—','linear-gradient(135deg,#dc2626,#f87171)',wt?(S.lateMin?'cəmi '+hm(S.lateMin*6e4):'gecikmə yoxdur'):'iş vaxtı təyin edilməyib','l']
   ];
   const stTot=Math.max(1,S.marked);
   const stRows=sts.map(s=>({s,n:S.cnt[s.code]||0})).filter(x=>x.n);
-  const chart=`<div class="txjs-ch">${S.days.map(x=>{const h=Math.round(x.w*100/mxD);return `<div class="txjs-col${txJWk(x.d)?' we':''}" title="${esc(txJDMY(x.d))}: ${x.w} texnika işləyib, ${x.m} qeyd"><div class="bw"><i style="height:${x.w?Math.max(4,h):0}%"></i></div><b>${x.w}</b><span>${esc(ds.length>14?String(+x.d.slice(8)):x.d.slice(8)+'.'+x.d.slice(5,7))}</span></div>`}).join('')}</div>`;
+  const chart=`<div class="txjs-ch">${S.days.map(x=>{const h=Math.round(x.w*100/mxD);return `<button type="button" class="txjs-col${txJWk(x.d)?' we':''}" data-jdet="d:${esc(x.d)}" style="background:none;border:0;padding:0;font:inherit;cursor:pointer" title="${esc(txJDMY(x.d))}: ${x.w} texnika işləyib, ${x.m} qeyd"><div class="bw"><i style="height:${x.w?Math.max(4,h):0}%"></i></div><b>${x.w}</b><span>${esc(ds.length>14?String(+x.d.slice(8)):x.d.slice(8)+'.'+x.d.slice(5,7))}</span></button>`}).join('')}</div>`;
   const chips=cnt=>`<div class="txjs-chips">${sts.filter(s=>cnt[s.code]).map(s=>{const c=txJCol(s.code);return `<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(s.code))} · ${cnt[s.code]}</span>`}).join('')}</div>`;
   const card=(o,on,attr)=>`<${attr?'button type="button"':'div'} class="txjs-ow${on?' on':''}"${attr||''}><div class="t"><b>${esc(o.n)}</b><em>${o.w} gün</em></div><small>${o.c} texnika${o.min?' · '+esc(hm(o.min*6e4)):''}${o.ot?' · əlavə '+esc(hm(o.ot*6e4)):''}</small><div class="txjs-bar"><i style="width:${Math.max(3,Math.round(o.w*100/mxW))}%"></i></div>${chips(o.cnt)}</${attr?'button':'div'}>`;
-  const li=r=>`<div class="txjs-ow"><div class="t"><b>${esc(r.plate)}</b><em>${r.tot} gün</em></div><small>${esc(((r.model||'')+' '+(r.brand||'')).trim()||'Texnika')} · ${esc(r.owner||'Mülkiyyətçi qeyd edilməyib')}</small>${chips(r.cnt)}</div>`;
-  const plist=(L,max)=>L.slice(0,max).map(r=>`<span class="pill" style="background:var(--bg);color:var(--ink)">${esc(r.plate)}</span>`).join(' ')+(L.length>max?` <span class="note">və daha ${L.length-max}</span>`:'');
-  const jo=!!TX.jsOpen;
+  const li=r=>`<button type="button" class="txjs-ow" data-jdet="p:${esc(r.key)}"><div class="t"><b>${esc(r.plate)}</b><em>${r.tot} gün</em></div><small>${esc(((r.model||'')+' '+(r.brand||'')).trim()||'Texnika')} · ${esc(r.owner||'Mülkiyyətçi qeyd edilməyib')}</small>${chips(r.cnt)}</button>`;
+  const plist=(L,max)=>L.slice(0,max).map(r=>`<button type="button" class="pill" data-jdet="p:${esc(r.key)}" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit;cursor:pointer">${esc(r.plate)}</button>`).join(' ')+(L.length>max?` <span class="note">və daha ${L.length-max}</span>`:'');
+  const opn=TX.jsSec||(TX.jsSec={}),CHV='<path d="M6 9l6 6 6-6"/>';
+  const sec=(k,ic,g,t,sub,body)=>`<section class="txs2${opn[k]?' on':''}"><button type="button" class="txs2-h" data-jsec="${k}" aria-expanded="${opn[k]?'true':'false'}"><span class="ic" style="background:${g}">${txmI(ic,20)}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="chv">${txmI(CHV,16)}</span></button><div class="txs2-b"${opn[k]?'':' hidden'}>${body}</div></section>`;
   return `<div class="txjs"${pg?' style="margin-top:12px"':''}><div class="txjs-body">
-  <div class="txs-tiles" style="margin:0">${tiles.map(x=>`<div class="txs-t" style="background:${x[2]}"><b${String(x[1]).length>7?' style="font-size:19px"':''}>${x[1]}</b><span>${x[0]}</span><span style="font-size:11px;opacity:.85;font-weight:500">${x[3]}</span></div>`).join('')}</div>
-  <div class="txjs-h">Davamiyyət statusları<small>${S.marked} qeyd · toxunun, siyahı açılsın</small></div>
-  <div style="display:grid;gap:8px">${stRows.map(({s,n})=>{const c=txJCol(s.code);return `<button type="button" class="txs-row" data-jst="${esc(s.code)}"><div class="h"><span class="dot" style="background:${c[0]}"></span><span class="nm">${esc(s.code)} · ${esc(s.label)}</span><span class="v">${n} · ${Math.round(n*100/stTot)}%</span></div><div class="txs-bar"><i style="width:${Math.max(4,Math.round(n*100/stTot))}%;background:${c[0]}"></i></div></button>`}).join('')||'<div class="empty">Bu dövr üçün davamiyyət qeydi yoxdur.</div>'}${S.marked?`<button type="button" class="btn block" data-jst="">Bütün qeydlərə bax (${S.marked})</button>`:''}</div>
-  <div class="txjs-h">Gün-gün işləyən texnika sayı<small>${S.n} texnikadan</small></div>${chart}
-  <div class="txjs-h">Mülkiyyətçi üzrə<small>toxunsanız statistika həmin mülkiyyətçi üzrə süzülür</small></div>
-  <div style="display:grid;gap:8px">${S.ow.map(o=>card(o,F.ow&&o.n===F.ow,' data-jow="'+esc(o.n)+'"')).join('')}</div>
-  <div class="txjs-h">Model / marka üzrə</div>
-  <div style="display:grid;gap:8px">${S.mo.slice(0,10).map(o=>card(o,false,'')).join('')}${S.mo.length>10?`<p class="note" style="margin:0">Daha ${S.mo.length-10} model göstərilmir.</p>`:''}</div>
-  ${S.top.length?`<div class="txjs-h">Ən çox işləyən texnikalar</div><div style="display:grid;gap:8px">${S.top.map(li).join('')}</div>`:''}
-  ${S.idle.length?`<div class="txjs-h">Qeydi var, amma işləməyən texnikalar<small>${S.idle.length}</small></div><div class="txjs-chips">${plist(S.idle,24)}</div>`:''}
-  ${S.none.length?`<div class="txjs-h">Bu dövrdə heç bir qeydi olmayan texnikalar<small>${S.none.length}</small></div><div class="txjs-chips">${plist(S.none,24)}</div>`:''}
+  <div class="txs-tiles" style="margin:0">${tiles.map(x=>`<button type="button" class="txs-t" data-jdet="${x[4]}" aria-label="${esc(x[0])}: ${esc(x[1])}. Ətraflı üçün toxunun" style="background:${x[2]};border:0;text-align:left;font:inherit;cursor:pointer;width:100%"><b${String(x[1]).length>7?' style="font-size:19px"':''}>${x[1]}</b><span>${x[0]}</span><span style="font-size:11px;opacity:.85;font-weight:500">${x[3]}</span></button>`).join('')}</div>
+  ${sec('st',TXM_P.check,'linear-gradient(135deg,#7c3aed,#a78bfa)','Davamiyyət statusları',S.marked+' qeyd · '+stRows.length+' status',`<div style="display:grid;gap:8px">${stRows.map(({s,n})=>{const c=txJCol(s.code);return `<button type="button" class="txs-row" data-jst="${esc(s.code)}"><div class="h"><span class="dot" style="background:${c[0]}"></span><span class="nm">${esc(s.code)} · ${esc(s.label)}</span><span class="v">${n} · ${Math.round(n*100/stTot)}%</span></div><div class="txs-bar"><i style="width:${Math.max(4,Math.round(n*100/stTot))}%;background:${c[0]};"></i></div></button>`}).join('')||'<div class="empty">Bu dövr üçün davamiyyət qeydi yoxdur.</div>'}${S.marked?`<button type="button" class="btn block" data-jst="">Bütün qeydlərə bax (${S.marked})</button>`:''}</div>`)}
+  ${sec('ch',TXM_P.chart,'linear-gradient(135deg,#0f766e,#22b8a5)','Gün-gün işləyən texnika sayı','ən çox '+Math.max(0,...S.days.map(x=>x.w))+' texnika · '+S.n+' texnikadan',chart)}
+  ${sec('ow',TXM_P.user,'linear-gradient(135deg,#1d5fd1,#4f8cf0)','Mülkiyyətçi üzrə',S.ow.length+' mülkiyyətçi · toxunun, detallar açılsın',S.ow.map(o=>card(o,F.ow&&o.n===F.ow,' data-jdet="ow:'+esc(o.n)+'"')).join(''))}
+  ${sec('mo',TXM_P.truck,'linear-gradient(135deg,#d97706,#f5a524)','Model / marka üzrə',S.mo.length+' model',S.mo.slice(0,10).map(o=>card(o,false,' data-jdet="m:'+esc(o.n)+'"')).join('')+(S.mo.length>10?`<p class="note" style="margin:0">Daha ${S.mo.length-10} model göstərilmir.</p>`:''))}
+  ${S.top.length?sec('top',TXM_P.check,'linear-gradient(135deg,#15803d,#4ade80)','Ən çox işləyən texnikalar',S.top.length+' texnika',S.top.map(li).join('')):''}
+  ${S.idle.length?sec('idle',TXM_P.cal,'linear-gradient(135deg,#dc2626,#f87171)','Qeydi var, amma işləməyən',S.idle.length+' texnika','<div class="txjs-chips">'+plist(S.idle,24)+'</div>'):''}
+  ${S.none.length?sec('none',TXM_P.search,'linear-gradient(135deg,#64748b,#94a3b8)','Heç bir qeydi olmayan',S.none.length+' texnika','<div class="txjs-chips">'+plist(S.none,24)+'</div>'):''}
   </div></div>`;
+}
+/* ---- v212 · Statistika: rəqəmlərə toxunanda detallar ---- */
+function txJDet(kind,arg){
+  const F=TX.jsF||(TX.jsF=txJSNew()),D=txJData(F),rows=txJRows(D,F),ds=D.dates,today=TODAY(),pastN=ds.filter(d=>d<=today).length,wt=txWT();
+  const NOO='Mülkiyyətçi qeyd edilməyib',lab=r=>((r.model||'')+' '+(r.brand||'')).trim();
+  const days=(r,pick)=>{const L=[];ds.forEach((d,i)=>{const c=r.days[i],rc=r.recs[i];if(pick(c,rc,d))L.push({d,c,rc})});return L};
+  const sum=(L,f)=>L.reduce((n,x)=>n+f(x),0);
+  let title='',empty='Bu dövr üçün qeyd yoxdur.',items=[],ownBtn='';
+  const mk=(pick,meta,keep)=>rows.map(r=>{const L=days(r,pick);return {r,L,meta:meta?meta(r,L):''}}).filter(x=>keep?keep(x):x.L.length);
+  if(kind==='n'){title='Texnika sayı';items=mk((c)=>c,(r,L)=>L.length+' gün qeyd',()=>true)}
+  else if(kind==='w'){title='İşlədiyi gün ('+txWorkTxt(' + ')+')';items=mk(c=>txIsWork(c),(r,L)=>L.length+' gün işləyib')}
+  else if(kind==='f'){title='Davamiyyətin doldurulması';items=mk((c,rc,d)=>c&&d<=today,(r,L)=>L.length+' / '+pastN+' gün doldurulub'+(pastN-L.length>0?' · '+(pastN-L.length)+' boş':''),()=>true);items.sort((a,b)=>(b.r.days.filter((c,i)=>!c&&ds[i]<=today).length)-(a.r.days.filter((c,i)=>!c&&ds[i]<=today).length))}
+  else if(kind==='h'){title='Cəmi iş vaxtı';items=mk((c,rc)=>rc&&txSess(rc).length,(r,L)=>{const m=sum(L,x=>txSessTot(x.rc));return m?'cəmi '+hm(m*6e4):'bitmə saatı yoxdur'});items.sort((a,b)=>sum(b.L,x=>txSessTot(x.rc))-sum(a.L,x=>txSessTot(x.rc)))}
+  else if(kind==='ot'){title='Əlavə saat';empty=wt?'Bu dövrdə əlavə saat yoxdur.':'İş vaxtı təyin edilməyib (Profil → Davamiyyət statusları → İş vaxtı).';items=wt?mk((c,rc)=>{const w=rc&&txWork(rc);return w&&w.ot>0},(r,L)=>'əlavə '+hm(sum(L,x=>txWork(x.rc).ot)*6e4)):[];items.sort((a,b)=>sum(b.L,x=>txWork(x.rc).ot)-sum(a.L,x=>txWork(x.rc).ot))}
+  else if(kind==='l'){title='İşə gecikmə';empty=wt?'Bu dövrdə gecikmə yoxdur.':'İş vaxtı təyin edilməyib (Profil → Davamiyyət statusları → İş vaxtı).';items=wt?mk((c,rc)=>{const w=rc&&txWork(rc);return w&&w.late>0},(r,L)=>L.length+' gün gecikib · cəmi '+hm(sum(L,x=>txWork(x.rc).late)*6e4)):[]}
+  else if(kind==='d'){title=txJDMY(arg)+' · işləyən texnikalar';empty='Bu gün üçün davamiyyət qeydi yoxdur.';items=mk((c,rc,d)=>d===arg&&c,(r,L)=>txIsWork(L[0].c)?'işləyib':'status: '+L[0].c);items.sort((a,b)=>(txIsWork(b.L[0].c)?1:0)-(txIsWork(a.L[0].c)?1:0))}
+  else if(kind==='ow'){title=arg;const own=r=>(r.owner||NOO)===arg;items=rows.filter(own).map(r=>({r,L:days(r,c=>c),meta:r.tot+' gün işləyib'}));ownBtn=`<button type="button" class="btn block" data-jfilt="${esc(arg)}">${F.ow===arg?'Mülkiyyətçi süzgəcini ləğv et':'Bu mülkiyyətçi üzrə süz'}</button>`}
+  else if(kind==='m'){title=arg;items=rows.filter(r=>(lab(r)||'Model qeyd edilməyib')===arg).map(r=>({r,L:days(r,c=>c),meta:r.tot+' gün işləyib'}))}
+  else if(kind==='p'){const r=rows.find(x=>x.key===arg);if(r){title=r.plate;items=[{r,L:days(r,c=>c),meta:r.tot+' gün işləyib'}]}}
+  if(kind!=='f'&&kind!=='h'&&kind!=='ot'&&kind!=='d')items.sort((a,b)=>az(a.r.plate,b.r.plate));
+  const tot=sum(items,x=>x.L.length);
+  const dayRow=x=>{const k=txJCol(x.c),t=x.rc&&txSess(x.rc).length?txSessLines(x.rc).join(' · '):'';return `<div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap"><span class="pill" style="background:${k[0]};color:${k[1]}">${esc(x.d.slice(8))}.${esc(x.d.slice(5,7))} · ${esc(txJShow(x.c||''))}</span>${t?`<span class="note" style="margin:0">${esc(t)}</span>`:''}</div>`};
+  sheet(`<div class="head"><h2>${esc(title)}</h2><button type="button" class="btn small" data-act="close">Bağla</button></div><div class="count">${items.length} texnika${kind==='f'?'':' · '+tot+' qeyd'} · ${esc(txJTitle(F,ds))}</div>${ownBtn?`<div style="margin:0 0 10px">${ownBtn}</div>`:''}<div class="list">${items.map(x=>`<div class="card stack" style="margin-bottom:8px"><div class="who"><b>${esc(x.r.plate)} · ${esc(lab(x.r)||'Texnika')}</b><span class="meta">${esc(x.r.owner||NOO)}${x.meta?' · '+esc(x.meta):''}</span></div>${x.L.length&&kind!=='f'?`<div style="display:grid;gap:6px">${x.L.map(dayRow).join('')}</div>`:x.L.length?`<div style="display:flex;gap:5px;flex-wrap:wrap">${x.L.map(y=>{const k=txJCol(y.c);return `<span class="pill" style="background:${k[0]};color:${k[1]}">${esc(y.d.slice(8))}.${esc(y.d.slice(5,7))} · ${esc(txJShow(y.c))}</span>`}).join('')}</div>`:'<div class="note" style="margin:0">Bu dövrdə qeyd yoxdur</div>'}</div>`).join('')||`<div class="empty">${esc(empty)}</div>`}</div>`);
+  const fb=$('#overlay').querySelector('[data-jfilt]');if(fb)fb.addEventListener('click',()=>{F.ow=F.ow===fb.dataset.jfilt?'':fb.dataset.jfilt;closeSheet();vTxJS()});
 }
 function txJStatSheet(code,F2){
   const {F,D,rows}=F2?(()=>{const D=txJData(F2);return {F:F2,D,rows:txJRows(D,F2)}})():txJCtx(),ds=D.dates,L=rows.map(r=>({r,L:ds.map((d,i)=>({d,c:r.days[i]})).filter(x=>x.c&&(!code||x.c===code))})).filter(x=>x.L.length).sort((a,b)=>az(a.r.plate,b.r.plate)),tot=L.reduce((n,x)=>n+x.L.length,0);
@@ -11657,7 +11687,8 @@ function txJSDraw(){
   const F=TX.jsF||(TX.jsF=txJSNew()),D=txJData(F),rows=txJRows(D,F),ds=D.dates;
   out.innerHTML=`<div class="txjc" style="margin-top:12px"><div class="txjh"><div><small>İCARƏ TEXNİKALAR</small><b>${esc(txJTitle(F,ds))}</b></div><span class="txjn">${rows.length} texnika</span></div></div>${txJStatsHTML(rows,D,F,true)}`;
   out.querySelectorAll('[data-jst]').forEach(b=>b.addEventListener('click',()=>txJStatSheet(b.dataset.jst||'',F)));
-  out.querySelectorAll('[data-jow]').forEach(b=>b.addEventListener('click',()=>{F.ow=F.ow===b.dataset.jow?'':b.dataset.jow;vTxJS()}));
+  out.querySelectorAll('[data-jsec]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.jsec,o=TX.jsSec||(TX.jsSec={}),v=o[k]=!o[k],sc=b.closest('.txs2');sc.classList.toggle('on',v);b.setAttribute('aria-expanded',v?'true':'false');sc.querySelector('.txs2-b').hidden=!v}));
+  out.querySelectorAll('[data-jdet]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.jdet,i=v.indexOf(':');txJDet(i<0?v:v.slice(0,i),i<0?'':v.slice(i+1))}));
 }
 function vTxJur(){
   txJCss();txMCss();const F=txJNorm(txJF());
@@ -11719,7 +11750,7 @@ async function txJXls(){
       const R=3+i;
       put(R,0,i+1,st());put(R,1,r.owner,st({alignment:lf}));put(R,2,r.model,st({alignment:lf}));put(R,3,r.brand,st({alignment:lf}));put(R,4,r.plate,st({fill:fl('70AD47')}));
       r.days.forEach((c,d)=>{const k=c?txJCol(c):null;put(R,5+d,c?txJShow(c):'',k?st({fill:fl(k[0].slice(1)),font:{name:'Arial',sz:9,color:{rgb:k[1]==='#fff'?'FFFFFF':'000000'}}}):st())});
-      put(R,LC,r.tot,st({fill:fl('00B050')}),'COUNTIF('+c1+(R+1)+':'+c2+(R+1)+',"V")+COUNTIF('+c1+(R+1)+':'+c2+(R+1)+',"T")');
+      put(R,LC,r.tot,st({fill:fl('00B050')}),txWorkCodes().map(k=>'COUNTIF('+c1+(R+1)+':'+c2+(R+1)+',"'+txJShow(k)+'")').join('+'));
     });
     let R=3+rows.length+1;
     TXJ_LEG.forEach(x=>{put(R,0,'',st({fill:fl(x[0])}));put(R,1,x[1],{font:{name:'Arial',sz:9,bold:true},alignment:lf});R++});
@@ -11760,7 +11791,7 @@ async function txJXls(){
         w4['!cols']=[12,26,16,12,13,9,24,14,16].map(w=>({wch:w}));w4['!rows']=[{hpt:26}];
         XLSX.utils.book_append_sheet(wb,w4,'Siyahı')}}
     try{const S=txJStats(D,F,rows),sts=txAllStatuses(),wt=txWT(),pc=(a,b)=>b?Math.round(a*100/b)+'%':'';
-      const A=[['STATİSTİKA'],[mon],[],['Göstərici','Dəyər'],['Texnika sayı',S.n],['Mülkiyyətçi sayı',S.owners],['İşlədiyi gün (V+T)',S.worked],['Orta gün / texnika',S.avg],['Davamiyyət doldurulması',S.fill+'%'],['Boş xana',Math.max(0,S.cells-S.marked)],['Cəmi iş vaxtı',S.min?hm(S.min*6e4):''],['Əlavə saat',wt&&S.ot?hm(S.ot*6e4):''],['İşə gecikmə (gün)',wt?S.lateN:''],[],['Status','Say','Faiz']];
+      const A=[['STATİSTİKA'],[mon],[],['Göstərici','Dəyər'],['Texnika sayı',S.n],['Mülkiyyətçi sayı',S.owners],['İşlədiyi gün ('+txWorkTxt(' + ')+')',S.worked],['Orta gün / texnika',S.avg],['Davamiyyət doldurulması',S.fill+'%'],['Boş xana',Math.max(0,S.cells-S.marked)],['Cəmi iş vaxtı',S.min?hm(S.min*6e4):''],['Əlavə saat',wt&&S.ot?hm(S.ot*6e4):''],['İşə gecikmə (gün)',wt?S.lateN:''],[],['Status','Say','Faiz']];
       sts.forEach(s=>{if(S.cnt[s.code])A.push([s.code+' · '+s.label,S.cnt[s.code],pc(S.cnt[s.code],S.marked)])});
       A.push([],['Mülkiyyətçi','Texnika','İşlədiyi gün','İş vaxtı','Əlavə saat']);S.ow.forEach(o=>A.push([o.n,o.c,o.w,o.min?hm(o.min*6e4):'',o.ot?hm(o.ot*6e4):'']));
       A.push([],['Model / marka','Texnika','İşlədiyi gün','İş vaxtı','Əlavə saat']);S.mo.forEach(o=>A.push([o.n,o.c,o.w,o.min?hm(o.min*6e4):'',o.ot?hm(o.ot*6e4):'']));
@@ -12120,6 +12151,7 @@ function txStatusEditorHTML(){
     <p class="note" style="margin:0">Yeni status bütün cihazlarda davamiyyət seçim siyahısında görünəcək.</p>
     <div class="two"><label>Qısa kod<input id="tx-status-code" maxlength="4" placeholder="məs. YS"></label><label>Statusun adı<input id="tx-status-label" maxlength="100" placeholder="Yeni statusun adı"></label></div>
     <div class="stack" style="gap:6px"><span class="note" style="margin:0">Statusun rəngi (jurnalda və davamiyyətdə bu rənglə görünür)</span>${txStSw('tx-status-color','#8b5cf6')}</div>
+    <label>Statusun funksiyası<select id="tx-status-fn"><option value="">Adi status · cəmlərə daxil edilmir</option><option value="work">İşləyib sayılır · CƏMİ GÜN, işlədiyi gün və statistikaya daxil edilir</option></select></label>
     <button type="button" class="btn primary block" data-act="tx-status-add">Yeni status əlavə et</button>
   </div>
   <h3 style="margin:14px 0 8px">Statuslar (${all.length})</h3>
@@ -12127,6 +12159,7 @@ function txStatusEditorHTML(){
   <div class="list">${all.map(s=>{const def=txStatusDefault(s.code),custom=!def,changed=def&&ov.has(s.code);return `<div class="card stack" style="margin-bottom:8px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="background:${txJCol(s.code)[0]};color:${txJCol(s.code)[1]};border-radius:9px;padding:3px 11px;font-weight:800">${esc(txJShow(s.code))}</span><span class="pill ${custom?'':'on'}">${custom?'Əlavə edilmiş':(changed?'Standart · adı dəyişdirilib':'Standart')}</span></div>
     <label>Statusun adı<input id="tx-st-ed-${esc(s.code)}" maxlength="100" value="${esc(s.label)}"></label>
+    ${s.code==='V'||s.code==='T'?'<p class="note" style="margin:0">Funksiya: <b>işləyib sayılır</b> (standart, dəyişdirilmir)</p>':`<label>Statusun funksiyası<select id="tx-st-fn-${esc(s.code)}"><option value="">Adi status · cəmlərə daxil edilmir</option><option value="work"${txIsWork(s.code)?' selected':''}>İşləyib sayılır · CƏMİ GÜN və statistikaya daxil edilir</option></select></label>`}
     <div class="stack" style="gap:6px"><span class="note" style="margin:0">Rəng</span>${txStSw('tx-st-col-'+esc(s.code),txJCol(s.code)[0].length===7?txJCol(s.code)[0].toLowerCase():'#ffff00')}</div>
     <div class="btns"><button type="button" class="btn primary small" data-act="tx-status-ren" data-code="${esc(s.code)}">Saxla</button>${custom?`<button type="button" class="btn danger small" data-act="tx-status-off" data-id="status_${esc(s.code)}">Deaktiv et</button>`:(changed?`<button type="button" class="btn small" data-act="tx-status-off" data-id="status_${esc(s.code)}">Standart ada qaytar</button>`:'')}</div>
   </div>`}).join('')}</div>`;
@@ -12144,14 +12177,15 @@ async function txStatusRename(code,btn){
   if(label.length<2){toast('Statusun adını yazın');return}
   const cur=txAllStatuses().find(x=>x.code===code);if(!cur)return;
   const col=String((($('#tx-st-col-'+code))||{}).value||'').toLowerCase(),curCol=txJCol(code)[0].toLowerCase(),colOk=/^#[0-9a-f]{6}$/.test(col),colChg=colOk&&col!==curCol;
-  if(cur.label===label&&!colChg){toast('Dəyişiklik yoxdur');return}
+  const fnEl=$('#tx-st-fn-'+code),wk=fnEl?fnEl.value==='work':txIsWork(code),wkChg=!!fnEl&&wk!==txIsWork(code);
+  if(cur.label===label&&!colChg&&!wkChg){toast('Dəyişiklik yoxdur');return}
   if(!TX.col){toast('Baza əlçatan deyil');return}
   const id='status_'+code,ex=(TX.statuses||[]).find(x=>x.code===code);
   let rec;
-  if(ex){rec=Object.assign({},ex);delete rec.id;rec.label=label;if(colChg)rec.color=col;rec.active=true;rec.mt=Date.now();rec.mby=meN()}
-  else{rec={kind:'status-option',code,label,active:true,override:true,by:meN(),bu:meU(),t:Date.now()};if(colChg)rec.color=col}
+  if(ex){rec=Object.assign({},ex);delete rec.id;rec.label=label;if(colChg)rec.color=col;if(fnEl)rec.work=wk;rec.active=true;rec.mt=Date.now();rec.mby=meN()}
+  else{rec={kind:'status-option',code,label,active:true,override:true,by:meN(),bu:meU(),t:Date.now()};if(colChg)rec.color=col;if(fnEl)rec.work=wk}
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec);toast('Status yeniləndi');txStatusRefresh()}
+  try{await TX.col.doc(id).set(rec);const i=(TX.statuses||[]).findIndex(x=>x.code===code);if(i>=0)TX.statuses[i]=Object.assign({id},rec);else (TX.statuses||(TX.statuses=[])).push(Object.assign({id},rec));txWorkSync();toast('Status yeniləndi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status adı yenilənmədi')}
 }
 async function txStatusAdd(btn){
@@ -12161,8 +12195,9 @@ async function txStatusAdd(btn){
   if(txAllStatuses().some(s=>s.code===code)){toast('Bu status kodu artıq mövcuddur');return}
   if(!TX.col){toast('Baza əlçatan deyil');return}
   const col=String((($('#tx-status-color'))||{}).value||'').toLowerCase(),id='status_'+code,rec={kind:'status-option',code,label,active:true,by:meN(),bu:meU(),t:Date.now()};if(/^#[0-9a-f]{6}$/.test(col))rec.color=col;
+  if((($('#tx-status-fn'))||{}).value==='work')rec.work=true;
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec);toast('Yeni status bütün cihazlar üçün əlavə edildi');txStatusRefresh()}
+  try{await TX.col.doc(id).set(rec);if(rec.work){(TX.statuses||(TX.statuses=[])).push(Object.assign({id},rec));txWorkSync()}toast('Yeni status bütün cihazlar üçün əlavə edildi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status əlavə edilmədi')}
 }
 async function txWtSave(btn){

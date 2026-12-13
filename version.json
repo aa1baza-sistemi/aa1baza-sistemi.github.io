@@ -1,7 +1,30 @@
 {
-  "v": "v211",
-  "d": "12.12.2026",
+  "v": "v214",
+  "d": "13.12.2026",
   "log": [
+    {
+      "v": "v214",
+      "d": "13.12.2026",
+      "items": [
+        "Menecer → Profil → Davamiyyət statusları: yeni statusa «funksiya» təyin etmək olur. «İşləyib sayılır» seçilən status (məs. YG) V və T kimi CƏMİ GÜN-ə, statistikadakı «İşlədiyi gün»ə, gün-gün işləyən texnika sayına, orta göstəricilərə, Excel formuluna və izah sətirlərinə daxil edilir. Mövcud statusların (V və T istisna) funksiyasını da dəyişmək olur."
+      ]
+    },
+    {
+      "v": "v213",
+      "d": "13.12.2026",
+      "items": [
+        "Menecer → Statistika: «Davamiyyət statusları», «Gün-gün işləyən texnika sayı», «Mülkiyyətçi üzrə», «Model / marka üzrə», «Ən çox işləyən», «işləməyən» və «qeydi olmayan texnikalar» bölmələri açıq göstərilmir, pəncərə (kart) halındadır: başlığına toxunanda açılır, yenidən toxunanda bağlanır. Açıq/bağlı vəziyyət dövr dəyişəndə də qalır.",
+        "Bölmələr proqram üslubunda yeniləndi: rəngli ikon, qısa xülasə, açılış animasiyası və toxunuş effekti."
+      ]
+    },
+    {
+      "v": "v212",
+      "d": "13.12.2026",
+      "items": [
+        "Menecer → Statistika: səhifədəki bütün məlumatların üzərinə toxunanda detallar açılır. Yuxarıdakı rəqəm kartları (texnika sayı, işlədiyi gün, doldurulma, cəmi iş vaxtı, əlavə saat, gecikmə), gün-gün qrafikin sütunları, mülkiyyətçi və model/marka kartları, ən çox işləyən, işləməyən və qeydi olmayan texnikalar hansı texnikanın hansı gün nə qədər işlədiyini göstərən pəncərə açır.",
+        "Mülkiyyətçi kartına toxunanda detallar açılır, orada «Bu mülkiyyətçi üzrə süz» düyməsi ilə statistikanı həmin mülkiyyətçiyə süzmək olur."
+      ]
+    },
     {
       "v": "v211",
       "d": "12.12.2026",
