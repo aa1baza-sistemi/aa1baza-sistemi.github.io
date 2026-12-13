@@ -1,7 +1,15 @@
 {
-  "v": "v214",
+  "v": "v215",
   "d": "13.12.2026",
   "log": [
+    {
+      "v": "v215",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlik rolu yeniləndi: səhifənin yuxarısında bütün rolların yekun xülasəsi göstərilir. Mühafizə (ərazidə, bu gün giriş/çıxış, şübhəli hal), Kadrlar, Sətəm, Podratçı/Şirkət (bu günkü plan), Menecerin texnika davamiyyəti, AA4 texnika və yük nəqliyyatı və Uyğunluq analizi ayrı kartlarda toplanıb.",
+        "Yeni müasir proqram görünüşü: rəngli başlıq paneli, ümumi göstəricilər, toxunanda açılan kartlar, böyük rəqəmlər və sürətli keçid düymələri. AA4 Rəhbərlik səhifəsi də eyni üslubdadır. Məlumatlar dəyişdikcə xülasə avtomatik yenilənir."
+      ]
+    },
     {
       "v": "v214",
       "d": "13.12.2026",
