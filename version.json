@@ -1,7 +1,15 @@
 {
-  "v": "v215",
+  "v": "v216",
   "d": "13.12.2026",
   "log": [
+    {
+      "v": "v216",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlik: «Rəhbər AA4» tabı ləğv edildi, AA4 məlumatları vahid Rəhbərlik səhifəsindəki «Texnika və yük nəqliyyatı» bölməsinə köçürüldü (siyahılar, axtarış və süzgəc orada açılır).",
+        "Səhifənin altındakı «Şirkətlər üzrə müqayisə» və «Şirkətlər üzrə qeydlərin təfərrüatı» bölmələri ləğv edildi. Əvəzində müasir proqram üslubunda menyu: rəngli ikonlu, böyük rəqəmli bölmə kartları; toxunanda həmin bölmənin xülasəsi və keçid düymələri aşağıdan pəncərədə açılır."
+      ]
+    },
     {
       "v": "v215",
       "d": "13.12.2026",
