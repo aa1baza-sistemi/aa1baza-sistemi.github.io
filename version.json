@@ -1,7 +1,15 @@
 {
-  "v": "v216",
+  "v": "v217",
   "d": "13.12.2026",
   "log": [
+    {
+      "v": "v217",
+      "d": "13.12.2026",
+      "items": [
+        "Rəhbərlik panelinə Gün / Həftə / Ay / Öz seçimim dövr filtri əlavə edildi. Seçilmiş dövr üzrə Mühafizə, Kadrlar, Sətəm, Podratçı/Şirkət, texnika davamiyyəti və AA4 göstəriciləri tarix aralığına uyğun hesablanır; hazırda ərazidə olan işçi və texnika göstəriciləri cari vəziyyət kimi ayrıca göstərilir.",
+        "Rəhbərlik menyusu daha müasir proqram tipli idarəetmə panelinə keçirildi."
+      ]
+    },
     {
       "v": "v216",
       "d": "13.12.2026",
