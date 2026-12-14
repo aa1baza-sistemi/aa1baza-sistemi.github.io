@@ -1,7 +1,22 @@
 {
-  "v": "v226",
+  "v": "v230",
   "d": "14.12.2026",
   "log": [
+    {
+      "v": "v230",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS çıxış qeydiyyatında əvvəl qeydə alınmış nəqliyyat vasitələrinin dövlət qeydiyyat nişanları üçün ayrıca seçim siyahısı əlavə edildi; nişanı əl ilə yazmaq da mümkündür.",
+        "Şəkil və videolar yığcam, açılıb-bağlanan qruplarda yerləşdirildi; media siyahıları bağlı vəziyyətdə daha səliqəli görünür."
+      ]
+    },
+    {
+      "v": "v229",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS: sürücü adı AA1/Kadrlar bazasından təklif olunur, sərbəst yazı saxlanılır; ərazi bütün qeydiyyatlarda məcburidir. Tətbiqdaxili kamera ilə foto/video çəkilişi, qalereyadan çoxsaylı foto seçimi və müasir ikonlu media düymələri əlavə edildi. Qeydiyyat səhifəsindən Son qeydlər çıxarıldı. Jurnal giriş və çıxış hadisələrini eyni nəqliyyat vasitəsi kartında birləşdirir."
+      ]
+    },
     {
       "v": "v228",
       "d": "14.12.2026",
@@ -453,6 +468,6 @@
       ]
     }
   ],
-  "version": "v220",
+  "version": "v230",
   "date": "13.12.2026"
 }
