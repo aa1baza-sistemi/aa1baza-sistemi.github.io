@@ -3,6 +3,20 @@
   "d": "14.12.2026",
   "log": [
     {
+      "v": "v228",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: Miqdar, Ölçü vahidi və Sənəd nömrəsi ləğv edildi. Yükün şəkli ilə avtomobilin şəkli birləşdirilib vahid «N/V yoxlanılması» şəklinə çevrildi. Məxaric forması mədaxilin eynisidir (yükün adı, təchizatçı/alıcı, şirkət, qaimə, N/V yoxlanılması şəkli), yalnız istiqaməti çıxışdır. Köhnə qeydlər olduğu kimi görünür."
+      ]
+    },
+    {
+      "v": "v227",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat təkmilləşdirildi: yükləmədən əvvəl nişan, tarix, saat, ərazi, şirkət və miqdar yoxlanılır, səhv sahə qırmızı çərçivə ilə göstərilib ora keçilir; miqdarda vergül qəbul edilir. Nişan ərazidə olduqda «Çıxış kimi qeyd et» düyməsi çıxış formasını məlumatlarla birlikdə açır. «İndiki tarix və saat» düyməsi əlavə edildi; sürücü adı əvvəlki qeydlərdən təklif olunur. Məxaricdə də yükün və avtomobilin şəkli əlavə etmək olur."
+      ]
+    },
+    {
       "v": "v226",
       "d": "14.12.2026",
       "items": [
