@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v228', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v231', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -6136,7 +6136,16 @@ function lxCss(){
     '.lx-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}',
     '.lx-sum{display:flex;justify-content:space-between;gap:8px;margin:8px 2px 10px;font-size:12.5px;color:var(--muted);font-weight:700}',
     '.lx-empty{text-align:center;color:var(--muted);padding:24px 10px;font-weight:600;border:1px dashed var(--line);border-radius:18px;margin:0 0 10px}',
-    '@media(max-width:340px){.lx-fg{grid-template-columns:1fr}}'
+    '.nv-journal-card{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 10px;box-shadow:0 5px 16px rgba(15,23,42,.055);cursor:pointer;transition:transform .12s,box-shadow .12s}',
+    '.nv-journal-card:active{transform:scale(.985)}.nv-journal-top{display:flex;align-items:center;gap:10px;min-width:0}',
+    '.nv-journal-icon{width:44px;height:44px;flex:none;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#1d4ed8,#60a5fa);font-size:21px}',
+    '.nv-journal-title{min-width:0;flex:1}.nv-journal-title b{display:block;font-size:16px;font-weight:850;letter-spacing:.2px;overflow-wrap:anywhere}.nv-journal-title small{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-weight:600;overflow-wrap:anywhere}',
+    '.nv-journal-status{font-size:10px;font-weight:800;border-radius:999px;padding:5px 8px;background:var(--green-bg);color:var(--green);white-space:nowrap}',
+    '.nv-journal-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}',
+    '.nv-journal-times>div{min-width:0;padding:9px 10px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}.nv-journal-times small{display:block;font-size:10px;letter-spacing:.55px;font-weight:850;color:var(--muted);margin-bottom:3px}.nv-journal-times b{display:block;font-size:12.5px;line-height:1.3;font-weight:800;overflow-wrap:anywhere}',
+    '.nv-dir-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:17px}.nv-dir-switch button{min-height:48px;border:0;border-radius:13px;background:transparent;color:var(--muted);font-weight:800;font-size:14px}.nv-dir-switch button.on{background:var(--surface);color:var(--blue);box-shadow:0 3px 10px rgba(15,23,42,.10)}.nv-dir-switch button[data-v=out].on{color:#c2410c}',
+    '.nv-detail-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.nv-detail-media figure{margin:0;min-width:0;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}.nv-detail-media img{display:block;width:100%;height:118px;object-fit:cover}.nv-detail-media figcaption{padding:6px 8px;font-size:11px;font-weight:700;color:var(--muted)}.nv-detail-video{width:100%;max-height:210px;border-radius:13px;background:#0f172a;margin-top:8px}',
+    '@media(max-width:340px){.lx-fg{grid-template-columns:1fr}.nv-journal-times{grid-template-columns:1fr 1fr}}'
   ].join('');
   document.head.appendChild(c);
 }
@@ -11409,7 +11418,23 @@ function nvRow(r,mode){
   const tags=`<span class="lx-tags">${mode==='on'?'':lxChip('x',nvDirTxt(r.dir),r.dir==='out'?'blue':'green')}${r.op&&r.op!=='none'?lxChip('x',nvOpTxt(r.op)+(r.cargo?': '+r.cargo:''),nvOpCol(r.op)):''}</span>`;
   return lxRow({attr:`data-nv="open" data-id="${esc(r.id)}"`,icon:'truck',g:nvG(mode==='on'?'in':r.dir),name:r.plate||'Nişansız',sub,meta,html:tags});
 }
-function nvJournalRows(rows){const a=rows.slice().sort((x,y)=>nvMs(x)-nvMs(y)),used=new Set(),out=[];a.forEach((r,i)=>{if(used.has(r.id))return;let en=r.dir==='in'?r:null,ex=null;if(en){for(let j=i+1;j<a.length;j++)if(!used.has(a[j].id)&&txPlateKey(a[j].plate)===txPlateKey(r.plate)&&a[j].dir==='out'){ex=a[j];break}}else{for(let j=i-1;j>=0;j--)if(!used.has(a[j].id)&&txPlateKey(a[j].plate)===txPlateKey(r.plate)&&a[j].dir==='in'){en=a[j];break}ex=r}if(en)used.add(en.id);if(ex)used.add(ex.id);const z=ex||en||r;out.push(`<button type="button" class="nv-journal-card" data-nv="open" data-id="${esc(z.id)}"><b>🚘 ${esc(z.plate||'Nişansız')}</b><div class="note">${esc([z.vt,z.co,z.drv].filter(Boolean).join(' · '))}</div><div class="nv-journal-times"><div><small>GİRİŞ</small><b style="color:#15803d">${en?esc(fmt(en.d)+' '+(en.tm||'')):'—'}</b></div><div><small>ÇIXIŞ</small><b style="color:#2563eb">${ex?esc(fmt(ex.d)+' '+(ex.tm||'')):'—'}</b></div></div></button>`)});return out.reverse().join('')}
+function nvPairRecords(r){
+  const k=txPlateKey(r&&r.plate);if(!k)return {en:r&&r.dir==='in'?r:null,ex:r&&r.dir==='out'?r:null};
+  const a=NV.items.filter(x=>txPlateKey(x.plate)===k).slice().sort((x,y)=>nvMs(x)-nvMs(y));
+  const i=a.findIndex(x=>x.id===r.id);if(i<0)return {en:r.dir==='in'?r:null,ex:r.dir==='out'?r:null};
+  if(r.dir==='in'){const ex=a.slice(i+1).find(x=>x.dir==='out');return {en:r,ex:ex||null}}
+  const en=a.slice(0,i).reverse().find(x=>x.dir==='in');return {en:en||null,ex:r};
+}
+function nvJournalRows(rows){
+  const a=rows.slice().sort((x,y)=>nvMs(x)-nvMs(y)),used=new Set(),out=[];
+  a.forEach((r,i)=>{if(used.has(r.id))return;let en=r.dir==='in'?r:null,ex=null;
+    if(en){for(let j=i+1;j<a.length;j++)if(!used.has(a[j].id)&&txPlateKey(a[j].plate)===txPlateKey(r.plate)&&a[j].dir==='out'){ex=a[j];break}}
+    else{for(let j=i-1;j>=0;j--)if(!used.has(a[j].id)&&txPlateKey(a[j].plate)===txPlateKey(r.plate)&&a[j].dir==='in'){en=a[j];break}ex=r}
+    if(en)used.add(en.id);if(ex)used.add(ex.id);const z=ex||en||r,inside=!!en&&!ex;
+    const vehicle=[z.vt,z.co,z.drv].filter(Boolean).join(' · ');
+    out.push(`<button type="button" class="nv-journal-card" data-nv="open" data-id="${esc(z.id)}"><div class="nv-journal-top"><span class="nv-journal-icon">🚘</span><span class="nv-journal-title"><b>${esc(z.plate||'Nişansız')}</b><small>${esc(vehicle||'Nəqliyyat vasitəsi')}</small></span><span class="nv-journal-status" style="${inside?'':'background:var(--grey-bg);color:var(--grey)'}">${inside?'Ərazidə':'Çıxıb'}</span></div><div class="nv-journal-times"><div><small>⬇ GİRİŞ</small><b style="color:var(--green)">${en?esc(fmt(en.d)+' · '+(en.tm||'—')):'Hələ yoxdur'}</b></div><div><small>⬆ ÇIXIŞ</small><b style="color:var(--blue)">${ex?esc(fmt(ex.d)+' · '+(ex.tm||'—')):'Hələ yoxdur'}</b></div></div></button>`);
+  });return out.reverse().join('');
+}
 const nvRecentHTML=()=>NV.items.length?nvJournalRows(NV.items.slice(0,8)):'<div class="lx-empty">Hələ qeyd yoxdur.</div>';
 
 /* v225 · şəkil və məxaric istiqaməti köməkçiləri */
@@ -11448,7 +11473,7 @@ function vNvIn(){
   const f=NV.form,now=new Date(),dir=f.dir==='out'?'out':'in',op=f.op||'none';
   const vt=NV_VT.slice();if(f.vt&&vt.indexOf(f.vt)<0)vt.push(f.vt);
   const un=NV_UN.slice();if(f.unit&&un.indexOf(f.unit)<0)un.push(f.unit);
-  const seg=(arr,cur,act)=>`<div class="seg">${arr.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-nv="${act}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const seg=(arr,cur,act)=>`<div class="seg${act==='dir'?' nv-dir-switch':''}">${arr.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-nv="${act}" data-v="${k}">${l}</button>`).join('')}</div>`;
   $('#view').innerHTML=`${nvHead()}
   <div class="card stack">
     ${seg([['in','⬇ Giriş'],['out','⬆ Çıxış']],dir,'dir')}
@@ -11597,19 +11622,25 @@ function nvZoom(src){
 function nvDetail(id){
   lxCss();
   const r=NV.items.find(x=>x.id===id);if(!r)return;
-  const k=txPlateKey(r.plate),hist=NV.items.filter(x=>txPlateKey(x.plate)===k).slice(0,12),last=hist[0],ins=!!last&&last.dir==='in'&&last.id===r.id;
-  const cpl=r.op==='in'?'Hansı şirkətdən':r.op==='out'?'Hansı şirkətə':'Qarşı tərəf';
+  const pair=nvPairRecords(r),records=[pair.en,pair.ex].filter(Boolean),unique=[...new Map(records.map(x=>[x.id,x])).values()];
+  const last=NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).sort((a,b)=>nvMs(b)-nvMs(a))[0];
+  const ins=!!last&&last.dir==='in';
   const chips=[nvDirTxt(r.dir),nvOpTxt(r.op||'none')];if(ins)chips.push('Hazırda ərazidə');
-  const phs=[['inv','Qaimə'],['cargo','Yük'],['veh','N/V yoxlanılması']].flatMap(x=>nvMediaList(r[NV_PH[x[0]]]).map((src,i)=>`<div style="flex:1;min-width:96px"><small style="display:block;margin-bottom:4px;font-weight:700">${x[1]} ${nvMediaList(r[NV_PH[x[0]]]).length>1?i+1:''}</small><img src="${src}" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:10px"></div>`)).join('');
-  const cg=r.op&&r.op!=='none'?lxCard('Yük (mədaxil / məxaric)',lxFG([lxF('tag','Əməliyyat',nvOpTxt(r.op)),lxF('tag','Miqdar',[r.qty,r.unit].filter(Boolean).join(' '),'opt'),lxF('doc','Yükün adı',r.cargo,'opt wide'),lxF('doc','Sənəd №',r.doc,'opt'),lxF('bld','Təchizatçı',r.op==='in'?r.cp:'','opt wide'),lxF('bld','Hansı şirkətə gəlib',r.to,'opt wide'),lxF('pin','Hansı əraziyə gedir',r.dest,'opt wide'),lxF('flag','Qaimə',r.nodoc?'Qaimə yoxdur':'','opt')])+(phs?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${phs}</div>`:'')):'';
-  const cv=(!r.op||r.op==='none')&&r.pVeh?lxCard('N/V yoxlanılması',`<img src="${r.pVeh}" alt="" data-nv="rzoom" data-id="${esc(r.id)}" data-k="veh" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px">`):'';
+  const mediaHTML=rec=>{
+    const parts=[['pInv','Qaimə'],['pCargo','Yük'],['pVeh','N/V yoxlanılması']].flatMap(([key,label])=>nvMediaList(rec[key]).map((src,i)=>`<figure><img src="${src}" alt="${label}" data-nv="rzoom" data-id="${esc(rec.id)}" data-k="${key}" data-i="${i}"><figcaption>${label}${nvMediaList(rec[key]).length>1?' · '+(i+1):''}</figcaption></figure>`));
+    const vids=nvMediaList(rec.pVideo).map((src,i)=>`<div><video class="nv-detail-video" src="${src}" controls playsinline preload="metadata"></video><small class="note">Video ${i+1}</small></div>`);
+    if(!parts.length&&!vids.length)return '';
+    return `<div class="nv-detail-media">${parts.join('')}</div>${vids.join('')}`;
+  };
+  const mediaCards=unique.map(rec=>{const m=mediaHTML(rec);return m?lxCard((rec.dir==='out'?'Çıxış':'Giriş')+' zamanı çəkilmiş görüntülər',m):''}).join('');
+  const cg=r.op&&r.op!=='none'?lxCard('Yük (mədaxil / məxaric)',lxFG([lxF('tag','Əməliyyat',nvOpTxt(r.op)),lxF('tag','Miqdar',[r.qty,r.unit].filter(Boolean).join(' '),'opt'),lxF('doc','Yükün adı',r.cargo,'opt wide'),lxF('doc','Sənəd №',r.doc,'opt'),lxF('bld','Təchizatçı',r.op==='in'?r.cp:'','opt wide'),lxF('bld','Hansı şirkətə gəlib',r.to,'opt wide'),lxF('pin','Hansı əraziyə gedir',r.dest,'opt wide'),lxF('flag','Qaimə',r.nodoc?'Qaimə yoxdur':'','opt')])):'';
   sheet(`<div class="head"><h2>${r.dir==='out'?'Çıxış':'Giriş'} qeydi</h2><button type="button" class="btn small" data-act="close">Bağla</button></div>
   ${lxHero(nvG(r.dir),ldI('truck',28),r.plate||'Nişansız',[r.vt,r.co].filter(Boolean).join(' · ')||'Nəqliyyat vasitəsi',chips)}
   <div class="lx-st">${lxStat('Tarix',fmt(r.d))}${lxStat('Saat',r.tm||'—')}</div>
   ${ins&&nvCanWrite()?`<button type="button" class="btn primary block" data-nv="out" data-id="${esc(r.id)}" style="margin:0 0 12px">⬆ Çıxış qeyd et</button>`:''}
   ${lxCard('Məlumat',lxFG([lxF('user','Sürücü',r.drv,'opt'),lxF('bld','Şirkət',r.co,'opt'),lxF('truck','Nəqliyyat növü',r.vt,'opt'),lxF('pin','Ərazi',r.area,'opt'),lxF('flag','Qeyd',r.note,'opt wide'),lxF('user','Qeydiyyatçı',regVal(r.reg)||r.by,'opt wide'),lxF('clock','Qeyd vaxtı',r.t?fmtDT(r.t):'','opt')]))}
-  ${cg}${cv}
-  ${lxCard('Bu nişan üzrə tarixçə',lxTL(hist.map(x=>({k:nvDirTxt(x.dir)+(x.op&&x.op!=='none'?' · '+nvOpTxt(x.op):''),c:x.dir==='out'?'var(--blue)':'var(--green)',t:fmt(x.d)+' '+(x.tm||''),s:[x.drv,x.cargo].filter(Boolean).join(' · ')}))),hist.length)}
+  ${cg}${mediaCards}
+  ${lxCard('Bu nişan üzrə tarixçə',lxTL(NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).sort((a,b)=>nvMs(b)-nvMs(a)).slice(0,12).map(x=>({k:nvDirTxt(x.dir)+(x.op&&x.op!=='none'?' · '+nvOpTxt(x.op):''),c:x.dir==='out'?'var(--blue)':'var(--green)',t:fmt(x.d)+' '+(x.tm||''),s:[x.drv,x.cargo].filter(Boolean).join(' · ')}))),NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).length)}
   ${ROLE==='admin'?`<button type="button" class="btn danger block" data-nv="del" data-id="${esc(r.id)}">Qeydi sil</button>`:''}`);
 }
 function nvRefresh(){

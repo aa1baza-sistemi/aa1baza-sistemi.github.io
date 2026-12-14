@@ -1,7 +1,16 @@
 {
-  "v": "v230",
+  "v": "v231",
   "d": "14.12.2026",
   "log": [
+    {
+      "v": "v231",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS → Jurnal: nəqliyyat vasitəsi kartları müasir, yığcam kart dizaynı ilə yeniləndi; giriş və çıxış vaxtları bir kartda aydın ayrılır.",
+        "NVGÇS → Qeyd detalı: eyni nəqliyyat vasitəsinin giriş və çıxış qeydində çəkilmiş şəkillər birlikdə göstərilir; video fayllar da ayrıca video pleyerlə açılır.",
+        "NVGÇS → Qeydiyyat: Giriş və Çıxış seçimləri daha müasir, iri toxunma sahəli keçid düymələrinə çevrildi."
+      ]
+    },
     {
       "v": "v230",
       "d": "14.12.2026",
