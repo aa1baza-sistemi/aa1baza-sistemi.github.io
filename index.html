@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v224', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v226', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -9112,6 +9112,8 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v226',d:'14.12.2026',items:['Qaimə və şəkillər qalereyadan seçilə bilir; yüksüz giriş/çıxışda avtomobilin yoxlama vəziyyəti şəkli (çəkmək və ya qalereyadan seçmək) əlavə edildi.']},
+  {v:'v225',d:'14.12.2026',items:['NVGÇS → Qeydiyyat → Mədaxil/Məxaric yeniləndi. Mədaxil: yükün adı məcburi deyil; miqdar, ölçü vahidi, sənəd nömrəsi və təchizatçı qalır; qaimənin şəklini əlavə etmək və «Qaimə yoxdur» işarələmək, yükün və avtomobilin şəklini çəkmək, hansı şirkətə gəldiyini bazadakı şirkətlərdən seçmək olur; ərazi məcburidir. Məxaric: hansı əraziyə getdiyi siyahıdan seçilir və ya özü yazılır.']},
   {v:'v224',d:'14.12.2026',items:['Mühafizə rolu üçün yeni səhifə: NVGÇS (Nəqliyyat vasitələrinin giriş çıxış sistemi). Nəzarət buraxılış mərkəzindən keçən bütün nəqliyyat vasitələrinin giriş/çıxışı, yük mədaxil və məxaric qeydiyyatı; tablar: Qeydiyyat, Ərazidə, Jurnal, Statistika, Profil.']},
   {v:'v223',d:'13.12.2026',items:['Klik etdikdən sonra düymənin yazısı gizlənir və yerində rəngi dəyişə-dəyişə fırlanan yüklənmə işarəsi göstərilir.']},
   {v:'v222',d:'13.12.2026',items:['Rəhbərlik pəncərələri müasir üslubda yenidən işləndi: işçi, texnika, Kadrlar, Sətəm və plan detalları üst kartla, ikonlu məlumat sahələri və tarixçə xətti ilə göstərilir; siyahı sətirləri hərf/ikon nişanı və status nişanı ilə yeniləndi. Rəhbərlik rolunda Profil tabı əlavə edildi.']},
@@ -11399,6 +11401,34 @@ function nvRow(r,mode){
   return lxRow({attr:`data-nv="open" data-id="${esc(r.id)}"`,icon:'truck',g:nvG(mode==='on'?'in':r.dir),name:r.plate||'Nişansız',sub,meta,html:tags});
 }
 const nvRecentHTML=()=>NV.items.length?NV.items.slice(0,8).map(r=>nvRow(r)).join(''):'<div class="lx-empty">Hələ qeyd yoxdur.</div>';
+
+/* v225 · şəkil və məxaric istiqaməti köməkçiləri */
+const NV_PH={inv:'pInv',cargo:'pCargo',veh:'pVeh'};
+function nvPhotoBox(k,label,data){
+  return `<div class="stack" style="gap:8px"><b style="font-size:14px">${label}</b>${data?`<img src="${data}" alt="" style="max-width:100%;max-height:200px;border-radius:10px;object-fit:contain;background:var(--line)" data-nv="zoom" data-k="${k}">`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-nv="photo" data-k="${k}">${data?'📷 Yenidən çək':'📷 Şəkil çək'}</button><button type="button" class="btn small" data-nv="gal" data-k="${k}">🖼 Qalereyadan seç</button>${data?`<button type="button" class="btn small" data-nv="phdel" data-k="${k}">Sil</button>`:''}</div></div>`;
+}
+function nvDestOptions(sel){
+  const L=txAreaNames();
+  return '<option value="">Seçilməyib</option>'+L.map(x=>`<option value="${esc(x)}"${x===sel?' selected':''}>${esc(x)}</option>`).join('')+`<option value="__other"${sel==='__other'?' selected':''}>Digər (özüm yazım)</option>`;
+}
+function nvCompress(file){
+  return new Promise((ok,no)=>{
+    const fr=new FileReader();fr.onerror=()=>no();
+    fr.onload=()=>{const im=new Image();im.onerror=()=>no();im.onload=()=>{
+      const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>150000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+      ok(d)};im.src=fr.result};
+    fr.readAsDataURL(file);
+  });
+}
+function nvTakePhoto(k,gal){
+  pickMulti('image/*',gal?false:true,false,async fs=>{
+    try{NV.form[NV_PH[k]]=await nvCompress(fs[0]);vNvIn()}catch(e){toast('Şəkil oxunmadı. Yenidən cəhd edin.')}
+  });
+}
 function vNvIn(){
   lxCss();
   const f=NV.form,now=new Date(),dir=f.dir==='out'?'out':'in',op=f.op||'none';
@@ -11416,14 +11446,24 @@ function vNvIn(){
     <label>Sürücünün adı və soyadı<input type="text" id="nv-drv" autocomplete="off" value="${esc(f.drv||'')}"></label>
     <label>Aid olduğu şirkət<input type="text" id="nv-co" autocomplete="off" list="nv-col" placeholder="Siyahıdan seçin və ya yazın" value="${esc(f.co||'')}"></label>
     <datalist id="nv-col">${accountCompanyList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-    <label>Ərazi <span class="note">(məcburi deyil)</span><select id="nv-area">${txAreaOptions(f.area)}</select></label>
+    <label>Ərazi ${op==='in'?'<span class="note" style="color:var(--red,#dc2626)">(məcburidir)</span>':'<span class="note">(məcburi deyil)</span>'}<select id="nv-area">${txAreaOptions(f.area)}</select></label>
     <b style="margin-top:4px">Yük əməliyyatı</b>
     ${seg([['none','Yüksüz'],['in','📥 Mədaxil'],['out','📤 Məxaric']],op,'op')}
     ${op!=='none'?`<p class="note" style="margin:0">${op==='in'?'Mədaxil: ərazinin qəbul etdiyi yük (gətirilən).':'Məxaric: ərazidən çıxarılan yük (aparılan).'}</p>
-    <label>Yükün adı<input type="text" id="nv-cargo" autocomplete="off" value="${esc(f.cargo||'')}"></label>
+    <label>Yükün adı <span class="note">(məcburi deyil)</span><input type="text" id="nv-cargo" autocomplete="off" value="${esc(f.cargo||'')}"></label>
     <div class="two"><label>Miqdar<input type="text" inputmode="decimal" id="nv-qty" value="${esc(f.qty||'')}"></label><label>Ölçü vahidi<select id="nv-unit">${un.map(x=>`<option${x===(f.unit||'ton')?' selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
-    <label>Sənəd nömrəsi (qaimə / əmr)<input type="text" id="nv-doc" autocomplete="off" value="${esc(f.doc||'')}"></label>
-    <label>${op==='in'?'Hansı şirkətdən (təchizatçı)':'Hansı şirkətə (təhvil alan)'}<input type="text" id="nv-cp" autocomplete="off" list="nv-col" value="${esc(f.cp||'')}"></label>`:''}
+    <label>Sənəd nömrəsi<input type="text" id="nv-doc" autocomplete="off" value="${esc(f.doc||'')}"></label>
+    ${op==='in'?`<label>Təchizatçı<input type="text" id="nv-cp" autocomplete="off" list="nv-col" value="${esc(f.cp||'')}"></label>
+    <label>Hansı şirkətə gəlib<select id="nv-to">${txCoOptions(f.to,'Şirkəti seçin')}</select></label>
+    <div class="card stack" style="margin:0;padding:12px">
+      <b>Qaimə</b>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="nv-nodoc"${f.nodoc?' checked':''} style="width:auto"> Qaimə yoxdur</label>
+      ${f.nodoc?'':nvPhotoBox('inv','Qaimənin şəkli',f.pInv)}
+    </div>
+    ${nvPhotoBox('cargo','Yükün şəkli',f.pCargo)}
+    ${nvPhotoBox('veh','Avtomobilin şəkli',f.pVeh)}`:`<label>Hansı əraziyə gedir <span class="note">(siyahıdan seçin və ya özünüz yazın)</span><select id="nv-dest">${nvDestOptions(f.dest)}</select></label>
+    ${f.dest==='__other'?`<label>Ərazinin adı<input type="text" id="nv-destx" autocomplete="off" value="${esc(f.destx||'')}"></label>`:''}`}`:''}
+    ${op==='none'?`<div class="card stack" style="margin:0;padding:12px"><b>Avtomobilin yoxlama vəziyyəti</b><p class="note" style="margin:0">Avtomobilin vəziyyətini göstərən şəkil çəkin və ya qalereyadan seçin (məcburi deyil).</p>${nvPhotoBox('veh','Avtomobilin şəkli',f.pVeh)}</div>`:''}
     <label>Qeyd<textarea id="nv-note" rows="2">${esc(f.note||'')}</textarea></label>
     ${regPickHTML('nv-reg')}
     <div id="nvmsg"></div>
@@ -11442,7 +11482,7 @@ function nvHintDraw(){
   else if(last)t=`<p class="note" style="margin:0">Son qeyd: ${esc(nvDirTxt(last.dir)+' · '+fmt(last.d)+' '+(last.tm||'')+(last.drv?' · '+last.drv:''))}</p>`;
   h.innerHTML=t;
 }
-const NV_MAP={'nv-d':'d','nv-tm':'tm','nv-plate':'plate','nv-vt':'vt','nv-drv':'drv','nv-co':'co','nv-area':'area','nv-cargo':'cargo','nv-qty':'qty','nv-unit':'unit','nv-doc':'doc','nv-cp':'cp','nv-note':'note'};
+const NV_MAP={'nv-d':'d','nv-tm':'tm','nv-plate':'plate','nv-vt':'vt','nv-drv':'drv','nv-co':'co','nv-area':'area','nv-cargo':'cargo','nv-qty':'qty','nv-unit':'unit','nv-doc':'doc','nv-cp':'cp','nv-note':'note','nv-to':'to','nv-dest':'dest','nv-destx':'destx'};
 function nvAuto(){
   const k=txPlateKey(NV.form.plate||'');if(!k)return;
   const last=NV.items.find(r=>txPlateKey(r.plate)===k);if(!last)return;
@@ -11452,9 +11492,11 @@ function nvInput(t,type){
   const id=t.id;
   if(NV_MAP[id]){
     NV.form[NV_MAP[id]]=t.value;
+    if(id==='nv-dest'&&type==='change')vNvIn();
     if(id==='nv-plate'){if(type==='change'){t.value=t.value.toUpperCase();NV.form.plate=t.value;nvAuto()}nvHintDraw()}
     return;
   }
+  if(id==='nv-nodoc'){NV.form.nodoc=t.checked;if(t.checked)NV.form.pInv='';vNvIn();return}
   const M={'nv-q':'q','nv-df':'df','nv-dt':'dt','nv-fdir':'fdir','nv-fop':'fop'};
   if(M[id]){NV[M[id]]=t.value;NV.lim=40;nvDrawLog();return}
   if(id==='nv-oq'){NV.oq=t.value;nvDrawOn()}
@@ -11464,10 +11506,14 @@ async function nvSave(btn){
   const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#nvmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
   const f=NV.form,dir=f.dir==='out'?'out':'in',op=f.op||'none';
   const r={kind:'nv',dir,op,d:v('nv-d'),tm:v('nv-tm'),plate:v('nv-plate').toUpperCase(),vt:v('nv-vt'),drv:v('nv-drv'),co:v('nv-co'),area:v('nv-area'),note:v('nv-note')};
-  if(op!=='none'){r.cargo=v('nv-cargo');r.qty=v('nv-qty');r.unit=v('nv-unit');r.doc=v('nv-doc');r.cp=v('nv-cp')}
+  if(op==='in'){r.cargo=v('nv-cargo');r.qty=v('nv-qty');r.unit=v('nv-unit');r.doc=v('nv-doc');r.cp=v('nv-cp');r.to=v('nv-to');r.nodoc=!!f.nodoc;if(f.pInv&&!f.nodoc)r.pInv=f.pInv;if(f.pCargo)r.pCargo=f.pCargo;if(f.pVeh)r.pVeh=f.pVeh}
+  else if(op==='none'){if(f.pVeh)r.pVeh=f.pVeh}
+  else if(op==='out'){r.cargo=v('nv-cargo');r.qty=v('nv-qty');r.unit=v('nv-unit');r.doc=v('nv-doc');const dd=v('nv-dest');r.dest=dd==='__other'?v('nv-destx'):dd}
   if(!r.d||!r.tm)return err('Tarixi və saatı seçin.');
   if(!r.plate)return err('Qeydiyyat nişanını yazın.');
-  if(op!=='none'&&!r.cargo)return err('Yükün adını yazın.');
+  if(op==='in'&&!r.area)return err('Mədaxildə ərazini seçmək məcburidir.');
+  if(op==='in'&&!r.to)return err('Hansı şirkətə gəldiyini seçin.');
+  if(op==='out'&&f.dest==='__other'&&!r.dest)return err('Ərazinin adını yazın.');
   const rp=regPick('nv-reg');if(!rp.ok)return err(REG_ERR);
   if(!NV.col)return err('Baza hazır deyil. Bir az sonra yenidən cəhd edin.');
   btn.disabled=true;
@@ -11501,7 +11547,7 @@ function vNvLog(){
 }
 function nvFiltered(){
   const q=norm(NV.q);
-  return NV.items.filter(r=>(!NV.df||r.d>=NV.df)&&(!NV.dt||r.d<=NV.dt)&&(NV.fdir==='all'||r.dir===NV.fdir)&&(NV.fop==='all'||(r.op||'none')===NV.fop)&&(!q||norm([r.plate,r.drv,r.co,r.vt,r.cargo,r.doc,r.cp,r.note].join(' ')).includes(q)));
+  return NV.items.filter(r=>(!NV.df||r.d>=NV.df)&&(!NV.dt||r.d<=NV.dt)&&(NV.fdir==='all'||r.dir===NV.fdir)&&(NV.fop==='all'||(r.op||'none')===NV.fop)&&(!q||norm([r.plate,r.drv,r.co,r.vt,r.cargo,r.doc,r.cp,r.to,r.dest,r.note].join(' ')).includes(q)));
 }
 function nvDrawLog(){
   const el=$('#nv-list');if(!el)return;
@@ -11529,19 +11575,25 @@ function vNvSt(){
   ${lxCard('Nəqliyyat növü üzrə',bars(top(r=>r.vt)))}
   ${lxCard('Son 7 gün',`<div class="tblwrap" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px">Tarix</th><th>Giriş</th><th>Çıxış</th><th>Mədaxil</th><th>Məxaric</th></tr></thead><tbody>${days.join('')}</tbody></table></div>`)}`;
 }
+function nvZoom(src){
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px';
+  o.innerHTML=`<img src="${src}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`;o.onclick=()=>o.remove();document.body.appendChild(o);
+}
 function nvDetail(id){
   lxCss();
   const r=NV.items.find(x=>x.id===id);if(!r)return;
   const k=txPlateKey(r.plate),hist=NV.items.filter(x=>txPlateKey(x.plate)===k).slice(0,12),last=hist[0],ins=!!last&&last.dir==='in'&&last.id===r.id;
   const cpl=r.op==='in'?'Hansı şirkətdən':r.op==='out'?'Hansı şirkətə':'Qarşı tərəf';
   const chips=[nvDirTxt(r.dir),nvOpTxt(r.op||'none')];if(ins)chips.push('Hazırda ərazidə');
-  const cg=r.op&&r.op!=='none'?lxCard('Yük (mədaxil / məxaric)',lxFG([lxF('tag','Əməliyyat',nvOpTxt(r.op)),lxF('tag','Miqdar',[r.qty,r.unit].filter(Boolean).join(' '),'opt'),lxF('doc','Yükün adı',r.cargo,'opt wide'),lxF('doc','Sənəd №',r.doc,'opt'),lxF('bld',cpl,r.cp,'opt wide')])):'';
+  const phs=[['inv','Qaimə'],['cargo','Yük'],['veh','Avtomobil']].filter(x=>r[NV_PH[x[0]]]).map(x=>`<div style="flex:1;min-width:96px"><small style="display:block;margin-bottom:4px;font-weight:700">${x[1]}</small><img src="${r[NV_PH[x[0]]]}" alt="" data-nv="rzoom" data-id="${esc(r.id)}" data-k="${x[0]}" style="width:100%;height:96px;object-fit:cover;border-radius:10px"></div>`).join('');
+  const cg=r.op&&r.op!=='none'?lxCard('Yük (mədaxil / məxaric)',lxFG([lxF('tag','Əməliyyat',nvOpTxt(r.op)),lxF('tag','Miqdar',[r.qty,r.unit].filter(Boolean).join(' '),'opt'),lxF('doc','Yükün adı',r.cargo,'opt wide'),lxF('doc','Sənəd №',r.doc,'opt'),lxF('bld','Təchizatçı',r.op==='in'?r.cp:'','opt wide'),lxF('bld','Hansı şirkətə gəlib',r.to,'opt wide'),lxF('pin','Hansı əraziyə gedir',r.dest,'opt wide'),lxF('flag','Qaimə',r.nodoc?'Qaimə yoxdur':'','opt')])+(phs?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${phs}</div>`:'')):'';
+  const cv=(!r.op||r.op==='none')&&r.pVeh?lxCard('Avtomobilin yoxlama vəziyyəti',`<img src="${r.pVeh}" alt="" data-nv="rzoom" data-id="${esc(r.id)}" data-k="veh" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px">`):'';
   sheet(`<div class="head"><h2>${r.dir==='out'?'Çıxış':'Giriş'} qeydi</h2><button type="button" class="btn small" data-act="close">Bağla</button></div>
   ${lxHero(nvG(r.dir),ldI('truck',28),r.plate||'Nişansız',[r.vt,r.co].filter(Boolean).join(' · ')||'Nəqliyyat vasitəsi',chips)}
   <div class="lx-st">${lxStat('Tarix',fmt(r.d))}${lxStat('Saat',r.tm||'—')}</div>
   ${ins&&nvCanWrite()?`<button type="button" class="btn primary block" data-nv="out" data-id="${esc(r.id)}" style="margin:0 0 12px">⬆ Çıxış qeyd et</button>`:''}
   ${lxCard('Məlumat',lxFG([lxF('user','Sürücü',r.drv,'opt'),lxF('bld','Şirkət',r.co,'opt'),lxF('truck','Nəqliyyat növü',r.vt,'opt'),lxF('pin','Ərazi',r.area,'opt'),lxF('flag','Qeyd',r.note,'opt wide'),lxF('user','Qeydiyyatçı',regVal(r.reg)||r.by,'opt wide'),lxF('clock','Qeyd vaxtı',r.t?fmtDT(r.t):'','opt')]))}
-  ${cg}
+  ${cg}${cv}
   ${lxCard('Bu nişan üzrə tarixçə',lxTL(hist.map(x=>({k:nvDirTxt(x.dir)+(x.op&&x.op!=='none'?' · '+nvOpTxt(x.op):''),c:x.dir==='out'?'var(--blue)':'var(--green)',t:fmt(x.d)+' '+(x.tm||''),s:[x.drv,x.cargo].filter(Boolean).join(' · ')}))),hist.length)}
   ${ROLE==='admin'?`<button type="button" class="btn danger block" data-nv="del" data-id="${esc(r.id)}">Qeydi sil</button>`:''}`);
 }
@@ -11558,6 +11610,11 @@ function nvAct(b){
   if(a==='dir'){NV.form.dir=v;vNvIn()}
   else if(a==='op'){NV.form.op=v;vNvIn()}
   else if(a==='save')nvSave(b);
+  else if(a==='photo')nvTakePhoto(b.dataset.k);
+  else if(a==='gal')nvTakePhoto(b.dataset.k,true);
+  else if(a==='phdel'){NV.form[NV_PH[b.dataset.k]]='';vNvIn()}
+  else if(a==='zoom'){const d=NV.form[NV_PH[b.dataset.k]];if(d)nvZoom(d)}
+  else if(a==='rzoom'){const r=NV.items.find(x=>x.id===id);const d=r&&r[NV_PH[b.dataset.k]];if(d)nvZoom(d)}
   else if(a==='open')nvDetail(id);
   else if(a==='out'){const r=NV.items.find(x=>x.id===id);if(!r)return;closeSheet();NV.form={dir:'out',op:'none',plate:r.plate||'',vt:r.vt||'',drv:r.drv||'',co:r.co||'',area:r.area||''};go('nvIn')}
   else if(a==='del'){if(ROLE!=='admin')return;arm(b,()=>{try{NV.col.doc(id).delete()}catch(e){}NV.items=NV.items.filter(x=>x.id!==id);closeSheet();toast('Qeyd silindi');nvRefresh()},'Əminsiniz? Sil')}

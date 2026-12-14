@@ -1,7 +1,21 @@
 {
-  "v": "v224",
+  "v": "v226",
   "d": "14.12.2026",
   "log": [
+    {
+      "v": "v226",
+      "d": "14.12.2026",
+      "items": [
+        "Qaimə və şəkillər qalereyadan seçilə bilir; yüksüz giriş/çıxışda avtomobilin yoxlama vəziyyəti şəkli (çəkmək və ya qalereyadan seçmək) əlavə edildi."
+      ]
+    },
+    {
+      "v": "v225",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat → Mədaxil/Məxaric yeniləndi. Mədaxil: yükün adı məcburi deyil; miqdar, ölçü vahidi, sənəd nömrəsi və təchizatçı qalır; qaimənin şəklini əlavə etmək və «Qaimə yoxdur» işarələmək, yükün və avtomobilin şəklini çəkmək, hansı şirkətə gəldiyini bazadakı şirkətlərdən seçmək olur; ərazi məcburidir. Məxaric: hansı əraziyə getdiyi siyahıdan seçilir və ya özü yazılır."
+      ]
+    },
     {
       "v": "v224",
       "d": "14.12.2026",
