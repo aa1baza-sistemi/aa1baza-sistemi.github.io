@@ -1,7 +1,30 @@
 {
-  "v": "v231",
+  "v": "v233",
   "d": "14.12.2026",
   "log": [
+    {
+      "v": "v233",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS qalereyasında şəkil və videolar üçün hər fayla maksimum 10 MB limit tətbiq edildi.",
+        "Şəkillər və videolar sıxılmır və ölçüsü/formatı dəyişdirilmədən saxlanılır; seçilmiş orijinal keyfiyyət qorunur.",
+        "10 MB-a qədər media Firestore sənəd ölçüsü məhdudiyyətini aşmamaq üçün nvgcs_media kolleksiyasında 600 KB-lıq hissələrə bölünərək saxlanılır və jurnal/detal görünüşündə yenidən birləşdirilir.",
+        "Kamera ilə çəkilən şəkillərdə JPEG keyfiyyəti maksimuma qaldırıldı; video yazısının bitreytı artırıldı və 10 MB həddi tətbiq edildi."
+      ]
+    },
+    {
+      "v": "v232",
+      "d": "14.12.2026",
+      "items": [
+        "NVGÇS → Çıxış seçimi: qeydiyyat nişanlarının yanında nəqliyyat vasitəsinin son məlum ərazisi və hazırda ərazidə olub-olmaması göstərilir.",
+        "NVGÇS → Jurnal və qeyd detalı: giriş və çıxış görüntüləri iki yanaşı, açıla-bağlanan paneldə qruplaşdırıldı; şəkillər və videolar eyni media qrupunda göstərilir.",
+        "NVGÇS → Jurnal: girişdən çıxışadək və ya hazırda ərazidə olduğu müddət hesablanıb göstərilir.",
+        "NVGÇS → Qeydiyyat: Giriş/Çıxış düymələrinin yazıları böyüdüldü və oxlar müasir SVG ikonlarla əvəz edildi.",
+        "NVGÇS → Yük əməliyyatı: mədaxil/məxaric seçimləri yığcam açılıb-bağlanan bölməyə keçirildi.",
+        "NVGÇS → Qalereya: bir seçim pəncərəsindən həm şəkil, həm video seçimi aktiv edildi; şəkillər və video ayrı-ayrı media sahələrində saxlanılır.",
+        "NVGÇS → Nəqliyyat növləri: yük avtomobili, texnika, minik avtomobili, avtobus və digər xüsusi texnika üçün fərqləndirici ikonlar əlavə edildi."
+      ]
+    },
     {
       "v": "v231",
       "d": "14.12.2026",
@@ -477,6 +500,6 @@
       ]
     }
   ],
-  "version": "v230",
-  "date": "13.12.2026"
+  "version": "v233",
+  "date": "14.12.2026"
 }
