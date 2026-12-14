@@ -1,7 +1,14 @@
 {
-  "v": "v222",
+  "v": "v223",
   "d": "13.12.2026",
   "log": [
+    {
+      "v": "v223",
+      "d": "13.12.2026",
+      "items": [
+        "Klik etdikdən sonra düymənin yazısı gizlənir və yerində rəngi dəyişə-dəyişə fırlanan yüklənmə işarəsi göstərilir."
+      ]
+    },
     {
       "v": "v222",
       "d": "13.12.2026",

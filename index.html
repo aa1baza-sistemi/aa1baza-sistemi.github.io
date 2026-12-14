@@ -257,7 +257,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v222', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v223', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -6146,6 +6146,23 @@ const lxStat=(l,v,s)=>`<div class="lx-s"><small>${esc(l)}</small><b>${esc(String
 const lxTL=a=>a.length?`<div class="lx-tl">${a.map(x=>`<div class="lx-ti" style="--c:${x.c||'var(--accent)'}">${x.k?`<em>${esc(x.k)}</em>`:''}<b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</div>`).join('')}</div>`:'<div class="lx-empty">Tarixçə yoxdur.</div>';
 const lxRow=o=>{const t=o.attr?'button':'div';return `<${t}${o.attr?' type="button" '+o.attr:''} class="lx-row${o.attr?'':' nc'}"${o.top?' style="align-items:flex-start"':''}>${o.icon?`<span class="lx-ra" style="--lxg:${o.g}">${ldI(o.icon,22)}</span>`:lxAvatar(o.name)}<span class="lx-rb"><b>${esc(o.name)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}${o.meta?`<em>${esc(o.meta)}</em>`:''}${o.html||''}</span><span class="lx-rr">${o.chip||''}${o.attr?ldI('arrow',16):''}</span></${t}>`};
 const lxSum=(a,b)=>`<div class="lx-sum"><span>${a}</span><span>${b||''}</span></div>`;
+/* ---------- v223 · klikdən sonra yazı yerinə rəngi dəyişən fırlanan yüklənmə işarəsi ---------- */
+(function(){
+  if(window.__lxSpin)return;window.__lxSpin=1;
+  const c=document.createElement('style');c.id='lx-spin-css';
+  c.textContent='.lx-busy{position:relative!important;color:transparent!important;text-shadow:none!important;pointer-events:none}.lx-busy>*,.lx-busy svg{visibility:hidden!important}.lx-busy::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid rgba(128,128,128,.28);border-top-color:#ef4444;box-sizing:border-box;z-index:5;animation:lxspin .7s linear infinite,lxhue 1.6s linear infinite}@keyframes lxspin{to{transform:rotate(360deg)}}@keyframes lxhue{to{filter:hue-rotate(360deg)}}';
+  document.head.appendChild(c);
+  document.addEventListener('click',e=>{
+    const t=e.target&&e.target.closest?e.target.closest('button,[data-act],.btn,[role=button]'):null;
+    if(!t||t.classList.contains('lx-busy')||t.disabled)return;
+    const a=t.dataset&&t.dataset.act;
+    if(a==='close'||a==='scrim')return;
+    if(t.closest('input,select,textarea,label,audio,video,.no-spin')||t.matches('.no-spin'))return;
+    if(t.offsetHeight>180||t.offsetWidth<24)return;
+    t.classList.add('lx-busy');
+    setTimeout(()=>{try{t.classList.remove('lx-busy')}catch(x){}},650);
+  },true);
+})();
 function ldTxDetail(m,hist,R){
   lxCss();
   const title=((m.model||m.type||'')+' '+(m.brand||'')).trim()||'Texnika';
@@ -9094,6 +9111,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v223',d:'13.12.2026',items:['Klik etdikdən sonra düymənin yazısı gizlənir və yerində rəngi dəyişə-dəyişə fırlanan yüklənmə işarəsi göstərilir.']},
   {v:'v222',d:'13.12.2026',items:['Rəhbərlik pəncərələri müasir üslubda yenidən işləndi: işçi, texnika, Kadrlar, Sətəm və plan detalları üst kartla, ikonlu məlumat sahələri və tarixçə xətti ilə göstərilir; siyahı sətirləri hərf/ikon nişanı və status nişanı ilə yeniləndi. Rəhbərlik rolunda Profil tabı əlavə edildi.']},
   {v:'v221',d:'13.12.2026',items:['Rəhbərlik menyusunda İnzibati işlər üzrə menecer üçün ayrıca və aydın bölmə yaradıldı. Bölmə menecer rolundan gələn texnika davamiyyəti və gündəlik qeydləri seçilmiş dövr, axtarış və ayrıca texnika tarixçəsi ilə göstərir. AA4 isə Mühafizə bölməsində qalır.']},
   {v:'v220',d:'13.12.2026',items:['Rəhbərlik panelində AA4 ayrıca menyu kartı olmaqdan çıxarıldı və Mühafizə bölməsinə birləşdirildi. İşçi və texnika məlumatları vahid axtarış, status süzgəci və ayrıca detal baxışı ilə göstərilir.']},
