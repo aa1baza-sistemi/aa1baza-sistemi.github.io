@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v239', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v240', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -6999,7 +6999,7 @@ function syncDb(cfg){
     if(busy)return;busy=true;
     while(q.length){
       const batch=q.splice(0,200);
-      try{await post({a:'push',ops:batch.map(x=>x.op)});batch.forEach(x=>x.res())}
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
       catch(e){
         st.sv=-1;st.pv=-1;
         const again=[];batch.forEach(x=>{x.tries=(x.tries||0)+1;if(x.tries>=3)x.rej(e);else again.push(x)});
@@ -7020,6 +7020,7 @@ function syncDb(cfg){
     collection(name){return {
       doc(id){return {
         set(d){st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})},
+        get(){const d=(st.cols[name]||{})[id];return Promise.resolve({exists:d!=null,data:()=>d})},
         delete(){if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}
       }},
       onSnapshot(cb,err){const s={cb,err,did:false,sig:''},un=reg(subC,name,s);if(ready)emitCol(name);return un}
@@ -11414,7 +11415,7 @@ const nvCanWrite=()=>(ROLE==='emp'||ROLE==='admin')&&!RO;
 const nvHead=()=>`<h2 style="margin:4px 0 10px;font-size:19px"><span style="color:var(--blue)">NVGÇS</span> · Nəqliyyat vasitələrinin giriş çıxış sistemi</h2>`;
 function nvInit(db){
   NV.db=db||null;let loadSeq=0;
-  const ingest=a=>{const seq=++loadSeq;Promise.all(a.filter(r=>r&&r.kind==='nv').map(async r=>{try{return await nvHydrateRecord(r)}catch(e){return r}})).then(rows=>{if(seq!==loadSeq)return;NV.items=rows.sort((x,y)=>nvMs(y)-nvMs(x));try{nvOnData()}catch(e){}})};
+  const ingest=a=>{const seq=++loadSeq;Promise.resolve(a.filter(r=>r&&r.kind==='nv')).then(rows=>{if(seq!==loadSeq)return;NV.items=rows.sort((x,y)=>nvMs(y)-nvMs(x));try{nvOnData()}catch(e){}})};
   if(db){NV.col=db.collection('nvgcs');NV.col.onSnapshot(sn=>ingest(sn.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{});return}
   const K='aa1-nv-local';let o={};
   try{o=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
@@ -11469,24 +11470,23 @@ const nvRecentHTML=()=>NV.items.length?nvJournalRows(NV.items.slice(0,8)):'<div 
 const NV_PH={inv:'pInv',cargo:'pCargo',veh:'pVeh'};
 function nvMediaList(x){return !x?[]:Array.isArray(x)?x:[x]}
 function nvPhotoBox(k,label,data){const L=nvMediaList(data);return `<div class="nv-media-pack"><details class="nv-media-fold" ${L.length?'':'open'}><summary><span>${label}</span><small>${L.length?L.length+' şəkil əlavə edilib':'Şəkil əlavə edilməyib'}</small></summary><div class="nv-thumbs">${L.map((x,i)=>`<div class="nv-thumb"><img src="${x}" data-nv="zoom" data-k="${k}" data-i="${i}"><button type="button" data-nv="phdel" data-k="${k}" data-i="${i}">×</button></div>`).join('')||'<span class="note">Hələ şəkil yoxdur.</span>'}</div></details><div class="nv-media-grid"${k==='inv'?' style="grid-template-columns:1fr"':''}><button type="button" class="nv-media-btn" data-nv="camera" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg> Şəkil çək</button>${k==='inv'?'':`<button type="button" class="nv-media-btn alt" data-nv="video" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg> Video çək</button>`}</div><button type="button" class="btn block" data-nv="gal" data-k="${k}">＋ ${k==='inv'?'Qalereyadan şəkil seç':'Qalereyadan şəkil / video seç'}</button></div>`}
-function nvCompress(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1000/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>70000&&q>.32){q-=.08;d=c.toDataURL('image/jpeg',q)}ok(d)};im.src=r.result};r.readAsDataURL(file)})}
 function nvGallery(k){const i=document.createElement('input');i.type='file';i.accept=k==='inv'?'image/*':'image/*,video/*';i.multiple=true;i.onchange=async()=>{try{const files=[...(i.files||[])].slice(0,8),tooBig=files.filter(f=>f.size>10*1024*1024);if(tooBig.length){toast('Hər şəkil və ya video maksimum 10 MB ola bilər: '+tooBig.map(x=>x.name).join(', '));return}const imgs=files.filter(f=>/^image\//.test(f.type)),vids=k==='inv'?[]:files.filter(f=>/^video\//.test(f.type));if(imgs.length){const a=await Promise.all(imgs.map(nvCompress));NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(a).slice(0,3)}if(vids.length){const data=await Promise.all(vids.slice(0,1).map(nvCompress));NV.form.pVideo=nvMediaList(NV.form.pVideo).concat(data).slice(0,1)}if(!imgs.length&&!vids.length)toast('Şəkil və ya video faylı seçin');vNvIn()}catch(e){toast(e&&e.message==='Fayl 10 MB limitini keçir'?e.message:'Fayl oxunmadı. Başqa fayl seçin.')}};i.click()}
 let NV_CAM_STREAM=null,NV_CAM_REC=null,NV_CAM_PARTS=[];
 function nvCameraClose(){try{if(NV_CAM_REC&&NV_CAM_REC.state!=='inactive')NV_CAM_REC.stop()}catch(e){}if(NV_CAM_STREAM)NV_CAM_STREAM.getTracks().forEach(t=>t.stop());NV_CAM_STREAM=null;NV_CAM_REC=null;const x=$('#nv-camera');if(x)x.remove()}
 async function nvCameraOpen(k,vid){try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:!!vid});NV_CAM_STREAM=st;const x=document.createElement('div');x.id='nv-camera';x.innerHTML=`<div style="display:flex;justify-content:space-between;padding:10px"><b>${vid?'Video çəkilişi':'Şəkil çəkilişi'}</b><button data-nv-cam="close">Bağla</button></div><video id="nv-cam-live" autoplay playsinline muted></video><div class="nv-cam-actions"><button id="nv-cam-shot">${vid?'● Yazmağa başla':'● Şəkil çək'}</button><button id="nv-cam-stop" hidden>■ Dayandır</button></div><p id="nv-cam-note" style="text-align:center">Kamera tətbiqin daxilində açılıb.</p>`;document.body.appendChild(x);$('#nv-cam-live').srcObject=st;$('#nv-cam-shot').onclick=async()=>{if(!vid){const v=$('#nv-cam-live'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',1));if(!b||b.size>10*1024*1024){toast('Şəkil 10 MB limitini keçir və ya hazırlanmadı.');return}const d=await nvCompress(new File([b],'camera.jpg',{type:'image/jpeg'}));NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(d).slice(0,8);nvCameraClose();vNvIn()}else{const mt=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm';NV_CAM_PARTS=[];NV_CAM_REC=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});NV_CAM_REC.ondataavailable=e=>{if(e.data.size)NV_CAM_PARTS.push(e.data)};NV_CAM_REC.onstop=()=>{const b=new Blob(NV_CAM_PARTS,{type:NV_CAM_REC.mimeType});if(b.size>10*1024*1024){toast('Video 10 MB limitini keçir. Daha qısa video çəkin.');nvCameraClose();return}const r=new FileReader();r.onload=()=>{NV.form.pVideo=nvMediaList(NV.form.pVideo).concat(r.result).slice(0,1);nvCameraClose();vNvIn()};r.readAsDataURL(b)};NV_CAM_REC.start();$('#nv-cam-shot').hidden=true;$('#nv-cam-stop').hidden=false;$('#nv-cam-note').textContent='Video yazılır. Qısa video çəkin.'}};$('#nv-cam-stop').onclick=()=>NV_CAM_REC&&NV_CAM_REC.state!=='inactive'&&NV_CAM_REC.stop();x.addEventListener('click',e=>{if(e.target.closest('[data-nv-cam="close"]'))nvCameraClose()})}catch(e){toast('Kamera açılmadı. HTTPS və kamera icazəsini yoxlayın.')}} 
-function nvTakePhoto(k){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.onchange=async()=>{if(i.files[0]){NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(await nvCompress(i.files[0])).slice(0,3);vNvIn()}};i.click()}
 function nvDestOptions(sel){
   const L=txAreaNames();
   return '<option value="">Seçilməyib</option>'+L.map(x=>`<option value="${esc(x)}"${x===sel?' selected':''}>${esc(x)}</option>`).join('')+`<option value="__other"${sel==='__other'?' selected':''}>Digər (özüm yazım)</option>`;
 }
-function nvCompress(file){
-  // NVGÇS: faylı orijinal formatında saxla; ölçü və keyfiyyəti azaltma.
+async function nvCompress(file){
+  // Şəkil göndərməzdən əvvəl kiçildilir (ən böyük tərəf 1600 px, JPEG 80%); video olduğu kimi qalır.
+  if(!file)throw new Error('Fayl seçilməyib');
+  if(file.size>10*1024*1024)throw new Error('Fayl 10 MB limitini keçir');
+  const f=await shrinkImg(file);
   return new Promise((ok,no)=>{
-    if(!file)return no(new Error('Fayl seçilməyib'));
-    if(file.size>10*1024*1024)return no(new Error('Fayl 10 MB limitini keçir'));
     const fr=new FileReader();fr.onerror=()=>no(new Error('Fayl oxunmadı'));
     fr.onload=()=>ok(fr.result);
-    fr.readAsDataURL(file);
+    fr.readAsDataURL(f);
   });
 }
 function nvTakePhoto(k,gal){
@@ -11574,7 +11574,8 @@ function nvInput(t,type){
 }
 // NVGÇS media files are split into small Firestore documents because a single
 // Firestore document cannot hold a 10 MB image/video. Original bytes are preserved.
-const NV_MEDIA_CHUNK=600000;
+const NV_MEDIA_CHUNK=600000,NV_FILE_CHUNK=1500000,NV_MCACHE=new Map();
+async function nvApi(b){for(let t=0;;t++){try{return await mApi(b)}catch(e){if(t>=2)throw new Error('Şəkil serverə göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');await mSleep(1500)}}}
 async function nvStoreMedia(id,field,value){
   const db=NV.db;
   const list=nvMediaList(value);if(!list.length)return null;
@@ -11583,6 +11584,12 @@ async function nvStoreMedia(id,field,value){
     const data=list[n];if(typeof data!=='string'||!data.startsWith('data:')){out.push(data);continue}
     const raw=data.split(',')[1]||'',bytes=Math.floor(raw.length*3/4);
     if(bytes>10*1024*1024)throw new Error('Hər media faylı maksimum 10 MB ola bilər.');
+    const mime=data.slice(5,data.indexOf(';')>0?data.indexOf(';'):data.indexOf(','))||'application/octet-stream';
+    if(SYNC){
+      const fid=id+'_'+field+'_'+n,total=Math.max(1,Math.ceil(raw.length/NV_FILE_CHUNK));
+      for(let i=0;i<total;i++)await nvApi({a:'fup',id:fid,wid:'nvgcs',name:fid,type:mime,created:Date.now(),size:bytes,idx:i,total,data:raw.slice(i*NV_FILE_CHUNK,(i+1)*NV_FILE_CHUNK)});
+      NV_MCACHE.set(fid,data);out.push({__nvFile:fid,total,mime});continue;
+    }
     if(!db){if(raw.length<=300000){out.push(data);continue}throw new Error('10 MB-a qədər faylların saxlanması üçün internet bağlantısı və bulud bazası tələb olunur.');}
     const mediaId=id+'_'+field+'_'+n,parts=[];
     for(let at=0;at<raw.length;at+=NV_MEDIA_CHUNK)parts.push(raw.slice(at,at+NV_MEDIA_CHUNK));
@@ -11595,6 +11602,11 @@ async function nvLoadMedia(value){
   const db=NV.db;
   const list=nvMediaList(value),out=[];
   for(const x of list){
+    if(x&&x.__nvFile){
+      let d=NV_MCACHE.get(x.__nvFile);
+      if(!d){const p=[];for(let i=0;i<x.total;i++)p.push((await mApi({a:'fget',id:x.__nvFile,idx:i})).data);d='data:'+x.mime+';base64,'+p.join('');NV_MCACHE.set(x.__nvFile,d)}
+      out.push(d);continue;
+    }
     if(!x||!x.__nvMediaRef){out.push(x);continue}
     if(!db){out.push('');continue}
     const parts=[];
@@ -11626,7 +11638,7 @@ async function nvSave(btn){
   if(!r.plate)return err('Qeydiyyat nişanını yazın.','nv-plate');
   if(dir==='out'&&!nvInside().some(x=>txPlateKey(x.plate)===txPlateKey(r.plate)))return err('Bu nəqliyyat vasitəsinin girişi qeydə alınmayıb və ya artıq çıxış edib. Çıxış yalnız hazırda ərazidə olan nəqliyyat vasitəsi üçün qeydə alına bilər.','nv-plate');
   if(!r.area)return err('Ərazini seçmək məcburidir.','nv-area');
-  if(op!=='none'&&!r.to)return err('Şirkəti seçin.','nv-to');
+  if(op!=='none'&&!r.to){NV.cargoOpen=true;const p=$('#nv-cargo-panel');if(p)p.hidden=false;return err('Şirkəti seçin.','nv-to')}
   const rp=regPick('nv-reg');if(!rp.ok)return err(REG_ERR);
   if(!NV.col)return err('Baza hazır deyil. Bir az sonra yenidən cəhd edin.');
   btn.disabled=true;
@@ -11707,16 +11719,23 @@ function nvZoom(src){
   const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px';
   o.innerHTML=`<img src="${src}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`;o.onclick=()=>o.remove();document.body.appendChild(o);
 }
-function nvDetail(id){
+const nvNeedsMedia=r=>['pInv','pCargo','pVeh','pVideo'].some(k=>nvMediaList(r[k]).some(x=>x&&typeof x==='object'));
+async function nvDetail(id){
   lxCss();
+  const r0=NV.items.find(x=>x.id===id);if(!r0)return;
+  const need=Object.values(nvPairRecords(r0)).filter(x=>x&&nvNeedsMedia(x));
+  if(need.length){
+    toast('Şəkillər yüklənir…');
+    for(const x of need){try{Object.assign(x,await nvHydrateRecord(x))}catch(e){toast('Şəkillər yüklənmədi. Yenidən açın.')}}
+  }
   const r=NV.items.find(x=>x.id===id);if(!r)return;
   const pair=nvPairRecords(r),records=[pair.en,pair.ex].filter(Boolean),unique=[...new Map(records.map(x=>[x.id,x])).values()];
   const last=NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).sort((a,b)=>nvMs(b)-nvMs(a))[0];
   const ins=!!last&&last.dir==='in';
   const chips=[nvDirTxt(r.dir),nvOpTxt(r.op||'none')];if(ins)chips.push('Hazırda ərazidə');const stayPair=pair.en?hm(Math.max(0,(pair.ex?nvMs(pair.ex):Date.now())-nvMs(pair.en))):'—';
   const mediaHTML=rec=>{
-    const parts=[['pInv','Qaimə'],['pCargo','Yük'],['pVeh','N/V yoxlanılması']].flatMap(([key,label])=>nvMediaList(rec[key]).map((src,i)=>`<figure><img src="${src}" alt="${label}" data-nv="rzoom" data-id="${esc(rec.id)}" data-k="${key}" data-i="${i}"><figcaption>${label}${nvMediaList(rec[key]).length>1?' · '+(i+1):''}</figcaption></figure>`));
-    const vids=nvMediaList(rec.pVideo).map((src,i)=>`<figure><video class="nv-detail-video" src="${src}" controls playsinline preload="metadata"></video><figcaption>Video ${i+1}</figcaption></figure>`);
+    const parts=[['pInv','Qaimə'],['pCargo','Yük'],['pVeh','N/V yoxlanılması']].flatMap(([key,label])=>nvMediaList(rec[key]).filter(x=>typeof x==='string').map((src,i)=>`<figure><img src="${src}" alt="${label}" data-nv="rzoom" data-id="${esc(rec.id)}" data-k="${key}" data-i="${i}"><figcaption>${label}${nvMediaList(rec[key]).length>1?' · '+(i+1):''}</figcaption></figure>`));
+    const vids=nvMediaList(rec.pVideo).filter(x=>typeof x==='string').map((src,i)=>`<figure><video class="nv-detail-video" src="${src}" controls playsinline preload="metadata"></video><figcaption>Video ${i+1}</figcaption></figure>`);
     const all=parts.concat(vids);return all.length?`<div class="nv-detail-media">${all.join('')}</div>`:'';
   };
   const enMedia=pair.en?mediaHTML(pair.en):'',exMedia=pair.ex?mediaHTML(pair.ex):'';
@@ -11760,7 +11779,7 @@ function nvAct(b){
   else if(a==='rzoom'){const r=NV.items.find(x=>x.id===id);const d=r&&nvMediaList(r[NV_PH[b.dataset.k]])[Number(b.dataset.i||0)];if(d)nvZoom(d)}
   else if(a==='open')nvDetail(id);
   else if(a==='out'){const r=NV.items.find(x=>x.id===id);if(!r)return;closeSheet();NV.form={dir:'out',op:'none',plate:r.plate||'',vt:r.vt||'',drv:r.drv||'',co:r.co||'',area:r.area||''};go('nvIn')}
-  else if(a==='del'){if(ROLE!=='admin')return;arm(b,()=>{try{NV.col.doc(id).delete()}catch(e){}NV.items=NV.items.filter(x=>x.id!==id);closeSheet();toast('Qeyd silindi');nvRefresh()},'Əminsiniz? Sil')}
+  else if(a==='del'){if(ROLE!=='admin')return;arm(b,()=>{const old=NV.items.find(x=>x.id===id);try{NV.col.doc(id).delete();if(SYNC&&old)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(old[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}NV.items=NV.items.filter(x=>x.id!==id);closeSheet();toast('Qeyd silindi');nvRefresh()},'Əminsiniz? Sil')}
   else if(a==='per'){NV.per=v;vNvSt()}
   else if(a==='more'){NV.lim+=40;nvDrawLog()}
   else if(a==='clr'){NV.q='';NV.df='';NV.dt='';NV.fdir='all';NV.fop='all';NV.lim=40;vNvLog()}

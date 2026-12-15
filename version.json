@@ -1,7 +1,16 @@
 {
-  "v": "v239",
+  "v": "v240",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v240",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS: Mühafizə hesabının giriş/çıxış qeydləri serverə yazılmırdı, düzəldildi (server Code.gs v94 tələb olunur).",
+        "NVGÇS: şəkillər göndərməzdən əvvəl kiçildilir, serverdə ayrıca fayl kimi saxlanılır və qeyd açılanda yüklənir.",
+        "NVGÇS: server qeydi qəbul etmədikdə xəbərdarlıq göstərilir."
+      ]
+    },
     {
       "v": "v239",
       "d": "15.12.2026",
@@ -547,6 +556,6 @@
       ]
     }
   ],
-  "version": "v239",
+  "version": "v240",
   "date": "15.12.2026"
 }
