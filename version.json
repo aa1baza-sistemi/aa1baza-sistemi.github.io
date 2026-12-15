@@ -1,7 +1,15 @@
 {
-  "v": "v247",
+  "v": "v248",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v248",
+      "d": "15.12.2026",
+      "items": [
+        "Başlıqdakı ad və loqo ilə giriş ekranının ad və loqosu ayrıldı. Şirkət Admini → Profil → Şirkət görünüşü bölməsində başlığın 1-ci sətri (Sahə360), şirkətin adı (Tornado Mühafizə Xidməti), alt yazı (Qubadlı bölməsi) və loqo dəyişdirilir; bunlar yalnız həmin şirkətin hesablarına daxil olanda başlıqda görünür.",
+        "Super Admin → Platforma: giriş ekranının adı, alt yazısı və loqosu dəyişdirilir; bunlar yalnız giriş ekranında görünür, şirkət hesablarında görünmür. Şirkət adminlərinin təyin etdiyi ad və loqo isə giriş ekranında göstərilmir."
+      ]
+    },
     {
       "v": "v247",
       "d": "15.12.2026",
@@ -609,6 +617,6 @@
       ]
     }
   ],
-  "version": "v242",
+  "version": "v248",
   "date": "15.12.2026"
 }
