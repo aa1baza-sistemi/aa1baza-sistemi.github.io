@@ -1,7 +1,25 @@
 {
-  "v": "v240",
+  "v": "v242",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v242",
+      "d": "15.12.2026",
+      "items": [
+        "Şirkət Admini → Profil → Mühafizə: «Mühafizə postu əlavə et» funksiyası. Postları əlavə etmək, aktiv / deaktiv etmək və silmək olur.",
+        "Mühafizə hesabı hər qeydiyyatda (giriş, çıxış, toplu giriş/çıxış, intizam qeydi, NVGÇS, AA4) hansı postdan qeydiyyat apardığını seçir; seçim məcburidir və növbəti qeydiyyatda yadda qalır.",
+        "Post bütün qeydiyyat kartlarında göstərilir; Ərazidə, Jurnal, NVGÇS və AA4 axtarışına və süzgəcinə post əlavə edildi. Deaktiv post seçimdə, süzgəcdə və kartlarda görünmür."
+      ]
+    },
+    {
+      "v": "v241",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: qeyd dərhal tətbiqə yerləşir, serverə arxa planda yazılır; sarı «artıq ərazidədir» xəbərdarlığı saxlama zamanı çıxmır. Yazılmasa xəbərdarlıq göstərilir və məlumatlar formada bərpa olunur.",
+        "NVGÇS → Çıxış: «Ərazi» xanası göstərilmir, ərazi girişdəki ərazidən götürülür.",
+        "NVGÇS → Jurnal/detal: giriş və çıxış şəkilləri iç-içə yığın kimi göstərilir; toxunanda açılır, sağa-sola çəkməklə növbətiyə keçilir."
+      ]
+    },
     {
       "v": "v240",
       "d": "15.12.2026",
@@ -556,6 +574,6 @@
       ]
     }
   ],
-  "version": "v240",
+  "version": "v242",
   "date": "15.12.2026"
 }
