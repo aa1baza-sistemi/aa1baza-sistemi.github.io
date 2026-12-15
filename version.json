@@ -1,7 +1,14 @@
 {
-  "v": "v242",
+  "v": "v243",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v243",
+      "d": "15.12.2026",
+      "items": [
+        "Aşağı çəkib yenilədikdə «Məlumatlar yüklənir» gözləməsi aradan qaldırıldı: yerli keş artıq token yenilənəndə itmir, köhnə keş qeydləri təmizlənir."
+      ]
+    },
     {
       "v": "v242",
       "d": "15.12.2026",
