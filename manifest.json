@@ -1,14 +1,14 @@
 {
-  "name": "AA0",
-  "short_name": "AA0",
-  "description": "AA0 - Giriş-Çıxış Sistemi",
+  "name": "Sahə360",
+  "short_name": "Sahə360",
+  "description": "Sahə360 - Giriş-Çıxış Sistemi",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "lang": "az",
-  "background_color": "#0b0e14",
+  "background_color": "#001a49",
   "theme_color": "#1d5fd1",
   "icons": [
     {
