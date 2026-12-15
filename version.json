@@ -1,7 +1,17 @@
 {
-  "v": "v236",
+  "v": "v237",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v237",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Çıxış qeydiyyatı: «Hansı əraziyə gedir» xanası əlavə edildi (məcburi deyil, ərazi siyahısından seçilir, istəsə özü yazılır); jurnal kartında və qeyd detalında göstərilir.",
+        "NVGÇS → Ərazidə və Jurnal tablarında nəqliyyat vasitəsi ikonları eyniləşdirildi (nəqliyyat növünə görə eyni ikon).",
+        "NVGÇS → Jurnal kartı təkmilləşdirildi: sürücü, ərazi, getdiyi ərazi, yük əməliyyatı, media sayı, giriş/çıxış vaxtı və ərazidə qalma müddəti; ərazidə olan və çıxanlar rənglə fərqlənir.",
+        "NVGÇS → Jurnal: Süzgəc ayrıca pəncərədə açılır, yalnız İstiqamət və Yük seçimləri göstərilir; süzgəc kartların giriş/çıxış cütlüyünə görə düzgün işləyir."
+      ]
+    },
     {
       "v": "v236",
       "d": "15.12.2026",
@@ -523,6 +533,6 @@
       ]
     }
   ],
-  "version": "v236",
+  "version": "v237",
   "date": "15.12.2026"
 }
