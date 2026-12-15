@@ -1,7 +1,22 @@
 {
-  "v": "v248",
+  "v": "v250",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v250",
+      "d": "15.12.2026",
+      "items": [
+        "Giriş ekranından standart şirkət adı («Tornado Mühafizə Xidməti · Qubadlı bölmə») çıxarıldı; alt yazı yalnız Super Admin təyin edəndə görünür."
+      ]
+    },
+    {
+      "v": "v249",
+      "d": "15.12.2026",
+      "items": [
+        "Şirkət başlığı: uzun şirkət adı artıq paylaş və mesaj düymələrinin üstünə düşmür – başlığın sərhədində qalır, aşağı sətirə keçir, bir qədər kiçildildi və alt yazıdan (Qubadlı bölməsi) böyük saxlanıldı.",
+        "Giriş ekranında altda 2 sətirlik səliqəli cümlə: «Bütün ərazi və əməliyyatların vahid idarəetmə sistemi.» Super Admin → Platforma bölməsindən dəyişdirilə bilir."
+      ]
+    },
     {
       "v": "v248",
       "d": "15.12.2026",
@@ -617,6 +632,6 @@
       ]
     }
   ],
-  "version": "v248",
+  "version": "v250",
   "date": "15.12.2026"
 }
