@@ -1,7 +1,14 @@
 {
-  "v": "v250",
+  "v": "v251",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v251",
+      "d": "15.12.2026",
+      "items": [
+        "Şirkət başlığı 2 sətirdir (3-cü sətir ləğv edildi). Birinci sətir (məs. «Tornado Mühafizə Xidməti») ekrana tam sığır: yer çatmayanda yazı avtomatik kiçilir, lazım olsa 2 sətirə bölünür, heç vaxt kəsilmir və düymələrin üstünə çıxmır. İkinci sətir (məs. «Qubadlı Bölməsi») onun altında göstərilir."
+      ]
+    },
     {
       "v": "v250",
       "d": "15.12.2026",
@@ -632,6 +639,6 @@
       ]
     }
   ],
-  "version": "v250",
+  "version": "v251",
   "date": "15.12.2026"
 }
