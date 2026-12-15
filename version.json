@@ -1,7 +1,14 @@
 {
-  "v": "v251",
+  "v": "v252",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v252",
+      "d": "15.12.2026",
+      "items": [
+        "Başlıqdakı «Paylaş» düyməsi ləğv edildi; birinci ad boşalan yerə görə genişləndi və daha böyük yazılır. İkinci ad birincidən bir qədər kiçik göstərilir."
+      ]
+    },
     {
       "v": "v251",
       "d": "15.12.2026",
@@ -639,6 +646,6 @@
       ]
     }
   ],
-  "version": "v251",
+  "version": "v252",
   "date": "15.12.2026"
 }
