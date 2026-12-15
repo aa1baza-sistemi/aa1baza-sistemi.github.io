@@ -1,7 +1,14 @@
 {
-  "v": "v243",
+  "v": "v244",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v244",
+      "d": "15.12.2026",
+      "items": [
+        "Proqramı bağlayıb yenidən açanda «Məlumatlar yüklənir» gözləməsi yoxdur: məlumat cihazın yaddaşından (IndexedDB) dərhal açılır, yenisi fonda yenilənir."
+      ]
+    },
     {
       "v": "v243",
       "d": "15.12.2026",

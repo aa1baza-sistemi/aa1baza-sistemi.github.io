@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v243', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v244', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7021,13 +7021,20 @@ function syncCfg(){
 }
 const inClaude=()=>!!(window.claude&&window.claude.use);
 const syncBtn=()=>'';
+/* v244: yerli keş IndexedDB-də (localStorage ~5MB limitinə sığmayan böyük məlumat üçün) */
+let TCPRE=null;const TCDB='tornado-cache-v1';
+function tcKey(cfg){return 'tc1:'+cfg.url.slice(-12)+(cfg.co||TENANT_CODE||'')+':'+(ROLE||'')+':'+((typeof ACCT!=='undefined'&&ACCT&&ACCT.u)||'')}
+function tcOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open(TCDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function tcGet(k){const d=await tcOpen();return new Promise((res,rej)=>{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function tcPut(k,v,only){const d=await tcOpen();return new Promise((res,rej)=>{const t=d.transaction('c','readwrite'),o=t.objectStore('c');if(only)o.clear();o.put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function tcClear(){try{indexedDB.deleteDatabase(TCDB)}catch(e){}}
 function syncDb(cfg){
   const st={sv:-1,pv:-1,cols:{recs:{},presence:{}},docs:{},dir:[]};
   const subP=[],subR=[];
   const subC={},subD={};
   let q=[],busy=false,fails=0,ready=false;
-  const ckey=()=>'tc1:'+cfg.url.slice(-12)+(cfg.co||TENANT_CODE||'')+':'+(ROLE||'')+':'+((typeof ACCT!=='undefined'&&ACCT&&ACCT.u)||''); /* v243: açar tokendən asılı deyil – token yenilənəndə keş itmir */
-  try{const c=JSON.parse(localStorage.getItem(ckey())||'null');if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
+  const ckey=()=>tcKey(cfg);
+  try{let c=null;try{c=JSON.parse(localStorage.getItem(ckey())||'null')}catch(e0){}if(!(c&&c.main)&&TCPRE&&TCPRE.k===ckey())c=TCPRE.v;if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
   const post=async b=>{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),25000);
     try{
@@ -7060,7 +7067,7 @@ function syncDb(cfg){
       const j=await post({a:'pull',sv:st.sv,pv:st.pv});
       if(busy||q.length)return;
       fails=0;
-      if(j.main){st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{const ck=ckey(),val=JSON.stringify({sv:j.sv,main:j.main,dir:j.dir});Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0&&k!==ck)localStorage.removeItem(k)});try{localStorage.setItem(ck,val)}catch(e2){try{localStorage.removeItem(ck);localStorage.setItem(ck,val)}catch(e3){}}}catch(e){}}
+      if(j.main){st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
       ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
@@ -8968,7 +8975,7 @@ setInterval(()=>{const a=CHAT.in.length+CHAT.out.length;CHAT.in=CHAT.in.filter(c
 
 /* ---------- serverə token ilə qoşulma (açar HTML-də yoxdur) ---------- */
 let TOK='',SETUPN=false,SYNCGO=null,INFOPEND=false;const TK='tornado-tok-v1',WHOK='tornado-who-v1';
-function tokClear(){TOK='';try{localStorage.removeItem(TK);localStorage.removeItem(WHOK);sessionStorage.removeItem('tornado-tok');Object.keys(localStorage).filter(k=>k.indexOf('tc1:')===0||k.indexOf('aa1-av1:')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}try{avReset()}catch(e){}}
+function tokClear(){TOK='';tcClear();try{localStorage.removeItem(TK);localStorage.removeItem(WHOK);sessionStorage.removeItem('tornado-tok');Object.keys(localStorage).filter(k=>k.indexOf('tc1:')===0||k.indexOf('aa1-av1:')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}try{avReset()}catch(e){}}
 function tokBad(){if(!TOK)return;tokClear();location.reload()}
 /* server yenilənmiş (sürüşən) token göndərəndə saxla */
 function tokRenew(j){try{const n=j&&j.ntok;if(typeof n!=='string'||n.length<60||!TOK||n===TOK)return;const st=sessionStorage.getItem('tornado-tok'),lt=localStorage.getItem(TK),cur=st!==null?st:lt;if(cur===null){TOK=n;return}const i=cur.indexOf(':');TOK=n;const v=cur.slice(0,i)+':'+n;if(st!==null)sessionStorage.setItem('tornado-tok',v);else localStorage.setItem(TK,v)}catch(e){}}
@@ -9211,6 +9218,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v244',d:'15.12.2026',items:['Proqramı bağlayıb yenidən açanda «Məlumatlar yüklənir» gözləməsi yoxdur: məlumat cihazın yaddaşından (IndexedDB) dərhal açılır, yenisi fonda yenilənir.']},
   {v:'v243',d:'15.12.2026',items:['Aşağı çəkib yenilədikdə «Məlumatlar yüklənir» gözləməsi aradan qaldırıldı: yerli keş artıq token yenilənəndə itmir, köhnə keş qeydləri təmizlənir.']},
   {v:'v242',d:'15.12.2026',items:['Şirkət Admini → Profil → Mühafizə: «Mühafizə postu əlavə et» funksiyası. Postları əlavə etmək, aktiv / deaktiv etmək və silmək olur.','Mühafizə hesabı hər qeydiyyatda (giriş-çıxış, çıxış, toplu giriş/çıxış, intizam qeydi, NVGÇS, AA4) hansı postdan qeydiyyat apardığını seçir; seçim məcburidir və növbəti qeydiyyatda yadda qalır.','Post bütün qeydiyyat kartlarında göstərilir; Ərazidə, Jurnal, NVGÇS və AA4 axtarışına və süzgəcinə post əlavə edildi. Deaktiv post seçimdə, süzgəcdə və kartlarda görünmür.']},
   {v:'v228',d:'14.12.2026',items:['NVGÇS → Qeydiyyat: Miqdar, Ölçü vahidi və Sənəd nömrəsi ləğv edildi. Yükün şəkli ilə avtomobilin şəkli birləşdirilib vahid «N/V yoxlanılması» şəklinə çevrildi. Məxaric forması mədaxilin eynisidir (yükün adı, təchizatçı/alıcı, şirkət, qaimə, N/V yoxlanılması şəkli), yalnız istiqaməti çıxışdır. Köhnə qeydlər olduğu kimi görünür.']},
@@ -13217,7 +13225,7 @@ async function init(){
   if(sy&&ROLE==='superadmin'){LOADING=false;WELPEND=false;S={recs:[],cos:COS0.slice(),next:1};banner('');try{draw()}catch(e){console.error(e)}return}
   LOADING=true;S={recs:[],cos:COS0.slice(),next:1};draw();
   let db=null;
-  if(sy){SYNC=sy;db=syncDb(sy)}else{try{db=await window.claude.use('db')}catch(e){}}
+  if(sy){try{const k=tcKey(sy);TCPRE=await Promise.race([tcGet(k).then(v=>v?{k,v}:null),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(e){}SYNC=sy;db=syncDb(sy)}else{try{db=await window.claude.use('db')}catch(e){}}
   if(!db){LOADING=false;load();hrLoad();contractorLoad();authLocal();txInit(null);nvInit(null);draw();banner('Ortaq baza əlçatan deyil, qeydlər yalnız bu cihazda saxlanır.');return}
   if(has)try{const u=await window.claude.use('user');if(u){const w=await u.can('data.write');dbRO=(w===false);applyRole()}}catch(e){}
   col=db.collection('recs');txInit(db);nvInit(db);
