@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v246', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v247', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7026,7 +7026,7 @@ let TCPRE=null;const TCDB='tornado-cache-v1';
 function tcKey(cfg){return 'tc1:'+cfg.url.slice(-12)+(cfg.co||TENANT_CODE||'')+':'+(ROLE||'')+':'+((typeof ACCT!=='undefined'&&ACCT&&ACCT.u)||'')}
 function tcOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open(TCDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function tcGet(k){const d=await tcOpen();return new Promise((res,rej)=>{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
-async function tcPut(k,v,only){const d=await tcOpen();return new Promise((res,rej)=>{const t=d.transaction('c','readwrite'),o=t.objectStore('c');if(only)o.clear();o.put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function tcPut(k,v,only){const d=await tcOpen();return new Promise((res,rej)=>{const t=d.transaction('c','readwrite'),o=t.objectStore('c'),g=o.get('__idx');g.onsuccess=()=>{let a=Array.isArray(g.result)?g.result:[];a=a.filter(x=>x!==k);a.unshift(k);a.splice(only?6:12).forEach(x=>o.delete(x));o.put(a,'__idx');o.put(v,k)};t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 function tcClear(){try{indexedDB.deleteDatabase(TCDB)}catch(e){}}
 /* v246: göndərilməmiş qeydlər növbəsi cihazda saxlanır (ayrıca baza; çıxışda və keş təmizlənəndə silinmir) */
 let QPRE=null,_qdb=null;
@@ -7040,12 +7040,13 @@ function syncDb(cfg){
   const subC={},subD={};
   let q=[],busy=false,fails=0,ready=false;
   const ckey=()=>tcKey(cfg);
-  let cur=[],gap=5000,qChain=Promise.resolve();
+  let cur=[],gap=5000,qChain=Promise.resolve(),pendWarn=false,pendShown=false,kt=null;
+  const later=ms=>{clearTimeout(kt);kt=setTimeout(()=>kick(),ms)};
   const qk='q:'+ckey();
   const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op}));qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
   try{let c=null;try{c=JSON.parse(localStorage.getItem(ckey())||'null')}catch(e0){}if(!(c&&c.main)&&TCPRE&&TCPRE.k===ckey())c=TCPRE.v;if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
   /* cihazda saxlanmış, serverə çatmamış qeydləri bərpa et (3 gündən köhnələr atılır) */
-  try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op||now-(x.ts||0)>3*864e5)return;const o=x.op;
+  try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op||now-(x.ts||0)>14*864e5)return;const o=x.op;
     if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}else return;
     q.push({op:o,ts:x.ts,tries:0,res(){},rej(){}})})}}catch(e){}
   const post=async b=>{
@@ -7092,13 +7093,22 @@ function syncDb(cfg){
     if(busy)return;busy=true;
     while(q.length){
       const batch=q.splice(0,200);cur=batch;
-      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
       catch(e){
-        let lost=false;
-        const again=[];batch.forEach(x=>{x.tries=(x.tries||0)+1;if(x.tries>=3){lost=true;x.rej(e)}else again.push(x)});
+        /* v247: şəbəkə xətasında qeyd HEÇ VAXT atılmır – cihazda saxlanır, internet gələndə göndərilir.
+           Yalnız server qeydi qəti rədd edəndə (böyük/icazəsiz/yanlış) xəbərdarlıq verilir. */
+        const hard=/^(big|forbidden|bad)$/.test(String(e&&e.message||''));
+        let lost=false,mx=1;const again=[];
+        batch.forEach(x=>{
+          if(hard){lost=true;x.rej(e);return}
+          x.tries=(x.tries||0)+1;mx=Math.max(mx,x.tries);
+          if(x.tries===3&&!x.warned){x.warned=1;x.res();pendWarn=true}   /* tətbiqdə saxlanıb sayılır, serverə sonra çatacaq */
+          again.push(x);
+        });
         if(lost){st.sv=-1;st.pv=-1}
+        if(pendWarn&&!pendShown){pendShown=true;try{toast('Qeyd cihazda saxlanıldı, internet olanda avtomatik göndəriləcək')}catch(e3){}}
         cur=[];q=again.concat(q);qSave();busy=false;
-        if(again.length)setTimeout(kick,4000);
+        if(again.length)later(Math.min(60000,4000*Math.pow(2,Math.min(mx-1,4))));
         return;
       }
     }
@@ -7107,7 +7117,8 @@ function syncDb(cfg){
   const push=op=>new Promise((res,rej)=>{q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
-  addEventListener('online',pull);
+  addEventListener('online',()=>{if(q.length||cur.length)kick();else pull()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&q.length)kick()});
   if(q.length)kick();else pull();
   const reg=(map,k,s)=>{(map[k]=map[k]||[]).push(s);return ()=>{map[k]=map[k].filter(x=>x!==s)}};
   return {
@@ -9016,11 +9027,10 @@ async function accSwitch(id){
   const a=accList().find(x=>x.id===id);if(!a||!SYNC)return;
   try{
     accSnap();
-    const j=await accCall({a:'whoami',co:a.co||TENANT_CODE,tok:a.tok});
-    const tok=(typeof j.ntok==='string'&&j.ntok.length>=60)?j.ntok:a.tok,role=roleKey(j.role||a.role);
-    accPut(accList().map(x=>x.id===id?Object.assign({},x,{tok}):x));
+    /* v247: dərhal keç; sessiya etibarlılığı açılışda fonda yoxlanır (bitibsə giriş ekranı açılır) */
+    const tok=a.tok,role=roleKey(a.role);
     toast('Hesaba keçid edilir…');
-    accEnter(role,tok,{tenant:j.tenant||a.co,role,u:j.u||a.u,n:j.n||a.n,pos:j.pos||'',org:j.org||''});
+    accEnter(role,tok,{tenant:a.co||TENANT_CODE,role,u:a.u,n:a.n,pos:'',org:''});
   }catch(e){
     accPut(accList().filter(x=>x.id!==id));
     toast('Bu hesabın sessiyası bitib. Loqin və şifrə ilə yenidən əlavə edin.');accAddOpen();
@@ -9235,6 +9245,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v247',d:'15.12.2026',items:['Düzəliş: internet olmayanda yaradılan qeydlər artıq itmir – cihazda saxlanılır və internet gələndə avtomatik serverə göndərilir. Profillər arası keçid sürətləndirildi (hər hesabın məlumat keşi ayrıca saxlanılır, keçid serveri gözləmir).']},
   {v:'v246',d:'15.12.2026',items:['Zəif internet üçün: göndərilməmiş qeydlər cihazda saxlanılır və proqram yenidən açılanda avtomatik göndərilir; göndərmə xətasında bütün baza yenidən çəkilmir; yoxlama intervalı şəbəkə sürətinə görə avtomatik artır; sorğu gözləmə müddəti uzadıldı.']},
   {v:'v245',d:'15.12.2026',items:['Giriş ekranı serveri gözləmədən dərhal açılır («Yüklənir…» gözləməsi aradan qaldırıldı).']},
   {v:'v244',d:'15.12.2026',items:['Proqramı bağlayıb yenidən açanda «Məlumatlar yüklənir» gözləməsi yoxdur: məlumat cihazın yaddaşından (IndexedDB) dərhal açılır, yenisi fonda yenilənir.']},

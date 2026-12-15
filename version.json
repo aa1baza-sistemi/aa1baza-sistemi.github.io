@@ -1,7 +1,14 @@
 {
-  "v": "v246",
+  "v": "v247",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v247",
+      "d": "15.12.2026",
+      "items": [
+        "Düzəliş: internet olmayanda yaradılan qeydlər artıq itmir – cihazda saxlanılır və internet gələndə avtomatik serverə göndərilir. Profillər arası keçid sürətləndirildi (hər hesabın məlumat keşi ayrıca saxlanılır, keçid serveri gözləmir)."
+      ]
+    },
     {
       "v": "v246",
       "d": "15.12.2026",
