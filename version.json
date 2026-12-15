@@ -1,7 +1,21 @@
 {
-  "v": "v237",
+  "v": "v239",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v239",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat → Qaimə: «Video çək» düyməsi ləğv edildi; qaimə üçün yalnız şəkil çəkmək və qalereyadan şəkil seçmək mümkündür."
+      ]
+    },
+    {
+      "v": "v238",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: şəkil/video olan qeydi saxlayanda çıxan «db is not defined» xətası düzəldildi; media faylları bulud bazasına düzgün yazılır və oxunur."
+      ]
+    },
     {
       "v": "v237",
       "d": "15.12.2026",
@@ -533,6 +547,6 @@
       ]
     }
   ],
-  "version": "v237",
+  "version": "v239",
   "date": "15.12.2026"
 }
