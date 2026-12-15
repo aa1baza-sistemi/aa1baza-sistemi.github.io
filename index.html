@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v244', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v245', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -9074,8 +9074,9 @@ async function syncBoot(){
     try{const j=await srv({a:'whoami'});if(roleKey(j.role)===roleKey(k)&&ROLES[roleKey(k)]){ROLE=roleKey(k);acctApply(j);whoSave(j);applyRole();hideLogin();info();WELPEND=true;return}}catch(e){}
     tokClear();
   }
-  try{const st=await srv({a:'status',co:TENANT_CODE});SETUPN=!!st.setup}catch(e){SETUPN=false}
-  showLogin();
+  /* v245: giriş formu serveri gözləmədən dərhal açılır; «ilk quraşdırma» yoxlaması fonda gedir */
+  SETUPN=false;showLogin();
+  srv({a:'status',co:TENANT_CODE}).then(st=>{if(st&&st.setup&&!SETUPN&&!ROLE){SETUPN=true;const lp=document.getElementById('lp');if(document.getElementById('lf')&&!(lp&&lp.value))showLogin()}}).catch(()=>{});
   await new Promise(r=>{SYNCGO=r});
 }
 async function syncLogin(f,say,enter){
@@ -9218,6 +9219,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v245',d:'15.12.2026',items:['Giriş ekranı serveri gözləmədən dərhal açılır («Yüklənir…» gözləməsi aradan qaldırıldı).']},
   {v:'v244',d:'15.12.2026',items:['Proqramı bağlayıb yenidən açanda «Məlumatlar yüklənir» gözləməsi yoxdur: məlumat cihazın yaddaşından (IndexedDB) dərhal açılır, yenisi fonda yenilənir.']},
   {v:'v243',d:'15.12.2026',items:['Aşağı çəkib yenilədikdə «Məlumatlar yüklənir» gözləməsi aradan qaldırıldı: yerli keş artıq token yenilənəndə itmir, köhnə keş qeydləri təmizlənir.']},
   {v:'v242',d:'15.12.2026',items:['Şirkət Admini → Profil → Mühafizə: «Mühafizə postu əlavə et» funksiyası. Postları əlavə etmək, aktiv / deaktiv etmək və silmək olur.','Mühafizə hesabı hər qeydiyyatda (giriş-çıxış, çıxış, toplu giriş/çıxış, intizam qeydi, NVGÇS, AA4) hansı postdan qeydiyyat apardığını seçir; seçim məcburidir və növbəti qeydiyyatda yadda qalır.','Post bütün qeydiyyat kartlarında göstərilir; Ərazidə, Jurnal, NVGÇS və AA4 axtarışına və süzgəcinə post əlavə edildi. Deaktiv post seçimdə, süzgəcdə və kartlarda görünmür.']},

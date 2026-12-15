@@ -1,7 +1,14 @@
 {
-  "v": "v244",
+  "v": "v245",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v245",
+      "d": "15.12.2026",
+      "items": [
+        "Giriş ekranı serveri gözləmədən dərhal açılır («Yüklənir…» gözləməsi aradan qaldırıldı)."
+      ]
+    },
     {
       "v": "v244",
       "d": "15.12.2026",
