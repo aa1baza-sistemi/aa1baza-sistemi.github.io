@@ -1,7 +1,30 @@
 {
-  "v": "v233",
-  "d": "14.12.2026",
+  "v": "v236",
+  "d": "15.12.2026",
   "log": [
+    {
+      "v": "v236",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Çıxış: girişi qeydə alınmamış və ya artıq çıxış etmiş nəqliyyat vasitəsi üçün çıxış qeydə alınmır; nişan əl ilə yazılsa belə yoxlama işləyir və qırmızı xəbərdarlıq göstərilir."
+      ]
+    },
+    {
+      "v": "v235",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Çıxış qeydiyyatı: nişan siyahısında yalnız giriş qeydə alınmış və hazırda ərazidə olan nəqliyyat vasitələri göstərilir (nişanın yanında ərazisi yazılır)."
+      ]
+    },
+    {
+      "v": "v234",
+      "d": "15.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: Giriş/Çıxış keçidi bütün eni tutur (sağda boş yer qalmır) və gradient rəngli müasir dizayna keçirildi.",
+        "NVGÇS → Qeydiyyat: «Yük əməliyyatı» yığcam proqram tipli ikonlu düyməyə çevrildi; üzərinə toxunanda Yüksüz / Mədaxil / Məxaric seçimləri və yük sahələri açılır.",
+        "NVGÇS → Qeydiyyat: «Qeyd» sahəsi çərçivədə Yük əməliyyatı düyməsinin sağ tərəfinə köçürüldü."
+      ]
+    },
     {
       "v": "v233",
       "d": "14.12.2026",
@@ -500,6 +523,6 @@
       ]
     }
   ],
-  "version": "v233",
-  "date": "14.12.2026"
+  "version": "v236",
+  "date": "15.12.2026"
 }
