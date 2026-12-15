@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v245', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v246', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7028,15 +7028,28 @@ function tcOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open(TCDB
 async function tcGet(k){const d=await tcOpen();return new Promise((res,rej)=>{const q=d.transaction('c').objectStore('c').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
 async function tcPut(k,v,only){const d=await tcOpen();return new Promise((res,rej)=>{const t=d.transaction('c','readwrite'),o=t.objectStore('c');if(only)o.clear();o.put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 function tcClear(){try{indexedDB.deleteDatabase(TCDB)}catch(e){}}
+/* v246: göndərilməmiş qeydlər növbəsi cihazda saxlanır (ayrıca baza; çıxışda və keş təmizlənəndə silinmir) */
+let QPRE=null,_qdb=null;
+function qOpen(){return _qdb||(_qdb=new Promise((res,rej)=>{try{const r=indexedDB.open('tornado-queue-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('q');r.onsuccess=()=>res(r.result);r.onerror=()=>{_qdb=null;rej(r.error)}}catch(e){_qdb=null;rej(e)}}))}
+async function qGet(k){const d=await qOpen();return new Promise((res,rej)=>{const q=d.transaction('q').objectStore('q').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function qPut(k,v){const d=await qOpen();return new Promise((res,rej)=>{const t=d.transaction('q','readwrite');t.objectStore('q').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function qDel(k){const d=await qOpen();return new Promise((res,rej)=>{const t=d.transaction('q','readwrite');t.objectStore('q').delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 function syncDb(cfg){
   const st={sv:-1,pv:-1,cols:{recs:{},presence:{}},docs:{},dir:[]};
   const subP=[],subR=[];
   const subC={},subD={};
   let q=[],busy=false,fails=0,ready=false;
   const ckey=()=>tcKey(cfg);
+  let cur=[],gap=5000,qChain=Promise.resolve();
+  const qk='q:'+ckey();
+  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op}));qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
   try{let c=null;try{c=JSON.parse(localStorage.getItem(ckey())||'null')}catch(e0){}if(!(c&&c.main)&&TCPRE&&TCPRE.k===ckey())c=TCPRE.v;if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
+  /* cihazda saxlanmış, serverə çatmamış qeydləri bərpa et (3 gündən köhnələr atılır) */
+  try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op||now-(x.ts||0)>3*864e5)return;const o=x.op;
+    if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}else return;
+    q.push({op:o,ts:x.ts,tries:0,res(){},rej(){}})})}}catch(e){}
   const post=async b=>{
-    const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),25000);
+    const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),b.a==='push'?90000:60000);
     try{
       const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({co:cfg.co||TENANT_CODE,tok:TOK},b)),signal:ctl&&ctl.signal});
       const j=await r.json();
@@ -7064,35 +7077,38 @@ function syncDb(cfg){
   async function pull(){
     if(busy||q.length||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
     try{
-      const j=await post({a:'pull',sv:st.sv,pv:st.pv});
+      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv});
+      gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
+      try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
       if(busy||q.length)return;
       fails=0;
       if(j.main){st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
       ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
-    }catch(e){fails++;if(!ready||fails>=3)errAll(e)}
+    }catch(e){gap=Math.min(30000,Math.max(gap,10000));fails++;if(!ready||fails>=3)errAll(e)}
   }
   async function kick(){
     if(busy)return;busy=true;
     while(q.length){
-      const batch=q.splice(0,200);
-      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
+      const batch=q.splice(0,200);cur=batch;
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
       catch(e){
-        st.sv=-1;st.pv=-1;
-        const again=[];batch.forEach(x=>{x.tries=(x.tries||0)+1;if(x.tries>=3)x.rej(e);else again.push(x)});
-        q=again.concat(q);busy=false;
+        let lost=false;
+        const again=[];batch.forEach(x=>{x.tries=(x.tries||0)+1;if(x.tries>=3){lost=true;x.rej(e)}else again.push(x)});
+        if(lost){st.sv=-1;st.pv=-1}
+        cur=[];q=again.concat(q);qSave();busy=false;
         if(again.length)setTimeout(kick,4000);
         return;
       }
     }
     busy=false;pull();
   }
-  const push=op=>new Promise((res,rej)=>{q.push({op,res,rej});kick()});
-  setInterval(pull,5000);
+  const push=op=>new Promise((res,rej)=>{q.push({op,ts:Date.now(),res,rej});qSave();kick()});
+  (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
   addEventListener('online',pull);
-  pull();
+  if(q.length)kick();else pull();
   const reg=(map,k,s)=>{(map[k]=map[k]||[]).push(s);return ()=>{map[k]=map[k].filter(x=>x!==s)}};
   return {
     collection(name){return {
@@ -9219,6 +9235,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v246',d:'15.12.2026',items:['Zəif internet üçün: göndərilməmiş qeydlər cihazda saxlanılır və proqram yenidən açılanda avtomatik göndərilir; göndərmə xətasında bütün baza yenidən çəkilmir; yoxlama intervalı şəbəkə sürətinə görə avtomatik artır; sorğu gözləmə müddəti uzadıldı.']},
   {v:'v245',d:'15.12.2026',items:['Giriş ekranı serveri gözləmədən dərhal açılır («Yüklənir…» gözləməsi aradan qaldırıldı).']},
   {v:'v244',d:'15.12.2026',items:['Proqramı bağlayıb yenidən açanda «Məlumatlar yüklənir» gözləməsi yoxdur: məlumat cihazın yaddaşından (IndexedDB) dərhal açılır, yenisi fonda yenilənir.']},
   {v:'v243',d:'15.12.2026',items:['Aşağı çəkib yenilədikdə «Məlumatlar yüklənir» gözləməsi aradan qaldırıldı: yerli keş artıq token yenilənəndə itmir, köhnə keş qeydləri təmizlənir.']},
@@ -13227,7 +13244,7 @@ async function init(){
   if(sy&&ROLE==='superadmin'){LOADING=false;WELPEND=false;S={recs:[],cos:COS0.slice(),next:1};banner('');try{draw()}catch(e){console.error(e)}return}
   LOADING=true;S={recs:[],cos:COS0.slice(),next:1};draw();
   let db=null;
-  if(sy){try{const k=tcKey(sy);TCPRE=await Promise.race([tcGet(k).then(v=>v?{k,v}:null),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(e){}SYNC=sy;db=syncDb(sy)}else{try{db=await window.claude.use('db')}catch(e){}}
+  if(sy){try{const k=tcKey(sy);TCPRE=await Promise.race([tcGet(k).then(v=>v?{k,v}:null),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(e){}try{const qk='q:'+tcKey(sy);QPRE=await Promise.race([qGet(qk).then(v=>v?{k:qk,v}:null),new Promise(r=>setTimeout(()=>r(null),3000))])}catch(e){}SYNC=sy;db=syncDb(sy)}else{try{db=await window.claude.use('db')}catch(e){}}
   if(!db){LOADING=false;load();hrLoad();contractorLoad();authLocal();txInit(null);nvInit(null);draw();banner('Ortaq baza əlçatan deyil, qeydlər yalnız bu cihazda saxlanır.');return}
   if(has)try{const u=await window.claude.use('user');if(u){const w=await u.can('data.write');dbRO=(w===false);applyRole()}}catch(e){}
   col=db.collection('recs');txInit(db);nvInit(db);

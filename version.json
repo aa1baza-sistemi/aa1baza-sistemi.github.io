@@ -1,7 +1,14 @@
 {
-  "v": "v245",
+  "v": "v246",
   "d": "15.12.2026",
   "log": [
+    {
+      "v": "v246",
+      "d": "15.12.2026",
+      "items": [
+        "Zəif internet üçün: göndərilməmiş qeydlər cihazda saxlanılır və proqram yenidən açılanda avtomatik göndərilir; göndərmə xətasında bütün baza yenidən çəkilmir; yoxlama intervalı şəbəkə sürətinə görə avtomatik artır; sorğu gözləmə müddəti uzadıldı."
+      ]
+    },
     {
       "v": "v245",
       "d": "15.12.2026",
