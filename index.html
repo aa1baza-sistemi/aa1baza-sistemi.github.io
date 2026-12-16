@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v254', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v255', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -2304,7 +2304,7 @@ function drawLog(){
 }
 
 /* ---------- Jurnal: işçi kartlarını seçib şəkil kimi paylaşmaq ---------- */
-const PK_MAX=40;
+const PK_MAX=500,PK_IMG_MAX=40;
 function pkRedraw(){ui.tab==='on'?drawOn():drawLog()}
 function pkReset(){try{txRReset()}catch(e){}
   ui.pickMode=false;ui.pick.clear();
@@ -2383,6 +2383,7 @@ async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
   pkSaveOpts();
   const recs=pkRecs();
   if(!recs.length){toast('Seçilmiş işçi yoxdur');return}
+  if(recs.length>PK_IMG_MAX){toast('Şəkil üçün ən çox '+PK_IMG_MAX+' işçi seçin. Çoxlu işçi üçün Excel və ya PDF istifadə edin');return}
   closeSheet();toast('Şəkil hazırlanır…');
   const W=1080,M=40,F='Arial,"Segoe UI",Roboto,sans-serif',showFin=finSee()&&ui.pkFin,title=(ui.pkTitle||'').trim();
   const mc=document.createElement('canvas').getContext('2d');
@@ -3147,72 +3148,75 @@ async function pkPptx(ps){
   media.forEach((b,i)=>files.push({name:`ppt/media/m${i+1}.jpeg`,data:b}));
   return new File([await zipWrite(files)],pkFile('pptx'),{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
 }
+/* Sadə Excel: yuxarıda loqo + başlıq, sonra cədvəl: Ad Soyad Ata adı, FİN, Şirkət, Giriş/Çıxış tarixi və saatı */
 async function pkXlsx(ps){
-  const DPX=await discPics([].concat(...ps.map(q=>q.disc||[])));
-  const recs=[].concat(...ps.map(p=>p.ents)),cos=[...new Set(recs.map(r=>r.c).filter(Boolean))].sort(az);
-  let data=await xlsxBuild(recs,cos);
-  /* İlk vərəq: seçilmiş şirkətlərin adı və paylaşım başlığı */
-  const z=await zipRead(data.buffer),dec=new TextDecoder();
-  const get=async n=>dec.decode(await zipGet(z.get(n)));
-  let wb=await get('xl/workbook.xml'),rels=await get('xl/_rels/workbook.xml.rels'),ct=await get('[Content_Types].xml');
-  const nums=[...z.keys()].map(n=>{const m=n.match(/^xl\/worksheets\/sheet(\d+)\.xml$/);return m?+m[1]:0});
-  const sn=Math.max(0,...nums)+1;
-  const ridNums=[...rels.matchAll(/Id="rId(\d+)"/g)].map(m=>+m[1]);
-  const rid='rId'+(Math.max(0,...ridNums)+1);
-  const title=(ui.pkTitle||'Seçilmiş şirkətlərin işçiləri').trim();
-  const showFinX=finSee()&&ui.pkFin;
-  const rows=[title,'Seçilmiş şirkət(lər)',...(cos.length?cos:['Şirkət göstərilməyib']),'İşçi sayı: '+ps.length,'Qeyd sayı: '+recs.length];
-  const COLS=[['İşçi',30],['FİN',16],['Şirkət',22],['Növ',16],['Tarix',12],['Saat',8],['Təsvir',60],['Qeydiyyatçı',24],['Foto/video sayı',14]].filter((c,i)=>!(i===1&&!showFinX));
-  const dEnt=[];ps.forEach(q=>(q.disc||[]).forEach(e=>dEnt.push({q,e})));
-  const colL=i=>String.fromCharCode(65+i),nC=COLS.length,PXN=8;
-  const sn2=sn+1,rid2='rId'+(Math.max(0,...ridNums)+2),dPics=[];
-  const rowVals=({q,e})=>[q.n,showFinX?(q.f||''):null,q.c||'',e.k||'',fmt(e.d),e.t||'',e.x||'',e.by||'',String((e.m||[]).length||'')].filter((v,i)=>!(i===1&&!showFinX));
-  let dAnch='';
-  const dRowsXml=[COLS.map(c=>c[0])].concat(dEnt.map(rowVals)).map((r,ri)=>{
-    let ht='';
-    if(ri>0){
-      const ph=(dEnt[ri-1].e.m||[]).map(f=>DPX.get(f.id)).filter(Boolean).slice(0,PXN);
-      if(ph.length)ht=' ht="125" customHeight="1"';
-      ph.forEach((c,k)=>{
-        const sc=Math.min(150/c.width,150/c.height),w=Math.round(c.width*sc*9525),h=Math.round(c.height*sc*9525);
-        dPics.push(cvBytes(c));const n=dPics.length;
-        dAnch+='<xdr:oneCellAnchor><xdr:from><xdr:col>'+(nC+k)+'</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>'+ri+'</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="'+w+'" cy="'+h+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(n+1)+'" name="Foto '+n+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+n+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
-      });
+  const showFin=finSee()&&ui.pkFin;
+  const COLS=[['№',9],['Ad Soyad Ata adı',36],['FİN',12],['Şirkət',32],['Giriş tarixi',14],['Giriş saatı',11],['Çıxış tarixi',14],['Çıxış saatı',11]].filter((c,i)=>!(i===2&&!showFin));
+  const nC=COLS.length,L=i=>String.fromCharCode(65+i),last=L(nC-1),HR=5;
+  const cos=[...new Set([].concat(...ps.map(p=>p.ents.map(e=>e.c))).filter(Boolean))].sort(az);
+  const title=(ui.pkTitle||'').trim();
+  const T=(ref,s,v)=>(v===''||v==null)?'<c r="'+ref+'" s="'+s+'"/>':'<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+XNS(v)+'</t></is></c>';
+  const N=(ref,s,v)=>'<c r="'+ref+'" s="'+s+'"><v>'+v+'</v></c>';
+  /* loqo → PNG */
+  let logo=null;
+  try{
+    const lg=brandLogoEl();
+    if(lg){
+      const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+      const w0=lg.naturalWidth||lg.width||256,h0=lg.naturalHeight||lg.height||256,s=Math.min(256/w0,256/h0);
+      g.drawImage(lg,(256-w0*s)/2,(256-h0*s)/2,w0*s,h0*s);
+      const bin=atob(c.toDataURL('image/png').split(',')[1]);logo=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)logo[i]=bin.charCodeAt(i);
     }
-    return '<row r="'+(ri+1)+'"'+ht+'>'+r.map((v,ci)=>'<c r="'+colL(ci)+(ri+1)+'" t="inlineStr"><is><t xml:space="preserve">'+XNS(v)+'</t></is></c>').join('')+'</row>';
-  }).join('');
-  const colsXml='<cols>'+COLS.map((c,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c[1]+'" customWidth="1"/>').join('')+(dPics.length?'<col min="'+(nC+1)+'" max="'+(nC+PXN)+'" width="22" customWidth="1"/>':'')+'</cols>';
-  const xml2=dEnt.length?'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+colsXml+'<sheetData>'+dRowsXml+'</sheetData>'+(dPics.length?'<drawing r:id="rId1"/>':'')+'</worksheet>':'';
-  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
-    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="72" customWidth="1"/></cols><sheetData>'+
-    rows.map((v,i)=>'<row r="'+(i+1)+'"><c r="A'+(i+1)+'" t="inlineStr"><is><t xml:space="preserve">'+XNS(v)+'</t></is></c></row>').join('')+
-    '</sheetData></worksheet>';
-  const sidMax=Math.max(0,...[...wb.matchAll(/sheetId="(\d+)"/g)].map(m=>+m[1]));
-  wb=wb.replace('<sheets>','<sheets><sheet name="Paylaşım" sheetId="'+(sidMax+1)+'" r:id="'+rid+'"/>'+(xml2?'<sheet name="İntizamsızlıq" sheetId="'+(sidMax+2)+'" r:id="'+rid2+'"/>':''));
-  rels=rels.replace('</Relationships>','<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+sn+'.xml"/>'+(xml2?'<Relationship Id="'+rid2+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+sn2+'.xml"/>':'')+'</Relationships>');
-  ct=ct.replace('</Types>','<Override PartName="/xl/worksheets/sheet'+sn+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+(xml2?'<Override PartName="/xl/worksheets/sheet'+sn2+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':'')+'</Types>');
-  if(xml2&&dPics.length){
-    if(!/Extension="jpeg"/i.test(ct))ct=ct.replace(/(<Types[^>]*>)/,'$1<Default Extension="jpeg" ContentType="image/jpeg"/>');
-    ct=ct.replace('</Types>','<Override PartName="/xl/drawings/drawing9001.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
+  }catch(e){logo=null}
+  /* sətirlər: hər işçi üçün hər giriş-çıxış ayrıca sətir (hansı şirkətdə nə vaxt işləyib) */
+  const body=[];let k=0,recN=0;
+  ps.forEach(p=>{
+    const es=p.ents.filter(e=>e.i);
+    (es.length?es:[null]).forEach(e=>{
+      k++;const r=HR+k;if(e)recN++;
+      const open=e&&!e.o&&status(e)==='Ərazidədir';
+      const cells=[N('A'+r,6,k),T('B'+r,5,p.n||'')];
+      let ci=2;
+      if(showFin){cells.push(T(L(ci)+r,6,p.f||''));ci++}
+      cells.push(T(L(ci)+r,5,(e&&e.c)||p.c||''));ci++;
+      cells.push(e&&e.i?N(L(ci)+r,7,xSer(e.i)):T(L(ci)+r,6,''));ci++;
+      cells.push(T(L(ci)+r,6,(e&&e.it)||''));ci++;
+      cells.push(e&&e.o?N(L(ci)+r,7,xSer(e.o)):T(L(ci)+r,6,open?'ərazidədir':''));ci++;
+      cells.push(T(L(ci)+r,6,(e&&e.ot)||''));
+      body.push('<row r="'+r+'" ht="21" customHeight="1">'+cells.join('')+'</row>');
+    });
+  });
+  const endRow=HR+Math.max(k,1);
+  const merge=r=>'<mergeCell ref="B'+r+':'+last+r+'"/>';
+  const rows=[
+    '<row r="1" ht="34" customHeight="1">'+T('B1',1,coName())+'</row>',
+    '<row r="2" ht="22" customHeight="1">'+T('B2',2,title||(cos.length?cos.join(', '):''))+'</row>',
+    '<row r="3" ht="18" customHeight="1">'+T('B3',3,'Hazırlandı: '+fmt(TODAY())+' '+nowHM()+' · İşçi sayı: '+ps.length+' · Qeyd sayı: '+recN)+'</row>',
+    '<row r="4" ht="8" customHeight="1"/>',
+    '<row r="'+HR+'" ht="26" customHeight="1">'+COLS.map((c,i)=>T(L(i)+HR,4,c[0])).join('')+'</row>'
+  ].join('');
+  const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+last+endRow+'"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="'+HR+'" topLeftCell="A'+(HR+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(HR+1)+'" sqref="A'+(HR+1)+'"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+COLS.map((c,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c[1]+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows+body.join('')+'</sheetData><autoFilter ref="A'+HR+':'+last+endRow+'"/><mergeCells count="3">'+merge(1)+merge(2)+merge(3)+'</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'+(logo?'<drawing r:id="rId1"/>':'')+'</worksheet>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="18"/><color rgb="FF13403A"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FF3C4A47"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FF5A6A66"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF13403A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9D2CF"/></left><right style="thin"><color rgb="FFC9D2CF"/></right><top style="thin"><color rgb="FFC9D2CF"/></top><bottom style="thin"><color rgb="FFC9D2CF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RN='http://schemas.openxmlformats.org/package/2006/relationships',RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const SN='İşçilər';
+  const wb=H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="'+SN+'" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\''+SN+'\'!$A$'+HR+':$'+last+'$'+endRow+'</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">\''+SN+'\'!$'+HR+':$'+HR+'</definedName></definedNames></workbook>';
+  const files=[
+    {name:'[Content_Types].xml',data:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+(logo?'<Default Extension="png" ContentType="image/png"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':'')+'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:H+'<Relationships xmlns="'+RN+'"><Relationship Id="rId1" Type="'+RT+'officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:wb},
+    {name:'xl/_rels/workbook.xml.rels',data:H+'<Relationships xmlns="'+RN+'"><Relationship Id="rId1" Type="'+RT+'worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+RT+'styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:styles},
+    {name:'xl/worksheets/sheet1.xml',data:sheet}
+  ];
+  if(logo){
+    const px=9525,sz=56*px;
+    files.push({name:'xl/worksheets/_rels/sheet1.xml.rels',data:H+'<Relationships xmlns="'+RN+'"><Relationship Id="rId1" Type="'+RT+'drawing" Target="../drawings/drawing1.xml"/></Relationships>'});
+    files.push({name:'xl/drawings/drawing1.xml',data:H+'<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="'+sz+'" cy="'+sz+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Loqo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+sz+'" cy="'+sz+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>'});
+    files.push({name:'xl/drawings/_rels/drawing1.xml.rels',data:H+'<Relationships xmlns="'+RN+'"><Relationship Id="rId1" Type="'+RT+'image" Target="../media/logo.png"/></Relationships>'});
+    files.push({name:'xl/media/logo.png',data:logo});
   }
-  const files=[];
-  for(const [name,ent] of z.entries()){
-    if(name==='xl/workbook.xml')files.push({name,data:wb});
-    else if(name==='xl/_rels/workbook.xml.rels')files.push({name,data:rels});
-    else if(name==='[Content_Types].xml')files.push({name,data:ct});
-    else files.push(ent);
-  }
-  files.push({name:'xl/worksheets/sheet'+sn+'.xml',data:xml});
-  if(xml2)files.push({name:'xl/worksheets/sheet'+sn2+'.xml',data:xml2});
-  if(xml2&&dPics.length){
-    const RNS='http://schemas.openxmlformats.org/package/2006/relationships',RT2='http://schemas.openxmlformats.org/officeDocument/2006/relationships/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-    files.push({name:'xl/worksheets/_rels/sheet'+sn2+'.xml.rels',data:H+'<Relationships xmlns="'+RNS+'"><Relationship Id="rId1" Type="'+RT2+'drawing" Target="../drawings/drawing9001.xml"/></Relationships>'});
-    files.push({name:'xl/drawings/drawing9001.xml',data:H+'<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+dAnch+'</xdr:wsDr>'});
-    files.push({name:'xl/drawings/_rels/drawing9001.xml.rels',data:H+'<Relationships xmlns="'+RNS+'">'+dPics.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RT2+'image" Target="../media/disc'+(i+1)+'.jpeg"/>').join('')+'</Relationships>'});
-    dPics.forEach((b,i)=>files.push({name:'xl/media/disc'+(i+1)+'.jpeg',data:b}));
-  }
-  data=await zipWrite(files);
-  const safe=cos.join('-').toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,60)||'sec ilmis-sirketler';
+  const data=await zipWrite(files);
+  const safe=cos.join('-').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'secilmis-sirketler';
   return new File([data],'isci-melumati-'+safe+'-'+TODAY()+'.xlsx',{type:XLSX_MIME});
 }
 async function pkDoc(kind){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə bilər');return}
@@ -9292,6 +9296,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v255',d:'16.12.2026',items:['AA1 → Jurnal: paylaşım üçün seçilən işçi limiti 40-dan 500-ə qaldırıldı (Şəkil paylaşımı texniki səbəbdən 40 işçi ilə məhdud qalır; Excel, PDF və PPT-də 500-ə qədər).','Jurnal → Paylaş → Excel sadələşdirildi: yuxarıda şirkət loqosu və başlıq, altında cədvəl: Ad Soyad Ata adı, FİN, Şirkət, Giriş tarixi və saatı, Çıxış tarixi və saatı. Hər işçinin hər giriş-çıxışı ayrıca sətirdədir (hansı şirkətdə nə vaxt işlədiyi görünür).']},
   {v:'v254',d:'16.12.2026',items:['Bütün rollarda seçim siyahıları (dropdown) düzəldildi: siyahı artıq ekrandan və ya çərçivədən kənara düşmür, aşağıda yarımçıq görünən xana avtomatik görünən yerə gətirilir; bəzən açılmama və dərhal bağlanma aradan qaldırıldı; ekran arxa planda yenilənəndə siyahı itmir, sürüşdürəndə və klaviatura açılanda xananın yanında qalır.']},
   {v:'v253',d:'16.12.2026',items:['AA1 → Giriş: «Girişi qeydə al» (tək və toplu giriş) dərhal işləyir; ekran serverin cavabını gözləmir, qeyd arxa planda serverə yazılır.']},
   {v:'v247',d:'15.12.2026',items:['Düzəliş: internet olmayanda yaradılan qeydlər artıq itmir – cihazda saxlanılır və internet gələndə avtomatik serverə göndərilir. Profillər arası keçid sürətləndirildi (hər hesabın məlumat keşi ayrıca saxlanılır, keçid serveri gözləmir).']},

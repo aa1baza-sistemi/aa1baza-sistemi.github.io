@@ -1,7 +1,15 @@
 {
-  "v": "v254",
+  "v": "v255",
   "d": "16.12.2026",
   "log": [
+    {
+      "v": "v255",
+      "d": "16.12.2026",
+      "items": [
+        "AA1 → Jurnal: paylaşım üçün seçilən işçi limiti 40-dan 500-ə qaldırıldı (Şəkil paylaşımı texniki səbəbdən 40 işçi ilə məhdud qalır; Excel, PDF və PPT-də 500-ə qədər).",
+        "Jurnal → Paylaş → Excel sadələşdirildi: yuxarıda şirkət loqosu və başlıq, altında cədvəl: Ad Soyad Ata adı, FİN, Şirkət, Giriş tarixi və saatı, Çıxış tarixi və saatı. Hər işçinin hər giriş-çıxışı ayrıca sətirdədir (hansı şirkətdə nə vaxt işlədiyi görünür)."
+      ]
+    },
     {
       "v": "v254",
       "d": "16.12.2026",
@@ -660,6 +668,6 @@
       ]
     }
   ],
-  "version": "v254",
+  "version": "v255",
   "date": "16.12.2026"
 }
