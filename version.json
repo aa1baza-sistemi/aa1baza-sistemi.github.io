@@ -1,7 +1,14 @@
 {
-  "v": "v253",
+  "v": "v254",
   "d": "16.12.2026",
   "log": [
+    {
+      "v": "v254",
+      "d": "16.12.2026",
+      "items": [
+        "Bütün rollarda seçim siyahıları (dropdown) düzəldildi: siyahı artıq ekrandan və ya çərçivədən kənara düşmür, aşağıda yarımçıq görünən xana avtomatik görünən yerə gətirilir; bəzən açılmama və dərhal bağlanma aradan qaldırıldı; ekran arxa planda yenilənəndə siyahı itmir, sürüşdürəndə və klaviatura açılanda xananın yanında qalır."
+      ]
+    },
     {
       "v": "v253",
       "d": "16.12.2026",
@@ -653,6 +660,6 @@
       ]
     }
   ],
-  "version": "v253",
+  "version": "v254",
   "date": "16.12.2026"
 }

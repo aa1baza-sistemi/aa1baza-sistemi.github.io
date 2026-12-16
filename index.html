@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v253', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v254', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -9292,6 +9292,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v254',d:'16.12.2026',items:['Bütün rollarda seçim siyahıları (dropdown) düzəldildi: siyahı artıq ekrandan və ya çərçivədən kənara düşmür, aşağıda yarımçıq görünən xana avtomatik görünən yerə gətirilir; bəzən açılmama və dərhal bağlanma aradan qaldırıldı; ekran arxa planda yenilənəndə siyahı itmir, sürüşdürəndə və klaviatura açılanda xananın yanında qalır.']},
   {v:'v253',d:'16.12.2026',items:['AA1 → Giriş: «Girişi qeydə al» (tək və toplu giriş) dərhal işləyir; ekran serverin cavabını gözləmir, qeyd arxa planda serverə yazılır.']},
   {v:'v247',d:'15.12.2026',items:['Düzəliş: internet olmayanda yaradılan qeydlər artıq itmir – cihazda saxlanılır və internet gələndə avtomatik serverə göndərilir. Profillər arası keçid sürətləndirildi (hər hesabın məlumat keşi ayrıca saxlanılır, keçid serveri gözləmir).']},
   {v:'v246',d:'15.12.2026',items:['Zəif internet üçün: göndərilməmiş qeydlər cihazda saxlanılır və proqram yenidən açılanda avtomatik göndərilir; göndərmə xətasında bütün baza yenidən çəkilmir; yoxlama intervalı şəbəkə sürətinə görə avtomatik artır; sorğu gözləmə müddəti uzadıldı.']},
@@ -13245,52 +13246,117 @@ document.addEventListener('change',e=>{
    Bütün <select> xanaları üçün xananın yanında açılan, hündürlüyü məhdud (ekranın ~40%-i) siyahı. */
 (function(){
   const st=document.createElement('style');
-  st.textContent='#sdd{position:fixed;z-index:100000;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
-   +'#sdd button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer;overflow-wrap:anywhere}'
+  st.textContent='#sdd{position:fixed;z-index:100000;box-sizing:border-box;max-width:calc(100vw - 16px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}'
+   +'#sdd button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;cursor:pointer;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}'
    +'#sdd button:last-child{border-bottom:0}#sdd button.on{background:var(--accent-soft,rgba(29,95,209,.12));font-weight:700}#sdd button:disabled{opacity:.45;cursor:default}'
    +'#sdd .sg{padding:8px 14px 4px;font-size:12px;font-weight:700;color:var(--muted)}';
   document.head.appendChild(st);
   const isSel=t=>t&&t.tagName==='SELECT'&&!t.multiple&&!(t.size>1)&&!t.disabled;
-  const close=()=>{const d=document.getElementById('sdd');if(d)d.remove()};
-  function open(sel){
-    close();
-    const r=sel.getBoundingClientRect(),vh=window.innerHeight,vw=window.innerWidth;
+  let cur=null,openedAt=0,watch=0,raf=0;
+  const getD=()=>document.getElementById('sdd');
+  function close(){const d=getD();if(d)d.remove();cur=null;if(watch){clearInterval(watch);watch=0}}
+  /* görünən sahə (klaviatura açıq olanda da düzgün) */
+  function vp(){const v=window.visualViewport;return v?{t:v.offsetTop||0,l:v.offsetLeft||0,h:v.height,w:v.width}:{t:0,l:0,h:window.innerHeight,w:window.innerWidth}}
+  /* siyahı həmişə görünən sahənin içində qalır: sığmırsa yuxarı açılır, heç vaxt ekrandan kənara düşmür */
+  function place(d,sel){
+    const keep=d.scrollTop,V=vp(),r=sel.getBoundingClientRect(),M=8;
+    const top=V.t+M,bot=V.t+V.h-M;
+    const w=Math.min(Math.max(r.width,180),V.w-2*M);
+    const left=Math.max(V.l+M,Math.min(r.left,V.l+V.w-w-M));
+    d.style.left=left+'px';d.style.width=w+'px';d.style.maxHeight='none';d.style.top='0px';
+    const want=Math.min(d.scrollHeight+2,Math.min(V.h*.5,340));
+    const below=bot-(r.bottom+4),above=(r.top-4)-top;
+    const down=below>=want||below>=above;
+    let mh=Math.min(want,Math.max(down?below:above,0));
+    mh=Math.max(mh,Math.min(want,120));
+    mh=Math.min(mh,bot-top);
+    let t=down?r.bottom+4:r.top-4-mh;
+    t=Math.max(top,Math.min(t,bot-mh));
+    d.style.maxHeight=mh+'px';d.style.top=t+'px';d.scrollTop=keep;
+  }
+  function reflow(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const d=getD();if(d&&cur&&cur.sel.isConnected)place(d,cur.sel)})}
+  function refind(c){
+    let s=null;
+    if(c.id)s=document.getElementById(c.id);
+    else if(c.bx){try{s=document.querySelector('select[data-bxco="'+CSS.escape(c.bx)+'"]')}catch(e){}}
+    return isSel(s)?s:null;
+  }
+  function open(sel,keep){
+    const old=getD(),prev=(keep&&old)?old.scrollTop:null;
+    if(old)old.remove();
+    if(watch){clearInterval(watch);watch=0}
+    if(!keep){
+      /* xana yarımçıq görünürsə (aşağıda gizlənib, menyunun/klaviaturanın altındadır) əvvəlcə görünən yerə gətirilir */
+      const V=vp(),r0=sel.getBoundingClientRect();
+      if(r0.top<V.t+8||r0.bottom>V.t+V.h-8){try{sel.scrollIntoView({block:'center',inline:'nearest'})}catch(e){}}
+      /* fokus: açıq xana olan ekran arxa planda yenidən çəkilməsin */
+      try{sel.focus({preventScroll:true})}catch(e){}
+    }
     const d=document.createElement('div');d.id='sdd';d.setAttribute('role','listbox');
     let h='',i=0;
     Array.from(sel.children).forEach(c=>{
       const add=o=>{h+='<button type="button" role="option" data-i="'+(i++)+'"'+(o.disabled?' disabled':'')+(o===sel.options[sel.selectedIndex]?' class="on"':'')+'>'+esc(o.textContent||'—')+'</button>'};
       if(c.tagName==='OPTGROUP'){h+='<div class="sg">'+esc(c.label||'')+'</div>';Array.from(c.children).forEach(add)}else add(c);
     });
-    d.innerHTML=h;
-    const below=vh-r.bottom-10,above=r.top-10,cap=Math.min(vh*.4,300);
-    const down=below>=Math.min(cap,180)||below>=above;
-    const mh=Math.max(120,Math.min(cap,down?below:above));
-    const w=Math.min(Math.max(r.width,180),vw-16),left=Math.max(8,Math.min(r.left,vw-w-8));
-    d.style.cssText='left:'+left+'px;width:'+w+'px;max-height:'+mh+'px;'+(down?'top:'+(r.bottom+4)+'px':'bottom:'+(vh-r.top+4)+'px');
+    d.innerHTML=h;d.style.visibility='hidden';
     document.body.appendChild(d);
-    const on=d.querySelector('.on');if(on)d.scrollTop=Math.max(0,on.offsetTop-d.clientHeight/2+on.offsetHeight/2);
+    place(d,sel);d.style.visibility='';
+    if(prev!=null)d.scrollTop=prev;
+    else{const on=d.querySelector('.on');if(on)d.scrollTop=Math.max(0,on.offsetTop-d.clientHeight/2+on.offsetHeight/2)}
+    cur={sel,id:sel.id,bx:sel.dataset?sel.dataset.bxco:'',n:sel.options.length};
     d._sel=sel;
+    if(!keep)openedAt=Date.now();
+    /* ekran yenilənib xana dəyişdirilibsə siyahı itmir: yeni xanaya bağlanır; xana yoxdursa bağlanır */
+    watch=setInterval(()=>{
+      const dd=getD();
+      if(!cur||!dd){close();return}
+      let s=cur.sel;
+      if(!s.isConnected){const n=refind(cur);if(!n){close();return}open(n,true);return}
+      if(s.disabled){close();return}
+      if(s.options.length!==cur.n){open(s,true);return}
+      const V=vp(),r=s.getBoundingClientRect();
+      if((!r.width&&!r.height)||r.bottom<V.t||r.top>V.t+V.h){close();return}
+    },250);
   }
   document.addEventListener('mousedown',e=>{if(isSel(e.target)){e.preventDefault()}},true);
   document.addEventListener('click',e=>{
-    const t=e.target,d=document.getElementById('sdd');
+    const t=e.target,d=getD();
     if(d&&d.contains(t)){
       const b=t.closest&&t.closest('button[data-i]');
-      if(b&&!b.disabled&&d._sel){
-        const sel=d._sel;sel.selectedIndex=+b.dataset.i;
-        sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+      if(b&&!b.disabled&&cur){
+        let sel=cur.sel;
+        if(!sel.isConnected)sel=refind(cur);
+        const i=+b.dataset.i;
+        if(sel&&sel.options[i]){
+          sel.selectedIndex=i;
+          sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+        }
       }
       close();e.preventDefault();e.stopPropagation();return;
     }
-    if(isSel(t)){e.preventDefault();e.stopPropagation();(d&&d._sel===t)?close():open(t);return}
-    if(d)close();
+    if(isSel(t)){
+      e.preventDefault();e.stopPropagation();
+      if(cur&&cur.sel===t){if(Date.now()-openedAt>350)close()}   /* ikiqat toxunuş siyahını bağlamasın */
+      else open(t);
+      return;
+    }
+    if(d){
+      /* xananın yazısına (label) toxunuş: brauzer ardınca xanaya ayrıca klik göndərir, orada açılıb-bağlanır */
+      const lab=t&&t.closest&&t.closest('label');
+      if(lab&&cur&&lab.control===cur.sel)return;
+      close();
+    }
   },true);
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&document.getElementById('sdd')){close();return}
+    if(getD()&&(e.key==='Escape'||e.key==='Tab')){close();return}
     if(isSel(e.target)&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();open(e.target)}
   },true);
-  window.addEventListener('scroll',e=>{const d=document.getElementById('sdd');if(d&&!(e.target&&e.target.nodeType===1&&d.contains(e.target)))close()},true);
-  window.addEventListener('resize',close);window.addEventListener('popstate',close);
+  /* sürüşdürəndə siyahı bağlanmır, xananın yanında qalır; yalnız xana tam görünməz olanda bağlanır */
+  window.addEventListener('scroll',e=>{const d=getD();if(!d)return;if(e.target&&e.target.nodeType===1&&d.contains(e.target))return;reflow()},true);
+  window.addEventListener('resize',reflow);
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',reflow);window.visualViewport.addEventListener('scroll',reflow)}
+  window.addEventListener('popstate',close);window.addEventListener('pagehide',close);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)close()});
 })();
 
 async function init(){
