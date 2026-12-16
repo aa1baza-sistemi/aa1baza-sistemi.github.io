@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v252', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v253', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1765,9 +1765,9 @@ const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 function dbFail(e){toast(e&&e.code==='invalid_argument'?'Yazmaq icazəniz yoxdur':'Baza xətası, yenidən cəhd edin')}
 function banner(t,cls){const b=$('#banner');if(b)b.innerHTML=t?`<div class="msg ${cls||'warn'}">${t}</div>`:''}
 const store={
-  put(r){
+  put(r,onFail){
     if(RO)return Promise.resolve();
-    if(col){const d=Object.assign({},r);delete d.id;return col.doc(r.id).set(d).catch(dbFail)}
+    if(col){const d=Object.assign({},r);delete d.id;return col.doc(r.id).set(d).catch(e=>{dbFail(e);if(onFail)onFail(e)})}
     const k=S.recs.findIndex(x=>x.id===r.id);if(k>=0)S.recs[k]=r;else S.recs.push(r);save();return Promise.resolve();
   },
   del(id){
@@ -2098,7 +2098,7 @@ function drawOn(){
 function vIn(){
   if(RO){$('#view').innerHTML='<div class="msg warn">Giriş əlavə etmək üçün icazəniz yoxdur (yalnız baxış).</div>';return}
   $('#view').innerHTML=`<div class="actions">
-  <button type="button" class="act a-in" data-act="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Giriş qeydə al</span></button>
+  <button type="button" class="act a-in no-spin" data-act="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Giriş qeydə al</span></button>
   <button type="button" class="act a-out" data-act="xfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Çıxış ver / Bağla</span></button>
   <button type="button" class="act a-scan" data-act="cam" data-t="main">${ICON_CAM}<span>Vəsiqəni skan et</span></button>
   <button type="button" class="act a-gal" data-act="gal" data-t="main">${ICON_IMG}<span>Vəsiqəni qaleryadan seç</span></button></div>
@@ -2135,7 +2135,7 @@ function entrySheet(){
   ${MEDIA_ENABLED?`<div class="card stack" style="margin:10px 0"><b>İşçinin avadanlıq / ləvazimat foto-video görüntüsü</b><p class="note" style="margin:0">İstəyə bağlıdır. Kamera ilə çəkə və ya qalereyadan seçə bilərsiniz; boş saxlamaq olar. Fayllar ortaq serverə yüklənir.</p><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="e">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="e">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div id="equip-list" class="note">${(ui.equipFiles||[]).length?ui.equipFiles.map(x=>esc(x.name)).join('<br>'):'Heç bir fayl seçilməyib.'}</div></div>`:''}
   ${regPickHTML()}
   <div id="fmsg"></div>
-  <button class="btn ok block" id="fsave" type="submit">Girişi qeydə al</button></form>`);
+  <button class="btn ok block no-spin" id="fsave" type="submit">Girişi qeydə al</button></form>`);
   drawSug();
 }
 /* ---------- bazadan bir neçə işçiyə birlikdə giriş ---------- */
@@ -2197,7 +2197,7 @@ function bulkInSheet(){
   sheet(`<div class="head"><h2>Toplu giriş</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="two"><label>Giriş tarixi<input type="date" id="bid" value="${TODAY()}"></label><label>Giriş saatı<input type="time" id="bit" value="${nowHM()}"></label></div>
   <div id="bulkin">${[...jobs].map(card).join('')}</div>${regPickHTML()}<div id="bxmsg"></div>
-  <button class="btn ok block" id="biok">Girişi qeydə al (${list.length})</button>`);
+  <button class="btn ok block no-spin" id="biok">Girişi qeydə al (${list.length})</button>`);
   const q=(a,id)=>document.querySelector(`#bulkin [data-${a}="${id}"]`);
   window.__bxSink=id=>fs=>{const j=jobs.get(id);if(!j)return;let big=false;fs.forEach(f=>{if(f.size>50*1024*1024)big=true;else j.files.push(f)});const m=$('#bxmsg');if(m)m.innerHTML=big?'<div class="msg err">50 MB-dan böyük fayl əlavə edilmədi. Daha qısa video çəkin.</div>':'';const e=q('bxfiles',id);if(e)e.innerHTML=j.files.length?j.files.map(f=>esc(f.name||'fayl')).join('<br>'):'Heç bir fayl əlavə edilməyib.'};
   window.__bxDrop=id=>{
@@ -2222,7 +2222,7 @@ function bulkInSheet(){
       const saved=[];
       for(const f of x.files){try{saved.push((await mediaSave(rec.id,f)).id)}catch(e){fail++}}
       if(saved.length)rec.equipmentMedia=saved;
-      await store.put(rec);done++;
+      store.put(rec,()=>toast('DİQQƏT: '+x.p.n+' — giriş serverə yazılmadı. Yenidən qeydə alın.'));done++;
     }
     if(!col)syncCos();
     ui.isel=new Set();ui.iman=new Map();playStatusSound(fail||skip?'warning':'entry');closeSheet();refresh();
@@ -2241,7 +2241,12 @@ function drawSug(){
   const hit=people().filter(r=>norm(r.n).includes(norm(q))||(finSee()&&norm(r.f).includes(norm(q)))).slice(0,5);
   el.innerHTML=hit.map(r=>`<button type="button" data-act="pick" data-id="${r.id}">${esc(r.n)}<small>${finTxt(r)} · ${esc(r.c)}</small></button>`).join('');
 }
+let inBusy=false;
 async function submitIn(){
+  if(inBusy)return;inBusy=true;
+  try{await submitIn0()}finally{setTimeout(()=>{inBusy=false},400)}
+}
+async function submitIn0(){
   const f=ui.form,box=$('#fmsg');
   const n=f.n.trim().replace(/\s+/g,' '),fin=f.f.trim().toUpperCase(),c=f.c.trim();
   const err=m=>{playStatusSound('warning');box.innerHTML=`<div class="msg err">${m}</div>`};
@@ -2262,7 +2267,8 @@ async function submitIn(){
   const selected=(ui.equipFiles||[]).slice(),saved=[];
   for(const file of selected){try{const item=await mediaSave(rec.id,file);saved.push(item.id)}catch(err){}}
   if(saved.length)rec.equipmentMedia=saved;
-  await store.put(rec);
+  /* server gözlənilmir: qeyd dərhal siyahıya düşür, serverə arxa planda yazılır */
+  store.put(rec,()=>toast('DİQQƏT: '+n+' — giriş serverə yazılmadı. Yenidən qeydə alın.'));
   playStatusSound(w.length?'warning':'entry');
   if(!col)syncCos();
   ui.dup=false;ui.equipFiles=[];{const rs=$('#regsel');if(rs)rs.value=''}ui.form={n:'',f:'',c,d:TODAY(),t:nowHM(),q:'',ph:''};phDraw();
@@ -6404,7 +6410,7 @@ function hrCheckNew(r){
   HRDATA.pending.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:r.n,company:r.c||'',by:meN(),at:Date.now()});hrSave();
   NOT.list=NOT.list.concat({id:cid(),ts:Date.now(),f:meN(),r:ROLE,u:meU(),to:'hr',text:'Kadrlar qeydiyyatında olmayan işçi Mühafizədə qeydə alındı: '+r.n+(r.c?' ('+r.c+')':'')+'. Təsdiq və ya rədd edin.'}).slice(-100);noticeSave();bellUpdate()}catch(e){}
 }
-{const _p=store.put;store.put=function(r){if(ROLE==='emp'&&r&&!r.o&&!r.m&&Date.now()-(r.t||0)<5000)hrCheckNew(r);return _p.call(this,r)}}
+{const _p=store.put;store.put=function(r,f){if(ROLE==='emp'&&r&&!r.o&&!r.m&&Date.now()-(r.t||0)<5000)hrCheckNew(r);return _p.call(this,r,f)}}
 function hrPendingHTML(){const L=HRDATA.pending||[];return `<details class="grp" ${L.length?'open':''} style="margin-top:10px"><summary><span class="gn">⏳ Təsdiq gözləyən (Mühafizə və Sətəmdən)</span><b class="cnt">${L.length}</b></summary><div class="inner">${L.map(x=>`<div class="row"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.company||'Şirkət göstərilməyib')}</span><span class="meta">Qeyd edən: ${esc(x.by||'')}${x.src==='sitem'?' (Sətəm)':''}${x.area?' · Ərazi: '+esc(x.area):''} · ${fmtDT(x.at)}</span></div><div style="display:grid;gap:6px"><button class="btn small primary" data-act="hr-ok" data-id="${esc(x.id)}">Təsdiq</button><button class="btn small danger" data-act="hr-no" data-id="${esc(x.id)}">İmtina</button></div></div>`).join('')||'<div class="empty">Gözləyən sorğu yoxdur.</div>'}</div></details>`}
 function hrDecide(id,ok){if(!['admin','hr'].includes(ROLE))return;const q=(HRDATA.pending||[]).find(x=>x.id===id);if(!q)return;
   if(ok&&!(HRDATA.drafts||[]).some(x=>x.id===id))HRDATA.drafts.push({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:q.n,company:q.company||'',by:q.by,at:Date.now(),pos:'',phone:''});
@@ -9286,6 +9292,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v253',d:'16.12.2026',items:['AA1 → Giriş: «Girişi qeydə al» (tək və toplu giriş) dərhal işləyir; ekran serverin cavabını gözləmir, qeyd arxa planda serverə yazılır.']},
   {v:'v247',d:'15.12.2026',items:['Düzəliş: internet olmayanda yaradılan qeydlər artıq itmir – cihazda saxlanılır və internet gələndə avtomatik serverə göndərilir. Profillər arası keçid sürətləndirildi (hər hesabın məlumat keşi ayrıca saxlanılır, keçid serveri gözləmir).']},
   {v:'v246',d:'15.12.2026',items:['Zəif internet üçün: göndərilməmiş qeydlər cihazda saxlanılır və proqram yenidən açılanda avtomatik göndərilir; göndərmə xətasında bütün baza yenidən çəkilmir; yoxlama intervalı şəbəkə sürətinə görə avtomatik artır; sorğu gözləmə müddəti uzadıldı.']},
   {v:'v245',d:'15.12.2026',items:['Giriş ekranı serveri gözləmədən dərhal açılır («Yüklənir…» gözləməsi aradan qaldırıldı).']},

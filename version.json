@@ -1,7 +1,14 @@
 {
-  "v": "v252",
-  "d": "15.12.2026",
+  "v": "v253",
+  "d": "16.12.2026",
   "log": [
+    {
+      "v": "v253",
+      "d": "16.12.2026",
+      "items": [
+        "AA1 → Giriş: «Girişi qeydə al» (tək və toplu giriş) dərhal işləyir; ekran serverin cavabını gözləmir, qeyd arxa planda serverə yazılır."
+      ]
+    },
     {
       "v": "v252",
       "d": "15.12.2026",
@@ -646,6 +653,6 @@
       ]
     }
   ],
-  "version": "v252",
-  "date": "15.12.2026"
+  "version": "v253",
+  "date": "16.12.2026"
 }
