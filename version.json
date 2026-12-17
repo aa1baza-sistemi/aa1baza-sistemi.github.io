@@ -1,7 +1,21 @@
 {
-  "v": "v261",
+  "v": "v263",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v263",
+      "d": "17.12.2026",
+      "items": [
+        "Menecer → NVGÇS bölmələrinin başlığında serverin versiyası və yüklənən qeyd sayı göstərilir (server yenilənməsini yoxlamaq üçün). Server Code.gs v97 tələb olunur: silinmiş NVGÇS qeydləri gec gələn köhnə yazı ilə geri qayıtmır."
+      ]
+    },
+    {
+      "v": "v262",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS → Qeydi silmək: silmə artıq «silinib» qeydi kimi serverə yazılır və bütün rollarda (Mühafizə, Menecer və s.) qeyd gizlədilir; silmə alınmasa xəbərdarlıq çıxır və qeyd geri qayıdır. Silinmiş qeydlər yenidən açılmır."
+      ]
+    },
     {
       "v": "v261",
       "d": "17.12.2026",
@@ -713,6 +727,6 @@
       ]
     }
   ],
-  "version": "v261",
+  "version": "v263",
   "date": "17.12.2026"
 }

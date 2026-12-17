@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v261', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v263', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7130,7 +7130,7 @@ function syncDb(cfg){
   async function pull(){
     if(busy||q.length||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
     try{
-      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:ready?0:1});
+      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:ready?0:1});try{window.SRV_VER=(j&&j.ver)||''}catch(e0){}
       gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
       if(busy||q.length)return;
@@ -9305,6 +9305,8 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v263',d:'17.12.2026',items:['Menecer → NVGÇS bölmələrinin başlığında serverin versiyası və yüklənən qeyd sayı göstərilir (server yenilənməsini yoxlamaq üçün). Server Code.gs v97 tələb olunur: silinmiş NVGÇS qeydləri gec gələn köhnə yazı ilə geri qayıtmır.']},
+  {v:'v262',d:'17.12.2026',items:['NVGÇS → Qeydi silmək: silmə artıq «silinib» qeydi kimi serverə yazılır və bütün rollarda (Mühafizə, Menecer və s.) qeyd gizlədilir; silmə alınmasa xəbərdarlıq çıxır və qeyd geri qayıdır. Silinmiş qeydlər yenidən açılmır.']},
   {v:'v261',d:'17.12.2026',items:['Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: qeyd detalında şəkil və videolar «Şəkillər yüklənir» xəbərdarlığı və açılıb-bağlanan bölmə olmadan birbaşa görünür (toxunanda tam ekran açılır). Şəkillər paralel yüklənir, xəta olsa avtomatik təkrarlanır və «Yenidən yüklə» düyməsi çıxır.','NVGÇS → Qeydiyyat: qeyd əvvəlcə serverə yazılır, şəkillər arxa planda göndərilir — menecer və digər rollar qeydi şəkillərin yüklənməsini gözləmədən görür. Menecerin NV bölmələri hər 5 saniyədən bir yenilənir.']},
   {v:'v260',d:'17.12.2026',items:['Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: standart dövr «Hamısı» oldu (əvvəl «Bu gün» olduğundan köhnə qeydlər görünmürdü). Siyahı boş olanda səbəb yazılır.']},
   {v:'v259',d:'17.12.2026',items:['NVGÇS → Qeydiyyat: «Yük əməliyyatı» düyməsi ləğv edildi. Girişdə «Mədaxil», çıxışda «Məxaric» ikonu və qarşısında işarə xanası var; işarə qoyanda mədaxil/məxaric sahələri açılır, işarəni götürəndə yüksüz qeyd olunur.']},
@@ -11599,7 +11601,7 @@ const nvCanWrite=()=>(ROLE==='emp'||ROLE==='admin')&&!RO;
 const nvHead=()=>`<h2 style="margin:4px 0 10px;font-size:19px"><span style="color:var(--blue)">NVGÇS</span> · Nəqliyyat vasitələrinin giriş çıxış sistemi</h2>`;
 function nvInit(db){
   NV.db=db||null;let loadSeq=0;
-  const ingest=a=>{const seq=++loadSeq;Promise.resolve(a.filter(r=>r&&r.kind==='nv')).then(rows=>{if(seq!==loadSeq)return;const have=new Set(rows.map(r=>r.id));Object.keys(NV.pending).forEach(k=>{if(!have.has(k))rows.push(NV.pending[k])});NV.items=rows.sort((x,y)=>nvMs(y)-nvMs(x));try{nvOnData()}catch(e){}})};
+  const ingest=a=>{const seq=++loadSeq;Promise.resolve(a.filter(r=>r&&r.kind==='nv'&&!r.del)).then(rows=>{if(seq!==loadSeq)return;const have=new Set(rows.map(r=>r.id));Object.keys(NV.pending).forEach(k=>{if(!have.has(k))rows.push(NV.pending[k])});NV.items=rows.sort((x,y)=>nvMs(y)-nvMs(x));try{nvOnData()}catch(e){}})};
   if(db){NV.col=db.collection('nvgcs');NV.col.onSnapshot(sn=>ingest(sn.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{});return}
   const K='aa1-nv-local';let o={};
   try{o=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
@@ -11990,7 +11992,7 @@ async function nvDetail(id){
   const dsec=(t,h)=>h?`<div class="nv-dsec"><b>${t}</b>${h}</div>`:'';
   const mediaCardsFn=()=>{
     if(mst==='load')return lxCard('Giriş və çıxış görüntüləri','<p class="note" style="margin:0">Şəkillər yüklənir…</p>');
-    if(mst==='err')return lxCard('Giriş və çıxış görüntüləri',`<p class="note">Şəkillər yüklənmədi${mer?' ('+esc(mer)+')':''}.</p><button type="button" class="btn small" data-nv="retrymedia" data-id="${esc(id)}">Yenidən yüklə</button>`);
+    if(mst==='err')return lxCard('Giriş və çıxış görüntüləri',`<p class="note">${mer==='none'?'Şəkil faylı serverdə tapılmadı (yüklənməyib və ya silinib).':'Şəkillər yüklənmədi'+(mer?' ('+esc(mer)+')':'')+'.'}</p><button type="button" class="btn small" data-nv="retrymedia" data-id="${esc(id)}">Yenidən yüklə</button>`);
     const pr=nvPairRecords(NV.items.find(x=>x.id===id)||r0),en=pr.en?mediaHTML(pr.en):'',ex=pr.ex?mediaHTML(pr.ex):'';
     return (en||ex)?lxCard('Giriş və çıxış görüntüləri',dsec('↓ Giriş',en)+dsec('↑ Çıxış',ex)):'';
   };
@@ -12040,7 +12042,7 @@ function mnvDraw(){
     L=NV.items.filter(r=>(r.op==='in'||r.op==='out')&&(MNV.op==='all'||r.op===MNV.op)&&inP(r)&&hit(r));
     sum=lxSum(L.length+' əməliyyat',L.filter(r=>r.op==='in').length+' mədaxil · '+L.filter(r=>r.op==='out').length+' məxaric');row=r=>nvRow(r,'log');
   }
-  el.innerHTML=sum+(L.slice(0,MNV.lim).map(row).join('')||'<div class="lx-empty">'+(()=>{const tot=NV.items.length,cg=NV.items.filter(r=>r.op==='in'||r.op==='out').length;if(!tot)return 'NVGÇS qeydləri bu hesaba hələ çatmayıb (yüklənən qeyd: 0). Səhifəni yeniləyin; yenə boş qalarsa serverdəki Code.gs yenilənməlidir.';if(!io&&!cg)return 'NVGÇS-də '+tot+' qeyd var, amma heç birində mədaxil/məxaric işarələnməyib. Bütün giriş-çıxışlar üçün «Giriş-çıxış N/V» bölməsinə baxın.';return 'Seçilmiş dövr və süzgəcə uyğun qeyd yoxdur. NVGÇS-də cəmi '+tot+' qeyd var; dövr üçün «Hamısı» seçin.'})()+'</div>')+(L.length>MNV.lim?'<button type="button" class="btn block" data-mnv="more">Daha çox göstər</button>':'');
+  el.innerHTML='<p class="note" style="margin:0 0 6px">Server: '+(window.SRV_VER?esc(window.SRV_VER):'v97-dən köhnə (Code.gs yenilənməyib)')+' · yüklənən NVGÇS qeydi: '+NV.items.length+'</p>'+sum+(L.slice(0,MNV.lim).map(row).join('')||'<div class="lx-empty">'+(()=>{const tot=NV.items.length,cg=NV.items.filter(r=>r.op==='in'||r.op==='out').length;if(!tot)return 'NVGÇS qeydləri bu hesaba hələ çatmayıb (yüklənən qeyd: 0). Səhifəni yeniləyin; yenə boş qalarsa serverdəki Code.gs yenilənməlidir.';if(!io&&!cg)return 'NVGÇS-də '+tot+' qeyd var, amma heç birində mədaxil/məxaric işarələnməyib. Bütün giriş-çıxışlar üçün «Giriş-çıxış N/V» bölməsinə baxın.';return 'Seçilmiş dövr və süzgəcə uyğun qeyd yoxdur. NVGÇS-də cəmi '+tot+' qeyd var; dövr üçün «Hamısı» seçin.'})()+'</div>')+(L.length>MNV.lim?'<button type="button" class="btn block" data-mnv="more">Daha çox göstər</button>':'');
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mnv]');if(!b)return;const k=b.dataset.mnv;if(k==='more'){MNV.lim+=40;mnvDraw()}else{MNV[k]=b.dataset.v;MNV.lim=40;vMgrNv()}});
 document.addEventListener('input',e=>{if(e.target.id==='mnv-q'){MNV.q=e.target.value;MNV.lim=40;mnvDraw()}});
@@ -12081,7 +12083,15 @@ function nvAct(b){
   else if(a==='retrymedia'){const f=NV_RETRY[id];if(f)f()}
   else if(a==='open')nvDetail(id);
   else if(a==='out'){const r=NV.items.find(x=>x.id===id);if(!r)return;closeSheet();NV.form={dir:'out',op:'none',plate:r.plate||'',vt:r.vt||'',drv:r.drv||'',co:r.co||'',area:r.area||''};go('nvIn')}
-  else if(a==='del'){if(ROLE!=='admin')return;arm(b,()=>{const old=NV.items.find(x=>x.id===id);try{NV.col.doc(id).delete();if(SYNC&&old)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(old[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}NV.items=NV.items.filter(x=>x.id!==id);closeSheet();toast('Qeyd silindi');nvRefresh()},'Əminsiniz? Sil')}
+  else if(a==='del'){if(ROLE!=='admin')return;arm(b,async()=>{
+    const old=NV.items.find(x=>x.id===id);if(!old)return;
+    /* silmə «silinib» işarəsi kimi yazılır (adi yazma kimi serverə çatır), bütün rollarda süzülür */
+    const tomb={kind:'nv',del:1,delAt:Date.now(),delBy:meN(),dir:old.dir,plate:old.plate,d:old.d,tm:old.tm,t:old.t};
+    NV.items=NV.items.filter(x=>x.id!==id);closeSheet();nvRefresh();
+    try{await NV.col.doc(id).set(tomb)}catch(e){NV.items=[old].concat(NV.items).sort((x,y)=>nvMs(y)-nvMs(x));try{nvRefresh()}catch(x){}toast('Qeyd silinmədi: '+((e&&e.message)||'server cavab vermədi')+'. Yenidən cəhd edin.');return}
+    toast('Qeyd silindi');
+    try{if(SYNC)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(old[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}
+  },'Əminsiniz? Sil')}
   else if(a==='per'){NV.per=v;vNvSt()}
   else if(a==='more'){NV.lim+=40;nvDrawLog()}
   else if(a==='clr'){NV.q='';NV.df='';NV.dt='';NV.fdir='all';NV.fop='all';NV.fpost='all';NV.lim=40;vNvLog()}
