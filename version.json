@@ -1,7 +1,37 @@
 {
-  "v": "v264",
+  "v": "v268",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v268",
+      "d": "17.12.2026",
+      "items": [
+        "Admin Profili (şirkət admini) və Super Admin: yeni «Server haqqında» bölməsi — serverin versiyası, tətbiqin versiyası və tələb etdiyi server, vəziyyət (aktual / yenilənməlidir), cavab müddəti, son yoxlama və server yenilənmə vaxtı; «Yenidən yoxla» düyməsi.",
+        "Server yeniləndikdə (versiya dəyişəndə) admin və Super Admin hesablarında ekranın yuxarısında 2 saniyəlik «Server yeniləndi» bildirişi çıxır. Server Code.gs v99 tələb olunur (Super Admin üçün server versiyası v99-dan göstərilir)."
+      ]
+    },
+    {
+      "v": "v267",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: şəkil və videolar serverə bir sorğuda (qruplaşdırılaraq) göndərilir, serverdə fayl siyahısı bir dəfə yazılır — qeydin serverə yerləşməsi xeyli sürətlənir. Bunun üçün server Code.gs v98 tələb olunur (köhnə serverdə əvvəlki üsulla işləyir)."
+      ]
+    },
+    {
+      "v": "v266",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: şəkillərin seçilən kimi arxa planda göndərilməsi ləğv edildi (tətbiq bağlananda və ya səhifə yenilənəndə yarımçıq qalırdı). Fayllar «Qeydə al» basılanda göndərilir və qeyd yalnız hamısı serverə yazılandan sonra yaranır; eyni anda 6 hissə göndərilir. Göndərmə gedərkən səhifəni bağlamaq/yeniləmək istəsəniz xəbərdarlıq çıxır; xəta olsa artıq yüklənmiş fayllar təkrar göndərilmir."
+      ]
+    },
+    {
+      "v": "v265",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS: Ərazidə, Jurnal və menecerin Mədaxil/Məxaric, Giriş-çıxış N/V siyahılarında, həmçinin qeyd detalında şəkil və videolar iç-içə yığın kimi göstərilir; yığına toxunanda tam ekran açılır, sağa-sola sürüşdürməklə və ‹ › düymələri ilə növbəti şəklə keçilir (Jurnalda kart seçmə rejimində yığın seçimə mane olmur).",
+        "NVGÇS → Qeydiyyat: şəkil/video seçilən kimi serverə arxa planda yüklənməyə başlayır, «Qeydə al» basanda adətən hazır olur; qeyd yenə yalnız hər şey serverə yazılandan sonra yaranır. Fayl hissəsi böyüdüldü, eyni anda 4 hissə göndərilir."
+      ]
+    },
     {
       "v": "v264",
       "d": "17.12.2026",
@@ -734,6 +764,6 @@
       ]
     }
   ],
-  "version": "v264",
+  "version": "v268",
   "date": "17.12.2026"
 }
