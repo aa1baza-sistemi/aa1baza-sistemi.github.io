@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v278', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v279', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7249,6 +7249,8 @@ function syncDb(cfg){
   const sureOp=op=>pushSure(op).catch(sureFail);
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
+  /* v279: tətbiq açıq olduqca server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır */
+  setInterval(()=>{if(cfg.soft||document.visibilityState!=='visible'||navigator.onLine===false)return;try{fetch(cfg.url,{method:'GET',mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}},90000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fails=0;resumeTry=4;gap=5000;pull()}});
   addEventListener('online',()=>{fails=0;resumeTry=4;if(q.length||cur.length)kick();else pull()});
   addEventListener('pageshow',()=>{fails=0;resumeTry=4;pull()});
@@ -9419,6 +9421,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v279',d:'17.12.2026',items:['Tətbiq açıq olduğu müddətdə server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır (soyuq başlanğıc gecikməsini azaldır).']},
   {v:'v278',d:'17.12.2026',items:['Məlumatların yüklənməsi sürətləndirildi: ilkin yükləmə iki mərhələdən tək mərhələyə qaytarıldı (ekran artıq 0 göstərmir, server iki dəfə oxunmur), eyni anda bir neçə eyni sorğu göndərilmir. «Serverə göndərilir…» qara ekranı və uğurlu əməliyyat bildirişləri ləğv edildi; xəta və xəbərdarlıqlar qalır.']},
   {v:'v270',d:'17.12.2026',items:['Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir. İnternet yoxdursa əməliyyat cihazda daimi gözləmədə saxlanır, siyahıda görünür və qarşısında «⏳ İnternet yoxdur · gözləmədə» yazılır, ekranda «⏳ əməliyyat internet gözləyir» göstərilir; internet gələndə sıra ilə avtomatik göndərilir və yazı özü silinir; heç vaxt itmir. Bütün əməliyyatlar (qeyd, redaktə, silmə, ayarlar, kadrlar, mesaj, bildiriş və s.) artıq serverə yazılıb təsdiq gələndən sonra icra olunur: gözləmə zamanı ekran bloklanır və «Serverə göndərilir…» göstərilir, alınmasa dəyişiklik geri qaytarılır və xəbərdarlıq çıxır. Qeydin redaktəsi və silinməsi, Kadrlardan işdən çıxarma, NVGÇS (qeyd və silmə) və texnika status/iş vaxtı ayarları da təsdiqli yazmaya keçdi: server qəbul etməyincə dəyişiklik yerləşmir. Menecer → Qeydiyyat (əlavə et, redaktə, sil) və əsas AA1 səhifəsində işçi girişi/çıxışı (tək və toplu) də eyni təsdiqli yazmaya keçdi: qeyd yalnız server qəbul etdikdən sonra siyahıda görünür, xəta olsa heç nə yerləşmir. Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır.']},
   {v:'v269',d:'17.12.2026',items:['NVGÇS → Jurnal və Ərazidə: nəqliyyat vasitəsinin şəkilləri artıq siyahı kartlarında görünmür. Qeyd kartına daxil olanda aşağıda solda Giriş, sağda Çıxış görüntüləri göstərilir; hər tərəfdə çöldən yalnız 1 şəkil və üzərində say var, toxunanda tam ekran açılır və sağa-sola sürüşdürməklə / «›» düyməsi ilə digər şəkillərə keçilir.']},

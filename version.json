@@ -1,7 +1,14 @@
 {
-  "v": "v278",
+  "v": "v279",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v279",
+      "d": "17.12.2026",
+      "items": [
+        "Tətbiq açıq olduğu müddətdə server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır (soyuq başlanğıc gecikməsini azaldır)."
+      ]
+    },
     {
       "v": "v278",
       "d": "17.12.2026",
@@ -840,6 +847,6 @@
       ]
     }
   ],
-  "version": "v278",
+  "version": "v279",
   "date": "17.12.2026"
 }
