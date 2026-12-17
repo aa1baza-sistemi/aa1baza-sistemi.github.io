@@ -1,7 +1,16 @@
 {
-  "v": "v285",
+  "v": "v286",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v286",
+      "d": "17.12.2026",
+      "items": [
+        "Bütün rollarda qeydiyyat/davamiyyət: şəkil-video yoxdursa kliklə dərhal tətbiqə yerləşir, serverə arxa planda göndərilir; media varsa əvvəl serverə yazılır, spinner yerləşənə qədər fırlanır.",
+        "Silmə bütün rollarda dərhal icra olunur, sonra serverə arxa planda göndərilir.",
+        "Hesabdan/tətbiqdən çıxışda gözləyən göndərişlər dondurulub saxlanılır; təkrar girişdə avtomatik serverə göndərilir — məlumat itkisi olmur."
+      ]
+    },
     {
       "v": "v285",
       "d": "17.12.2026",
@@ -892,6 +901,6 @@
       ]
     }
   ],
-  "version": "v284",
+  "version": "v286",
   "date": "17.12.2026"
 }
