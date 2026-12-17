@@ -1,7 +1,28 @@
 {
-  "v": "v271",
+  "v": "v274",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v274",
+      "d": "17.12.2026",
+      "items": [
+        "Uğurlu və uğursuz əməliyyat fonu şəffaf yaşıl və qırmızı oldu, işarələr götürüldü."
+      ]
+    },
+    {
+      "v": "v273",
+      "d": "17.12.2026",
+      "items": [
+        "Uğurlu əməliyyatda ekranın yuxarısında yaşıl, uğursuz əməliyyatda qırmızı fon qısa müddət görünür."
+      ]
+    },
+    {
+      "v": "v272",
+      "d": "17.12.2026",
+      "items": [
+        "Uğurlu əməliyyatlardan sonra çıxan qara bildirişlər ləğv edildi; xəta və xəbərdarlıqlar qalır."
+      ]
+    },
     {
       "v": "v271",
       "d": "17.12.2026",
@@ -791,6 +812,6 @@
       ]
     }
   ],
-  "version": "v271",
+  "version": "v274",
   "date": "17.12.2026"
 }
