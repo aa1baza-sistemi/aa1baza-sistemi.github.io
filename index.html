@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v256', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v257', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1895,7 +1895,7 @@ const ICON={
 };
 const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on','Mühafizə','--green'],['log','Jurnal','--violet'],['st','Statistika','--orange'],['an','Anormal','--red'],['contractor','Podratçı/Şirkət','--green'],['duty','Gündəlik işçi siyahısı','--green'],['lead','Rəhbərlik','--blue'],['conf','Konfrans','--violet'],['hr','Kadrlar','--blue'],['hrE','İşçilər','--blue'],['hrS','Statistika','--orange'],['hrR','Qeydiyyat','--green'],['txIn','Qeydiyyat','--blue'],['txOn','Ərazidə','--green'],['txLog','Jurnal','--violet'],['txSt','Statistika','--orange'],['txLead','Rəhbərlik','--blue'],['txDaily','Davamiyyət','--green'],['txJur','Davamiyyət jurnalı','--green'],['txStatus','Statuslar','--orange'],['nvIn','Qeydiyyat','--blue'],['nvOn','Ərazidə','--green'],['nvLog','Jurnal','--violet'],['nvSt','Statistika','--orange'],['hm','Əsas səhifə','--violet'],['hmIn','Qeydiyyat','--green'],['hmSt','Ümumi statistika','--orange'],['pf','Profil','--blue']];
 
-const MGR_GROUPS={on:[['on','Ərazidə işçi sayı'],['log','İşçi jurnalı'],['txOn','Ərazidə texnika-yük N/V'],['txLog','Jurnal']],txDaily:[['txDaily','Davamiyyət']]};
+const MGR_GROUPS={on:[['on','Ərazidə işçi sayı'],['log','İşçi jurnalı'],['txOn','Ərazidə texnika-yük N/V'],['txLog','Jurnal'],['nvOp','Mədaxil / Məxaric'],['nvIO','Giriş-çıxış N/V']],txDaily:[['txDaily','Davamiyyət']]};
 const mgrGroupOf=t=>ROLE!=='adminmgr'?null:Object.keys(MGR_GROUPS).find(g=>MGR_GROUPS[g].some(x=>x[0]===t))||null;
 const tabName=(k,t)=>(ROLE==='adminmgr'&&({on:'Mühafizə giriş-çıxış sistemi',duty:'Gündəlik işçi sayı',txDaily:'Texnikaların davamiyyəti'})[k])||(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbərlik'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
 const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a',adminmgr:'#0f766e'};
@@ -1942,7 +1942,7 @@ function draw(){
   const d=new Date();
   brandApply();
   drawTabs();
-  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,txDaily:vTxDaily,txJur:vTxJur,txJS:vTxJS,txStatus:vTxStatus,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,duty:vManagerPlans,lead:vLeadership,conf:()=>{CF.vs='';vConf(true)},pf:vPf,sast:vSaStats,nvIn:vNvIn,nvOn:vNvOn,nvLog:vNvLog,nvSt:vNvSt})[ui.tab]();bkCheck();adminReturnButton();
+  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,txDaily:vTxDaily,txJur:vTxJur,txJS:vTxJS,txStatus:vTxStatus,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,duty:vManagerPlans,nvOp:vMgrNv,nvIO:vMgrNv,lead:vLeadership,conf:()=>{CF.vs='';vConf(true)},pf:vPf,sast:vSaStats,nvIn:vNvIn,nvOn:vNvOn,nvLog:vNvLog,nvSt:vNvSt})[ui.tab]();bkCheck();adminReturnButton();
 }
 function mgrSubNav(){
   const host=$('#view');if(!host)return;
@@ -11959,12 +11959,44 @@ async function nvDetail(id){
   ${lxCard('Bu nişan üzrə tarixçə',lxTL(NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).sort((a,b)=>nvMs(b)-nvMs(a)).slice(0,12).map(x=>({k:nvDirTxt(x.dir)+(x.op&&x.op!=='none'?' · '+nvOpTxt(x.op):''),c:x.dir==='out'?'var(--blue)':'var(--green)',t:fmt(x.d)+' '+(x.tm||''),s:[x.drv,x.cargo].filter(Boolean).join(' · ')}))),NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).length)}
   ${ROLE==='admin'?`<button type="button" class="btn danger block" data-nv="del" data-id="${esc(r.id)}">Qeydi sil</button>`:''}`);
 }
+/* v257 · Menecer: NVGÇS məlumatları (yalnız baxış) */
+const MNV={q:'',per:'d',op:'all',lim:40};
+function vMgrNv(){
+  lxCss();
+  const io=ui.tab==='nvIO';
+  const chips=(k,a)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">${a.map(([v,t])=>`<button type="button" class="btn small${MNV[k]===v?' primary':''}" data-mnv="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  $('#view').innerHTML=`<h2 style="margin:4px 0 10px;font-size:19px">${io?'Giriş-çıxış edən N/V':'Mədaxil / Məxaric'} <small>· mənbə: NVGÇS</small></h2>${chips('per',[['d','Bu gün'],['w','7 gün'],['m','Bu ay'],['all','Hamısı']])}${io?'':chips('op',[['all','Hamısı'],['in','Mədaxil'],['out','Məxaric']])}<input id="mnv-q" type="search" placeholder="Nişan, sürücü, şirkət, yük üzrə axtar…" value="${esc(MNV.q)}" autocomplete="off"><div id="mnv-list" style="margin-top:10px"></div>`;
+  mnvDraw();
+}
+function mnvDraw(){
+  const el=$('#mnv-list');if(!el)return;
+  const io=ui.tab==='nvIO',q=norm(MNV.q),t=TODAY();
+  let from='';
+  if(MNV.per==='d')from=t;
+  else if(MNV.per==='w'){const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-6);from=iso(d)}
+  else if(MNV.per==='m')from=t.slice(0,8)+'01';
+  const inP=r=>!from||(r.d>=from&&r.d<=t);
+  const hit=r=>!q||norm([r.plate,r.drv,r.co,r.vt,r.cargo,r.area,r.dest].filter(Boolean).join(' ')).includes(q);
+  let L,sum,row;
+  if(io){
+    L=nvVisits(NV.items).reverse().filter(v=>{const a=[v.en,v.ex].filter(Boolean);return a.some(inP)&&a.some(hit)});
+    const rs=NV.items.filter(r=>inP(r)&&hit(r));
+    sum=lxSum(L.length+' N/V qeydi',rs.filter(r=>r.dir==='in').length+' giriş · '+rs.filter(r=>r.dir==='out').length+' çıxış');row=nvVisitCard;
+  }else{
+    L=NV.items.filter(r=>(r.op==='in'||r.op==='out')&&(MNV.op==='all'||r.op===MNV.op)&&inP(r)&&hit(r));
+    sum=lxSum(L.length+' əməliyyat',L.filter(r=>r.op==='in').length+' mədaxil · '+L.filter(r=>r.op==='out').length+' məxaric');row=r=>nvRow(r,'log');
+  }
+  el.innerHTML=sum+(L.slice(0,MNV.lim).map(row).join('')||'<div class="lx-empty">Qeyd tapılmadı.</div>')+(L.length>MNV.lim?'<button type="button" class="btn block" data-mnv="more">Daha çox göstər</button>':'');
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mnv]');if(!b)return;const k=b.dataset.mnv;if(k==='more'){MNV.lim+=40;mnvDraw()}else{MNV[k]=b.dataset.v;MNV.lim=40;vMgrNv()}});
+document.addEventListener('input',e=>{if(e.target.id==='mnv-q'){MNV.q=e.target.value;MNV.lim=40;mnvDraw()}});
 function nvRefresh(){
   if(!ROLE||LOADING)return;const t=ui.tab;
   if(t==='nvIn'){nvHintDraw()}
   else if(t==='nvOn'){$('#nv-onl')?nvDrawOn():vNvOn()}
   else if(t==='nvLog'){$('#nv-list')?nvDrawLog():vNvLog()}
   else if(t==='nvSt')vNvSt();
+  else if(t==='nvOp'||t==='nvIO'){$('#mnv-list')?mnvDraw():vMgrNv()}
 }
 function nvOnData(){if(/^nv/.test(ui.tab||''))nvRefresh()}
 function nvAct(b){

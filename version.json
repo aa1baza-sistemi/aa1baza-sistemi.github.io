@@ -1,7 +1,14 @@
 {
-  "v": "v256",
+  "v": "v257",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v257",
+      "d": "17.12.2026",
+      "items": [
+        "Menecer → Mühafizə giriş-çıxış sistemi: «Mədaxil / Məxaric» və «Giriş-çıxış N/V» bölmələri əlavə edildi (mənbə: NVGÇS, yalnız baxış)."
+      ]
+    },
     {
       "v": "v256",
       "d": "17.12.2026",
@@ -676,6 +683,6 @@
       ]
     }
   ],
-  "version": "v256",
+  "version": "v257",
   "date": "17.12.2026"
 }
