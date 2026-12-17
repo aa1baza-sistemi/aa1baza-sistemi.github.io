@@ -1,7 +1,14 @@
 {
-  "v": "v270",
+  "v": "v271",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v271",
+      "d": "17.12.2026",
+      "items": [
+        "Qeydlər dərhal siyahıya düşür və serverə arxa planda göndərilir; «Serverə göndərilir…» ekranı ləğv edildi. «İnternet yoxdur» yazısı yalnız internet həqiqətən olmayanda çıxır."
+      ]
+    },
     {
       "v": "v270",
       "d": "17.12.2026",
@@ -784,6 +791,6 @@
       ]
     }
   ],
-  "version": "v270",
+  "version": "v271",
   "date": "17.12.2026"
 }
