@@ -1,7 +1,14 @@
 {
-  "v": "v277",
+  "v": "v278",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v278",
+      "d": "17.12.2026",
+      "items": [
+        "Məlumatların yüklənməsi sürətləndirildi: ilkin yükləmə iki mərhələdən tək mərhələyə qaytarıldı (ekran artıq 0 göstərmir, server iki dəfə oxunmur), eyni anda bir neçə eyni sorğu göndərilmir. «Serverə göndərilir…» qara ekranı və uğurlu əməliyyat bildirişləri ləğv edildi; xəta və xəbərdarlıqlar qalır."
+      ]
+    },
     {
       "v": "v277",
       "d": "17.12.2026",
@@ -833,6 +840,6 @@
       ]
     }
   ],
-  "version": "v277",
+  "version": "v278",
   "date": "17.12.2026"
 }

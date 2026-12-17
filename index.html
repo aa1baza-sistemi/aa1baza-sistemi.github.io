@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v277', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v278', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1977,7 +1977,7 @@ function adminReturnButton(){
 }
 function go(t){try{const cp=pageCur();if(t!=='chat'&&!pageHas(cp,t)){const pp=PAGES.find(x=>pageOk(x)&&pageHas(x,t));if(pp&&pp.id!==cp.id){ui.page=pp.id;try{sessionStorage.setItem(TXK,pp.id)}catch(e){}}}}catch(e){}pkReset();if(t==='txJS')TX.jsF=null;ui.tab=t;ui.hkOpen=false;ui.df='';ui.dt='';ui.q='';ui.co='';ui.cos=[];ui.st='';ui.pst='';ui.lim=60;draw();window.scrollTo(0,0)}
 let toastT;
-function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+function toast(m){const x=String(m);if(/göndəriləcək/i.test(x)||(/(edildi|olundu|alındı|silindi|yazıldı|göndərildi|saxlandı|saxlanıldı|yeniləndi|yaradıldı|kopyalandı|yükləndi|dəyişdirildi|bərpa olundu)(?![a-zəğıöşüç])/i.test(x)&&!/(madı|mədi|yoxdur|xəta|seçin|yazın|artıq|olmadı)/i.test(x)))return;const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
 function welcomeShow(){if(!ROLE)return;const name=ROLE==='admin'?(adminProfile().name||ACCT.n||'Admin'):(ACCT.n||ROLES[ROLE]);if(!document.getElementById('welcome-css')){const c=document.createElement('style');c.id='welcome-css';c.textContent='@keyframes welcomeflash{0%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}33%{background:rgba(34,197,94,.82);box-shadow:0 6px 26px rgba(34,197,94,.6)}66%{background:rgba(16,185,129,.7);box-shadow:0 6px 20px rgba(16,185,129,.4)}100%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}}';document.head.appendChild(c)}const old=document.getElementById('welcome-toast');if(old)old.remove();const n=document.createElement('div');n.id='welcome-toast';n.setAttribute('role','status');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99999;max-width:520px;margin:0 auto;background:rgba(22,163,74,.8);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:welcomeflash 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.35);text-align:center;font-weight:700;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:10px';{const au=meU();if(au)n.insertAdjacentHTML('beforeend',avHTML(au,name,42))}const wt=document.createElement('span');wt.textContent='Xoş gəlmisiniz '+name;n.appendChild(wt);document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 let WELPEND=false;
 /* Qeydiyyatı aparan hesab */
@@ -7152,10 +7152,12 @@ function syncDb(cfg){
   const emitDir=()=>subR.forEach(s=>{const sig=JSON.stringify(st.dir);if(s.did&&sig===s.sig)return;s.sig=sig;s.did=true;s.cb(st.dir.slice())});
   const emitAll=()=>{Object.keys(subC).forEach(emitCol);Object.keys(subD).forEach(emitDoc);emitPre();emitDir()};
   const errAll=e=>{Object.keys(subC).forEach(k=>subC[k].forEach(s=>s.err&&s.err(e)));Object.keys(subD).forEach(k=>subD[k].forEach(s=>s.err&&s.err(e)))};
-  async function pull(){
+  let pullAt=0;
+  function pull(){if(pullAt&&Date.now()-pullAt<65000)return Promise.resolve();pullAt=Date.now();return pull0().finally(()=>{pullAt=0})}
+  async function pull0(){
     if(busy||q.length||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
     try{
-      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:ready?0:1});try{window.SRV_VER=(j&&j.ver)||'';srvTrack(window.SRV_VER,Date.now()-t0)}catch(e0){}
+      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:0});try{window.SRV_VER=(j&&j.ver)||'';srvTrack(window.SRV_VER,Date.now()-t0)}catch(e0){}
       gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
       if(busy||q.length)return;
@@ -7302,7 +7304,7 @@ function pendChip(n){
   PC_E.textContent='⏳ '+n+' əməliyyat internet gözləyir';
 }
 let OV_N=0,OV_T=0,OV_E=null;
-function ovBegin(){OV_N++;if(OV_T||OV_E)return;OV_T=setTimeout(()=>{OV_T=0;if(!OV_N||OV_E||!document.body)return;const d=document.createElement('div');d.id='sureov';d.setAttribute('role','status');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px);background:rgba(0,0,0,.06);touch-action:none';d.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1f2937;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></path></svg>Serverə göndərilir…</div>';document.body.appendChild(d);OV_E=d},350)}
+function ovBegin(){OV_N++;return;if(OV_T||OV_E)return;OV_T=setTimeout(()=>{OV_T=0;if(!OV_N||OV_E||!document.body)return;const d=document.createElement('div');d.id='sureov';d.setAttribute('role','status');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px);background:rgba(0,0,0,.06);touch-action:none';d.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1f2937;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></path></svg>Serverə göndərilir…</div>';document.body.appendChild(d);OV_E=d},350)}
 function ovEnd(){OV_N=Math.max(0,OV_N-1);if(OV_N)return;clearTimeout(OV_T);OV_T=0;setTimeout(()=>{if(OV_N)return;if(OV_E){OV_E.remove();OV_E=null}},120)}
 /* server qoşulması pəncərəsi */
 function syncUI(){
@@ -9417,6 +9419,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v278',d:'17.12.2026',items:['Məlumatların yüklənməsi sürətləndirildi: ilkin yükləmə iki mərhələdən tək mərhələyə qaytarıldı (ekran artıq 0 göstərmir, server iki dəfə oxunmur), eyni anda bir neçə eyni sorğu göndərilmir. «Serverə göndərilir…» qara ekranı və uğurlu əməliyyat bildirişləri ləğv edildi; xəta və xəbərdarlıqlar qalır.']},
   {v:'v270',d:'17.12.2026',items:['Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir. İnternet yoxdursa əməliyyat cihazda daimi gözləmədə saxlanır, siyahıda görünür və qarşısında «⏳ İnternet yoxdur · gözləmədə» yazılır, ekranda «⏳ əməliyyat internet gözləyir» göstərilir; internet gələndə sıra ilə avtomatik göndərilir və yazı özü silinir; heç vaxt itmir. Bütün əməliyyatlar (qeyd, redaktə, silmə, ayarlar, kadrlar, mesaj, bildiriş və s.) artıq serverə yazılıb təsdiq gələndən sonra icra olunur: gözləmə zamanı ekran bloklanır və «Serverə göndərilir…» göstərilir, alınmasa dəyişiklik geri qaytarılır və xəbərdarlıq çıxır. Qeydin redaktəsi və silinməsi, Kadrlardan işdən çıxarma, NVGÇS (qeyd və silmə) və texnika status/iş vaxtı ayarları da təsdiqli yazmaya keçdi: server qəbul etməyincə dəyişiklik yerləşmir. Menecer → Qeydiyyat (əlavə et, redaktə, sil) və əsas AA1 səhifəsində işçi girişi/çıxışı (tək və toplu) də eyni təsdiqli yazmaya keçdi: qeyd yalnız server qəbul etdikdən sonra siyahıda görünür, xəta olsa heç nə yerləşmir. Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır.']},
   {v:'v269',d:'17.12.2026',items:['NVGÇS → Jurnal və Ərazidə: nəqliyyat vasitəsinin şəkilləri artıq siyahı kartlarında görünmür. Qeyd kartına daxil olanda aşağıda solda Giriş, sağda Çıxış görüntüləri göstərilir; hər tərəfdə çöldən yalnız 1 şəkil və üzərində say var, toxunanda tam ekran açılır və sağa-sola sürüşdürməklə / «›» düyməsi ilə digər şəkillərə keçilir.']},
   {v:'v268',d:'17.12.2026',items:['Admin Profili (şirkət admini) və Super Admin: yeni «Server haqqında» bölməsi — serverin versiyası, tətbiqin versiyası və tələb etdiyi server, vəziyyət (aktual / yenilənməlidir), cavab müddəti, son yoxlama və server yenilənmə vaxtı; «Yenidən yoxla» düyməsi.','Server yeniləndikdə (versiya dəyişəndə) admin və Super Admin hesablarında ekranın yuxarısında 2 saniyəlik «Server yeniləndi» bildirişi çıxır. Server Code.gs v99 tələb olunur (Super Admin üçün server versiyası v99-dan göstərilir).']},
