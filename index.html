@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v255', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v256', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7089,7 +7089,7 @@ function syncDb(cfg){
   const st={sv:-1,pv:-1,cols:{recs:{},presence:{}},docs:{},dir:[]};
   const subP=[],subR=[];
   const subC={},subD={};
-  let q=[],busy=false,fails=0,ready=false;
+  let q=[],busy=false,fails=0,ready=false,partial=false;
   const ckey=()=>tcKey(cfg);
   let cur=[],gap=5000,qChain=Promise.resolve(),pendWarn=false,pendShown=false,kt=null;
   const later=ms=>{clearTimeout(kt);kt=setTimeout(()=>kick(),ms)};
@@ -7116,10 +7116,11 @@ function syncDb(cfg){
     const o=st.cols[name]||{};s.cb({docs:Object.keys(o).map(id=>({id,data:()=>o[id]}))});
   });
   const emitDoc=p=>(subD[p]||[]).forEach(s=>{
+    if(partial&&st.docs[p]==null)return;
     const d=st.docs[p],sig=JSON.stringify(d==null?null:d);if(s.did&&sig===s.sig)return;s.sig=sig;s.did=true;
     s.cb({exists:d!=null,data:()=>d});
   });
-  const emitPre=()=>subP.forEach(s=>{
+  const emitPre=()=>!partial&&subP.forEach(s=>{
     const arr=Object.keys(st.docs).filter(k=>k.indexOf(s.pfx)===0).sort().map(k=>({path:k,data:st.docs[k]})),sig=JSON.stringify(arr);
     if(s.did&&sig===s.sig)return;s.sig=sig;s.did=true;s.cb(arr);
   });
@@ -7129,12 +7130,13 @@ function syncDb(cfg){
   async function pull(){
     if(busy||q.length||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
     try{
-      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv});
+      const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:ready?0:1});
       gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
       if(busy||q.length)return;
       fails=0;
-      if(j.main){st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
+      if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;emitAll();setTimeout(pull,50);return}
+      if(j.main){partial=false;st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
       ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
@@ -7165,7 +7167,7 @@ function syncDb(cfg){
     }
     busy=false;pull();
   }
-  const push=op=>new Promise((res,rej)=>{q.push({op,ts:Date.now(),res,rej});qSave();kick()});
+  const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
   addEventListener('online',()=>{if(q.length||cur.length)kick();else pull()});
@@ -7175,16 +7177,16 @@ function syncDb(cfg){
   return {
     collection(name){return {
       doc(id){return {
-        set(d){st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})},
+        set(d){if(partial&&name!=='presence')return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})},
         get(){const d=(st.cols[name]||{})[id];return Promise.resolve({exists:d!=null,data:()=>d})},
-        delete(){if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}
+        delete(){if(partial&&name!=='presence')return push({c:name});if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}
       }},
       onSnapshot(cb,err){const s={cb,err,did:false,sig:''},un=reg(subC,name,s);if(ready)emitCol(name);return un}
     }},
     prefix(pfx,cb){const s={pfx,cb,did:false,sig:''};subP.push(s);if(ready)emitPre();return ()=>{const i=subP.indexOf(s);if(i>=0)subP.splice(i,1)}},
     dir(cb){const s={cb,did:false,sig:''};subR.push(s);if(ready)emitDir();return ()=>{const i=subR.indexOf(s);if(i>=0)subR.splice(i,1)}},
     doc(p){return {
-      set(d){st.docs[p]=d;emitDoc(p);emitPre();return push({t:'p',p,d})},
+      set(d){if(partial)return push({p});st.docs[p]=d;emitDoc(p);emitPre();return push({t:'p',p,d})},
       onSnapshot(cb,err){const s={cb,err,did:false,sig:''},un=reg(subD,p,s);if(ready)emitDoc(p);return un}
     }}
   };
@@ -9171,11 +9173,17 @@ async function syncLogin(f,say,enter){
       const tries=co0?[co0]:Array.from(new Set(['',TENANT_CODE,'KBM']));
       let lastE=null;j=null;
       for(const co of tries){
-        let j0;
-        try{j0=await srv({a:'salt',co,u})}catch(e){lastE=e;continue}
-        if(!j0||!j0.s){lastE=new Error('wrong');continue}
-        try{j=await srv({a:'login',co,u,h:await hashPw($('#lp').value,j0.s)});TENANT_CODE=co||TENANT_CODE;break}
-        catch(e){lastE=e;if(e&&e.message!=='tenant')break}
+        const sk='aa1-salt:'+co+':'+u;let s=null,fresh=false;try{s=localStorage.getItem(sk)}catch(e){}
+        const getS=async()=>{const r=await srv({a:'salt',co,u});fresh=true;return r&&r.s};
+        const tryL=async x=>srv({a:'login',co,u,h:await hashPw($('#lp').value,x)});
+        try{
+          if(!s)s=await getS();
+          if(!s){lastE=new Error('wrong');continue}
+          try{j=await tryL(s)}
+          catch(e){if(fresh||!e||e.message!=='wrong')throw e;const n=await getS();if(!n||n===s)throw e;s=n;j=await tryL(s)}
+          try{localStorage.setItem(sk,s)}catch(e){}
+          TENANT_CODE=co||TENANT_CODE;break;
+        }catch(e){lastE=e;if(e&&e.message!=='tenant')break}
       }
       if(!j){if(lastE&&lastE.message&&lastE.message!=='wrong')throw lastE;say('Loqin və ya şifrə yanlışdır.');return}
       if(!co0&&roleKey(j.role)!=='superadmin'){try{fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:j.tok})}).catch(()=>{})}catch(e){}throw new Error('needco')}

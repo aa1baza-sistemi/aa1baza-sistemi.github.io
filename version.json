@@ -1,7 +1,15 @@
 {
-  "v": "v255",
-  "d": "16.12.2026",
+  "v": "v256",
+  "d": "17.12.2026",
   "log": [
+    {
+      "v": "v256",
+      "d": "17.12.2026",
+      "items": [
+        "Giriş sürətləndirildi: təkrar girişdə bir server sorğusu az göndərilir.",
+        "Məlumatlar iki mərhələdə yüklənir: əvvəl əsas qeydlər, sonra söhbətlər və böyük siyahılar (server Code.gs v96 tələb olunur)."
+      ]
+    },
     {
       "v": "v255",
       "d": "16.12.2026",
@@ -668,6 +676,6 @@
       ]
     }
   ],
-  "version": "v255",
-  "date": "16.12.2026"
+  "version": "v256",
+  "date": "17.12.2026"
 }
