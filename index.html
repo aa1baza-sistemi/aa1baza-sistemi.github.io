@@ -1762,9 +1762,21 @@ function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contracto
 const finSee=()=>ROLE==='admin'||ROLE==='hr';
 const finTxt=r=>finSee()?esc(r.f||'FİN yoxdur'):'FİN gizlidir';
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function dbFail(e){toast(e&&e.code==='invalid_argument'?'Yazmaq icazəniz yoxdur':'Baza xətası, yenidən cəhd edin')}
+function dbFail(e){if(e&&e.aaShown)return;toast(e&&e.code==='invalid_argument'?'Yazmaq icazəniz yoxdur':'Baza xətası, yenidən cəhd edin')}
 function banner(t,cls){const b=$('#banner');if(b)b.innerHTML=t?`<div class="msg ${cls||'warn'}">${t}</div>`:''}
+/* v270: giriş/çıxış qeydləri üçün təsdiqli yazma – qeyd YALNIZ server qəbul edəndən sonra siyahıda görünür */
+const REC_FAIL=e=>String((e&&e.message)||'')==='loading'?'Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin.':'Serverə yazılmadı. İnterneti yoxlayıb yenidən cəhd edin. Heç nə yadda saxlanmayıb.';
 const store={
+  async putSure(r){
+    if(RO)return;
+    if(col){const d=Object.assign({},r);delete d.id;const dc=col.doc(r.id);if(dc.setSure)await dc.setSure(d);else await dc.set(d);return}
+    const k=S.recs.findIndex(x=>x.id===r.id);if(k>=0)S.recs[k]=r;else S.recs.push(r);save();
+  },
+  async delSure(id){
+    if(ROLE!=='admin')return;
+    if(col){const dc=col.doc(id);if(dc.deleteSure)await dc.deleteSure();else await dc.delete();return}
+    S.recs=S.recs.filter(x=>x.id!==id);save();
+  },
   put(r,onFail){
     if(RO)return Promise.resolve();
     if(col){const d=Object.assign({},r);delete d.id;return col.doc(r.id).set(d).catch(e=>{dbFail(e);if(onFail)onFail(e)})}
@@ -2214,7 +2226,7 @@ function bulkInSheet(){
     const noCo=rows.filter(x=>!x.c);if(noCo.length)return err('Şirkəti seçin: '+noCo.map(x=>esc(x.p.n)).join(', '));
     const noF=rows.filter(x=>!FINOK(x.f));if(noF.length)return err('FİN kodu məcburidir (7 simvol): '+noF.map(x=>esc(x.p.n)).join(', '));
     const btn=$('#biok');btn.disabled=true;btn.textContent='Saxlanılır…';
-    let done=0,skip=0,fail=0;
+    let done=0,skip=0,fail=0;const bad=[];
     for(const x of rows){
       if(hasOpen(x.p.n,x.f)){skip++;continue}
       const rec={id:newId(),n:x.p.n,f:x.f,c:x.c,i:d,it:t,o:'',ot:'',q:x.note,m:'',md:'',t:Date.now(),reg:regNow(rpu)};
@@ -2222,8 +2234,9 @@ function bulkInSheet(){
       const saved=[];
       for(const f of x.files){try{saved.push((await mediaSave(rec.id,f)).id)}catch(e){fail++}}
       if(saved.length)rec.equipmentMedia=saved;
-      store.put(rec,()=>toast('DİQQƏT: '+x.p.n+' — giriş serverə yazılmadı. Yenidən qeydə alın.'));done++;
+      try{await store.putSure(rec);done++}catch(e){bad.push(x.p.n);break}
     }
+    if(bad.length){btn.disabled=false;btn.textContent='Girişi qeydə al ('+jobs.size+')';return err('Serverə yazılmadı: '+bad.map(esc).join(', ')+'. İnterneti yoxlayıb yenidən cəhd edin.'+(done?' ('+done+' nəfərin girişi yazıldı, təkrar basanda onlar atlanacaq.)':''))}
     if(!col)syncCos();
     ui.isel=new Set();ui.iman=new Map();playStatusSound(fail||skip?'warning':'entry');closeSheet();refresh();
     toast(done+' nəfərin girişi qeydə alındı'+(skip?' · '+skip+' nəfər artıq ərazidədir':'')+(fail?' · '+fail+' fayl saxlanmadı':''));
@@ -2267,8 +2280,10 @@ async function submitIn0(){
   const selected=(ui.equipFiles||[]).slice(),saved=[];
   for(const file of selected){try{const item=await mediaSave(rec.id,file);saved.push(item.id)}catch(err){}}
   if(saved.length)rec.equipmentMedia=saved;
-  /* server gözlənilmir: qeyd dərhal siyahıya düşür, serverə arxa planda yazılır */
-  store.put(rec,()=>toast('DİQQƏT: '+n+' — giriş serverə yazılmadı. Yenidən qeydə alın.'));
+  /* v270: qeyd YALNIZ server qəbul etdikdən sonra siyahıya düşür; xəta olsa forma olduğu kimi qalır */
+  const sb=$('#fsave');if(sb){sb.disabled=true;sb.classList.add('lx-busy');sb.setAttribute('aria-busy','true')}
+  try{await store.putSure(rec)}catch(e){if(sb){sb.disabled=false;sb.classList.remove('lx-busy');sb.removeAttribute('aria-busy')}playStatusSound('warning');return err(esc(REC_FAIL(e)))}
+  if(sb){sb.disabled=false;sb.classList.remove('lx-busy');sb.removeAttribute('aria-busy')}
   playStatusSound(w.length?'warning':'entry');
   if(!col)syncCos();
   ui.dup=false;ui.equipFiles=[];{const rs=$('#regsel');if(rs)rs.value=''}ui.form={n:'',f:'',c,d:TODAY(),t:nowHM(),q:'',ph:''};phDraw();
@@ -3518,7 +3533,8 @@ function exitSheet(id,presetDate,presetTime){
     const extra={o:d,ot:t,xreg:regNow(rp.u),equipmentTaken:!!($('#xequip')&&$('#xequip').checked)||saved.length>0};
     if(saved.length)extra.exitMedia=(r.exitMedia||[]).concat(saved);
     const xqv=(($('#xq')&&$('#xq').value)||'').trim();if(xqv)extra.xq=xqv;
-    store.put(Object.assign({},r,extra));playStatusSound('exit');closeSheet();refresh();toast(r.n+' — çıxış verildi'+(saved.length?' ('+saved.length+' fayl)':''));
+    try{await store.putSure(Object.assign({},r,extra))}catch(e){btn.disabled=false;btn.textContent='Çıxışı təsdiqlə';playStatusSound('warning');$('#xmsg').innerHTML='<div class="msg err">'+esc(REC_FAIL(e))+'</div>';return}
+    playStatusSound('exit');closeSheet();refresh();toast(r.n+' — çıxış verildi'+(saved.length?' ('+saved.length+' fayl)':''));
   };
 }
 function editSheet(id){
@@ -3542,15 +3558,18 @@ function editSheet(id){
   const drawEph=()=>{const e=$('#eph');if(!e)return;const ph=newPh||r.ph||phFor(r.n,r.f);e.innerHTML=ph?`<div style="display:flex;align-items:center;gap:10px"><img data-zoom src="${ph}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none"><span class="note" style="margin:0">${newPh?'Yeni şəkil seçildi. «Yadda saxla» düyməsini basın.':'Cari profil şəkli'}</span></div>`:'<span class="note">Şəkil əlavə edilməyib.</span>'};
   drawEph();
   if($('#ephbtn'))$('#ephbtn').onclick=()=>idPhotoWin(newPh||r.ph||phFor(r.n,r.f)||'',v=>{newPh=v;drawEph()});
-  if($('#esave'))$('#esave').onclick=()=>{
+  if($('#esave'))$('#esave').onclick=async()=>{
     const n=$('#en').value.trim().replace(/\s+/g,' '),i=$('#ei').value,o=$('#eo').value,m=$('#em').value;
     if(!n){$('#emsg').innerHTML='<div class="msg err">Ad boş ola bilməz.</div>';return}
     if(i&&o&&(o+'T'+($('#eot').value||'00:00'))<(i+'T'+($('#eit').value||'00:00'))){$('#emsg').innerHTML='<div class="msg err">Çıxış vaxtı girişdən əvvəl ola bilməz.</div>';return}
-    store.put(Object.assign({},r,{n,f:($('#ef').value.trim().toUpperCase()||(finSee()?'':(r.f||''))),c:$('#ec').value.trim(),i,it:i?$('#eit').value:'',o,ot:o?$('#eot').value:'',m,md:m?($('#emd').value||TODAY()):'',q:$('#eq').value.trim(),xq:$('#exq').value.trim()},newPh?{ph:newPh}:{}));
-    if(newPh){try{peopleRecs(r).filter(x=>x.id!==r.id).forEach(x=>store.put(Object.assign({},x,{ph:newPh})))}catch(e){}}
+    const sbt=$('#esave');if(sbt){sbt.disabled=true;sbt.classList.add('lx-busy');sbt.setAttribute('aria-busy','true')}
+    try{
+      await store.putSure(Object.assign({},r,{n,f:($('#ef').value.trim().toUpperCase()||(finSee()?'':(r.f||''))),c:$('#ec').value.trim(),i,it:i?$('#eit').value:'',o,ot:o?$('#eot').value:'',m,md:m?($('#emd').value||TODAY()):'',q:$('#eq').value.trim(),xq:$('#exq').value.trim()},newPh?{ph:newPh}:{}));
+      if(newPh){for(const x of peopleRecs(r).filter(x=>x.id!==r.id))await store.putSure(Object.assign({},x,{ph:newPh}))}
+    }catch(e){if(sbt){sbt.disabled=false;sbt.classList.remove('lx-busy');sbt.removeAttribute('aria-busy')}$('#emsg').innerHTML='<div class="msg err">'+esc(REC_FAIL(e))+'</div>';return}
     if(!col)syncCos();closeSheet();refresh();toast('Yadda saxlanıldı');
   };
-  if($('#edel')&&ROLE==='admin')$('#edel').onclick=e=>arm(e.target,()=>{store.del(id);closeSheet();refresh();toast('Qeyd silindi')});
+  if($('#edel')&&ROLE==='admin')$('#edel').onclick=e=>arm(e.target,async()=>{try{await store.delSure(id)}catch(err){toast(REC_FAIL(err));return}closeSheet();refresh();toast('Qeyd silindi')});
 }
 
 /* ---------- detallı pəncərələr ---------- */
@@ -4587,8 +4606,8 @@ function bulkExitSheet(presetDate,presetTime){
     if(bad.length)return err('Çıxış vaxtı girişdən əvvəl ola bilməz: '+bad.map(r=>esc(r.n)).join(', '));
     /* forma dəyərləri fayllar saxlanmazdan əvvəl götürülür */
     const jobs=now.map(r=>({id:r.id,took:!!(q('bxeq',r.id)||{}).checked,note:((q('bxq',r.id)||{}).value||'').trim(),files:(files.get(r.id)||[]).slice()}));
-    const btn=$('#bxok');btn.disabled=true;btn.textContent='Saxlanılır…';
-    let done=0,nf=0,fail=0;
+    const btn=$('#bxok'),btxt=btn.textContent;btn.disabled=true;btn.textContent='Saxlanılır…';
+    let done=0,nf=0,fail=0;const unsaved=[];
     for(const j of jobs){
       const saved=[];
       for(const f of j.files){try{saved.push((await mediaSave(j.id,f,'x')).id)}catch(e){fail++}}
@@ -4596,8 +4615,9 @@ function bulkExitSheet(presetDate,presetTime){
       const extra={o:d,ot:t,xreg:regNow(rpu),equipmentTaken:j.took||saved.length>0};
       if(saved.length)extra.exitMedia=(r.exitMedia||[]).concat(saved);
       if(j.note)extra.xq=j.note;
-      store.put(Object.assign({},r,extra));done++;nf+=saved.length;
+      try{await store.putSure(Object.assign({},r,extra));done++;nf+=saved.length}catch(e){unsaved.push(r.n);break}
     }
+    if(unsaved.length){btn.disabled=false;btn.textContent=btxt;return err('Serverə yazılmadı: '+unsaved.map(esc).join(', ')+'. İnterneti yoxlayıb yenidən cəhd edin.'+(done?' ('+done+' nəfərin çıxışı yazıldı, təkrar basanda onlar atlanacaq.)':''))}
     ui.xsel=new Set();playStatusSound(fail?'warning':'exit');closeSheet();refresh();
     toast(done+' nəfərə çıxış verildi'+(nf?' ('+nf+' fayl)':'')+(fail?' · '+fail+' fayl saxlanmadı':''));
   };
@@ -6425,9 +6445,9 @@ function hrDecide(id,ok){if(!['admin','hr'].includes(ROLE))return;const q=(HRDAT
   if(ok&&!(HRDATA.drafts||[]).some(x=>x.id===id))HRDATA.drafts.push({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),n:q.n,company:q.company||'',by:q.by,at:Date.now(),pos:'',phone:''});
   if(ok&&q.company&&!HRDATA.companies.some(x=>norm(x.name)===norm(q.company)))HRDATA.companies.push({id:newId(),name:q.company});
   HRDATA.pending=HRDATA.pending.filter(x=>x.id!==id);hrSave();toast(ok?'Təsdiqləndi: Kadrların qeydiyyat bölməsinə daxil edildi':'Sorğudan imtina edildi');try{noticeReadDraw()}catch(e){}if(['hr','hrE','hrS','hrR'].includes(ui.tab))vHr()}
-function hrLeave(id){if(!['admin','hr'].includes(ROLE))return;const e=HRDATA.employees.find(x=>x.id===id);if(!e)return;
+async function hrLeave(id){if(!['admin','hr'].includes(ROLE))return;const e=HRDATA.employees.find(x=>x.id===id);if(!e)return;
   const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  {const ro=RO;RO=dbRO;try{(S.recs||[]).filter(r=>hrKey(r.n)===hrKey(e.n)&&isOn(r)&&!r.m).forEach(r=>store.put(Object.assign({},r,{o:TODAY(),ot:hh,xreg:regNow(),q:((r.q||'')+' · Kadrlar: işdən çıxarılıb').trim()})))}finally{RO=ro}}
+  {const ro=RO;RO=dbRO;try{for(const r of (S.recs||[]).filter(r=>hrKey(r.n)===hrKey(e.n)&&isOn(r)&&!r.m))await store.putSure(Object.assign({},r,{o:TODAY(),ot:hh,xreg:regNow(),q:((r.q||'')+' · Kadrlar: işdən çıxarılıb').trim()}))}catch(err){toast(REC_FAIL(err));return}finally{RO=ro}}
   HRDATA.employees=HRDATA.employees.filter(x=>x.id!==id);HRDATA.left=(HRDATA.left||[]).concat(Object.assign({},e,{leftAt:Date.now(),leftBy:meN()}));
   HRDATA.checks=(HRDATA.checks||[]).filter(ck=>!(ck.kind==='hr'&&String(ck.id)===String(id)));hrSave();toast('İşdən çıxarıldı, çıxış qeydə alındı');closeSheet();vHr()}
 function leadPeople(){
@@ -7099,12 +7119,12 @@ function syncDb(cfg){
   let cur=[],gap=5000,qChain=Promise.resolve(),pendWarn=false,pendShown=false,kt=null;
   const later=ms=>{clearTimeout(kt);kt=setTimeout(()=>kick(),ms)};
   const qk='q:'+ckey();
-  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op}));qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
+  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op,sure:x.sure?1:0}));try{const ps=arr.filter(x=>x.sure);window.PEND_IDS=new Set(ps.map(x=>String(x.op.i!=null?x.op.i:x.op.p)));pendChip(ps.length);pendMark()}catch(e9){}qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
   try{let c=null;try{c=JSON.parse(localStorage.getItem(ckey())||'null')}catch(e0){}if(!(c&&c.main)&&TCPRE&&TCPRE.k===ckey())c=TCPRE.v;if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
   /* cihazda saxlanmış, serverə çatmamış qeydləri bərpa et (3 gündən köhnələr atılır) */
-  try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op||now-(x.ts||0)>14*864e5)return;const o=x.op;
+  try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op)return;const o=x.op;if(!x.sure&&now-(x.ts||0)>90*864e5)return;
     if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}else return;
-    q.push({op:o,ts:x.ts,tries:0,res(){},rej(){}})})}}catch(e){}
+    q.push({op:o,ts:x.ts,tries:0,sure:x.sure?1:0,res(){},rej(){}})});try{const ps=q.filter(x=>x.sure);window.PEND_IDS=new Set(ps.map(x=>String(x.op.i!=null?x.op.i:x.op.p)));pendChip(ps.length)}catch(e9){}}}catch(e){}
   const post=async(b,ms)=>{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),ms||(b.a==='push'?90000:60000));
     try{
@@ -7156,14 +7176,14 @@ function syncDb(cfg){
     if(busy)return;busy=true;
     while(q.length){
       const batch=q.splice(0,200);cur=batch;
-      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{if(!x.sure)return;const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});try{emitAll()}catch(e4){}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
       catch(e){
         /* v247: şəbəkə xətasında qeyd HEÇ VAXT atılmır – cihazda saxlanır, internet gələndə göndərilir.
            Yalnız server qeydi qəti rədd edəndə (böyük/icazəsiz/yanlış) xəbərdarlıq verilir. */
         const hard=/^(big|forbidden|bad)$/.test(String(e&&e.message||''));
         let lost=false,mx=1;const again=[];
         batch.forEach(x=>{
-          if(hard){lost=true;x.rej(e);return}
+          if(hard){lost=true;x.rej(e);if(x.sure){try{toast('Server gözləyən əməliyyatı qəbul etmədi: dəyişiklik icra olunmadı')}catch(e6){}}return}
           x.tries=(x.tries||0)+1;mx=Math.max(mx,x.tries);
           if(x.tries===3&&!x.warned){x.warned=1;x.res();if(x.op&&x.op.c!=='presence')pendWarn=true}   /* tətbiqdə saxlanıb sayılır, serverə sonra çatacaq */
           again.push(x);
@@ -7179,19 +7199,52 @@ function syncDb(cfg){
   }
   /* v270: «təsdiqli yazma» – qeyd növbəyə və yerli yaddaşa qoyulmur; YALNIZ server qəbul edəndən sonra yerli görünür.
      Xəta olsa heç nə yerləşmir, istisna atılır (cihazda gözləyən qeyd yaranmır). */
-  const pushSure=async op=>{
+  let sureP=Promise.resolve();
+  /* v270: internet yoxdursa (və ya server əlçatmazdırsa) əməliyyat cihazda DAİMİ gözləmədə saxlanır, internet gələndə sıra ilə avtomatik göndərilir; heç vaxt itmir */
+  const HARD=/^(big|forbidden|bad|rejected)$/;
+  const enqueueSure=op=>{
+    q.push({op,ts:Date.now(),tries:0,sure:1,res(){},rej(){}});
+    if(op.t==='s'){st.cols[op.c]=st.cols[op.c]||{};st.cols[op.c][op.i]=op.d;emitCol(op.c)}else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}else if(op.t==='p'){st.docs[op.p]=op.d;emitDoc(op.p);emitPre()}
+    qSave();
+    pendWarn=true;pendShown=true;
+    try{toast('İnternet yoxdur. Əməliyyat gözləmədədir, internet gələndə avtomatik göndəriləcək')}catch(e){}
+    if(navigator.onLine!==false)later(3000);
+    return 'queued';
+  };
+  const sureRun=async op=>{
     if(partial)throw new Error('loading');
+    if(navigator.onLine===false||q.some(x=>x.sure)||cur.some(x=>x.sure))return enqueueSure(op);
     let w=0;while((busy||cur.length)&&w<150){await new Promise(r=>setTimeout(r,100));w++}
-    if(busy)throw new Error('busy');
+    if(busy)return enqueueSure(op);
     busy=true;
     try{
-      const j=await post({a:'push',ops:[op]},25000);
-      if(j&&j.rejected&&j.rejected.includes(op.c+'/'+op.i))throw new Error('rejected');
+      const j=await post({a:'push',ops:[op]},40000);
+      if(j&&j.rejected&&op.c&&j.rejected.includes(op.c+'/'+op.i))throw new Error('rejected');
       if(op.t==='s'){st.cols[op.c]=st.cols[op.c]||{};st.cols[op.c][op.i]=op.d;emitCol(op.c)}
       else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}
+      else if(op.t==='p'){st.docs[op.p]=op.d;emitDoc(op.p);emitPre()}
+    }catch(e){
+      if(HARD.test(String((e&&e.message)||'')))throw e;
+      busy=false;return enqueueSure(op)
     }finally{busy=false}
     try{pull()}catch(e){}
   };
+  const pushSure=op=>{
+    ovBegin();
+    const p=sureP.then(()=>sureRun(op),()=>sureRun(op));
+    sureP=p.catch(()=>{});
+    return p.finally(ovEnd);
+  };
+  /* v270: hər əməliyyat serverə yazılıb təsdiq gələnə qədər icra olunmur; alınmasa yerli dəyişiklik server vəziyyətinə qaytarılır */
+  let sureMsgAt=0;
+  let sureRbAt=0;
+  const sureFail=e=>{
+    try{if(Date.now()-sureRbAt>5000){sureRbAt=Date.now();st.sv=-1;st.pv=-1;[subC,subD].forEach(m=>Object.keys(m).forEach(k=>m[k].forEach(x=>{x.did=false})));subP.forEach(x=>{x.did=false});emitAll()}}catch(x){}
+    try{if(Date.now()-sureMsgAt>2500){sureMsgAt=Date.now();toast(String((e&&e.message)||'')==='loading'?'Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin':'Server əməliyyatı qəbul etmədi, əməliyyat icra olunmadı.')}}catch(x){}
+    try{if(e&&typeof e==='object')e.aaShown=true}catch(x){}
+    throw e;
+  };
+  const sureOp=op=>pushSure(op).catch(sureFail);
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fails=0;resumeTry=4;gap=5000;pull()}});
@@ -7204,22 +7257,53 @@ function syncDb(cfg){
     pullNow(){pull()},
     collection(name){return {
       doc(id){return {
-        set(d){if(partial&&name!=='presence')return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})},
+        set(d){if(name==='presence'){if(partial)return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})}return sureOp({t:'s',c:name,i:id,d})},
         setSure(d){return pushSure({t:'s',c:name,i:id,d})},
         deleteSure(){return pushSure({t:'d',c:name,i:id})},
         get(){const d=(st.cols[name]||{})[id];return Promise.resolve({exists:d!=null,data:()=>d})},
-        delete(){if(partial&&name!=='presence')return push({c:name});if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}
+        delete(){if(name==='presence'){if(partial)return push({c:name});if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}return sureOp({t:'d',c:name,i:id})}
       }},
       onSnapshot(cb,err){const s={cb,err,did:false,sig:''},un=reg(subC,name,s);if(ready)emitCol(name);return un}
     }},
     prefix(pfx,cb){const s={pfx,cb,did:false,sig:''};subP.push(s);if(ready)emitPre();return ()=>{const i=subP.indexOf(s);if(i>=0)subP.splice(i,1)}},
     dir(cb){const s={cb,did:false,sig:''};subR.push(s);if(ready)emitDir();return ()=>{const i=subR.indexOf(s);if(i>=0)subR.splice(i,1)}},
     doc(p){return {
-      set(d){if(partial)return push({p});st.docs[p]=d;emitDoc(p);emitPre();return push({t:'p',p,d})},
+      set(d){if(/^last\//.test(p)){if(partial)return push({p});st.docs[p]=d;emitDoc(p);emitPre();return push({t:'p',p,d})}return sureOp({t:'p',p,d})},
       onSnapshot(cb,err){const s={cb,err,did:false,sig:''},un=reg(subD,p,s);if(ready)emitDoc(p);return un}
     }}
   };
 }
+/* v270: serverə yazılma gözlənilərkən ekran toxunuşları bloklanır (şəbəkə yavaş olsa «Serverə göndərilir…» göstərilir) */
+window.PEND_IDS=window.PEND_IDS||new Set();
+let PM_T=0;
+function pendMark(){
+  clearTimeout(PM_T);
+  PM_T=setTimeout(()=>{
+    const P=window.PEND_IDS||new Set();
+    document.querySelectorAll('.pendtag').forEach(e=>{const h=e.closest('[data-id],[data-dr]');const id=h&&(h.dataset.id||h.dataset.dr);if(!id||!P.has(id))e.remove()});
+    if(!P.size)return;
+    document.querySelectorAll('[data-id],[data-dr]').forEach(h=>{
+      const id=h.dataset.id||h.dataset.dr;
+      if(!P.has(id)||/^(BUTTON|INPUT|A|SELECT|TEXTAREA|OPTION)$/.test(h.tagName)||h.querySelector('.pendtag'))return;
+      const anc=h.parentElement&&h.parentElement.closest('[data-id],[data-dr]');
+      if(anc&&(anc.dataset.id||anc.dataset.dr)===id&&anc.querySelector('.pendtag'))return;
+      const t=document.createElement('span');t.className='pendtag';t.textContent='⏳ İnternet yoxdur · gözləmədə';
+      t.style.cssText='display:block;color:#b45309;font:600 12px system-ui,sans-serif;margin-top:2px';
+      (h.querySelector('.who')||h).appendChild(t);
+    });
+  },120);
+}
+try{new MutationObserver(()=>{if((window.PEND_IDS&&window.PEND_IDS.size)||document.querySelector('.pendtag'))pendMark()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+let PC_E=null;
+function pendChip(n){
+  if(!document.body)return;
+  if(!n){if(PC_E){PC_E.remove();PC_E=null}return}
+  if(!PC_E){const d=document.createElement('div');d.id='pendchip';d.setAttribute('role','status');d.style.cssText='position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:2147482000;background:#b45309;color:#fff;padding:7px 12px;border-radius:999px;font:600 13px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none';document.body.appendChild(d);PC_E=d}
+  PC_E.textContent='⏳ '+n+' əməliyyat internet gözləyir';
+}
+let OV_N=0,OV_T=0,OV_E=null;
+function ovBegin(){OV_N++;if(OV_T||OV_E)return;OV_T=setTimeout(()=>{OV_T=0;if(!OV_N||OV_E||!document.body)return;const d=document.createElement('div');d.id='sureov';d.setAttribute('role','status');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px);background:rgba(0,0,0,.06);touch-action:none';d.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1f2937;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></path></svg>Serverə göndərilir…</div>';document.body.appendChild(d);OV_E=d},350)}
+function ovEnd(){OV_N=Math.max(0,OV_N-1);if(OV_N)return;clearTimeout(OV_T);OV_T=0;setTimeout(()=>{if(OV_N)return;if(OV_E){OV_E.remove();OV_E=null}},120)}
 /* server qoşulması pəncərəsi */
 function syncUI(){
   const cfg=syncCfg()||{url:'',key:''};
@@ -9333,7 +9417,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'v270',d:'17.12.2026',items:['Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir. Menecer → Qeydiyyat (əlavə et, redaktə, sil) də eyni təsdiqli yazmaya keçdi. Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır.']},
+  {v:'v270',d:'17.12.2026',items:['Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir. İnternet yoxdursa əməliyyat cihazda daimi gözləmədə saxlanır, siyahıda görünür və qarşısında «⏳ İnternet yoxdur · gözləmədə» yazılır, ekranda «⏳ əməliyyat internet gözləyir» göstərilir; internet gələndə sıra ilə avtomatik göndərilir və yazı özü silinir; heç vaxt itmir. Bütün əməliyyatlar (qeyd, redaktə, silmə, ayarlar, kadrlar, mesaj, bildiriş və s.) artıq serverə yazılıb təsdiq gələndən sonra icra olunur: gözləmə zamanı ekran bloklanır və «Serverə göndərilir…» göstərilir, alınmasa dəyişiklik geri qaytarılır və xəbərdarlıq çıxır. Qeydin redaktəsi və silinməsi, Kadrlardan işdən çıxarma, NVGÇS (qeyd və silmə) və texnika status/iş vaxtı ayarları da təsdiqli yazmaya keçdi: server qəbul etməyincə dəyişiklik yerləşmir. Menecer → Qeydiyyat (əlavə et, redaktə, sil) və əsas AA1 səhifəsində işçi girişi/çıxışı (tək və toplu) də eyni təsdiqli yazmaya keçdi: qeyd yalnız server qəbul etdikdən sonra siyahıda görünür, xəta olsa heç nə yerləşmir. Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır.']},
   {v:'v269',d:'17.12.2026',items:['NVGÇS → Jurnal və Ərazidə: nəqliyyat vasitəsinin şəkilləri artıq siyahı kartlarında görünmür. Qeyd kartına daxil olanda aşağıda solda Giriş, sağda Çıxış görüntüləri göstərilir; hər tərəfdə çöldən yalnız 1 şəkil və üzərində say var, toxunanda tam ekran açılır və sağa-sola sürüşdürməklə / «›» düyməsi ilə digər şəkillərə keçilir.']},
   {v:'v268',d:'17.12.2026',items:['Admin Profili (şirkət admini) və Super Admin: yeni «Server haqqında» bölməsi — serverin versiyası, tətbiqin versiyası və tələb etdiyi server, vəziyyət (aktual / yenilənməlidir), cavab müddəti, son yoxlama və server yenilənmə vaxtı; «Yenidən yoxla» düyməsi.','Server yeniləndikdə (versiya dəyişəndə) admin və Super Admin hesablarında ekranın yuxarısında 2 saniyəlik «Server yeniləndi» bildirişi çıxır. Server Code.gs v99 tələb olunur (Super Admin üçün server versiyası v99-dan göstərilir).']},
   {v:'v267',d:'17.12.2026',items:['NVGÇS → Qeydiyyat: şəkil və videolar serverə bir sorğuda (qruplaşdırılaraq) göndərilir, serverdə fayl siyahısı bir dəfə yazılır — qeydin serverə yerləşməsi xeyli sürətlənir. Bunun üçün server Code.gs v98 tələb olunur (köhnə serverdə əvvəlki üsulla işləyir).']},
@@ -11963,7 +12047,7 @@ async function nvSave(btn){
     const w=Object.assign({},r),mk=['pInv','pCargo','pVeh','pVideo'].filter(k=>w[k]);
     const done=await Promise.all(mk.map(k=>nvStoreMedia(id,k,w[k])));
     mk.forEach((k,n)=>{w[k]=done[n]});
-    await NV.col.doc(id).set(w);
+    {const nd=NV.col.doc(id);if(nd.setSure)await nd.setSure(w);else await nd.set(w)}
     mk.forEach(k=>nvMediaList(r[k]).forEach(d=>NV_UPC.delete(d)));
   }catch(e){
     busyOff();
@@ -12223,8 +12307,8 @@ function nvAct(b){
     const old=NV.items.find(x=>x.id===id);if(!old)return;
     /* silmə «silinib» işarəsi kimi yazılır (adi yazma kimi serverə çatır), bütün rollarda süzülür */
     const tomb={kind:'nv',del:1,delAt:Date.now(),delBy:meN(),dir:old.dir,plate:old.plate,d:old.d,tm:old.tm,t:old.t};
+    try{const nd=NV.col.doc(id);if(nd.setSure)await nd.setSure(tomb);else await nd.set(tomb)}catch(e){toast('Qeyd silinmədi: '+((e&&e.message)||'server cavab vermədi')+'. Yenidən cəhd edin.');return}
     NV.items=NV.items.filter(x=>x.id!==id);closeSheet();nvRefresh();
-    try{await NV.col.doc(id).set(tomb)}catch(e){NV.items=[old].concat(NV.items).sort((x,y)=>nvMs(y)-nvMs(x));try{nvRefresh()}catch(x){}toast('Qeyd silinmədi: '+((e&&e.message)||'server cavab vermədi')+'. Yenidən cəhd edin.');return}
     toast('Qeyd silindi');
     try{if(SYNC)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(old[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}
   },'Əminsiniz? Sil')}
@@ -13202,6 +13286,7 @@ async function txPutSure(id,rec,btn){
   }finally{if(btn){btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
 }
 const TX_FAIL=e=>{const m=String((e&&e.message)||'');return m==='loading'?'Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin':'Serverə yazılmadı. İnterneti yoxlayıb yenidən cəhd edin. Heç nə yadda saxlanmayıb'};
+const txSetSure=(id,rec)=>{const d=TX.col.doc(id);return d.setSure?d.setSure(rec):d.set(rec)};
 async function txDropSure(id){
   if(!TX.col)throw new Error('Baza əlçatan deyil');
   const d=TX.col.doc(id);
@@ -13380,7 +13465,7 @@ async function txStatusRename(code,btn){
   if(ex){rec=Object.assign({},ex);delete rec.id;rec.label=label;if(colChg)rec.color=col;if(fnEl)rec.work=wk;rec.active=true;rec.mt=Date.now();rec.mby=meN()}
   else{rec={kind:'status-option',code,label,active:true,override:true,by:meN(),bu:meU(),t:Date.now()};if(colChg)rec.color=col;if(fnEl)rec.work=wk}
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec);const i=(TX.statuses||[]).findIndex(x=>x.code===code);if(i>=0)TX.statuses[i]=Object.assign({id},rec);else (TX.statuses||(TX.statuses=[])).push(Object.assign({id},rec));txWorkSync();toast('Status yeniləndi');txStatusRefresh()}
+  try{await txSetSure(id,rec);const i=(TX.statuses||[]).findIndex(x=>x.code===code);if(i>=0)TX.statuses[i]=Object.assign({id},rec);else (TX.statuses||(TX.statuses=[])).push(Object.assign({id},rec));txWorkSync();toast('Status yeniləndi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status adı yenilənmədi')}
 }
 async function txStatusAdd(btn){
@@ -13392,7 +13477,7 @@ async function txStatusAdd(btn){
   const col=String((($('#tx-status-color'))||{}).value||'').toLowerCase(),id='status_'+code,rec={kind:'status-option',code,label,active:true,by:meN(),bu:meU(),t:Date.now()};if(/^#[0-9a-f]{6}$/.test(col))rec.color=col;
   if((($('#tx-status-fn'))||{}).value==='work')rec.work=true;
   btn.disabled=true;
-  try{await TX.col.doc(id).set(rec);if(rec.work){(TX.statuses||(TX.statuses=[])).push(Object.assign({id},rec));txWorkSync()}toast('Yeni status bütün cihazlar üçün əlavə edildi');txStatusRefresh()}
+  try{await txSetSure(id,rec);if(rec.work){(TX.statuses||(TX.statuses=[])).push(Object.assign({id},rec));txWorkSync()}toast('Yeni status bütün cihazlar üçün əlavə edildi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Status əlavə edilmədi')}
 }
 async function txWtSave(btn){
@@ -13403,19 +13488,19 @@ async function txWtSave(btn){
   if(!TX.col){toast('Baza əlçatan deyil');return}
   const rec={kind:'status-option',code:'WTCFG',cfg:true,label:'İş vaxtı',active:true,mode:md,st:T.test(st)?st:'',en:md==='range'?en:'',dur:md==='dur'?dur:0,gr,by:meN(),bu:meU(),t:Date.now()};
   btn.disabled=true;
-  try{await TX.col.doc('status_WTCFG').set(rec);TX.wt=rec;toast('İş vaxtı yadda saxlandı');txStatusRefresh()}
+  try{await txSetSure('status_WTCFG',rec);TX.wt=rec;toast('İş vaxtı yadda saxlandı');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('İş vaxtı saxlanmadı')}
 }
 async function txWtOff(btn){
   if(!TX.wt||!TX.col)return;if(!confirm('İş vaxtı ləğv edilsin? Əlavə saat və gecikmə işıqları görünməyəcək.'))return;
   const rec=Object.assign({},TX.wt);delete rec.id;rec.active=false;rec.mt=Date.now();btn.disabled=true;
-  try{await TX.col.doc('status_WTCFG').set(rec);TX.wt=rec;toast('İş vaxtı ləğv edildi');txStatusRefresh()}
+  try{await txSetSure('status_WTCFG',rec);TX.wt=rec;toast('İş vaxtı ləğv edildi');txStatusRefresh()}
   catch(e){btn.disabled=false;toast('Ləğv edilmədi')}
 }
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='tx-wt-md'){const d=t.value==='dur',a=document.getElementById('tx-wt-enw'),b=document.getElementById('tx-wt-duw');if(a)a.style.display=d?'none':'';if(b)b.style.display=d?'':'none'}});
 async function txStatusOff(id){
   const r=(TX.statuses||[]).find(x=>x.id===id);if(!r||!TX.col)return;if(!txStatusDefault(r.code)&&!confirm('Bu status deaktiv edilsin?'))return;
-  try{const d=Object.assign({},r);delete d.id;d.active=false;d.mt=Date.now();await TX.col.doc(id).set(d);toast('Status yeniləndi');txStatusRefresh()}
+  try{const d=Object.assign({},r);delete d.id;d.active=false;d.mt=Date.now();await txSetSure(id,d);toast('Status yeniləndi');txStatusRefresh()}
   catch(e){toast('Status deaktiv edilmədi')}
 }
 
@@ -13655,7 +13740,7 @@ async function init(){
   discLoad();discDoc=db.doc('cfg/disc');discDoc.onSnapshot(discSnap,e=>{});
   contractorLoad();contractorDoc=db.doc('cfg/contractor-duty');contractorDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;CONTRACTOR={items:d&&Array.isArray(d.items)?d.items:[]};const ae=document.activeElement;if(ROLE&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName))){if(ui.tab==='contractor')vContractor();else if(ui.tab==='duty')vManagerPlans();else if(ui.tab==='verify')vVerify();else if(ui.tab==='lead')vLeadership();else if(ui.tab==='st')vSt();else if(ui.tab==='on')drawOn();else if(ui.tab==='log')drawLog()}},e=>{});
   staffDoc=db.doc('cfg/staff');staffDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;STAFF=(d&&Array.isArray(d.list))?d.list.slice():[];const ae=document.activeElement;if(ROLE&&ui.tab==='pf'&&!LOADING&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf();else if(ROLE==='sitem'&&ui.tab==='verify'&&!LOADING)vVerify();else if(ROLE==='lead'&&ui.tab==='lead'&&!LOADING)vLeadership()},e=>{});
-  {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES))rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})},e=>{})}
+  {const rd=db.doc('adm/rules');rd.onSnapshot(snap=>{if(ROLE!=='admin')return;const d=snap.exists?snap.data():null;if(JSON.stringify(d)!==JSON.stringify(SRV_RULES)&&!window.__rulesTry){window.__rulesTry=1;rd.set(JSON.parse(JSON.stringify(SRV_RULES))).catch(()=>{})}},e=>{})}
   secDoc=db.doc('cfg/sec');secDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;SEC={empOff:!!(d&&d.empOff),off:objOf(d&&d.off),names:objOf(d&&d.names),del:objOf(d&&d.del),ips:(d&&Array.isArray(d.ips))?d.ips.slice():[]};applyNames();if(authReady)gate();if(ROLE&&ROLE!=='admin'&&SEC.off[ROLE]){roleOffOut();return}if(ROLE&&ROLE!=='admin'&&PS.ip&&ipBlocked(PS.ip)){blockOut();return}const ae=document.activeElement;if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(ui.tab!=='pf')refresh();else if(ROLE==='admin')vPf();else drawTabs()}},e=>{});
   saInDoc=db.doc('cfg/sa-in');saInDoc.onSnapshot(sn=>{const d=sn.exists?sn.data():null;SAIN=(d&&Array.isArray(d.list))?d.list:[];if(ROLE==='admin')saARefresh()},e=>{});
   db.doc('cfg/sa-out').onSnapshot(sn=>{const d=sn.exists?sn.data():null,L=(d&&Array.isArray(d.list))?d.list:[],prev=SAOUT.reduce((a,m)=>Math.max(a,m.ts||0),0),first=!SAOK;SAOUT=L;SAOK=true;if(ROLE==='admin'){const nb=L.filter(m=>saIsBc(m)&&(m.ts||0)>prev).pop(),nc=L.filter(m=>!saIsBc(m)&&(m.ts||0)>prev).pop();

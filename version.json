@@ -6,8 +6,12 @@
       "v": "v270",
       "d": "17.12.2026",
       "items": [
+        "İnternet yoxdursa əməliyyat cihazda daimi gözləmədə saxlanır, siyahıda görünür və qarşısında «⏳ İnternet yoxdur · gözləmədə» yazılır, ekranda «⏳ əməliyyat internet gözləyir» göstərilir; internet gələndə sıra ilə avtomatik göndərilir və yazı özü silinir; heç vaxt itmir.",
+        "Bütün əməliyyatlar (qeyd, redaktə, silmə, ayarlar, kadrlar, mesaj, bildiriş və s.) artıq serverə yazılıb təsdiq gələndən sonra icra olunur: gözləmə zamanı ekran bloklanır və «Serverə göndərilir…» göstərilir, alınmasa dəyişiklik geri qaytarılır və xəbərdarlıq çıxır.",
         "Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir.",
         "Menecer → Qeydiyyat (əlavə et, redaktə, sil) də təsdiqli yazmaya keçdi: serverə yazılmayınca dəyişiklik yerləşmir.",
+        "Əsas səhifədə işçi girişi və çıxışı (tək və toplu) təsdiqli yazmaya keçdi: qeyd yalnız server qəbul etdikdən sonra siyahıda görünür, xəta olsa heç nə yerləşmir və «Gözləyən qeydlər» bildirişi çıxmır.",
+        "Qeydin redaktəsi və silinməsi, Kadrlardan işdən çıxarma, NVGÇS (qeyd və silmə) və texnika status/iş vaxtı ayarları da təsdiqli yazmaya keçdi: server qəbul etməyincə dəyişiklik yerləşmir.",
         "Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır."
       ]
     },
