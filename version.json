@@ -1,7 +1,14 @@
 {
-  "v": "v263",
+  "v": "v264",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v264",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat (bütün rollar və hesablar): qeyd artıq şəkillər, videolar və bütün məlumat serverə tam yazılmayınca yaradılmır; bu vaxt düymədə yüklənmə işarəsi fırlanır, yazılandan sonra «qeydə alındı» çıxır və qeyd bütün rollarda görünür. Xəta olsa qeyd yaranmır, məlumatlar formada qalır. Şəkillər və fayl hissələri paralel (eyni anda 3) göndərilir, qeyd bir dəfə yazılır — yükləmə daha sürətlidir."
+      ]
+    },
     {
       "v": "v263",
       "d": "17.12.2026",
@@ -727,6 +734,6 @@
       ]
     }
   ],
-  "version": "v263",
+  "version": "v264",
   "date": "17.12.2026"
 }

@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v263', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v264', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -9305,6 +9305,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v264',d:'17.12.2026',items:['NVGÇS → Qeydiyyat (bütün rollar və hesablar): qeyd artıq şəkillər, videolar və bütün məlumat serverə tam yazılmayınca yaradılmır; bu vaxt düymədə yüklənmə işarəsi fırlanır, yazılandan sonra «qeydə alındı» çıxır və qeyd bütün rollarda görünür. Xəta olsa qeyd yaranmır, məlumatlar formada qalır. Şəkillər və fayl hissələri paralel (eyni anda 3) göndərilir, qeyd bir dəfə yazılır — yükləmə daha sürətlidir.']},
   {v:'v263',d:'17.12.2026',items:['Menecer → NVGÇS bölmələrinin başlığında serverin versiyası və yüklənən qeyd sayı göstərilir (server yenilənməsini yoxlamaq üçün). Server Code.gs v97 tələb olunur: silinmiş NVGÇS qeydləri gec gələn köhnə yazı ilə geri qayıtmır.']},
   {v:'v262',d:'17.12.2026',items:['NVGÇS → Qeydi silmək: silmə artıq «silinib» qeydi kimi serverə yazılır və bütün rollarda (Mühafizə, Menecer və s.) qeyd gizlədilir; silmə alınmasa xəbərdarlıq çıxır və qeyd geri qayıdır. Silinmiş qeydlər yenidən açılmır.']},
   {v:'v261',d:'17.12.2026',items:['Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: qeyd detalında şəkil və videolar «Şəkillər yüklənir» xəbərdarlığı və açılıb-bağlanan bölmə olmadan birbaşa görünür (toxunanda tam ekran açılır). Şəkillər paralel yüklənir, xəta olsa avtomatik təkrarlanır və «Yenidən yüklə» düyməsi çıxır.','NVGÇS → Qeydiyyat: qeyd əvvəlcə serverə yazılır, şəkillər arxa planda göndərilir — menecer və digər rollar qeydi şəkillərin yüklənməsini gözləmədən görür. Menecerin NV bölmələri hər 5 saniyədən bir yenilənir.']},
@@ -11723,7 +11724,7 @@ function vNvIn(){
     ${nvMediaList(f.pVideo).length?`<div class="nv-media-pack"><details class="nv-media-fold"><summary><span>Çəkilmiş video</span><small>${nvMediaList(f.pVideo).length} video</small></summary><div class="nv-video-stack">${nvMediaList(f.pVideo).map((x,i)=>`<div class="nv-video-item"><video src="${x}" controls playsinline></video><button type="button" data-nv="vdel" data-i="${i}">Videonu sil</button></div>`).join('')}</div></details></div>`:''}
     ${regPickHTML('nv-reg')}
     <div id="nvmsg"></div>
-    <button type="button" class="btn primary block" data-nv="save">${dir==='in'?'Girişi qeydə al':'Çıxışı qeydə al'}</button>
+    <button type="button" class="btn primary block no-spin" data-nv="save">${dir==='in'?'Girişi qeydə al':'Çıxışı qeydə al'}</button>
   </div>
   `;
   nvHintDraw();
@@ -11761,27 +11762,29 @@ function nvInput(t,type){
 // NVGÇS media files are split into small Firestore documents because a single
 // Firestore document cannot hold a 10 MB image/video. Original bytes are preserved.
 const NV_MEDIA_CHUNK=600000,NV_FILE_CHUNK=1500000,NV_MCACHE=new Map();
-async function nvApi(b){for(let t=0;;t++){try{return await mApi(b)}catch(e){if(t>=2)throw new Error('Şəkil serverə göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');await mSleep(1500)}}}
+/* v264: eyni anda 3 hissə paralel yüklənir (sıra ilə yükləməyə görə xeyli sürətli) */
+const nvLim=(()=>{let a=0;const q=[];const nx=()=>{while(a<3&&q.length){a++;const [f,ok,no]=q.shift();f().then(ok,no).finally(()=>{a--;nx()})}};return f=>new Promise((ok,no)=>{q.push([f,ok,no]);nx()})})();
+async function nvApi(b){for(let t=0;;t++){try{return await mApi(b)}catch(e){if(t>=5)throw new Error('Şəkil serverə göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');await mSleep(1200*(t+1))}}}
 async function nvStoreMedia(id,field,value){
   const db=NV.db;
   const list=nvMediaList(value);if(!list.length)return null;
-  const out=[];
-  for(let n=0;n<list.length;n++){
-    const data=list[n];if(typeof data!=='string'||!data.startsWith('data:')){out.push(data);continue}
+  const out=await Promise.all(list.map(async(data,n)=>{
+    if(typeof data!=='string'||!data.startsWith('data:'))return data;
     const raw=data.split(',')[1]||'',bytes=Math.floor(raw.length*3/4);
     if(bytes>10*1024*1024)throw new Error('Hər media faylı maksimum 10 MB ola bilər.');
     const mime=data.slice(5,data.indexOf(';')>0?data.indexOf(';'):data.indexOf(','))||'application/octet-stream';
     if(SYNC){
       const fid=id+'_'+field+'_'+n,total=Math.max(1,Math.ceil(raw.length/NV_FILE_CHUNK));
-      for(let i=0;i<total;i++)await nvApi({a:'fup',id:fid,wid:'nvgcs',name:fid,type:mime,created:Date.now(),size:bytes,idx:i,total,data:raw.slice(i*NV_FILE_CHUNK,(i+1)*NV_FILE_CHUNK)});
-      NV_MCACHE.set(fid,data);out.push({__nvFile:fid,total,mime});continue;
+      const cr=Date.now();
+      await Promise.all(Array.from({length:total},(_,i)=>nvLim(()=>nvApi({a:'fup',id:fid,wid:'nvgcs',name:fid,type:mime,created:cr,size:bytes,idx:i,total,data:raw.slice(i*NV_FILE_CHUNK,(i+1)*NV_FILE_CHUNK)}))));
+      NV_MCACHE.set(fid,data);return {__nvFile:fid,total,mime};
     }
-    if(!db){if(raw.length<=300000){out.push(data);continue}throw new Error('10 MB-a qədər faylların saxlanması üçün internet bağlantısı və bulud bazası tələb olunur.');}
+    if(!db){if(raw.length<=300000)return data;throw new Error('10 MB-a qədər faylların saxlanması üçün internet bağlantısı və bulud bazası tələb olunur.');}
     const mediaId=id+'_'+field+'_'+n,parts=[];
     for(let at=0;at<raw.length;at+=NV_MEDIA_CHUNK)parts.push(raw.slice(at,at+NV_MEDIA_CHUNK));
-    await Promise.all(parts.map((chunk,i)=>db.collection('nvgcs_media').doc(mediaId+'_'+i).set({mediaId,part:i,total:parts.length,data:chunk})));
-    out.push({__nvMediaRef:mediaId,total:parts.length,mime:data.slice(5,data.indexOf(';')>0?data.indexOf(';'):data.indexOf(','))||'application/octet-stream'});
-  }
+    await Promise.all(parts.map((chunk,i)=>nvLim(()=>db.collection('nvgcs_media').doc(mediaId+'_'+i).set({mediaId,part:i,total:parts.length,data:chunk}))));
+    return {__nvMediaRef:mediaId,total:parts.length,mime:data.slice(5,data.indexOf(';')>0?data.indexOf(';'):data.indexOf(','))||'application/octet-stream'};
+  }));
   return Array.isArray(value)?out:out[0];
 }
 async function nvRetry(fn,n){for(let t=0;;t++){try{return await fn()}catch(e){if(t>=(n||2))throw e;await mSleep(700*(t+1))}}}
@@ -11803,6 +11806,7 @@ async function nvHydrateRecord(r){
   return z;
 }
 async function nvSave(btn){
+  if(NV.saving)return;
   if(!nvCanWrite())return toast('Bu hesabla qeyd yazmaq mümkün deyil');
   const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#nvmsg'),err=(t,fid)=>{m.innerHTML=`<div class="msg err">${t}</div>`;const e=fid&&document.getElementById(fid);if(e){e.style.outline='2px solid #dc2626';try{e.scrollIntoView({block:'center',behavior:'smooth'});e.focus({preventScroll:true})}catch(x){}setTimeout(()=>{e.style.outline=''},2600)}};
   const f=NV.form,dir=f.dir==='out'?'out':'in',op=(f.op&&f.op!=='none')?dir:'none';
@@ -11822,29 +11826,26 @@ async function nvSave(btn){
   if(!NV.col)return err('Baza hazır deyil. Bir az sonra yenidən cəhd edin.');
   const id='nv'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   Object.assign(r,{by:regBy(rp.u),bu:meU(),reg:regNow(rp.u),t:Date.now()});
-  /* dərhal tətbiqə yerləşir, serverə arxa planda yazılır */
-  NV.pending[id]=Object.assign({id},r);
-  NV.items=[NV.pending[id]].concat(NV.items).sort((x,y)=>nvMs(y)-nvMs(x));
+  /* v264: qeyd YALNIZ şəkillər və bütün məlumat serverə yazıldıqdan sonra yaranır; o vaxtadək düymədə yüklənmə işarəsi fırlanır */
+  const card=btn&&btn.closest?btn.closest('.card'):null,busyOn=()=>{NV.saving=true;if(btn){btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}if(card){card.style.pointerEvents='none';card.style.opacity='.75'}},busyOff=()=>{NV.saving=false;if(btn){btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}if(card){card.style.pointerEvents='';card.style.opacity=''}};
+  busyOn();
+  try{
+    const w=Object.assign({},r),mk=['pInv','pCargo','pVeh','pVideo'].filter(k=>w[k]);
+    const done=await Promise.all(mk.map(k=>nvStoreMedia(id,k,w[k])));
+    mk.forEach((k,n)=>{w[k]=done[n]});
+    await NV.col.doc(id).set(w);
+  }catch(e){
+    busyOff();
+    try{m.innerHTML=`<div class="msg err">${esc(nvDirTxt(dir)+' ('+r.plate+') serverə yazılmadı. '+((e&&e.message)||'')+' Məlumatlar formada saxlanılıb, yenidən «'+(dir==='in'?'Girişi qeydə al':'Çıxışı qeydə al')+'» düyməsinə basın.')}</div>`}catch(x){}
+    toast('DİQQƏT: '+nvDirTxt(dir)+' ('+r.plate+') serverə yazılmadı. Yenidən cəhd edin.');
+    return;
+  }
+  busyOff();
+  NV.pending[id]=Object.assign({id},r);setTimeout(()=>{delete NV.pending[id]},30000);
+  NV.items=[NV.pending[id]].concat(NV.items.filter(x=>x.id!==id)).sort((x,y)=>nvMs(y)-nvMs(x));
   NV.form={dir,op:'none'};NV.cargoOpen=false;
   toast(nvDirTxt(dir)+' qeydə alındı');
-  vNvIn();
-  (async()=>{
-    let saved=false;
-    try{
-      const w=Object.assign({},r),mk=['pInv','pCargo','pVeh','pVideo'].filter(k=>w[k]);
-      if(mk.length){const b0=Object.assign({},w);mk.forEach(k=>delete b0[k]);b0.mp=1;await NV.col.doc(id).set(b0);saved=true}
-      for(const k of mk)w[k]=await nvStoreMedia(id,k,w[k]);
-      await NV.col.doc(id).set(w);
-      delete NV.pending[id];
-    }catch(e){
-      if(saved){delete NV.pending[id];toast('Qeyd yazıldı, amma şəkillər yüklənmədi. '+((e&&e.message)||''));return}
-      delete NV.pending[id];NV.items=NV.items.filter(x=>x.id!==id);
-      try{nvOnData()}catch(x){}
-      toast('DİQQƏT: '+nvDirTxt(dir)+' ('+r.plate+') serverə yazılmadı. '+((e&&e.message)||'')+' Yenidən qeydə alın.');
-      NV.form=Object.assign({},r,{dir,op:r.op||'none'});
-      if(ui.tab==='nvIn')vNvIn();
-    }
-  })();
+  if(ui.tab==='nvIn')vNvIn();else{try{nvOnData()}catch(x){}}
 }
 function vNvOn(){
   lxCss();
