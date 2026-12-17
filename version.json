@@ -1,7 +1,16 @@
 {
-  "v": "v269",
+  "v": "v270",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v270",
+      "d": "17.12.2026",
+      "items": [
+        "Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir.",
+        "Menecer → Qeydiyyat (əlavə et, redaktə, sil) də təsdiqli yazmaya keçdi: serverə yazılmayınca dəyişiklik yerləşmir.",
+        "Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır."
+      ]
+    },
     {
       "v": "v269",
       "d": "17.12.2026",
@@ -771,6 +780,6 @@
       ]
     }
   ],
-  "version": "v269",
+  "version": "v270",
   "date": "17.12.2026"
 }

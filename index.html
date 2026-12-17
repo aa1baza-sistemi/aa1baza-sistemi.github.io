@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v269', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v270', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7094,7 +7094,7 @@ function syncDb(cfg){
   const st={sv:-1,pv:-1,cols:{recs:{},presence:{}},docs:{},dir:[]};
   const subP=[],subR=[];
   const subC={},subD={};
-  let q=[],busy=false,fails=0,ready=false,partial=false;
+  let q=[],busy=false,fails=0,ready=false,partial=false,errShown=false,resumeTry=0;
   const ckey=()=>tcKey(cfg);
   let cur=[],gap=5000,qChain=Promise.resolve(),pendWarn=false,pendShown=false,kt=null;
   const later=ms=>{clearTimeout(kt);kt=setTimeout(()=>kick(),ms)};
@@ -7105,8 +7105,8 @@ function syncDb(cfg){
   try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op||now-(x.ts||0)>14*864e5)return;const o=x.op;
     if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}else return;
     q.push({op:o,ts:x.ts,tries:0,res(){},rej(){}})})}}catch(e){}
-  const post=async b=>{
-    const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),b.a==='push'?90000:60000);
+  const post=async(b,ms)=>{
+    const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),ms||(b.a==='push'?90000:60000));
     try{
       const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({co:cfg.co||TENANT_CODE,tok:TOK},b)),signal:ctl&&ctl.signal});
       const j=await r.json();
@@ -7140,12 +7140,17 @@ function syncDb(cfg){
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
       if(busy||q.length)return;
       fails=0;
+      if(errShown){errShown=false;try{window.dispatchEvent(new Event('aa1-db-ok'))}catch(e5){}}
       if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;emitAll();setTimeout(pull,50);return}
       if(j.main){partial=false;st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
       ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
-    }catch(e){gap=Math.min(30000,Math.max(gap,10000));fails++;if(!ready||fails>=3)errAll(e)}
+    }catch(e){gap=Math.min(30000,Math.max(gap,10000));
+      /* v270: tətbiq arxa fondadırsa (başqa proqramdadırsa) xəta sayılmır; qayıdanda dərhal yenidən qoşulur */
+      const hid=document.visibilityState==='hidden';
+      if(!hid){fails++;if(!ready||fails>=3){errShown=true;errAll(e)}}
+      if(resumeTry>0&&!hid){resumeTry--;gap=Math.min(gap,5000);setTimeout(()=>pull(),2500)}}
   }
   async function kick(){
     if(busy)return;busy=true;
@@ -7160,7 +7165,7 @@ function syncDb(cfg){
         batch.forEach(x=>{
           if(hard){lost=true;x.rej(e);return}
           x.tries=(x.tries||0)+1;mx=Math.max(mx,x.tries);
-          if(x.tries===3&&!x.warned){x.warned=1;x.res();pendWarn=true}   /* tətbiqdə saxlanıb sayılır, serverə sonra çatacaq */
+          if(x.tries===3&&!x.warned){x.warned=1;x.res();if(x.op&&x.op.c!=='presence')pendWarn=true}   /* tətbiqdə saxlanıb sayılır, serverə sonra çatacaq */
           again.push(x);
         });
         if(lost){st.sv=-1;st.pv=-1}
@@ -7172,10 +7177,26 @@ function syncDb(cfg){
     }
     busy=false;pull();
   }
+  /* v270: «təsdiqli yazma» – qeyd növbəyə və yerli yaddaşa qoyulmur; YALNIZ server qəbul edəndən sonra yerli görünür.
+     Xəta olsa heç nə yerləşmir, istisna atılır (cihazda gözləyən qeyd yaranmır). */
+  const pushSure=async op=>{
+    if(partial)throw new Error('loading');
+    let w=0;while((busy||cur.length)&&w<150){await new Promise(r=>setTimeout(r,100));w++}
+    if(busy)throw new Error('busy');
+    busy=true;
+    try{
+      const j=await post({a:'push',ops:[op]},25000);
+      if(j&&j.rejected&&j.rejected.includes(op.c+'/'+op.i))throw new Error('rejected');
+      if(op.t==='s'){st.cols[op.c]=st.cols[op.c]||{};st.cols[op.c][op.i]=op.d;emitCol(op.c)}
+      else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}
+    }finally{busy=false}
+    try{pull()}catch(e){}
+  };
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
-  addEventListener('online',()=>{if(q.length||cur.length)kick();else pull()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fails=0;resumeTry=4;gap=5000;pull()}});
+  addEventListener('online',()=>{fails=0;resumeTry=4;if(q.length||cur.length)kick();else pull()});
+  addEventListener('pageshow',()=>{fails=0;resumeTry=4;pull()});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&q.length)kick()});
   if(q.length)kick();else pull();
   const reg=(map,k,s)=>{(map[k]=map[k]||[]).push(s);return ()=>{map[k]=map[k].filter(x=>x!==s)}};
@@ -7184,6 +7205,8 @@ function syncDb(cfg){
     collection(name){return {
       doc(id){return {
         set(d){if(partial&&name!=='presence')return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})},
+        setSure(d){return pushSure({t:'s',c:name,i:id,d})},
+        deleteSure(){return pushSure({t:'d',c:name,i:id})},
         get(){const d=(st.cols[name]||{})[id];return Promise.resolve({exists:d!=null,data:()=>d})},
         delete(){if(partial&&name!=='presence')return push({c:name});if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}
       }},
@@ -9310,6 +9333,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v270',d:'17.12.2026',items:['Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir. Menecer → Qeydiyyat (əlavə et, redaktə, sil) də eyni təsdiqli yazmaya keçdi. Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır.']},
   {v:'v269',d:'17.12.2026',items:['NVGÇS → Jurnal və Ərazidə: nəqliyyat vasitəsinin şəkilləri artıq siyahı kartlarında görünmür. Qeyd kartına daxil olanda aşağıda solda Giriş, sağda Çıxış görüntüləri göstərilir; hər tərəfdə çöldən yalnız 1 şəkil və üzərində say var, toxunanda tam ekran açılır və sağa-sola sürüşdürməklə / «›» düyməsi ilə digər şəkillərə keçilir.']},
   {v:'v268',d:'17.12.2026',items:['Admin Profili (şirkət admini) və Super Admin: yeni «Server haqqında» bölməsi — serverin versiyası, tətbiqin versiyası və tələb etdiyi server, vəziyyət (aktual / yenilənməlidir), cavab müddəti, son yoxlama və server yenilənmə vaxtı; «Yenidən yoxla» düyməsi.','Server yeniləndikdə (versiya dəyişəndə) admin və Super Admin hesablarında ekranın yuxarısında 2 saniyəlik «Server yeniləndi» bildirişi çıxır. Server Code.gs v99 tələb olunur (Super Admin üçün server versiyası v99-dan göstərilir).']},
   {v:'v267',d:'17.12.2026',items:['NVGÇS → Qeydiyyat: şəkil və videolar serverə bir sorğuda (qruplaşdırılaraq) göndərilir, serverdə fayl siyahısı bir dəfə yazılır — qeydin serverə yerləşməsi xeyli sürətlənir. Bunun üçün server Code.gs v98 tələb olunur (köhnə serverdə əvvəlki üsulla işləyir).']},
@@ -10606,7 +10630,7 @@ function txInit(db){
   const K='aa1-tx-local';let o={};
   try{o=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
   const flush=()=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}ingest(Object.keys(o).map(i=>Object.assign({id:i},o[i])))};
-  TX.col={doc:id=>({set:d=>{o[id]=d;flush();return Promise.resolve()},delete:()=>{delete o[id];flush();return Promise.resolve()}})};
+  TX.col={doc:id=>({set:d=>{o[id]=d;flush();return Promise.resolve()},setSure:d=>{o[id]=d;flush();return Promise.resolve()},delete:()=>{delete o[id];flush();return Promise.resolve()}})};
   flush();
 }
 /* Menecerin qeydiyyata aldığı texnika (TX.mgr) Mühafizə siyahılarından (TX.items), Mühafizənin qeydiyyatları isə menecer jurnalından ayrılır */
@@ -12519,8 +12543,8 @@ function txSlSheet(date,plate){
   document.getElementById('txsl-save').addEventListener('click',async e=>{
     const btn=e.currentTarget;sync();btn.disabled=true;
     const all=txSlSort(L.filter(x=>x.s||x.e).map(x=>({s:x.s,e:x.e})));
-    try{txPut(txDailyId(date,plate),{kind:'daily-status',date:cur.date,plate:cur.plate,plateKey:txPlateKey(cur.plate),type:cur.type||'',co:cur.co||'',code:cur.code,label:cur.label||'',by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
-    catch(err){btn.disabled=false;toast('Saatlar yadda saxlanmadı');return}
+    try{await txPutSure(txDailyId(date,plate),{kind:'daily-status',date:cur.date,plate:cur.plate,plateKey:txPlateKey(cur.plate),type:cur.type||'',co:cur.co||'',code:cur.code,label:cur.label||'',by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all},btn)}
+    catch(err){btn.disabled=false;toast(TX_FAIL(err));return}
     closeSheet();toast('Saatlar yadda saxlanıldı');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   draw();
@@ -12558,8 +12582,8 @@ function txOneSheet(date,m){
     const st=sts.find(x=>x.code===code);if(!st){toast('Əvvəlcə statusu seçin');return}
     const all=txSlSort(L.filter(x=>x.s||x.e).map(x=>({s:x.s,e:x.e})));
     btn.disabled=true;
-    try{txPut(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all})}
-    catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
+    try{await txPutSure(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,ts:all.length?all[0].s:'',te:all.length?all[all.length-1].e:'',sl:all},btn)}
+    catch(err){btn.disabled=false;toast(TX_FAIL(err));return}
     closeSheet();toast(m.plate+' · «'+st.code+'» qeyd olundu');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   drawSt();draw();
@@ -12613,10 +12637,11 @@ function vTxMgrDaily(){
     if(!TX.col){toast('Baza əlçatan deyil');return}
     const st=statuses.find(x=>x.code===TX.mbulk);
     if(rows.some(m=>!txDailyFor(date,m.plate))&&!st){toast('Statusu olmayan texnikalar var: əvvəlcə aşağıdan status seçin');return}
-    btn.disabled=true;
-    try{await Promise.all(rows.map(m=>{const cur=txDailyFor(date,m.plate),s2=cur?{code:cur.code,label:cur.label||''}:st;
-      return txPut(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:s2.code,label:s2.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})}))}
-    catch(err){btn.disabled=false;toast('Saatlar yadda saxlanmadı');return}
+    btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true');
+    try{for(const m of rows){const cur=txDailyFor(date,m.plate),s2=cur?{code:cur.code,label:cur.label||''}:st;
+      await txPutSure(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:s2.code,label:s2.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})}}
+    catch(err){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');toast(TX_FAIL(err));if(ui.tab==='txDaily')vTxMgrDaily();return}
+    btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');
     sel.clear();TX.msl=[{s:'',e:''}];TX.msm=false;toast(rows.length+' texnika üçün saat təyin edildi');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   txSlDraw();
@@ -12628,9 +12653,10 @@ function vTxMgrDaily(){
   $('#txd-go').addEventListener('click',async e=>{
     const btn=e.currentTarget,st=statuses.find(x=>x.code===TX.mbulk),rows=machines.filter(r=>sel.has(txPlateKey(r.plate)));
     if(!st||!rows.length)return;if(!TX.col){toast('Baza əlçatan deyil');return}
-    btn.disabled=true;txSlSync();const sl=txSlClean();
-    try{await Promise.all(rows.map(m=>txPut(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})))}
-    catch(err){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı');return}
+    btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true');txSlSync();const sl=txSlClean();
+    try{for(const m of rows){await txPutSure(txDailyId(date,m.plate),{kind:'daily-status',date,plate:m.plate,plateKey:txPlateKey(m.plate),type:m.type||'',co:m.co||'',code:st.code,label:st.label,by:meN(),bu:meU(),t:Date.now(),mgr:true,...txSlMerge(date,m.plate,sl)})}}
+    catch(err){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');toast(TX_FAIL(err));if(ui.tab==='txDaily')vTxMgrDaily();return}
+    btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');
     sel.clear();TX.msl=[{s:'',e:''}];TX.msm=false;toast(rows.length+' texnika üçün «'+st.code+'» qeyd olundu');if(ui.tab==='txDaily')vTxMgrDaily();
   });
   draw();
@@ -13166,6 +13192,21 @@ function txPut(id,rec){
     return true;
   }catch(e){return false}
 }
+/* v270: menecerin davamiyyəti – server qəbul etməyincə qeyd yaranmır; düymədə yüklənmə işarəsi fırlanır */
+async function txPutSure(id,rec,btn){
+  if(!TX.col)throw new Error('Baza əlçatan deyil');
+  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
+  try{
+    const d=TX.col.doc(id);
+    if(d.setSure)await d.setSure(rec);else await d.set(rec);
+  }finally{if(btn){btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
+}
+const TX_FAIL=e=>{const m=String((e&&e.message)||'');return m==='loading'?'Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin':'Serverə yazılmadı. İnterneti yoxlayıb yenidən cəhd edin. Heç nə yadda saxlanmayıb'};
+async function txDropSure(id){
+  if(!TX.col)throw new Error('Baza əlçatan deyil');
+  const d=TX.col.doc(id);
+  if(d.deleteSure)await d.deleteSure();else await d.delete();
+}
 function txDrop(id){
   try{
     const p=TX.col.doc(id).delete();
@@ -13211,11 +13252,11 @@ function txMgrDelAsk(id){
 async function txMgrDelGo(btn){
   const r=TX.mgr.find(x=>x.id===btn.dataset.id);if(!r||ROLE!=='adminmgr')return;
   if(!TX.col){const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Baza əlçatan deyil. İnterneti yoxlayın.</div>';return}
-  btn.disabled=true;const key=txPlateKey(r.plate);
+  btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true');const key=txPlateKey(r.plate);
   try{
     const dd=TX.daily.filter(x=>txPlateKey(x.plate)===key&&txDailyVis(x)),mm=TX.mgr.filter(x=>txPlateKey(x.plate)===key);
-    dd.forEach(d=>txDrop(d.id));mm.forEach(x=>txDrop(x.id));
-  }catch(e){btn.disabled=false;const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">Silinmədi. Yenidən cəhd edin.</div>';return}
+    for(const d of dd)await txDropSure(d.id);for(const x of mm)await txDropSure(x.id);
+  }catch(e){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');const m=$('#txemsg');if(m)m.innerHTML='<div class="msg err">'+esc(TX_FAIL(e))+'</div>';return}
   closeSheet();toast('Qeydiyyat silindi');
   if(ui.tab==='txIn'){const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML()}
 }
@@ -13236,13 +13277,17 @@ async function txMgrEditSave(btn){
   const type=(model+' '+brand).trim(),rec=Object.assign({},r,{sd:sd,st:st,co:co,model:model,brand:brand,plate:plate,type:type,editBy:meN(),editT:Date.now()});delete rec.id;
   try{
     const olds=TX.daily.filter(d=>txPlateKey(d.plate)===oldKey&&txDailyVis(d));
-    txPut(r.id,rec);
+    btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true');
+    const drops=[];
     for(const d of olds){
       const nd=Object.assign({},d,{mgr:true});delete nd.id;nd.plate=plate;nd.plateKey=newKey;nd.co=co;nd.type=type;
-      if(newKey===oldKey){if(d.co!==co||d.type!==type||d.plate!==plate)txPut(d.id,nd)}
-      else{const nid=txDailyId(d.date,plate);if(!TX.daily.some(x=>x.id===nid)){txPut(nid,nd);txDrop(d.id)}}
+      if(newKey===oldKey){if(d.co!==co||d.type!==type||d.plate!==plate)await txPutSure(d.id,nd)}
+      else{const nid=txDailyId(d.date,plate);if(!TX.daily.some(x=>x.id===nid)){await txPutSure(nid,nd);drops.push(d.id)}}
     }
-  }catch(e){btn.disabled=false;return err('Yadda saxlanmadı. Yenidən cəhd edin.')}
+    await txPutSure(r.id,rec);
+    for(const id of drops)await txDropSure(id);
+    btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');
+  }catch(e){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy');return err(esc(TX_FAIL(e)))}
   closeSheet();toast('Dəyişikliklər yadda saxlanıldı');
   if(ui.tab==='txIn'){const rl=$('#txreg-list');if(rl)rl.outerHTML=txRegListHTML()}
 }
@@ -13259,7 +13304,7 @@ async function txMgrAdd(btn){
   if(!TX.col)return err('Baza əlçatan deyil. İnterneti yoxlayın.');
   btn.disabled=true;
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),rec=Object.assign({},f,{kind:'arrival',mgr:true,plate:plate,type:(f.model+' '+f.brand).trim(),op:'',by:regBy(''),bu:meU(),reg:regNow(''),t:Date.now(),sm:0});
-  if(!txPut(id,rec)){btn.disabled=false;return err('Yazmaq alınmadı. Yenidən cəhd edin.')}
+  try{await txPutSure(id,rec,btn)}catch(e){btn.disabled=false;return err(esc(TX_FAIL(e)))}
   TX.mf={};toast('Texnika qeydiyyata alındı');if(ui.tab==='txIn'&&$('#txm-sd'))vTxMgrIn();
 }
 function txRegItemsHTML(){
@@ -13279,8 +13324,8 @@ async function txDailySave(plate,btn){
   if(!TX.col){toast('Baza əlçatan deyil');return}
   const id=txDailyId(date,plate),rec={kind:'daily-status',date,plate:machine.plate,plateKey:txPlateKey(plate),type:machine.type||'',co:machine.co||'',code:status.code,label:status.label,by:meN(),bu:meU(),t:Date.now()};if(ROLE==='adminmgr')rec.mgr=true;
   btn.disabled=true;
-  try{txPut(id,rec);toast('Davamiyyət yadda saxlanıldı')}
-  catch(e){btn.disabled=false;toast('Davamiyyət yadda saxlanmadı')}
+  try{if(ROLE==='adminmgr')await txPutSure(id,rec,btn);else txPut(id,rec);toast('Davamiyyət yadda saxlanıldı')}
+  catch(e){btn.disabled=false;toast(TX_FAIL(e))}
 }
 function txWtCardHTML(){
   const w=TX.wt&&TX.wt.active!==false?TX.wt:null,md=w&&w.mode==='dur'?'dur':'range',dur=w?+w.dur||0:0,on=txWT();
@@ -13637,7 +13682,8 @@ async function init(){
     S.recs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));syncCos();
     banner(dbRO?'Yalnız baxış icazəniz var: qeyd əlavə etmək və dəyişmək olmaz.':'');
     if(LOADING){LOADING=false;draw();if(WELPEND){WELPEND=false;welcomeShow()}}else refresh();
-  },e=>{if(ROLE==='superadmin')return;banner('Baza ilə əlaqə kəsildi. Səhifəni yeniləyin.','err')});
+  },e=>{if(ROLE==='superadmin')return;banner('Bağlantı kəsildi, avtomatik yenidən qoşulur…','warn')});
+  if(!window.__dbOkBound){window.__dbOkBound=1;window.addEventListener('aa1-db-ok',()=>{const b=$('#banner');if(b&&/yenidən qoşulur|Baza ilə əlaqə/.test(b.textContent||''))banner(dbRO?'Yalnız baxış icazəniz var: qeyd əlavə etmək və dəyişmək olmaz.':'')})}
 }
 /* ---------- Telefonun geri düyməsi: tətbiqdən çıxmaq əvəzinə bir addım geri ---------- */
 (function(){
