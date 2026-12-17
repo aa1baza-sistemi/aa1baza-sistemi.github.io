@@ -1,7 +1,22 @@
 {
-  "v": "v257",
+  "v": "v259",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v259",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS → Qeydiyyat: «Yük əməliyyatı» düyməsi ləğv edildi. Girişdə «Mədaxil», çıxışda «Məxaric» ikonu və qarşısında işarə xanası var; işarə qoyanda mədaxil/məxaric sahələri açılır, işarəni götürəndə yüksüz qeyd olunur."
+      ]
+    },
+    {
+      "v": "v258",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS: üz ilə axtarış və «İndiki tarix və saat» düyməsi ləğv edildi; «Ərazidə» vaxtı canlı sayğacdır.",
+        "NVGÇS: şəkilləri böyütmək, kiçiltmək və paylaşmaq olur; Jurnaldan seçilmiş kartları Şəkil, Excel, PDF və PPT kimi paylaşmaq olur."
+      ]
+    },
     {
       "v": "v257",
       "d": "17.12.2026",
@@ -683,6 +698,6 @@
       ]
     }
   ],
-  "version": "v257",
+  "version": "v259",
   "date": "17.12.2026"
 }
