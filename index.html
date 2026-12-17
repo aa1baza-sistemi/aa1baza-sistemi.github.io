@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v259', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v261', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -6248,7 +6248,7 @@ function lxCss(){
     '.nv-pair-media{display:grid;grid-template-columns:1fr 1fr;gap:9px}.nv-pair-media>details{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}.nv-pair-media>details>summary{list-style:none;padding:10px 8px;display:grid;gap:4px;font-size:12px;font-weight:850;cursor:pointer;background:var(--surface)}.nv-pair-media>details>summary::-webkit-details-marker{display:none}.nv-pair-media>details>summary small{font-size:10px;color:var(--muted);font-weight:650}.nv-pair-media .nv-detail-media{grid-template-columns:1fr;padding:7px;margin:0}.nv-pair-media .nv-detail-media img{height:100px}.nv-pair-media .nv-detail-video{max-height:125px;margin:0}.nv-pair-media figure{min-width:0}.nv-pair-media>details>p{padding:0 8px;font-size:11px}',
 
     '.nv-dirsw{display:flex;width:100%;box-sizing:border-box;gap:6px;padding:5px;margin:2px 0 4px;background:var(--bg);border:1px solid var(--line);border-radius:20px}.nv-dirsw button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 8px;border:0;border-radius:16px;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s,color .18s,box-shadow .18s,transform .12s}.nv-dirsw button:active{transform:scale(.97)}.nv-dirsw .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(100,116,139,.14)}.nv-dirsw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.nv-dirsw button.on{color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.18)}.nv-dirsw button.on .ic{background:rgba(255,255,255,.22)}.nv-dirsw button[data-v=in].on{background:linear-gradient(135deg,#15803d,#22c55e)}.nv-dirsw button[data-v=out].on{background:linear-gradient(135deg,#1d4ed8,#38bdf8)}',
-    '.nv-opnote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}.nv-cargo-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:84px;padding:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s,box-shadow .15s}.nv-cargo-btn:active{transform:scale(.98)}.nv-cargo-btn[aria-checked=true]{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}.nv-chk{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;transition:background .15s,border-color .15s}.nv-chk svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}.nv-chk.on{background:#7c3aed;border-color:#7c3aed}.nv-chk.on svg{opacity:1}.nv-cargo-ic.out{background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 6px 14px rgba(217,119,6,.35)}.nv-cargo-btn{gap:8px}.nv-cargo-ic{width:38px;height:38px}.nv-cargo-ic{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 6px 14px rgba(99,102,241,.35)}.nv-cargo-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nv-cargo-tx{min-width:0;display:grid;gap:2px}.nv-cargo-tx b{font-size:13.5px;line-height:1.2}.nv-cargo-tx small{font-size:11px;font-weight:800;color:#7c3aed}',
+    '.nv-opnote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}.nv-cargo-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:84px;padding:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s,box-shadow .15s}.nv-cargo-btn:active{transform:scale(.98)}.nv-cargo-btn[aria-checked=true]{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}.nv-chk{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;transition:background .15s,border-color .15s}.nv-chk svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}.nv-chk.on{background:#7c3aed;border-color:#7c3aed}.nv-chk.on svg{opacity:1}.nv-cargo-ic.out{background:linear-gradient(135deg,#d97706,#f59e0b);box-shadow:0 6px 14px rgba(217,119,6,.35)}.nv-cargo-btn{gap:8px}.nv-cargo-ic{width:38px;height:38px}.nv-dsec{margin:0 0 12px}.nv-dsec>b{display:block;font-size:12.5px;margin:0 0 6px;color:var(--muted)}.nv-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.nv-dth{position:relative;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);aspect-ratio:1/1;cursor:pointer}.nv-dth img,.nv-dth video{width:100%;height:100%;object-fit:cover;display:block}.nv-dth small{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));text-align:left}.nv-dth .nv-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px}.nv-cargo-ic{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 6px 14px rgba(99,102,241,.35)}.nv-cargo-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nv-cargo-tx{min-width:0;display:grid;gap:2px}.nv-cargo-tx b{font-size:13.5px;line-height:1.2}.nv-cargo-tx small{font-size:11px;font-weight:800;color:#7c3aed}',
     '.nv-note-box{margin:0;min-width:0;display:grid;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}.nv-note-box>span{font-size:11.5px;font-weight:800;color:var(--muted)}.nv-note-box textarea{width:100%;min-height:48px;box-sizing:border-box;border:0!important;background:transparent!important;padding:0!important;resize:none;box-shadow:none!important;font:inherit;font-size:14px;color:var(--ink)}',
     '.nv-cargo-panel{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}.nv-cargo-panel[hidden]{display:none}.nv-opsw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nv-opsw button{display:grid;justify-items:center;gap:4px;min-height:64px;padding:8px 4px;border:1.5px solid var(--line);border-radius:15px;background:var(--bg);color:var(--muted);font:inherit;font-weight:800;font-size:12.5px;cursor:pointer}.nv-opsw button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nv-opsw button.on{background:rgba(124,58,237,.1);border-color:#7c3aed;color:#6d28d9}',
     '.nv-journal-card.in{border-left:4px solid var(--green)}.nv-journal-card.done{border-left:4px solid var(--blue)}.nv-journal-status.off{background:var(--grey-bg);color:var(--grey)}.nv-jpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.nv-jp{padding:4px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}.nv-jp.go{color:var(--blue);border-color:rgba(37,99,235,.35)}.nv-journal-times>div.tin{border-top:3px solid var(--green)}.nv-journal-times>div.tout{border-top:3px solid var(--blue)}',
@@ -7175,6 +7175,7 @@ function syncDb(cfg){
   if(q.length)kick();else pull();
   const reg=(map,k,s)=>{(map[k]=map[k]||[]).push(s);return ()=>{map[k]=map[k].filter(x=>x!==s)}};
   return {
+    pullNow(){pull()},
     collection(name){return {
       doc(id){return {
         set(d){if(partial&&name!=='presence')return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})},
@@ -9304,6 +9305,8 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v261',d:'17.12.2026',items:['Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: qeyd detalında şəkil və videolar «Şəkillər yüklənir» xəbərdarlığı və açılıb-bağlanan bölmə olmadan birbaşa görünür (toxunanda tam ekran açılır). Şəkillər paralel yüklənir, xəta olsa avtomatik təkrarlanır və «Yenidən yüklə» düyməsi çıxır.','NVGÇS → Qeydiyyat: qeyd əvvəlcə serverə yazılır, şəkillər arxa planda göndərilir — menecer və digər rollar qeydi şəkillərin yüklənməsini gözləmədən görür. Menecerin NV bölmələri hər 5 saniyədən bir yenilənir.']},
+  {v:'v260',d:'17.12.2026',items:['Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: standart dövr «Hamısı» oldu (əvvəl «Bu gün» olduğundan köhnə qeydlər görünmürdü). Siyahı boş olanda səbəb yazılır.']},
   {v:'v259',d:'17.12.2026',items:['NVGÇS → Qeydiyyat: «Yük əməliyyatı» düyməsi ləğv edildi. Girişdə «Mədaxil», çıxışda «Məxaric» ikonu və qarşısında işarə xanası var; işarə qoyanda mədaxil/məxaric sahələri açılır, işarəni götürəndə yüksüz qeyd olunur.']},
   {v:'v255',d:'16.12.2026',items:['AA1 → Jurnal: paylaşım üçün seçilən işçi limiti 40-dan 500-ə qaldırıldı (Şəkil paylaşımı texniki səbəbdən 40 işçi ilə məhdud qalır; Excel, PDF və PPT-də 500-ə qədər).','Jurnal → Paylaş → Excel sadələşdirildi: yuxarıda şirkət loqosu və başlıq, altında cədvəl: Ad Soyad Ata adı, FİN, Şirkət, Giriş tarixi və saatı, Çıxış tarixi və saatı. Hər işçinin hər giriş-çıxışı ayrıca sətirdədir (hansı şirkətdə nə vaxt işlədiyi görünür).']},
   {v:'v254',d:'16.12.2026',items:['Bütün rollarda seçim siyahıları (dropdown) düzəldildi: siyahı artıq ekrandan və ya çərçivədən kənara düşmür, aşağıda yarımçıq görünən xana avtomatik görünən yerə gətirilir; bəzən açılmama və dərhal bağlanma aradan qaldırıldı; ekran arxa planda yenilənəndə siyahı itmir, sürüşdürəndə və klaviatura açılanda xananın yanında qalır.']},
@@ -11779,30 +11782,22 @@ async function nvStoreMedia(id,field,value){
   }
   return Array.isArray(value)?out:out[0];
 }
+async function nvRetry(fn,n){for(let t=0;;t++){try{return await fn()}catch(e){if(t>=(n||2))throw e;await mSleep(700*(t+1))}}}
 async function nvLoadMedia(value){
-  const db=NV.db;
-  const list=nvMediaList(value),out=[];
-  for(const x of list){
-    if(x&&x.__nvFile){
-      let d=NV_MCACHE.get(x.__nvFile);
-      if(!d){const p=[];for(let i=0;i<x.total;i++)p.push((await mApi({a:'fget',id:x.__nvFile,idx:i})).data);d='data:'+x.mime+';base64,'+p.join('');NV_MCACHE.set(x.__nvFile,d)}
-      out.push(d);continue;
-    }
-    if(!x||!x.__nvMediaRef){out.push(x);continue}
-    if(!db){out.push('');continue}
-    const parts=[];
-    for(let i=0;i<x.total;i++){
-      const snap=await db.collection('nvgcs_media').doc(x.__nvMediaRef+'_'+i).get();
-      if(!snap.exists)throw new Error('Media hissəsi tapılmadı');
-      parts.push(snap.data().data||'');
-    }
-    out.push('data:'+x.mime+';base64,'+parts.join(''));
-  }
+  const db=NV.db,list=nvMediaList(value);
+  const one=async x=>{
+    if(x&&x.__nvFile){let d=NV_MCACHE.get(x.__nvFile);if(!d){const p=await Promise.all(Array.from({length:x.total},(_,i)=>nvRetry(async()=>(await mApi({a:'fget',id:x.__nvFile,idx:i})).data)));d='data:'+x.mime+';base64,'+p.join('');NV_MCACHE.set(x.__nvFile,d)}return d}
+    if(!x||!x.__nvMediaRef)return x;
+    if(!db)return '';
+    let d=NV_MCACHE.get(x.__nvMediaRef);
+    if(!d){const p=await Promise.all(Array.from({length:x.total},(_,i)=>nvRetry(async()=>{const snap=await db.collection('nvgcs_media').doc(x.__nvMediaRef+'_'+i).get();if(!snap.exists)throw new Error('Media hissəsi tapılmadı');return snap.data().data||''})));d='data:'+x.mime+';base64,'+p.join('');NV_MCACHE.set(x.__nvMediaRef,d)}
+    return d};
+  const out=await Promise.all(list.map(one));
   return Array.isArray(value)?out:out[0];
 }
 async function nvHydrateRecord(r){
   const z=Object.assign({},r);
-  for(const k of ['pInv','pCargo','pVeh','pVideo'])if(z[k])z[k]=await nvLoadMedia(z[k]);
+  await Promise.all(['pInv','pCargo','pVeh','pVideo'].filter(k=>z[k]).map(async k=>{z[k]=await nvLoadMedia(z[k])}));
   return z;
 }
 async function nvSave(btn){
@@ -11832,12 +11827,15 @@ async function nvSave(btn){
   toast(nvDirTxt(dir)+' qeydə alındı');
   vNvIn();
   (async()=>{
+    let saved=false;
     try{
-      const w=Object.assign({},r);
-      for(const k of ['pInv','pCargo','pVeh','pVideo'])if(w[k])w[k]=await nvStoreMedia(id,k,w[k]);
+      const w=Object.assign({},r),mk=['pInv','pCargo','pVeh','pVideo'].filter(k=>w[k]);
+      if(mk.length){const b0=Object.assign({},w);mk.forEach(k=>delete b0[k]);b0.mp=1;await NV.col.doc(id).set(b0);saved=true}
+      for(const k of mk)w[k]=await nvStoreMedia(id,k,w[k]);
       await NV.col.doc(id).set(w);
       delete NV.pending[id];
     }catch(e){
+      if(saved){delete NV.pending[id];toast('Qeyd yazıldı, amma şəkillər yüklənmədi. '+((e&&e.message)||''));return}
       delete NV.pending[id];NV.items=NV.items.filter(x=>x.id!==id);
       try{nvOnData()}catch(x){}
       toast('DİQQƏT: '+nvDirTxt(dir)+' ('+r.plate+') serverə yazılmadı. '+((e&&e.message)||'')+' Yenidən qeydə alın.');
@@ -11914,7 +11912,7 @@ function vNvSt(){
   ${lxCard('Nəqliyyat növü üzrə',bars(top(r=>r.vt)))}
   ${lxCard('Son 7 gün',`<div class="tblwrap" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px">Tarix</th><th>Giriş</th><th>Çıxış</th><th>Mədaxil</th><th>Məxaric</th></tr></thead><tbody>${days.join('')}</tbody></table></div>`)}`;
 }
-const NV_VIEW={};
+const NV_VIEW={},NV_RETRY={};
 function nvViewer(key,i0){
   const L=Array.isArray(key)?key:NV_VIEW[key]||[];if(!L.length)return;let i=i0||0,z=1,x=0,y=0,p0=null,d0=0,tap=0;
   const o=document.createElement('div');o.className='nv-vw';o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column;color:#fff';
@@ -11977,42 +11975,52 @@ async function nvDetail(id){
   lxCss();
   const r0=NV.items.find(x=>x.id===id);if(!r0)return;
   const need=Object.values(nvPairRecords(r0)).filter(x=>x&&nvNeedsMedia(x));
-  if(need.length){
-    toast('Şəkillər yüklənir…');
-    for(const x of need){try{Object.assign(x,await nvHydrateRecord(x))}catch(e){toast('Şəkillər yüklənmədi. Yenidən açın.')}}
-  }
-  const r=NV.items.find(x=>x.id===id);if(!r)return;
+  const r=r0;
   const pair=nvPairRecords(r),records=[pair.en,pair.ex].filter(Boolean),unique=[...new Map(records.map(x=>[x.id,x])).values()];
   const last=NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).sort((a,b)=>nvMs(b)-nvMs(a))[0];
   const ins=!!last&&last.dir==='in';
   const chips=[nvDirTxt(r.dir),nvOpTxt(r.op||'none')];if(ins)chips.push('Hazırda ərazidə');const stayPair=pair.en?hm(Math.max(0,(pair.ex?nvMs(pair.ex):Date.now())-nvMs(pair.en))):'—';
-  const mediaHTML=rec=>{
-    const parts=[['pInv','Qaimə'],['pCargo','Yük'],['pVeh','N/V yoxlanılması']].flatMap(([key,label])=>nvMediaList(rec[key]).filter(x=>typeof x==='string').map((src,i)=>`<figure><img src="${src}" alt="${label}" data-nv="rzoom" data-id="${esc(rec.id)}" data-k="${key}" data-i="${i}"><figcaption>${label}${nvMediaList(rec[key]).length>1?' · '+(i+1):''}</figcaption></figure>`));
-    const vids=nvMediaList(rec.pVideo).filter(x=>typeof x==='string').map((src,i)=>`<figure><video class="nv-detail-video" src="${src}" controls playsinline preload="metadata"></video><figcaption>Video ${i+1}</figcaption></figure>`);
-    const items=[['pInv','Qaimə'],['pCargo','Yük'],['pVeh','N/V yoxlanılması']].flatMap(([key,label])=>nvMediaList(rec[key]).filter(x=>typeof x==='string').map(s=>({s,t:'img',l:label}))).concat(nvMediaList(rec.pVideo).filter(x=>typeof x==='string').map((s,i)=>({s,t:'vid',l:'Video '+(i+1)})));
+  const H={};let mst=need.length?'load':'ok',mer='';
+  const mediaHTML=rec0=>{
+    const rec=H[rec0.id]||rec0;
+    const items=[['pInv','Qaimə'],['pCargo','Yük'],['pVeh','N/V yoxlanılması']].flatMap(([key,label])=>nvMediaList(rec[key]).filter(x=>typeof x==='string'&&x).map(s=>({s,t:'img',l:label}))).concat(nvMediaList(rec.pVideo).filter(x=>typeof x==='string'&&x).map((s,i)=>({s,t:'vid',l:'Video '+(i+1)})));
     if(!items.length)return '';const key='m'+Math.random().toString(36).slice(2,8);NV_VIEW[key]=items;
-    return `<button type="button" class="nv-stack" data-nv="view" data-key="${key}" aria-label="Şəkillərə bax">${items.slice(0,3).map((x,i)=>`<span class="nv-stk" style="--i:${i}">${x.t==='img'?`<img src="${x.s}" alt="">`:`<video src="${x.s}#t=0.1" preload="metadata" muted playsinline></video><b class="nv-play">▶</b>`}</span>`).join('')}<em class="nv-cnt">${items.length}</em></button>`;
+    return `<div class="nv-dgrid">${items.map((x,i)=>`<button type="button" class="nv-dth" data-nv="view" data-key="${key}" data-i="${i}" aria-label="${esc(x.l)}">${x.t==='img'?`<img src="${x.s}" alt="${esc(x.l)}">`:`<video src="${x.s}#t=0.1" preload="metadata" muted playsinline></video><b class="nv-play">▶</b>`}<small>${esc(x.l)}</small></button>`).join('')}</div>`;
   };
-  const enMedia=pair.en?mediaHTML(pair.en):'',exMedia=pair.ex?mediaHTML(pair.ex):'';
-  const mediaCards=(enMedia||exMedia)?lxCard('Giriş və çıxış görüntüləri',`<div class="nv-pair-media"><details ${enMedia?'':'open'}><summary><span>↓ Giriş görüntüləri</span><small>${enMedia?'Baxmaq üçün açın':'Şəkil / video yoxdur'}</small></summary>${enMedia||'<p class="note">Giriş zamanı görüntü əlavə edilməyib.</p>'}</details><details ${exMedia?'':'open'}><summary><span>↑ Çıxış görüntüləri</span><small>${exMedia?'Baxmaq üçün açın':'Şəkil / video yoxdur'}</small></summary>${exMedia||'<p class="note">Çıxış zamanı görüntü əlavə edilməyib.</p>'}</details></div>`):'';
+  const dsec=(t,h)=>h?`<div class="nv-dsec"><b>${t}</b>${h}</div>`:'';
+  const mediaCardsFn=()=>{
+    if(mst==='load')return lxCard('Giriş və çıxış görüntüləri','<p class="note" style="margin:0">Şəkillər yüklənir…</p>');
+    if(mst==='err')return lxCard('Giriş və çıxış görüntüləri',`<p class="note">Şəkillər yüklənmədi${mer?' ('+esc(mer)+')':''}.</p><button type="button" class="btn small" data-nv="retrymedia" data-id="${esc(id)}">Yenidən yüklə</button>`);
+    const pr=nvPairRecords(NV.items.find(x=>x.id===id)||r0),en=pr.en?mediaHTML(pr.en):'',ex=pr.ex?mediaHTML(pr.ex):'';
+    return (en||ex)?lxCard('Giriş və çıxış görüntüləri',dsec('↓ Giriş',en)+dsec('↑ Çıxış',ex)):'';
+  };
   const cg=r.op&&r.op!=='none'?lxCard('Yük (mədaxil / məxaric)',lxFG([lxF('tag','Əməliyyat',nvOpTxt(r.op)),lxF('tag','Miqdar',[r.qty,r.unit].filter(Boolean).join(' '),'opt'),lxF('doc','Yükün adı',r.cargo,'opt wide'),lxF('doc','Sənəd №',r.doc,'opt'),lxF('bld','Təchizatçı',r.op==='in'?r.cp:'','opt wide'),lxF('bld','Hansı şirkətə gəlib',r.to,'opt wide'),lxF('flag','Qaimə',r.nodoc?'Qaimə yoxdur':'','opt')])):'';
   sheet(`<div class="head"><h2>${r.dir==='out'?'Çıxış':'Giriş'} qeydi</h2><button type="button" class="btn small" data-act="close">Bağla</button></div>
   ${lxHero(nvG(r.dir),ldI('truck',28),r.plate||'Nişansız',[r.vt,r.co].filter(Boolean).join(' · ')||'Nəqliyyat vasitəsi',chips)}
   <div class="lx-st">${lxStat('Tarix',fmt(r.d))}${lxStat('Saat',r.tm||'—')}${lxStat('Ərazidə qalma',stayPair)}</div>
   ${ins&&nvCanWrite()?`<button type="button" class="btn primary block" data-nv="out" data-id="${esc(r.id)}" style="margin:0 0 12px">⬆ Çıxış qeyd et</button>`:''}
   ${lxCard('Məlumat',lxFG([lxF('user','Sürücü',r.drv,'opt'),lxF('bld','Şirkət',r.co,'opt'),lxF('truck','Nəqliyyat növü',r.vt,'opt'),lxF('pin','Ərazi',r.area,'opt'),lxF('pin','Hansı əraziyə gedir',r.dest||(pair.ex&&pair.ex.dest)||'','opt wide'),lxF('flag','Qeyd',r.note,'opt wide'),lxF('user','Qeydiyyatçı',regVal(r.reg)||r.by,'opt wide'),lxF('clock','Qeyd vaxtı',r.t?fmtDT(r.t):'','opt')]))}
-  ${cg}${mediaCards}
+  ${cg}<div id="nv-dmedia">${mediaCardsFn()}</div>
   ${lxCard('Bu nişan üzrə tarixçə',lxTL(NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).sort((a,b)=>nvMs(b)-nvMs(a)).slice(0,12).map(x=>({k:nvDirTxt(x.dir)+(x.op&&x.op!=='none'?' · '+nvOpTxt(x.op):''),c:x.dir==='out'?'var(--blue)':'var(--green)',t:fmt(x.d)+' '+(x.tm||''),s:[x.drv,x.cargo].filter(Boolean).join(' · ')}))),NV.items.filter(x=>txPlateKey(x.plate)===txPlateKey(r.plate)).length)}
   ${ROLE==='admin'?`<button type="button" class="btn danger block" data-nv="del" data-id="${esc(r.id)}">Qeydi sil</button>`:''}`);
+  const loadM=async()=>{
+    mst='load';const e0=document.getElementById('nv-dmedia');if(e0)e0.innerHTML=mediaCardsFn();
+    try{await Promise.all(need.map(async x=>{H[x.id]=await nvHydrateRecord(x)}));mst='ok'}catch(e){mst='err';mer=(e&&e.message)||''}
+    const e1=document.getElementById('nv-dmedia');if(e1)e1.innerHTML=mediaCardsFn();
+  };
+  NV_RETRY[id]=loadM;
+  if(need.length)loadM();
 }
 /* v257 · Menecer: NVGÇS məlumatları (yalnız baxış) */
-const MNV={q:'',per:'d',op:'all',lim:40};
+const MNV={q:'',per:'all',op:'all',lim:40};
 function vMgrNv(){
   lxCss();
   const io=ui.tab==='nvIO';
   const chips=(k,a)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">${a.map(([v,t])=>`<button type="button" class="btn small${MNV[k]===v?' primary':''}" data-mnv="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   $('#view').innerHTML=`<h2 style="margin:4px 0 10px;font-size:19px">${io?'Giriş-çıxış edən N/V':'Mədaxil / Məxaric'} <small>· mənbə: NVGÇS</small></h2>${chips('per',[['d','Bu gün'],['w','7 gün'],['m','Bu ay'],['all','Hamısı']])}${io?'':chips('op',[['all','Hamısı'],['in','Mədaxil'],['out','Məxaric']])}<input id="mnv-q" type="search" placeholder="Nişan, sürücü, şirkət, yük üzrə axtar…" value="${esc(MNV.q)}" autocomplete="off"><div id="mnv-list" style="margin-top:10px"></div>`;
   mnvDraw();
+  try{if(NV.db&&NV.db.pullNow)NV.db.pullNow()}catch(e){}
+  if(!NV.tick)NV.tick=setInterval(()=>{if(/^nv(Op|IO)$/.test(ui.tab||'')&&document.visibilityState==='visible'){try{NV.db&&NV.db.pullNow&&NV.db.pullNow()}catch(e){}}},5000);
 }
 function mnvDraw(){
   const el=$('#mnv-list');if(!el)return;
@@ -12032,7 +12040,7 @@ function mnvDraw(){
     L=NV.items.filter(r=>(r.op==='in'||r.op==='out')&&(MNV.op==='all'||r.op===MNV.op)&&inP(r)&&hit(r));
     sum=lxSum(L.length+' əməliyyat',L.filter(r=>r.op==='in').length+' mədaxil · '+L.filter(r=>r.op==='out').length+' məxaric');row=r=>nvRow(r,'log');
   }
-  el.innerHTML=sum+(L.slice(0,MNV.lim).map(row).join('')||'<div class="lx-empty">Qeyd tapılmadı.</div>')+(L.length>MNV.lim?'<button type="button" class="btn block" data-mnv="more">Daha çox göstər</button>':'');
+  el.innerHTML=sum+(L.slice(0,MNV.lim).map(row).join('')||'<div class="lx-empty">'+(()=>{const tot=NV.items.length,cg=NV.items.filter(r=>r.op==='in'||r.op==='out').length;if(!tot)return 'NVGÇS qeydləri bu hesaba hələ çatmayıb (yüklənən qeyd: 0). Səhifəni yeniləyin; yenə boş qalarsa serverdəki Code.gs yenilənməlidir.';if(!io&&!cg)return 'NVGÇS-də '+tot+' qeyd var, amma heç birində mədaxil/məxaric işarələnməyib. Bütün giriş-çıxışlar üçün «Giriş-çıxış N/V» bölməsinə baxın.';return 'Seçilmiş dövr və süzgəcə uyğun qeyd yoxdur. NVGÇS-də cəmi '+tot+' qeyd var; dövr üçün «Hamısı» seçin.'})()+'</div>')+(L.length>MNV.lim?'<button type="button" class="btn block" data-mnv="more">Daha çox göstər</button>':'');
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mnv]');if(!b)return;const k=b.dataset.mnv;if(k==='more'){MNV.lim+=40;mnvDraw()}else{MNV[k]=b.dataset.v;MNV.lim=40;vMgrNv()}});
 document.addEventListener('input',e=>{if(e.target.id==='mnv-q'){MNV.q=e.target.value;MNV.lim=40;mnvDraw()}});
@@ -12069,7 +12077,8 @@ function nvAct(b){
   else if(a==='vdel'){const L=nvMediaList(NV.form.pVideo);L.splice(Number(b.dataset.i||0),1);NV.form.pVideo=L;vNvIn()}
   else if(a==='zoom'){const d=nvMediaList(NV.form[NV_PH[b.dataset.k]])[Number(b.dataset.i||0)];if(d)nvZoom(d)}
   else if(a==='rzoom'){const r=NV.items.find(x=>x.id===id);const d=r&&nvMediaList(r[NV_PH[b.dataset.k]])[Number(b.dataset.i||0)];if(d)nvZoom(d)}
-  else if(a==='view')nvViewer(b.dataset.key,0);
+  else if(a==='view')nvViewer(b.dataset.key,Number(b.dataset.i||0));
+  else if(a==='retrymedia'){const f=NV_RETRY[id];if(f)f()}
   else if(a==='open')nvDetail(id);
   else if(a==='out'){const r=NV.items.find(x=>x.id===id);if(!r)return;closeSheet();NV.form={dir:'out',op:'none',plate:r.plate||'',vt:r.vt||'',drv:r.drv||'',co:r.co||'',area:r.area||''};go('nvIn')}
   else if(a==='del'){if(ROLE!=='admin')return;arm(b,()=>{const old=NV.items.find(x=>x.id===id);try{NV.col.doc(id).delete();if(SYNC&&old)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(old[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}NV.items=NV.items.filter(x=>x.id!==id);closeSheet();toast('Qeyd silindi');nvRefresh()},'Əminsiniz? Sil')}

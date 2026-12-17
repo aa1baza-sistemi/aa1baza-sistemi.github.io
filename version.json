@@ -1,7 +1,22 @@
 {
-  "v": "v259",
+  "v": "v261",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v261",
+      "d": "17.12.2026",
+      "items": [
+        "Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: qeyd detalında şəkil və videolar «Şəkillər yüklənir» xəbərdarlığı və açılıb-bağlanan bölmə olmadan birbaşa görünür (toxunanda tam ekran açılır). Şəkillər paralel yüklənir, xəta olsa avtomatik təkrarlanır və «Yenidən yüklə» düyməsi çıxır.",
+        "NVGÇS → Qeydiyyat: qeyd əvvəlcə serverə yazılır, şəkillər arxa planda göndərilir — menecer və digər rollar qeydi şəkillərin yüklənməsini gözləmədən görür. Menecerin NV bölmələri hər 5 saniyədən bir yenilənir."
+      ]
+    },
+    {
+      "v": "v260",
+      "d": "17.12.2026",
+      "items": [
+        "Menecer → Mədaxil / Məxaric və Giriş-çıxış N/V: standart dövr «Hamısı» oldu (əvvəl «Bu gün» olduğundan köhnə qeydlər görünmürdü). Siyahı boş olanda səbəb yazılır."
+      ]
+    },
     {
       "v": "v259",
       "d": "17.12.2026",
@@ -698,6 +713,6 @@
       ]
     }
   ],
-  "version": "v259",
+  "version": "v261",
   "date": "17.12.2026"
 }
