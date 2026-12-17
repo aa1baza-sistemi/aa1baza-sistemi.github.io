@@ -1,7 +1,14 @@
 {
-  "v": "v268",
+  "v": "v269",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v269",
+      "d": "17.12.2026",
+      "items": [
+        "NVGÇS → Jurnal və Ərazidə: nəqliyyat vasitəsinin şəkilləri artıq siyahı kartlarında görünmür. Qeyd kartına daxil olanda aşağıda solda Giriş, sağda Çıxış görüntüləri göstərilir; hər tərəfdə çöldən yalnız 1 şəkil və üzərində say var, toxunanda tam ekran açılır və sağa-sola sürüşdürməklə / «›» düyməsi ilə digər şəkillərə keçilir."
+      ]
+    },
     {
       "v": "v268",
       "d": "17.12.2026",
@@ -764,6 +771,6 @@
       ]
     }
   ],
-  "version": "v268",
+  "version": "v269",
   "date": "17.12.2026"
 }
