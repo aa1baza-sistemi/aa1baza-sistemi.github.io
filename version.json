@@ -1,7 +1,14 @@
 {
-  "v": "v275",
+  "v": "v276",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v276",
+      "d": "17.12.2026",
+      "items": [
+        "Rol hesablarında ilk yüklənən məlumat fon yazıları səbəbindən atılmır."
+      ]
+    },
     {
       "v": "v275",
       "d": "17.12.2026",
@@ -819,6 +826,6 @@
       ]
     }
   ],
-  "version": "v275",
+  "version": "v276",
   "date": "17.12.2026"
 }

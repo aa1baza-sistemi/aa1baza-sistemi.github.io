@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v275', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v276', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7173,7 +7173,7 @@ function syncDb(cfg){
       const w0=wn,t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:ready?0:1});try{window.SRV_VER=(j&&j.ver)||'';srvTrack(window.SRV_VER,Date.now()-t0)}catch(e0){}
       gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
-      if(busy||w0!==wn)return;
+      if(ready&&(busy||w0!==wn))return;
       fails=0;
       if(errShown){errShown=false;try{window.dispatchEvent(new Event('aa1-db-ok'))}catch(e5){}}
       if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;reapply();emitAll();setTimeout(pull,50);return}
@@ -7191,7 +7191,7 @@ function syncDb(cfg){
     if(busy)return;busy=true;
     while(q.length){
       const batch=q.splice(0,200);cur=batch;
-      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];wn++;qSave();if(j.rejected&&batch.some(x=>x.op.c!=='nvgcs'&&j.rejected.includes(x.op.c+'/'+x.op.i))){st.sv=-1;try{toast('Server bəzi əməliyyatları qəbul etmədi')}catch(e7){}}if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{if(!x.sure)return;const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});try{emitAll()}catch(e4){}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];if(batch.some(x=>x.op.c!=='presence'&&!/^last\//.test(x.op.p||'')))wn++;qSave();if(j.rejected&&batch.some(x=>x.op.c!=='nvgcs'&&j.rejected.includes(x.op.c+'/'+x.op.i))){st.sv=-1;try{toast('Server bəzi əməliyyatları qəbul etmədi')}catch(e7){}}if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{if(!x.sure)return;const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});try{emitAll()}catch(e4){}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
       catch(e){
         /* v247: şəbəkə xətasında qeyd HEÇ VAXT atılmır – cihazda saxlanır, internet gələndə göndərilir.
            Yalnız server qeydi qəti rədd edəndə (böyük/icazəsiz/yanlış) xəbərdarlıq verilir. */
