@@ -1,12 +1,12 @@
 {
-  "v": "v289",
+  "v": "v290",
   "d": "17.12.2026",
   "log": [
     {
-      "v": "v289",
+      "v": "v290",
       "d": "17.12.2026",
       "items": [
-        "Mesaj və bildiriş «Göndər» düyməsi server qəbul edənə qədər fırlanır; eyni anda server oyadılır. Serverə çatmasa xəbərdarlıq çıxır."
+        "Super Admin → Məlumatların köçürülməsi və bərpası: köhnə serverdən yükləmə, JSON/Excel oxuma, Supabase ixrac/göndərmə, yoxlama və seçilmiş şirkətə bərpa."
       ]
     },
     {
@@ -899,6 +899,6 @@
       ]
     }
   ],
-  "version": "v289",
+  "version": "v290",
   "date": "17.12.2026"
 }

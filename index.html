@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v289', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v290', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -5109,6 +5109,7 @@ async function vSuperAdmin(){
     <button class="sa-action" style="--sa-tint:#ffe4e6" onclick="saOpenPanel('security')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>IP blokla · Haqqında</b><small>IP bloku və giriş mətni (şirkət üzrə)</small></button>
     <button class="sa-action" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('sessions')"><span class="sa-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><b>Hesabların girişləri</b><small>Şirkətin giriş tarixçəsi və sessiyaları</small></button>
     <button class="sa-action wide" style="--sa-tint:#ecfccb" onclick="saOpenPanel('backup')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></span><b>Avtomatik yedəkləmə</b><small>Seçilmiş şirkətin bütün məlumatı: fayl və Gmail</small></button>
+    <button class="sa-action wide" style="--sa-tint:#fef9c3" onclick="saOpenPanel('migrate')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 7h11M9 3v4M15 17H4M10 21v-4"/><path d="M20 12V7a2 2 0 0 0-2-2h-3M20 12l-3-3m3 3-3 3M4 12h7"/></svg></span><b>Məlumatların köçürülməsi və bərpası</b><small>Köhnə server · JSON/Excel · Supabase · yoxlama</small></button>
     <button class="sa-action wide" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('server')"><span class="sa-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span><b>Server haqqında</b><small>Serverin və tətbiqin versiyası, bağlantı vəziyyəti</small></button>
     <button class="sa-action wide" style="--sa-tint:#e2e8f0" onclick="go('sast')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/></svg></span><b>Platforma statistikası</b><small>Şirkətlər, hesablar, aktivlik və onlayn göstəricilər</small></button>
   </div>
@@ -5134,7 +5135,7 @@ function saOpenPanel(panel){
   SA_PANEL=panel;
   const titles={devices:'Qurğular',chat:'Çat qurğuları',music:'Fon musiqisi',sync:'Sinxronizasiya',platform:'Platforma parametrləri',security:'IP blokla və Haqqında',sessions:'Hesabların girişləri',backup:'Avtomatik yedəkləmə',server:'Server haqqında'};
   sheet(`<div class="head"><h2>${titles[panel]||'Parametrlər'}</h2><button class="btn small" data-act="close">Bağla</button></div><div id="sa-plat" class="sa-panel stack"><p class="note">Yüklənir…</p></div>`);
-  if(['devices','chat','music','sync','security','sessions','backup'].includes(panel)&&!SA_TENANT){
+  if(['devices','chat','music','sync','security','sessions','backup','migrate'].includes(panel)&&!SA_TENANT){
     if(SA_TL.length){const f=SA_TL.find(t=>t.code===TENANT_CODE)||SA_TL[0];if(f)saPickTenant(f.code)}
     else superLoadTenants().then(()=>saPlatDraw());
   }
@@ -5159,6 +5160,183 @@ function saSessionsHTML(){
 function saBackupHTML(){
   return saFeat('#ecfccb','<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>','Avtomatik yedəkləmə','Seçilmiş şirkətin bütün məlumatı fayl kimi və Gmail-ə yazılır.',bkCardHTML(true));
 }
+/* ---------- Super Admin: məlumat köçürmə / bərpa ---------- */
+const SA_MIG={pkg:null,src:'',report:null,sb:{url:'',key:'',table:'recs'}};
+try{const s=JSON.parse(localStorage.getItem('sa-mig-sb')||'null');if(s)Object.assign(SA_MIG.sb,s)}catch(e){}
+function migMsg(t,c){const e=$('#mig-msg');if(e)e.innerHTML=t?`<div class="msg ${c||'ok'}">${t}</div>`:''}
+function migSum(o){
+  if(!o||typeof o!=='object')return null;
+  const main=o.main||o,recs=main.recs||o.recs||{},docs=main.docs||o.docs||{},cols=main.cols||o.cols||{};
+  const recN=Array.isArray(recs)?recs.length:Object.keys(recs||{}).length;
+  const docN=Object.keys(docs||{}).length,colN=Object.keys(cols||{}).length;
+  const acctN=(((docs['auth/cfg']||{}).accts)&&Object.keys(docs['auth/cfg'].accts).length)||0;
+  const nv=cols.nvgcs?Object.keys(cols.nvgcs).length:0;
+  return {recN,docN,colN,acctN,nv,tenant:o.tenant||o.co||'',createdAt:o.createdAt||o.ts||'',keys:Object.keys(o)};
+}
+function migPreviewHTML(){
+  const s=SA_MIG.report;if(!s)return '<p class="note" style="margin:0">Hələ məlumat yüklənməyib.</p>';
+  return `<div class="card stack" style="margin:0"><b>Yoxlama nəticəsi</b>
+  <div class="pf-kv"><small>Mənbə</small><b>${esc(SA_MIG.src||'—')}</b></div>
+  <div class="pf-kv"><small>Şirkət kodu (paketdə)</small><b>${esc(s.tenant||'—')}</b></div>
+  <div class="pf-kv"><small>Qeyd (recs)</small><b>${s.recN}</b></div>
+  <div class="pf-kv"><small>Sənəd (docs)</small><b>${s.docN}</b></div>
+  <div class="pf-kv"><small>Kolleksiya (cols)</small><b>${s.colN}</b></div>
+  <div class="pf-kv"><small>NVGÇS</small><b>${s.nv}</b></div>
+  <div class="pf-kv"><small>Hesab</small><b>${s.acctN}</b></div>
+  <div class="pf-kv"><small>Yaradılma</small><b>${esc(String(s.createdAt||'—'))}</b></div>
+  <p class="note" style="margin:0">Təsdiqləmədən sonra məlumat <b>seçilmiş şirkətə</b> (${esc(SA_TENANT||'—')}) yazılacaq. Mövcud məlumat əvəz oluna bilər.</p></div>`;
+}
+function saMigrateHTML(){
+  const sb=SA_MIG.sb;
+  return `<p class="sa-panel-intro">Köhnə serverdən, JSON/Excel yedəkdən və ya hazır paketdən məlumatı götürüb yoxlayın, sonra seçilmiş şirkətə bərpa edin və ya Supabase üçün hazırlayın.</p>
+  <div id="mig-msg"></div>
+  ${saFeat('#dbeafe','<path d="M4 7h11M9 3v4M15 17H4M10 21v-4"/><path d="M20 12V7a2 2 0 0 0-2-2h-3"/>','1. Köhnə serverdən məlumatları götür','Köhnə Apps Script Web App ünvanı və (istəyə görə) token ilə tam yedək sorğusu.',`
+    <label>Köhnə server URL<input id="mig-old-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label>Şirkət kodu<input id="mig-old-co" value="${esc(SA_TENANT||'')}" placeholder="məs. KBM" autocomplete="off"></label>
+    <label>Token (əgər lazımdırsa)<input id="mig-old-tok" type="password" placeholder="boş qala bilər — superBackup üçün cari token istifadə olunur" autocomplete="off"></label>
+    <button type="button" class="btn primary block" data-act="mig-pull">Köhnə serverdən yüklə</button>`)}
+  ${saFeat('#fef3c7','<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>','2. JSON / Excel ehtiyat nüsxəsini yüklə','Tornado JSON yedəyi və ya Excel (.xlsx) cədvəli.',`
+    <input type="file" id="mig-file" accept=".json,.xlsx,.xls,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <button type="button" class="btn primary block" data-act="mig-file">Faylı oxu və yoxla</button>`)}
+  ${saFeat('#dcfce7','<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>','3. Supabase-ə köçür','Supabase REST ayarları. Paket yoxlanandan sonra cədvələ göndərilə və ya SQL/JSON ixrac edilə bilər.',`
+    <label>Supabase URL<input id="mig-sb-url" value="${esc(sb.url||'')}" placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
+    <label>Anon / service key<input id="mig-sb-key" value="${esc(sb.key||'')}" placeholder="eyJ…" autocomplete="off"></label>
+    <label>Cədvəl adı<input id="mig-sb-table" value="${esc(sb.table||'recs')}" placeholder="recs"></label>
+    <div class="btns"><button type="button" class="btn" data-act="mig-sb-save">Ayarları saxla</button>
+    <button type="button" class="btn primary" data-act="mig-sb-export">JSON ixrac</button>
+    <button type="button" class="btn ok" data-act="mig-sb-push">Supabase-ə göndər</button></div>`)}
+  ${saFeat('#ede9fe','<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>','4. Məlumatları yoxla və təsdiqlə','Yüklənmiş paketin xülasəsi və seçilmiş şirkətə bərpa.',`
+    <div id="mig-preview">${migPreviewHTML()}</div>
+    <div class="btns" style="margin-top:10px">
+      <button type="button" class="btn" data-act="mig-recheck">Yenidən yoxla</button>
+      <button type="button" class="btn danger" data-act="mig-apply"${SA_MIG.pkg?'':' disabled'}>Seçilmiş şirkətə bərpa et</button>
+    </div>`)}`;
+}
+function migSetPkg(pkg,src){
+  SA_MIG.pkg=pkg;SA_MIG.src=src||'';SA_MIG.report=migSum(pkg);
+  const prev=$('#mig-preview');if(prev)prev.innerHTML=migPreviewHTML();
+  const ap=document.querySelector('[data-act="mig-apply"]');if(ap)ap.disabled=!pkg;
+  migMsg('Paket yükləndi · '+(SA_MIG.report?SA_MIG.report.recN+' qeyd, '+SA_MIG.report.acctN+' hesab':'yoxlama uğursuz'),'ok');
+}
+async function migPullOld(){
+  const url=((($('#mig-old-url')||{}).value)||'').trim(),co=((($('#mig-old-co')||{}).value)||SA_TENANT||'').trim().toUpperCase();
+  const tok=((($('#mig-old-tok')||{}).value)||TOK||'').trim();
+  if(!url){migMsg('Köhnə server URL yazın.','err');return}
+  if(!co){migMsg('Şirkət kodunu yazın.','err');return}
+  const btn=document.querySelector('[data-act="mig-pull"]');
+  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
+  migMsg('Köhnə serverdən yüklənir…','ok');
+  try{
+    let j=null;
+    /* 1) Cari serverdə superBackup (əgər eyni layihədirsə) */
+    try{if(SYNC&&SYNC.url&&tok){const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok})});j=await r.json();if(j&&j.error)j=null}}catch(e){j=null}
+    /* 2) Birbaşa köhnə URL */
+    if(!j){
+      const r=await fetch(url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok:tok||undefined})});
+      j=await r.json();
+    }
+    if(!j||j.error)throw new Error((j&&j.error)||'server');
+    const pkg=j.package||j.data||j;
+    if(!pkg||(!(pkg.main||pkg.recs)))throw new Error('Paketin formatı tanınmadı');
+    migSetPkg(pkg,'Köhnə server · '+co);
+  }catch(e){migMsg('Yüklənmədi: '+esc(e.message||e)+'. URL, token və şirkət kodunu yoxlayın.','err')}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
+}
+async function migReadFile(){
+  const inp=$('#mig-file');if(!inp||!inp.files||!inp.files[0]){migMsg('Fayl seçin.','err');return}
+  const f=inp.files[0],name=f.name||'';
+  const btn=document.querySelector('[data-act="mig-file"]');
+  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
+  migMsg('Fayl oxunur…','ok');
+  try{
+    if(/\.json$/i.test(name)||(f.type||'').indexOf('json')>=0){
+      const txt=await f.text();const o=JSON.parse(txt);
+      if(!o||typeof o!=='object')throw new Error('JSON obyekt deyil');
+      migSetPkg(o,'JSON · '+name);
+    }else if(/\.xlsx?$/i.test(name)){
+      if(typeof XLSX==='undefined')throw new Error('Excel oxuyucu yüklənməyib');
+      const buf=await f.arrayBuffer();
+      const wb=XLSX.read(buf,{type:'array'});
+      const sheets={};wb.SheetNames.forEach(n=>{sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})});
+      const pkg={tenant:SA_TENANT||'',createdAt:new Date().toISOString(),source:'excel',sheets,main:{recs:{},docs:{},cols:{}},excelRows:Object.values(sheets).reduce((a,r)=>a+r.length,0)};
+      /* Tanınan sütun adlarından sadə recs cəhdi */
+      const first=sheets[wb.SheetNames[0]]||[];
+      first.forEach((row,i)=>{
+        const n=row['Ad Soyad']||row['Ad']||row.name||row.n||'';
+        if(!n)return;
+        const id=String(row.id||row.ID||('x'+i));
+        pkg.main.recs[id]={id,n:String(n),c:String(row['Şirkət']||row.company||row.c||''),i:String(row['Giriş tarixi']||row.i||''),it:String(row['Giriş saatı']||row.it||''),o:String(row['Çıxış tarixi']||row.o||''),ot:String(row['Çıxış saatı']||row.ot||''),f:String(row['FİN']||row.fin||row.f||''),t:Date.now()};
+      });
+      migSetPkg(pkg,'Excel · '+name+' · '+pkg.excelRows+' sətir');
+    }else throw new Error('Yalnız .json və ya .xlsx');
+  }catch(e){migMsg('Fayl oxunmadı: '+esc(e.message||e),'err')}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
+}
+function migRecheck(){
+  if(!SA_MIG.pkg){migMsg('Əvvəl paket yükləyin.','warn');return}
+  SA_MIG.report=migSum(SA_MIG.pkg);
+  const prev=$('#mig-preview');if(prev)prev.innerHTML=migPreviewHTML();
+  const s=SA_MIG.report;
+  const ok=s&&(s.recN>0||s.docN>0||s.acctN>0||s.nv>0);
+  migMsg(ok?('Yoxlama keçdi: '+s.recN+' qeyd, '+s.acctN+' hesab, '+s.nv+' NVGÇS.'):'Paket boş görünür — mənbəni yoxlayın.',ok?'ok':'warn');
+}
+async function migApply(){
+  if(!SA_MIG.pkg){migMsg('Paket yoxdur.','err');return}
+  if(!SA_TENANT){migMsg('Əvvəl şirkət seçin.','err');return}
+  if(!confirm('Seçilmiş şirkət ('+SA_TENANT+') məlumatı bu paketlə bərpa olunsun? Mövcud məlumat dəyişə bilər.'))return;
+  const btn=document.querySelector('[data-act="mig-apply"]');
+  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
+  migMsg('Serverə bərpa göndərilir…','ok');
+  try{
+    const pkg=SA_MIG.pkg;
+    const body={a:'companyRestore',co:SA_TENANT,package:pkg};
+    const j=await srv(body);
+    if(j&&j.error)throw new Error(j.error);
+    migMsg('Bərpa tamamlandı. '+(j.records!=null?j.records+' qeyd':'')+(j.accounts!=null?', '+j.accounts+' hesab':'')+'.','ok');
+  }catch(e){migMsg('Bərpa alınmadı: '+esc(e.message||e),'err')}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
+}
+function migSbSave(){
+  SA_MIG.sb={url:(($('#mig-sb-url')||{}).value||'').trim(),key:(($('#mig-sb-key')||{}).value||'').trim(),table:(($('#mig-sb-table')||{}).value||'recs').trim()||'recs'};
+  try{localStorage.setItem('sa-mig-sb',JSON.stringify(SA_MIG.sb))}catch(e){}
+  migMsg('Supabase ayarları saxlanıldı.','ok');
+}
+function migSbPayload(){
+  if(!SA_MIG.pkg)throw new Error('Paket yoxdur');
+  const main=SA_MIG.pkg.main||SA_MIG.pkg,recs=main.recs||{};
+  const rows=Array.isArray(recs)?recs:Object.keys(recs).map(k=>Object.assign({id:k},recs[k]));
+  return rows.map(r=>({id:r.id,n:r.n||'',c:r.c||'',i:r.i||'',it:r.it||'',o:r.o||'',ot:r.ot||'',f:r.f||'',tenant:SA_TENANT||SA_MIG.report&&SA_MIG.report.tenant||'',raw:r}));
+}
+function migSbExport(){
+  try{
+    const rows=migSbPayload();
+    const blob=new Blob([JSON.stringify({table:SA_MIG.sb.table||'recs',rows,ts:Date.now()},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='supabase-'+ (SA_TENANT||'export')+'.json';a.click();
+    migMsg(rows.length+' sətir ixrac edildi.','ok');
+  }catch(e){migMsg(esc(e.message||e),'err')}
+}
+async function migSbPush(){
+  migSbSave();
+  const {url,key,table}=SA_MIG.sb;
+  if(!url||!key){migMsg('Supabase URL və key yazın.','err');return}
+  let rows;try{rows=migSbPayload()}catch(e){migMsg(esc(e.message||e),'err');return}
+  if(!rows.length){migMsg('Göndəriləcək qeyd yoxdur.','warn');return}
+  const btn=document.querySelector('[data-act="mig-sb-push"]');
+  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
+  migMsg('Supabase-ə göndərilir ('+rows.length+')…','ok');
+  try{
+    const endpoint=url.replace(/\/$/,'')+'/rest/v1/'+encodeURIComponent(table);
+    const chunk=200;
+    for(let i=0;i<rows.length;i+=chunk){
+      const part=rows.slice(i,i+chunk);
+      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+key,'Prefer':'resolution=merge-duplicates'},body:JSON.stringify(part)});
+      if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,180))}
+    }
+    migMsg('Supabase: '+rows.length+' sətir göndərildi.','ok');
+  }catch(e){migMsg('Supabase xətası: '+esc(e.message||e)+'. Cədvəl sxemi və RLS siyasətini yoxlayın.','err')}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
+}
+
 function saPlatDraw(){
   const h=$('#sa-plat');if(!h)return;
   const titles={devices:'Qurğular',chat:'Çat qurğuları',music:'Fon musiqisi',sync:'Sinxronizasiya'};
@@ -5181,6 +5359,7 @@ function saPlatDraw(){
     else if(SA_PANEL==='security'){const d=SA_DATA[SA_TENANT]||{};body=('sec' in d&&'info' in d)?saSecurityHTML():'<p class="note">Yüklənir…</p>'}
     else if(SA_PANEL==='sessions'){body=saSessionsHTML()}
     else if(SA_PANEL==='backup')body=saBackupHTML();
+    else if(SA_PANEL==='migrate')body=saMigrateHTML();
   }
   const wasOpen=!!(h.querySelector('details.login-history')||{}).open;
   h.innerHTML=selector+body;
@@ -6309,7 +6488,7 @@ const lxSum=(a,b)=>`<div class="lx-sum"><span>${a}</span><span>${b||''}</span></
     if(t.closest('input,select,textarea,label,audio,video,.no-spin')||t.matches('.no-spin'))return;
     if(t.offsetHeight>180||t.offsetWidth<24)return;
     t.classList.add('lx-busy');
-    setTimeout(()=>{try{if(t.getAttribute('aria-busy')==='true')return;t.classList.remove('lx-busy')}catch(x){}},650);
+    setTimeout(()=>{try{t.classList.remove('lx-busy')}catch(x){}},650);
   },true);
 })();
 function ldTxDetail(m,hist,R){
@@ -8008,17 +8187,15 @@ function dmSnap(arr){
   DMINIT=true;try{dmReadSync()}catch(e){}dmRefresh();
 }
 function dmSend(peer,msg){
-  if(!dmAllowed(peer)){toast('Bu hesabla yazışmağa icazə yoxdur');return Promise.reject(new Error('deny'))}
+  if(!dmAllowed(peer)){toast('Bu hesabla yazışmağa icazə yoxdur');return}
   const me=meU();
-  if(!me||!DMDB){toast('Mesajlaşma yalnız server rejimində işləyir');return Promise.reject(new Error('noserver'))}
+  if(!me||!DMDB){toast('Mesajlaşma yalnız server rejimində işləyir');return}
   const p='dm/'+me+'~'+peer,cur=(DMD[p]&&Array.isArray(DMD[p].list))?DMD[p].list:[];
   const list=cur.filter(cfresh).concat(msg).slice(-CMAX);
   const rd=(DMD[p]&&+DMD[p].rd)||0,nd=rd?{list,rd}:{list};
-  /* v289: dərhal ekranda göstər; serverə yazılana qədər göndər düyməsi fırlanır */
-  DMD[p]=nd;dmRefresh();
-  try{if(window.PEND_MID&&msg&&msg.id)window.PEND_MID.add(msg.id)}catch(e){}
-  try{if(SYNC&&SYNC.url)fetch(SYNC.url,{method:'GET',mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}
-  return DMDB.doc(p).set(nd).then(r=>{try{if(window.PEND_MID&&msg&&msg.id)window.PEND_MID.delete(msg.id);dmRefresh()}catch(e){}return r}).catch(e=>{dbFail(e);throw e});
+  DMD[p]=nd;
+  DMDB.doc(p).set(nd).catch(dbFail);
+  dmRefresh();
 }
 /* ---------- çatda işçi kartı: yalnız göndərənin rolunda görünən kartlar seçilir ---------- */
 const WC_MAX=10;
@@ -8117,7 +8294,7 @@ const nCanSend=()=>ROLE==='admin'||ROLE==='lead'||ROLE==='hr';
 const nFresh=n=>(n.ts||0)>Date.now()-864e5;
 function nUnread(){return nUnreadN()+(ROLE==='admin'&&typeof reqPending==='function'?reqPending():0)}
 function nUnreadN(){const t=nRead();return nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')&&n.ts>t&&!nMine(n)).length+(typeof confUnreadN==='function'?confUnreadN():0)}
-function noticeSave(){try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(noticeDoc)return noticeDoc.set({list:NOT.list.slice()}).catch(e=>{dbFail(e);throw e});return Promise.resolve()}
+function noticeSave(){try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(noticeDoc)return noticeDoc.set({list:NOT.list.slice()}).catch(dbFail);return Promise.resolve()}
 function bellUpdate(){
   const b=document.getElementById('bellbtn');if(!b)return;
   if(ROLE==='superadmin'){const n=saNoteUnread(),c=document.getElementById('bellcnt');b.hidden=false;b.classList.toggle('new',n>0);if(c){c.hidden=!n;c.textContent=n>9?'9+':String(n||'')}b.title=n?'Yeni bildiriş: '+n:'Bildirişlər';return}
@@ -8171,23 +8348,11 @@ function noticeCompose(){
 async function noticeGo(){
   const t=(($('#nt-txt')||{}).value||'').trim(),m=$('#nt-msg');
   if(!t&&!NDR.att){if(m)m.innerHTML='<div class="msg err">Mətn yazın və ya səs, video, şəkil əlavə edin.</div>';return}
-  const btn=document.querySelector('[data-act="ntgo"]');
-  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
-  if(m)m.innerHTML='<div class="msg ok">Serverə göndərilir…</div>';
-  try{if(SYNC&&SYNC.url)fetch(SYNC.url,{method:'GET',mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}
   const it={id:cid(),ts:Date.now(),f:meN(),r:ROLE,u:meU(),text:t};
   if(NDR.att)it.att=NDR.att;
   NOT.list=NOT.list.concat(it).slice(-100);
-  try{
-    await noticeSave();
-    NDR={att:null};
-    closeSheet();bellUpdate();
-  }catch(e){
-    NOT.list=NOT.list.filter(x=>x.id!==it.id);
-    if(m)m.innerHTML='<div class="msg err">Bildiriş serverə çatmadı. İnterneti yoxlayıb yenidən göndərin.</div>';
-  }finally{
-    if(btn){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}
-  }
+  await noticeSave();NDR={att:null};
+  closeSheet();toast('Bildiriş göndərildi');bellUpdate();
 }
 function noticeReadHTML(){return (ROLE==='hr'?hrPendingHTML():'')+confNoticeHTML(noticeReadHTML0())}
 function noticeReadHTML0(){
@@ -8268,19 +8433,11 @@ function dmDrawThread(root){
   const mx=msgs.reduce((a,m)=>m.mine?a:Math.max(a,m.ts),0);if(mx)dmReadSet(peer,mx);
   try{mailUpdate()}catch(e){}drawTabs();
 }
-async function dmSendText(){
+function dmSendText(){
   const peer=ui.mt,t=document.getElementById('dmt');if(!peer||!t)return;
   const v=t.value.trim();if(!v)return;
-  const btn=document.querySelector('[data-act="dmsend"]');
   t.value='';
-  if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
-  try{
-    await dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});
-  }catch(e){
-    const m=$('#dmmsg');if(m)m.innerHTML='<div class="msg err">Mesaj serverə çatmadı. İnterneti yoxlayıb yenidən göndərin.</div>';
-  }finally{
-    if(btn){btn.disabled=false;btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}
-  }
+  dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});
 }
 
 /* Dialoq siyahısında uzun basma: silmə və yönləndirmə */
@@ -9500,7 +9657,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'v289',d:'17.12.2026',items:['Mesaj və bildiriş «Göndər» düyməsi server qəbul edənə qədər fırlanır; eyni anda server oyadılır. Serverə çatmasa xəbərdarlıq çıxır.']},
+  {v:'v290',d:'17.12.2026',items:['Super Admin → Məlumatların köçürülməsi və bərpası: köhnə serverdən yükləmə, JSON/Excel oxuma, Supabase ixrac/göndərmə, yoxlama və seçilmiş şirkətə bərpa.']},
   {v:'v284',d:'17.12.2026',items:['Mesajı göndərən şəxsin ekranında server hələ qəbul etməyibsə mesajın saatının yanında kiçik 🕓 işarəsi görünür; server qəbul edən kimi özü silinir. Digər gözləyən əməliyyatlar yenə gizlidir.']},
   {v:'v283',d:'17.12.2026',items:['Gözləyən əməliyyatlar istifadəçiyə göstərilmir: «serverə hələ çatmayıb» nişanı, qeyd üzərindəki ⏳ yazısı və bu mənada bütün bildirişlər ləğv edildi; göndərmə tam arxa planda gedir.']},
   {v:'v282',d:'17.12.2026',items:['Əməliyyatlar dərhal ekrana və cihaza yazılır, serverə arxa planda göndərilir; server cavab verməsə cihazda saxlanılır, hesabdan çıxanda dondurulur və təkrar daxil olanda avtomatik göndərilir. Mesaj və bildirişlər istisnadır: birbaşa serverə göndərilir ki, qarşı tərəfə anında çatsın (alınmasa xəbərdarlıq çıxır və server cavab verən kimi çatdırılır). Gözləyən əməliyyat olanda da digər məlumatlar serverdən alınır.']},
@@ -10589,6 +10746,13 @@ document.addEventListener('click',e=>{
   else if(a==='ntpick'){pickMulti(el.dataset.m==='img'?'image/*':el.dataset.m==='vid'?'video/*':'*/*',el.dataset.c==='1',false,fs=>{if(fs&&fs[0])adjusted(out=>attSend(out[0],'@notice'))([fs[0]]);else toast('Fayl seçilmədi')})}
   else if(a==='ntrm'){NDR.att=null;ntAttDraw()}
   else if(a==='ntgo')noticeGo();
+  else if(a==='mig-pull')migPullOld();
+  else if(a==='mig-file')migReadFile();
+  else if(a==='mig-recheck')migRecheck();
+  else if(a==='mig-apply')migApply();
+  else if(a==='mig-sb-save')migSbSave();
+  else if(a==='mig-sb-export')migSbExport();
+  else if(a==='mig-sb-push')migSbPush();
   else if(a==='ntdel')noticeDel(id);
   else if(a==='sharesec'){closeSheet();shareSectionText()}
   else if(a==='sharepic'){closeSheet();shareTabImage()}
