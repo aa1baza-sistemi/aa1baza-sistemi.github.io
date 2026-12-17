@@ -1,12 +1,12 @@
 {
-  "v": "v290",
+  "v": "v291",
   "d": "17.12.2026",
   "log": [
     {
-      "v": "v290",
+      "v": "v291",
       "d": "17.12.2026",
       "items": [
-        "Super Admin → Məlumatların köçürülməsi və bərpası: köhnə serverdən yükləmə, JSON/Excel oxuma, Supabase ixrac/göndərmə, yoxlama və seçilmiş şirkətə bərpa."
+        "Super Admin profil şəbəkəsi 3 sütun: Avtomatik yedəkləmə, Köçürmə və bərpa, Server haqqında yan-yana."
       ]
     },
     {
@@ -899,6 +899,6 @@
       ]
     }
   ],
-  "version": "v290",
+  "version": "v291",
   "date": "17.12.2026"
 }

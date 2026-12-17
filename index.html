@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v290', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v291', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -371,7 +371,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .sa-hero h2{font-size:25px;margin:7px 0 5px;color:#fff}
 .sa-hero p{margin:0;color:#d1fae5;font-size:13px;max-width:560px}
 .sa-hero .sa-crown{font-size:28px;width:54px;height:54px;border-radius:18px;background:#ffffff20;display:grid;place-items:center;margin-bottom:12px}
-.sa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}
+.sa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:14px 0}
 .sa-action{min-height:122px;border:1px solid var(--line);border-radius:18px;padding:15px;background:var(--surface);color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 12px rgba(15,23,42,.05);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .sa-action:active{transform:scale(.98)}
 .sa-action .sa-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:var(--sa-tint,#e0f2fe)}
@@ -384,7 +384,8 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .sa-panel .sa-tenant-select{padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .sa-panel .head h2{margin:0}
 .sa-broadcast-select{min-height:160px!important}
-@media(max-width:360px){.sa-grid{gap:8px}.sa-action{padding:12px;min-height:112px}}
+@media(max-width:720px){.sa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.sa-grid{grid-template-columns:1fr;gap:8px}.sa-action{padding:12px;min-height:112px}}
 </style>
 <style id="pf-dash-style">
 /* Profil: Super Admin üslubunda parametr kartları */
@@ -1394,7 +1395,7 @@ html[data-device=tablet] .tile b{font-size:32px}
 html[data-device=tablet] .actions{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 html[data-device=tablet] .act{min-height:96px;font-size:14.5px}
 html[data-device=tablet] .tools,html[data-device=tablet] .tools.three{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-html[data-device=tablet] .sa-grid,html[data-device=tablet] .pf-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html[data-device=tablet] .sa-grid{grid-template-columns:repeat(3,minmax(0,1fr))}html[data-device=tablet] .pf-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 html[data-device=tablet] #view.sa-dashboard,html[data-device=tablet] .pf-dash,html[data-device=tablet] .st2{max-width:none}
 html[data-device=tablet] .lbox{max-width:520px;margin-top:8vh}
 html[data-device=tablet] .lgx-body{max-width:860px}
@@ -1424,7 +1425,7 @@ html[data-device=desktop] .scrim{align-items:center}
 html[data-device=desktop] .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 html[data-device=desktop] .actions{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 html[data-device=desktop] .tools,html[data-device=desktop] .tools.three{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-html[data-device=desktop] .sa-grid,html[data-device=desktop] .pf-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+html[data-device=desktop] .sa-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html[data-device=desktop] .pf-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 html[data-device=desktop] #view.sa-dashboard,html[data-device=desktop] .pf-dash,html[data-device=desktop] .st2{max-width:none}
 html[data-device=desktop] .tblwrap.tall{max-height:min(62dvh,640px)}
 html[data-device=desktop] .lbox{max-width:480px;margin-top:8vh}
@@ -5108,10 +5109,10 @@ async function vSuperAdmin(){
     <button class="sa-action" style="--sa-tint:#fee2e2" onclick="saPasswordSheet()"><span class="sa-ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg></span><b>Şifrəni dəyiş</b><small>Super Admin hesabının təhlükəsizliyi</small></button>
     <button class="sa-action" style="--sa-tint:#ffe4e6" onclick="saOpenPanel('security')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>IP blokla · Haqqında</b><small>IP bloku və giriş mətni (şirkət üzrə)</small></button>
     <button class="sa-action" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('sessions')"><span class="sa-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><b>Hesabların girişləri</b><small>Şirkətin giriş tarixçəsi və sessiyaları</small></button>
-    <button class="sa-action wide" style="--sa-tint:#ecfccb" onclick="saOpenPanel('backup')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></span><b>Avtomatik yedəkləmə</b><small>Seçilmiş şirkətin bütün məlumatı: fayl və Gmail</small></button>
-    <button class="sa-action wide" style="--sa-tint:#fef9c3" onclick="saOpenPanel('migrate')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 7h11M9 3v4M15 17H4M10 21v-4"/><path d="M20 12V7a2 2 0 0 0-2-2h-3M20 12l-3-3m3 3-3 3M4 12h7"/></svg></span><b>Məlumatların köçürülməsi və bərpası</b><small>Köhnə server · JSON/Excel · Supabase · yoxlama</small></button>
-    <button class="sa-action wide" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('server')"><span class="sa-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span><b>Server haqqında</b><small>Serverin və tətbiqin versiyası, bağlantı vəziyyəti</small></button>
-    <button class="sa-action wide" style="--sa-tint:#e2e8f0" onclick="go('sast')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/></svg></span><b>Platforma statistikası</b><small>Şirkətlər, hesablar, aktivlik və onlayn göstəricilər</small></button>
+    <button class="sa-action" style="--sa-tint:#ecfccb" onclick="saOpenPanel('backup')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></span><b>Avtomatik yedəkləmə</b><small>Seçilmiş şirkətin bütün məlumatı: fayl və Gmail</small></button>
+    <button class="sa-action" style="--sa-tint:#fef9c3" onclick="saOpenPanel('migrate')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 7h11M9 3v4M15 17H4M10 21v-4"/><path d="M20 12V7a2 2 0 0 0-2-2h-3M20 12l-3-3m3 3-3 3M4 12h7"/></svg></span><b>Köçürmə və bərpa</b><small>Köhnə server · JSON/Excel · Supabase</small></button>
+    <button class="sa-action" style="--sa-tint:#e0f2fe" onclick="saOpenPanel('server')"><span class="sa-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span><b>Server haqqında</b><small>Serverin və tətbiqin versiyası, bağlantı vəziyyəti</small></button>
+    <button class="sa-action" style="--sa-tint:#e2e8f0" onclick="go('sast')"><span class="sa-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20"/></svg></span><b>Platforma statistikası</b><small>Şirkətlər, hesablar, aktivlik və onlayn göstəricilər</small></button>
   </div>
   <div class="card stack">${pfAcctRow()}</div>`;
   try{mailUpdate()}catch(e){}
@@ -5228,9 +5229,7 @@ async function migPullOld(){
   migMsg('Köhnə serverdən yüklənir…','ok');
   try{
     let j=null;
-    /* 1) Cari serverdə superBackup (əgər eyni layihədirsə) */
     try{if(SYNC&&SYNC.url&&tok){const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok})});j=await r.json();if(j&&j.error)j=null}}catch(e){j=null}
-    /* 2) Birbaşa köhnə URL */
     if(!j){
       const r=await fetch(url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok:tok||undefined})});
       j=await r.json();
@@ -5259,7 +5258,6 @@ async function migReadFile(){
       const wb=XLSX.read(buf,{type:'array'});
       const sheets={};wb.SheetNames.forEach(n=>{sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})});
       const pkg={tenant:SA_TENANT||'',createdAt:new Date().toISOString(),source:'excel',sheets,main:{recs:{},docs:{},cols:{}},excelRows:Object.values(sheets).reduce((a,r)=>a+r.length,0)};
-      /* Tanınan sütun adlarından sadə recs cəhdi */
       const first=sheets[wb.SheetNames[0]]||[];
       first.forEach((row,i)=>{
         const n=row['Ad Soyad']||row['Ad']||row.name||row.n||'';
@@ -5288,9 +5286,7 @@ async function migApply(){
   if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
   migMsg('Serverə bərpa göndərilir…','ok');
   try{
-    const pkg=SA_MIG.pkg;
-    const body={a:'companyRestore',co:SA_TENANT,package:pkg};
-    const j=await srv(body);
+    const j=await srv({a:'companyRestore',co:SA_TENANT,package:SA_MIG.pkg});
     if(j&&j.error)throw new Error(j.error);
     migMsg('Bərpa tamamlandı. '+(j.records!=null?j.records+' qeyd':'')+(j.accounts!=null?', '+j.accounts+' hesab':'')+'.','ok');
   }catch(e){migMsg('Bərpa alınmadı: '+esc(e.message||e),'err')}
@@ -5305,13 +5301,13 @@ function migSbPayload(){
   if(!SA_MIG.pkg)throw new Error('Paket yoxdur');
   const main=SA_MIG.pkg.main||SA_MIG.pkg,recs=main.recs||{};
   const rows=Array.isArray(recs)?recs:Object.keys(recs).map(k=>Object.assign({id:k},recs[k]));
-  return rows.map(r=>({id:r.id,n:r.n||'',c:r.c||'',i:r.i||'',it:r.it||'',o:r.o||'',ot:r.ot||'',f:r.f||'',tenant:SA_TENANT||SA_MIG.report&&SA_MIG.report.tenant||'',raw:r}));
+  return rows.map(r=>({id:r.id,n:r.n||'',c:r.c||'',i:r.i||'',it:r.it||'',o:r.o||'',ot:r.ot||'',f:r.f||'',tenant:SA_TENANT||(SA_MIG.report&&SA_MIG.report.tenant)||'',raw:r}));
 }
 function migSbExport(){
   try{
     const rows=migSbPayload();
     const blob=new Blob([JSON.stringify({table:SA_MIG.sb.table||'recs',rows,ts:Date.now()},null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='supabase-'+ (SA_TENANT||'export')+'.json';a.click();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='supabase-'+(SA_TENANT||'export')+'.json';a.click();
     migMsg(rows.length+' sətir ixrac edildi.','ok');
   }catch(e){migMsg(esc(e.message||e),'err')}
 }
@@ -9657,7 +9653,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'v290',d:'17.12.2026',items:['Super Admin → Məlumatların köçürülməsi və bərpası: köhnə serverdən yükləmə, JSON/Excel oxuma, Supabase ixrac/göndərmə, yoxlama və seçilmiş şirkətə bərpa.']},
+  {v:'v291',d:'17.12.2026',items:['Super Admin profil şəbəkəsi 3 sütun: Avtomatik yedəkləmə, Köçürmə və bərpa, Server haqqında yan-yana.']},
   {v:'v284',d:'17.12.2026',items:['Mesajı göndərən şəxsin ekranında server hələ qəbul etməyibsə mesajın saatının yanında kiçik 🕓 işarəsi görünür; server qəbul edən kimi özü silinir. Digər gözləyən əməliyyatlar yenə gizlidir.']},
   {v:'v283',d:'17.12.2026',items:['Gözləyən əməliyyatlar istifadəçiyə göstərilmir: «serverə hələ çatmayıb» nişanı, qeyd üzərindəki ⏳ yazısı və bu mənada bütün bildirişlər ləğv edildi; göndərmə tam arxa planda gedir.']},
   {v:'v282',d:'17.12.2026',items:['Əməliyyatlar dərhal ekrana və cihaza yazılır, serverə arxa planda göndərilir; server cavab verməsə cihazda saxlanılır, hesabdan çıxanda dondurulur və təkrar daxil olanda avtomatik göndərilir. Mesaj və bildirişlər istisnadır: birbaşa serverə göndərilir ki, qarşı tərəfə anında çatsın (alınmasa xəbərdarlıq çıxır və server cavab verən kimi çatdırılır). Gözləyən əməliyyat olanda da digər məlumatlar serverdən alınır.']},
