@@ -1,7 +1,14 @@
 {
-  "v": "v274",
+  "v": "v275",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v275",
+      "d": "17.12.2026",
+      "items": [
+        "Göndərilməmiş qeyd qalanda da digər rolların məlumatları serverdən alınır."
+      ]
+    },
     {
       "v": "v274",
       "d": "17.12.2026",
@@ -812,6 +819,6 @@
       ]
     }
   ],
-  "version": "v274",
+  "version": "v275",
   "date": "17.12.2026"
 }

@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v274', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v275', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7165,20 +7165,22 @@ function syncDb(cfg){
   const emitDir=()=>subR.forEach(s=>{const sig=JSON.stringify(st.dir);if(s.did&&sig===s.sig)return;s.sig=sig;s.did=true;s.cb(st.dir.slice())});
   const emitAll=()=>{Object.keys(subC).forEach(emitCol);Object.keys(subD).forEach(emitDoc);emitPre();emitDir()};
   const errAll=e=>{Object.keys(subC).forEach(k=>subC[k].forEach(s=>s.err&&s.err(e)));Object.keys(subD).forEach(k=>subD[k].forEach(s=>s.err&&s.err(e)))};
+  /* v275: göndərilməmiş qeydlər qalsa da digər məlumatlar serverdən alınır */
+  const reapply=()=>q.forEach(x=>{const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});
   async function pull(){
-    if(busy||q.length||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
+    if(busy||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
     try{
       const w0=wn,t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:ready?0:1});try{window.SRV_VER=(j&&j.ver)||'';srvTrack(window.SRV_VER,Date.now()-t0)}catch(e0){}
       gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
-      if(busy||q.length||w0!==wn)return;
+      if(busy||w0!==wn)return;
       fails=0;
       if(errShown){errShown=false;try{window.dispatchEvent(new Event('aa1-db-ok'))}catch(e5){}}
-      if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;emitAll();setTimeout(pull,50);return}
+      if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;reapply();emitAll();setTimeout(pull,50);return}
       if(j.main){partial=false;st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
-      ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
+      ready=true;reapply();emitAll();try{avSeen(j.av,post)}catch(e){}
     }catch(e){gap=Math.min(30000,Math.max(gap,10000));
       /* v270: tətbiq arxa fondadırsa (başqa proqramdadırsa) xəta sayılmır; qayıdanda dərhal yenidən qoşulur */
       const hid=document.visibilityState==='hidden';
