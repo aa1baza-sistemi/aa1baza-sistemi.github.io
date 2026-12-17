@@ -1,15 +1,12 @@
 {
-  "v": "v287",
+  "v": "v289",
   "d": "17.12.2026",
   "log": [
     {
-      "v": "v287",
+      "v": "v289",
       "d": "17.12.2026",
       "items": [
-        "AA1 işçi kartında giriş və çıxış görüntüləri NVGÇS kimi yan-yana (solda Giriş, sağda Çıxış).",
-        "Səhifələr arası keçiddə «Məlumat yüklənir…» boş yazısı göstərilmir.",
-        "Admin profilində yadda saxla: spinner bitənə qədər qalır, nəticə mesajı görünür.",
-        "Qeydiyyat/davamiyyət mediasız dərhal yerləşir; media varsa server gözlənilir. Silmə dərhal, server arxa planda."
+        "Mesaj və bildiriş «Göndər» düyməsi server qəbul edənə qədər fırlanır; eyni anda server oyadılır. Serverə çatmasa xəbərdarlıq çıxır."
       ]
     },
     {
@@ -902,6 +899,6 @@
       ]
     }
   ],
-  "version": "v287",
+  "version": "v289",
   "date": "17.12.2026"
 }
