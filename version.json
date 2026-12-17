@@ -1,7 +1,42 @@
 {
-  "v": "v279",
+  "v": "v284",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v284",
+      "d": "17.12.2026",
+      "items": [
+        "Mesajı göndərən şəxsin ekranında server hələ qəbul etməyibsə mesajın saatının yanında kiçik 🕓 işarəsi görünür; server qəbul edən kimi özü silinir. Digər gözləyən əməliyyatlar yenə gizlidir."
+      ]
+    },
+    {
+      "v": "v283",
+      "d": "17.12.2026",
+      "items": [
+        "Gözləyən əməliyyatlar istifadəçiyə göstərilmir: «serverə hələ çatmayıb» nişanı, qeyd üzərindəki ⏳ yazısı və bu mənada bütün bildirişlər ləğv edildi; göndərmə tam arxa planda gedir."
+      ]
+    },
+    {
+      "v": "v282",
+      "d": "17.12.2026",
+      "items": [
+        "Əməliyyatlar dərhal ekrana və cihaza yazılır, serverə arxa planda göndərilir; server cavab verməsə cihazda saxlanılır, hesabdan çıxanda dondurulur və təkrar daxil olanda avtomatik göndərilir. Mesaj və bildirişlər istisnadır: birbaşa serverə göndərilir ki, qarşı tərəfə anında çatsın (alınmasa xəbərdarlıq çıxır və server cavab verən kimi çatdırılır). Gözləyən əməliyyat olanda da digər məlumatlar serverdən alınır."
+      ]
+    },
+    {
+      "v": "v281",
+      "d": "17.12.2026",
+      "items": [
+        "Gözləyən əməliyyat yazısı düzəldi: internet var, server cavab vermirsə «internet gözləyir» əvəzinə «serverə hələ çatmayıb» yazılır. «Server haqqında → Yenidən yoxla» server oyananda gözləyən əməliyyatları dərhal göndərir."
+      ]
+    },
+    {
+      "v": "v280",
+      "d": "17.12.2026",
+      "items": [
+        "Admin Profili → Server haqqında → «Yenidən yoxla»: düyməyə toxunanda server oyadılır, server cavab verənə qədər (ən çox təxminən 100 saniyə) rəngi dəyişən yüklənmə işarəsi fırlanır, sonra versiya və cavab müddəti yenilənir."
+      ]
+    },
     {
       "v": "v279",
       "d": "17.12.2026",
@@ -847,6 +882,6 @@
       ]
     }
   ],
-  "version": "v279",
+  "version": "v284",
   "date": "17.12.2026"
 }

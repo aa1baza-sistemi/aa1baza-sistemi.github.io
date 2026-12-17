@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v279', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v284', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7119,7 +7119,7 @@ function syncDb(cfg){
   let cur=[],gap=5000,qChain=Promise.resolve(),pendWarn=false,pendShown=false,kt=null;
   const later=ms=>{clearTimeout(kt);kt=setTimeout(()=>kick(),ms)};
   const qk='q:'+ckey();
-  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op,sure:x.sure?1:0}));try{const ps=arr.filter(x=>x.sure);window.PEND_IDS=new Set(ps.map(x=>String(x.op.i!=null?x.op.i:x.op.p)));pendChip(ps.length);pendMark()}catch(e9){}qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
+  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op,sure:x.sure?1:0,late:(x.tries>=1||navigator.onLine===false)?1:0}));try{const ps=arr.filter(x=>x.sure&&x.late);window.PEND_IDS=new Set(ps.map(x=>String(x.op.i!=null?x.op.i:x.op.p)));pendChip(ps.length);pendMark()}catch(e9){}qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
   try{let c=null;try{c=JSON.parse(localStorage.getItem(ckey())||'null')}catch(e0){}if(!(c&&c.main)&&TCPRE&&TCPRE.k===ckey())c=TCPRE.v;if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
   /* cihazda saxlanmış, serverə çatmamış qeydləri bərpa et (3 gündən köhnələr atılır) */
   try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op)return;const o=x.op;if(!x.sure&&now-(x.ts||0)>90*864e5)return;
@@ -7152,22 +7152,23 @@ function syncDb(cfg){
   const emitDir=()=>subR.forEach(s=>{const sig=JSON.stringify(st.dir);if(s.did&&sig===s.sig)return;s.sig=sig;s.did=true;s.cb(st.dir.slice())});
   const emitAll=()=>{Object.keys(subC).forEach(emitCol);Object.keys(subD).forEach(emitDoc);emitPre();emitDir()};
   const errAll=e=>{Object.keys(subC).forEach(k=>subC[k].forEach(s=>s.err&&s.err(e)));Object.keys(subD).forEach(k=>subD[k].forEach(s=>s.err&&s.err(e)))};
+  const reapply=()=>cur.concat(q).forEach(x=>{const o=x.op;if(!o)return;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});
   let pullAt=0;
   function pull(){if(pullAt&&Date.now()-pullAt<65000)return Promise.resolve();pullAt=Date.now();return pull0().finally(()=>{pullAt=0})}
   async function pull0(){
-    if(busy||q.length||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
+    if(busy||(document.visibilityState==='hidden'&&ready&&ROLE!=='admin'&&ROLE!=='user'))return;
     try{
       const t0=Date.now(),j=await post({a:'pull',sv:st.sv,pv:st.pv,part:0});try{window.SRV_VER=(j&&j.ver)||'';srvTrack(window.SRV_VER,Date.now()-t0)}catch(e0){}
       gap=Math.max(5000,Math.min(30000,(Date.now()-t0)*3));
       try{const nc=navigator.connection;if(nc&&(nc.saveData||/^(slow-2g|2g|3g)$/.test(nc.effectiveType||'')))gap=Math.max(gap,15000)}catch(e2){}
-      if(busy||q.length)return;
+      if(busy)return;
       fails=0;
       if(errShown){errShown=false;try{window.dispatchEvent(new Event('aa1-db-ok'))}catch(e5){}}
       if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;emitAll();setTimeout(pull,50);return}
       if(j.main){partial=false;st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
-      ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
+      reapply();ready=true;emitAll();try{avSeen(j.av,post)}catch(e){}
     }catch(e){gap=Math.min(30000,Math.max(gap,10000));
       /* v270: tətbiq arxa fondadırsa (başqa proqramdadırsa) xəta sayılmır; qayıdanda dərhal yenidən qoşulur */
       const hid=document.visibilityState==='hidden';
@@ -7178,7 +7179,7 @@ function syncDb(cfg){
     if(busy)return;busy=true;
     while(q.length){
       const batch=q.splice(0,200);cur=batch;
-      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{if(!x.sure)return;const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});try{emitAll()}catch(e4){}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{if(!x.sure)return;const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});pmDel(batch);try{emitAll()}catch(e4){}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
       catch(e){
         /* v247: şəbəkə xətasında qeyd HEÇ VAXT atılmır – cihazda saxlanır, internet gələndə göndərilir.
            Yalnız server qeydi qəti rədd edəndə (böyük/icazəsiz/yanlış) xəbərdarlıq verilir. */
@@ -7204,18 +7205,34 @@ function syncDb(cfg){
   let sureP=Promise.resolve();
   /* v270: internet yoxdursa (və ya server əlçatmazdırsa) əməliyyat cihazda DAİMİ gözləmədə saxlanır, internet gələndə sıra ilə avtomatik göndərilir; heç vaxt itmir */
   const HARD=/^(big|forbidden|bad|rejected)$/;
+  const MSGOP=o=>o&&o.t==='p'&&/^(dm\/|chat\/|cfg\/notices$|cfg\/sa-in$|cfg\/sa-out$)/.test(o.p||'');
+  window.PEND_MID=window.PEND_MID||new Set();
+  const pmIds=op=>(op&&op.d&&Array.isArray(op.d.list))?op.d.list.map(m=>m&&m.id).filter(Boolean):[];
+  const pmAdd=op=>{try{const old=new Set(((st.docs[op.p]&&st.docs[op.p].list)||[]).map(m=>m&&m.id));pmIds(op).forEach(i=>{if(!old.has(i))window.PEND_MID.add(i)});dmRefresh()}catch(e){}};
+  const pmDel=ops=>{try{let ch=false;ops.forEach(x=>{if(MSGOP(x.op))pmIds(x.op).forEach(i=>{if(window.PEND_MID.delete(i))ch=true})});if(ch)dmRefresh()}catch(e){}};
+  const applyOp=op=>{if(op.t==='s'){st.cols[op.c]=st.cols[op.c]||{};st.cols[op.c][op.i]=op.d;emitCol(op.c)}else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}else if(op.t==='p'){st.docs[op.p]=op.d;emitDoc(op.p);emitPre()}};
+  /* v282: adi əməliyyat dərhal ekrana və cihaza yazılır, serverə arxa planda göndərilir; alınmasa növbədə qalır */
+  const fastOp=op=>{q.push({op,ts:Date.now(),tries:0,sure:1,res(){},rej(){}});applyOp(op);qSave();kick();later(1500);return Promise.resolve('queued')};
   const enqueueSure=op=>{
+    if(MSGOP(op))pmAdd(op);
     q.push({op,ts:Date.now(),tries:0,sure:1,res(){},rej(){}});
     if(op.t==='s'){st.cols[op.c]=st.cols[op.c]||{};st.cols[op.c][op.i]=op.d;emitCol(op.c)}else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}else if(op.t==='p'){st.docs[op.p]=op.d;emitDoc(op.p);emitPre()}
     qSave();
     pendWarn=true;pendShown=true;
-    try{toast('İnternet yoxdur. Əməliyyat gözləmədədir, internet gələndə avtomatik göndəriləcək')}catch(e){}
+    try{if(navigator.onLine===false)toast('İnternet yoxdur. Əməliyyat gözləmədədir, internet gələndə avtomatik göndəriləcək')}catch(e){}
     if(navigator.onLine!==false)later(3000);
     return 'queued';
   };
   const sureRun=async op=>{
     if(partial)throw new Error('loading');
-    if(navigator.onLine===false||q.some(x=>x.sure)||cur.some(x=>x.sure))return enqueueSure(op);
+    if(navigator.onLine===false||(op.p&&(q.some(x=>x.sure&&x.op.p===op.p)||cur.some(x=>x.sure&&x.op.p===op.p))))return enqueueSure(op);
+    if(MSGOP(op)){
+      /* v282: mesaj və bildirişlər birbaşa serverə göndərilir (qarşı tərəfə anında çatsın); server cavab verməsə növbədə qalır */
+      try{await post({a:'push',ops:[op]},40000);applyOp(op)}
+      catch(e){if(HARD.test(String((e&&e.message)||'')))throw e;pmAdd(op);return enqueueSure(op)}
+      try{pull()}catch(e){}
+      return;
+    }
     let w=0;while((busy||cur.length)&&w<150){await new Promise(r=>setTimeout(r,100));w++}
     if(busy)return enqueueSure(op);
     busy=true;
@@ -7246,7 +7263,7 @@ function syncDb(cfg){
     try{if(e&&typeof e==='object')e.aaShown=true}catch(x){}
     throw e;
   };
-  const sureOp=op=>pushSure(op).catch(sureFail);
+  const sureOp=op=>MSGOP(op)?pushSure(op).catch(sureFail):fastOp(op);
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   /* v279: tətbiq açıq olduqca server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır */
@@ -7258,7 +7275,8 @@ function syncDb(cfg){
   if(q.length)kick();else pull();
   const reg=(map,k,s)=>{(map[k]=map[k]||[]).push(s);return ()=>{map[k]=map[k].filter(x=>x!==s)}};
   return {
-    pullNow(){pull()},
+    pullNow(){return pull()},
+    flushNow(){if(q.length&&!busy)kick()},
     collection(name){return {
       doc(id){return {
         set(d){if(name==='presence'){if(partial)return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})}return sureOp({t:'s',c:name,i:id,d})},
@@ -7280,7 +7298,7 @@ function syncDb(cfg){
 /* v270: serverə yazılma gözlənilərkən ekran toxunuşları bloklanır (şəbəkə yavaş olsa «Serverə göndərilir…» göstərilir) */
 window.PEND_IDS=window.PEND_IDS||new Set();
 let PM_T=0;
-function pendMark(){
+function pendMark(){return;
   clearTimeout(PM_T);
   PM_T=setTimeout(()=>{
     const P=window.PEND_IDS||new Set();
@@ -7291,7 +7309,7 @@ function pendMark(){
       if(!P.has(id)||/^(BUTTON|INPUT|A|SELECT|TEXTAREA|OPTION)$/.test(h.tagName)||h.querySelector('.pendtag'))return;
       const anc=h.parentElement&&h.parentElement.closest('[data-id],[data-dr]');
       if(anc&&(anc.dataset.id||anc.dataset.dr)===id&&anc.querySelector('.pendtag'))return;
-      const t=document.createElement('span');t.className='pendtag';t.textContent='⏳ İnternet yoxdur · gözləmədə';
+      const t=document.createElement('span');t.className='pendtag';t.textContent=navigator.onLine===false?'⏳ İnternet yoxdur · gözləmədə':'⏳ Serverə hələ çatmayıb';
       t.style.cssText='display:block;color:#b45309;font:600 12px system-ui,sans-serif;margin-top:2px';
       (h.querySelector('.who')||h).appendChild(t);
     });
@@ -7299,11 +7317,11 @@ function pendMark(){
 }
 try{new MutationObserver(()=>{if((window.PEND_IDS&&window.PEND_IDS.size)||document.querySelector('.pendtag'))pendMark()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 let PC_E=null;
-function pendChip(n){
+function pendChip(n){return;
   if(!document.body)return;
   if(!n){if(PC_E){PC_E.remove();PC_E=null}return}
   if(!PC_E){const d=document.createElement('div');d.id='pendchip';d.setAttribute('role','status');d.style.cssText='position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:2147482000;background:#b45309;color:#fff;padding:7px 12px;border-radius:999px;font:600 13px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none';document.body.appendChild(d);PC_E=d}
-  PC_E.textContent='⏳ '+n+' əməliyyat internet gözləyir';
+  PC_E.textContent='⏳ '+n+(navigator.onLine===false?' əməliyyat internet gözləyir':' əməliyyat serverə hələ çatmayıb');
 }
 let OV_N=0,OV_T=0,OV_E=null;
 function ovBegin(){OV_N++;return;if(OV_T||OV_E)return;OV_T=setTimeout(()=>{OV_T=0;if(!OV_N||OV_E||!document.body)return;const d=document.createElement('div');d.id='sureov';d.setAttribute('role','status');d.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px);background:rgba(0,0,0,.06);touch-action:none';d.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#1f2937;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></path></svg>Serverə göndərilir…</div>';document.body.appendChild(d);OV_E=d},350)}
@@ -8035,7 +8053,7 @@ function wcPick(peer){
 }
 function bubHTML(m,right){
   const lead=!right&&dmRole(ui.mt)==='lead';
-  return `<div class="bub ${right?'me':'ot'}">${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}${m.text?esc(m.text):''}${wcHTML(m.card)}${attHTML(m.att)}<small>${esc(m.from||'')}${lead?' · Rəhbərlik':''} · ${ctm(m.ts)}</small></div>`;
+  return `<div class="bub ${right?'me':'ot'}">${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}${m.text?esc(m.text):''}${wcHTML(m.card)}${attHTML(m.att)}<small>${esc(m.from||'')}${lead?' · Rəhbərlik':''} · ${ctm(m.ts)}${(right&&m.id&&window.PEND_MID&&window.PEND_MID.has(m.id))?' 🕓':''}</small></div>`;
 }
 function mailUpdate(){
   try{bellUpdate()}catch(e){}
@@ -8187,7 +8205,7 @@ function dmDrawThread(root){
   const el=document.getElementById('dmmsgs');
   if(el){
     const stick=!el.dataset.init||el.scrollHeight-el.scrollTop-el.clientHeight<80;el.dataset.init='1';
-    const sig=msgs.length+':'+msgs.map(m=>m.id).join(',');
+    const sig=msgs.length+':'+msgs.map(m=>m.id).join(',')+':'+(window.PEND_MID?window.PEND_MID.size:0);
     if(el.dataset.sig!==sig){
       el.dataset.sig=sig;
       el.innerHTML=msgs.length?msgs.map(m=>bubHTML(m,m.mine)).join(''):'<div class="empty">Hələ mesaj yoxdur. İlk mesajı yazın.</div>';
@@ -9421,6 +9439,11 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v284',d:'17.12.2026',items:['Mesajı göndərən şəxsin ekranında server hələ qəbul etməyibsə mesajın saatının yanında kiçik 🕓 işarəsi görünür; server qəbul edən kimi özü silinir. Digər gözləyən əməliyyatlar yenə gizlidir.']},
+  {v:'v283',d:'17.12.2026',items:['Gözləyən əməliyyatlar istifadəçiyə göstərilmir: «serverə hələ çatmayıb» nişanı, qeyd üzərindəki ⏳ yazısı və bu mənada bütün bildirişlər ləğv edildi; göndərmə tam arxa planda gedir.']},
+  {v:'v282',d:'17.12.2026',items:['Əməliyyatlar dərhal ekrana və cihaza yazılır, serverə arxa planda göndərilir; server cavab verməsə cihazda saxlanılır, hesabdan çıxanda dondurulur və təkrar daxil olanda avtomatik göndərilir. Mesaj və bildirişlər istisnadır: birbaşa serverə göndərilir ki, qarşı tərəfə anında çatsın (alınmasa xəbərdarlıq çıxır və server cavab verən kimi çatdırılır). Gözləyən əməliyyat olanda da digər məlumatlar serverdən alınır.']},
+  {v:'v281',d:'17.12.2026',items:['Gözləyən əməliyyat yazısı düzəldi: internet var, server cavab vermirsə «internet gözləyir» əvəzinə «serverə hələ çatmayıb» yazılır. «Server haqqında → Yenidən yoxla» server oyananda gözləyən əməliyyatları dərhal göndərir.']},
+  {v:'v280',d:'17.12.2026',items:['Admin Profili → Server haqqında → «Yenidən yoxla»: düyməyə toxunanda server oyadılır, server cavab verənə qədər (ən çox təxminən 100 saniyə) rəngi dəyişən yüklənmə işarəsi fırlanır, sonra versiya və cavab müddəti yenilənir.']},
   {v:'v279',d:'17.12.2026',items:['Tətbiq açıq olduğu müddətdə server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır (soyuq başlanğıc gecikməsini azaldır).']},
   {v:'v278',d:'17.12.2026',items:['Məlumatların yüklənməsi sürətləndirildi: ilkin yükləmə iki mərhələdən tək mərhələyə qaytarıldı (ekran artıq 0 göstərmir, server iki dəfə oxunmur), eyni anda bir neçə eyni sorğu göndərilmir. «Serverə göndərilir…» qara ekranı və uğurlu əməliyyat bildirişləri ləğv edildi; xəta və xəbərdarlıqlar qalır.']},
   {v:'v270',d:'17.12.2026',items:['Tətbiq arxa fonda qalıb başqa proqramdan qayıdanda «Baza ilə əlaqə kəsildi. Səhifəni yeniləyin» yazısı artıq çıxmır: arxa fondakı xətalar sayılmır, qayıdanda tətbiq dərhal avtomatik yenidən qoşulur, qoşulma bərpa olunanda xəbərdarlıq özü silinir. İnternet yoxdursa əməliyyat cihazda daimi gözləmədə saxlanır, siyahıda görünür və qarşısında «⏳ İnternet yoxdur · gözləmədə» yazılır, ekranda «⏳ əməliyyat internet gözləyir» göstərilir; internet gələndə sıra ilə avtomatik göndərilir və yazı özü silinir; heç vaxt itmir. Bütün əməliyyatlar (qeyd, redaktə, silmə, ayarlar, kadrlar, mesaj, bildiriş və s.) artıq serverə yazılıb təsdiq gələndən sonra icra olunur: gözləmə zamanı ekran bloklanır və «Serverə göndərilir…» göstərilir, alınmasa dəyişiklik geri qaytarılır və xəbərdarlıq çıxır. Qeydin redaktəsi və silinməsi, Kadrlardan işdən çıxarma, NVGÇS (qeyd və silmə) və texnika status/iş vaxtı ayarları da təsdiqli yazmaya keçdi: server qəbul etməyincə dəyişiklik yerləşmir. Menecer → Qeydiyyat (əlavə et, redaktə, sil) və əsas AA1 səhifəsində işçi girişi/çıxışı (tək və toplu) də eyni təsdiqli yazmaya keçdi: qeyd yalnız server qəbul etdikdən sonra siyahıda görünür, xəta olsa heç nə yerləşmir. Menecer → Texnikaların davamiyyəti (status, saat, toplu status və saat təyini): qeyd YALNIZ serverə yazıldıqdan sonra yaranır; bu vaxt düymədə yüklənmə işarəsi fırlanır. Xəta olsa heç nə yerləşmir və xəbərdarlıq çıxır. Köhnə «Gözləyən qeydlər serverə göndərildi» bildirişi artıq arxa plan (presence) sorğularına görə çıxmır.']},
@@ -11751,11 +11774,40 @@ function srvInfoHTML(){
     ${row('Server yenilənməsi (bu cihazda görülən)',esc(tm(SRV_INFO.upd)))}
     ${SYNC&&known&&!ok?`<div class="msg warn" style="margin:0">Server Code.gs <b>${esc(SRV_NEED)}</b> dərc edilməlidir: Google Apps Script → Code.gs-i yeniləyin → Deploy → Manage deployments → New version.</div>`:''}
     <p class="note" style="margin:0">Server yenilənəndə ekranın yuxarısında qısa «Server yeniləndi» bildirişi çıxır.</p>
-    <button type="button" class="btn block" onclick="srvRecheck()">Yenidən yoxla</button>
+    <button type="button" id="srv-recheck" class="btn block" onclick="srvRecheck()">Yenidən yoxla</button>
   </div>`;
 }
 function srvRedraw(){const e=document.getElementById('srv-info');if(e)e.outerHTML=srvInfoHTML()}
-function srvRecheck(){try{NV.db&&NV.db.pullNow&&NV.db.pullNow()}catch(e){}toast('Server yoxlanılır…');setTimeout(srvRedraw,1500)}
+let SRV_WAKE=false;
+async function srvRecheck(){
+  if(SRV_WAKE)return;SRV_WAKE=true;
+  const btn=()=>document.getElementById('srv-recheck');
+  const b0=btn(),txt=b0?b0.textContent:'Yenidən yoxla';
+  if(b0){b0.disabled=true;b0.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="vertical-align:middle"><path d="M12 3a9 9 0 1 0 9 9"><animate attributeName="stroke" values="#2563eb;#16a34a;#f59e0b;#dc2626;#2563eb" dur="2s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".8s" repeatCount="indefinite"/></path></svg>'}
+  const lim=(pr,ms)=>Promise.race([pr,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
+  const t0=Date.now();let ok=false;
+  /* server oyanana qədər (ən çox ~100 san) təkrar-təkrar oyatma sorğusu göndərilir */
+  while(!ok&&Date.now()-t0<100000){
+    try{
+      try{await lim(fetch(SYNC.url,{method:'GET',mode:'no-cors',cache:'no-store'}),20000)}catch(e1){}
+      await lim(srv({a:'whoami'}),35000);ok=true;
+    }catch(e){
+      if(String((e&&e.message)||'')==='auth')break;
+      await new Promise(r=>setTimeout(r,1500));
+    }
+  }
+  if(ok){
+    const t1=Date.now();
+    try{NV.db&&NV.db.flushNow&&NV.db.flushNow()}catch(e){}
+    try{await lim(Promise.resolve(NV.db&&NV.db.pullNow&&NV.db.pullNow()),40000)}catch(e){}
+    const w=Date.now();while(SRV_INFO.at<t1&&Date.now()-w<5000)await new Promise(r=>setTimeout(r,250));
+    if(SRV_INFO.at<t1){SRV_INFO.ms=Date.now()-t0;SRV_INFO.at=Date.now()}
+  }
+  SRV_WAKE=false;
+  try{srvRedraw()}catch(e){}
+  const b1=btn();if(b1){b1.disabled=false;b1.textContent=txt}
+  if(!ok)toast('Server cavab vermədi. Apps Script yerləşdirməsini (Deploy) və Executions bölməsini yoxlayın.');
+}
 /* ---------- v224 · NVGÇS: Nəqliyyat vasitələrinin giriş çıxış sistemi (Mühafizə) ----------
    Nəzarət buraxılış mərkəzindən keçən bütün nəqliyyat vasitələrinin giriş/çıxışı və yük mədaxil/məxaric qeydləri.
    Qeydlər ayrıca "nvgcs" kolleksiyasında saxlanılır (AA1 və AA4 məlumatlarına qarışmır). */
