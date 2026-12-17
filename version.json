@@ -1,7 +1,17 @@
 {
-  "v": "v284",
+  "v": "v285",
   "d": "17.12.2026",
   "log": [
+    {
+      "v": "v285",
+      "d": "17.12.2026",
+      "items": [
+        "İlk server cavabının aralıq mərhələsində boş siyahı göstərilməsi aradan qaldırıldı: tam məlumat gələnədək keşdəki qeydlər saxlanılır və ekran 0-a düşmür.",
+        "Arxa fon yenilənmələri açıq qeydiyyat pəncərəsini və yazılan form məlumatlarını artıq yenidən çəkmir.",
+        "NVGÇS qeydiyyatında şəkil/video yoxdursa qeyd dərhal cihazda göstərilir və serverə arxa planda növbəyə qoyulur; şəkil/video varsa əvvəl media serverə yüklənir, sonra qeyd serverdə yaradılır.",
+        "Silmə əməliyyatları serverin təsdiqli yazma yolundan keçir; serverin rədd etdiyi əməliyyat uğurlu sayılmır və məlumat serverdən yenidən yoxlanılır."
+      ]
+    },
     {
       "v": "v284",
       "d": "17.12.2026",

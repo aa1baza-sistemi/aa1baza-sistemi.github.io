@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v284', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v285', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -7164,7 +7164,19 @@ function syncDb(cfg){
       if(busy)return;
       fails=0;
       if(errShown){errShown=false;try{window.dispatchEvent(new Event('aa1-db-ok'))}catch(e5){}}
-      if(j.partial&&j.main){partial=true;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];st.pv=j.pv;st.cols.presence=j.pres||{};ready=true;emitAll();setTimeout(pull,50);return}
+      if(j.partial&&j.main){
+        /* v285: aralıq cavabda recs hələ gəlməyibsə keşdəki qeydləri boş massivlə əvəz etmə.
+           Əsas məlumat tam gələnədək ilk ekranı 0 göstərmək üçün emit etmirik. */
+        partial=true;
+        st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||st.cols.recs||{}});
+        st.docs=Object.assign({},st.docs,j.main.docs||{});
+        st.dir=Array.isArray(j.dir)?j.dir:st.dir;
+        st.pv=j.pv;
+        st.cols.presence=j.pres||st.cols.presence||{};
+        ready=true;
+        setTimeout(pull,50);
+        return;
+      }
       if(j.main){partial=false;st.sv=j.sv;st.cols=Object.assign({presence:st.cols.presence||{}},j.main.cols||{},{recs:j.main.recs||{}});st.docs=j.main.docs||{};st.dir=Array.isArray(j.dir)?j.dir:[];try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('tc1:')===0)localStorage.removeItem(k)})}catch(e){}try{tcPut(ckey(),{sv:j.sv,main:j.main,dir:j.dir},ROLE!=='superadmin').catch(()=>{})}catch(e){}}
       else st.sv=j.sv;
       if(j.pres){st.pv=j.pv;st.cols.presence=j.pres||{}}else st.pv=j.pv;
@@ -7179,7 +7191,34 @@ function syncDb(cfg){
     if(busy)return;busy=true;
     while(q.length){
       const batch=q.splice(0,200);cur=batch;
-      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});cur=[];qSave();if(pendShown&&!q.length){pendShown=false;pendWarn=false;try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}}batch.forEach(x=>{if(!x.sure)return;const o=x.op;if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}else if(o.t==='p'){st.docs[o.p]=o.d}});pmDel(batch);try{emitAll()}catch(e4){}batch.forEach(x=>{const o=x.op,no=o.c==='nvgcs'&&(j.rejected?j.rejected.includes(o.c+'/'+o.i):j.skipped>0&&batch.every(y=>y.op.c==='nvgcs'));if(no){st.sv=-1;x.rej(new Error('Server qeydi qəbul etmədi. Server (Code.gs v94) yenilənməlidir.'))}else x.res()})}
+      try{const j=await post({a:'push',ops:batch.map(x=>x.op)});
+        const rejected=new Set(Array.isArray(j.rejected)?j.rejected:[]);
+        const denied=[],accepted=[];
+        batch.forEach(x=>{
+          const o=x.op,key=o.t==='p'?o.p:(o.c+'/'+o.i);
+          (rejected.has(key)?denied:accepted).push(x);
+        });
+        cur=[];qSave();
+        accepted.forEach(x=>{
+          if(!x.sure)return;
+          const o=x.op;
+          if(o.t==='s'){st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d}
+          else if(o.t==='d'){if(st.cols[o.c])delete st.cols[o.c][o.i]}
+          else if(o.t==='p'){st.docs[o.p]=o.d}
+        });
+        pmDel(accepted);
+        if(denied.length){
+          /* Server icazə vermədiyi / tanımadığı əməliyyatı uğurlu kimi göstərmə; server vəziyyətini yenidən oxu. */
+          st.sv=-1;st.pv=-1;
+          denied.forEach(x=>{try{x.rej(new Error('rejected'))}catch(e){}});
+          try{toast('Bəzi silmə və ya dəyişikliklər server tərəfindən qəbul edilmədi. Server kodunun yenilənməsi və icazələrin yoxlanması tələb olunur.')}catch(e){}
+        }else if(pendShown&&!q.length){
+          pendShown=false;pendWarn=false;
+          try{toast('Gözləyən qeydlər serverə göndərildi')}catch(e3){}
+        }
+        try{emitAll()}catch(e4){}
+        accepted.forEach(x=>x.res());
+        if(denied.length)setTimeout(()=>pull(),100);}
       catch(e){
         /* v247: şəbəkə xətasında qeyd HEÇ VAXT atılmır – cihazda saxlanır, internet gələndə göndərilir.
            Yalnız server qeydi qəti rədd edəndə (böyük/icazəsiz/yanlış) xəbərdarlıq verilir. */
@@ -7263,7 +7302,7 @@ function syncDb(cfg){
     try{if(e&&typeof e==='object')e.aaShown=true}catch(x){}
     throw e;
   };
-  const sureOp=op=>MSGOP(op)?pushSure(op).catch(sureFail):fastOp(op);
+  const sureOp=op=>(MSGOP(op)||op.t==='d')?pushSure(op).catch(sureFail):fastOp(op);
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   /* v279: tətbiq açıq olduqca server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır */
@@ -12105,7 +12144,16 @@ async function nvSave(btn){
     const w=Object.assign({},r),mk=['pInv','pCargo','pVeh','pVideo'].filter(k=>w[k]);
     const done=await Promise.all(mk.map(k=>nvStoreMedia(id,k,w[k])));
     mk.forEach((k,n)=>{w[k]=done[n]});
-    {const nd=NV.col.doc(id);if(nd.setSure)await nd.setSure(w);else await nd.set(w)}
+    {
+      const nd=NV.col.doc(id);
+      if(mk.length){
+        /* Şəkil/video varsa əvvəlcə media serverə tam yüklənir, sonra qeyd serverə yazılır. */
+        if(nd.setSure)await nd.setSure(w);else await nd.set(w);
+      }else{
+        /* Media yoxdursa qeydi dərhal cihazda göstər və server növbəsinə arxa planda qoy. */
+        await nd.set(w);
+      }
+    }
     mk.forEach(k=>nvMediaList(r[k]).forEach(d=>NV_UPC.delete(d)));
   }catch(e){
     busyOff();
@@ -12331,7 +12379,13 @@ function nvRefresh(){
   else if(t==='nvSt')vNvSt();
   else if(t==='nvOp'||t==='nvIO'){$('#mnv-list')?mnvDraw():vMgrNv()}
 }
-function nvOnData(){if(/^nv/.test(ui.tab||''))nvRefresh()}
+function nvOnData(){
+  if(!/^nv/.test(ui.tab||''))return;
+  const ae=document.activeElement;
+  /* Arxa fon snapshot-u qeydiyyat formasını yenidən çəkməsin: input dəyərləri və açıq pəncərə qorunur. */
+  if(NV.saving||document.querySelector('#overlay .sheet')||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))return;
+  nvRefresh();
+}
 function nvAct(b){
   const a=b.dataset.nv,id=b.dataset.id,v=b.dataset.v;
   if(a==='dir'){NV.form.dir=v;if(NV.form.op&&NV.form.op!=='none')NV.form.op=v;vNvIn()}
@@ -13817,14 +13871,37 @@ async function init(){
   noticeDoc=db.doc('cfg/notices');noticeDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;const L=(d&&Array.isArray(d.list))?d.list:[];const prev=NOT.list.reduce((a,x)=>Math.max(a,x.ts||0),0);NOT={list:L};try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(NINIT&&ROLE&&devOn('bell')){const fr=L.filter(x=>x.ts>prev&&!nMine(x));if(fr.length){const x=fr[fr.length-1];toast('Yeni bildiriş');notify(x.f||'Bildiriş',x.text||prevTxt(x))}}NINIT=true;bellUpdate();if(document.getElementById('nread'))noticeReadDraw()},e=>{});
   confInit(db);
   devDoc=db.doc('cfg/devs');devDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(!d)return;['chat','aud','img','vid','file','vmsg','cam','gal','snd','vib','bell','conf','adminAs'].forEach(k=>{if(typeof d[k]==='boolean')DEV[k]=d[k]});['tu','tn','tc'].forEach(k=>{if(typeof d[k]==='string')DEV[k]=d[k]});devApply();if(typeof d.apk==='string')DEV.apk=d.apk;try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}try{mailUpdate()}catch(e){}if(ROLE&&!LOADING){if(!DEV.chat&&ui.tab==='chat'){ui.tab='on';draw()}else{const ae=document.activeElement;if(ui.tab==='pf'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf()}}},e=>{});
-  mediaDoc=db.doc('cfg/media');mediaDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&typeof d.on==='boolean'&&d.on!==MEDIA_ENABLED){MEDIA_ENABLED=d.on;try{localStorage.setItem(MEDIA_KEY,d.on?'1':'0')}catch(e){}if(ROLE&&!LOADING){refresh();if(ui.tab==='pf')vPf()}}},e=>{});
-  cosDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.cos=(d&&Array.isArray(d.list))?d.list.slice():COS0.slice();S.coOff=(d&&Array.isArray(d.off))?d.off.slice():[];syncCos();if(!LOADING)refresh()},e=>{});
+  mediaDoc=db.doc('cfg/media');mediaDoc.onSnapshot(snap=>{
+    const d=snap.exists?snap.data():null;
+    if(d&&typeof d.on==='boolean'&&d.on!==MEDIA_ENABLED){
+      MEDIA_ENABLED=d.on;
+      try{localStorage.setItem(MEDIA_KEY,d.on?'1':'0')}catch(e){}
+      const ae=document.activeElement;
+      if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){
+        refresh();
+        if(ui.tab==='pf')vPf();
+      }
+    }
+  },e=>{});
+  cosDoc.onSnapshot(snap=>{
+    const d=snap.exists?snap.data():null;
+    S.cos=(d&&Array.isArray(d.list))?d.list.slice():COS0.slice();
+    S.coOff=(d&&Array.isArray(d.off))?d.off.slice():[];
+    syncCos();
+    const ae=document.activeElement;
+    if(!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))refresh();
+  },e=>{});
   authDoc.onSnapshot(snap=>{AUTH=snap.exists?JSON.parse(JSON.stringify(snap.data())):{users:{}};if(!AUTH.users)AUTH.users={};authReady=true;gate();try{lampDraw()}catch(e){}},e=>{if(!authReady)$('#login').innerHTML='<div class="lbox"><div class="msg err">Hesab bazasına qoşulmaq alınmadı. İnterneti və server ayarlarını yoxlayın.</div>'+syncBtn()+'</div>'});
   col.onSnapshot(snap=>{
     clearTimeout(tm);
     S.recs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));syncCos();
     banner(dbRO?'Yalnız baxış icazəniz var: qeyd əlavə etmək və dəyişmək olmaz.':'');
-    if(LOADING){LOADING=false;draw();if(WELPEND){WELPEND=false;welcomeShow()}}else refresh();
+    if(LOADING){LOADING=false;draw();if(WELPEND){WELPEND=false;welcomeShow()}}
+    else{
+      const ae=document.activeElement;
+      /* Yeni server qeydi açıq qeydiyyat formasını və istifadəçinin yazdığı dəyərləri silməsin. */
+      if(!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))refresh();
+    }
   },e=>{if(ROLE==='superadmin')return;banner('Bağlantı kəsildi, avtomatik yenidən qoşulur…','warn')});
   if(!window.__dbOkBound){window.__dbOkBound=1;window.addEventListener('aa1-db-ok',()=>{const b=$('#banner');if(b&&/yenidən qoşulur|Baza ilə əlaqə/.test(b.textContent||''))banner(dbRO?'Yalnız baxış icazəniz var: qeyd əlavə etmək və dəyişmək olmaz.':'')})}
 }
