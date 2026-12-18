@@ -1,7 +1,22 @@
 {
-  "v": "v293",
+  "v": "v295",
   "d": "18.12.2026",
   "log": [
+    {
+      "v": "v295",
+      "d": "18.12.2026",
+      "items": [
+        "Silmə əməliyyatları (qeyd, texnika, NVGÇS) əvvəl tətbiqdən silinir, sonra arxa planda serverdən silinir; server rədd edərsə qeyd serverdəki vəziyyətə uyğun geri qayıdır."
+      ]
+    },
+    {
+      "v": "v294",
+      "d": "18.12.2026",
+      "items": [
+        "Bütün qeydiyyat prosesləri (giriş, çıxış ver, redaktə, toplu giriş/çıxış, Kadrlar çıxarışı, menecer rolunda texnika davamiyyəti və status ayarları) artıq ƏVVƏL tətbiqə yerləşir, SONRA arxa planda serverə göndərilir; düymə serverin cavabını gözləmir, internet olmasa cihazda saxlanılıb sonra göndərilir.",
+        "Şəkil və video olan qeydlərdə əvvəlcə fayllar serverə yüklənir, yalnız bundan sonra qeyd tətbiqə yerləşir; fayl yüklənməsə qeyd yaradılmır və forma saxlanılır."
+      ]
+    },
     {
       "v": "v293",
       "d": "18.12.2026",
