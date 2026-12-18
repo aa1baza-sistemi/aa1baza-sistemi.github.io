@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v292', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v293', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -1773,6 +1773,17 @@ const store={
     if(col){const d=Object.assign({},r);delete d.id;const dc=col.doc(r.id);if(dc.setSure)await dc.setSure(d);else await dc.set(d);return}
     const k=S.recs.findIndex(x=>x.id===r.id);if(k>=0)S.recs[k]=r;else S.recs.push(r);save();
   },
+  async putSureMany(list){
+    if(RO||!list.length)return;
+    if(col&&col.setManySure){
+      for(let k=0;k<list.length;k+=100){
+        const part=list.slice(k,k+100).map(r=>{const d=Object.assign({},r);delete d.id;return {id:r.id,d}});
+        try{await col.setManySure(part)}catch(e){try{e.done=k}catch(x){}throw e}
+      }
+      return;
+    }
+    for(let k=0;k<list.length;k++){try{await store.putSure(list[k])}catch(e){try{e.done=k}catch(x){}throw e}}
+  },
   async delSure(id){
     if(ROLE!=='admin')return;
     if(col){const dc=col.doc(id);if(dc.deleteSure)await dc.deleteSure();else await dc.delete();return}
@@ -2227,7 +2238,7 @@ function bulkInSheet(){
     const noCo=rows.filter(x=>!x.c);if(noCo.length)return err('Şirkəti seçin: '+noCo.map(x=>esc(x.p.n)).join(', '));
     const noF=rows.filter(x=>!FINOK(x.f));if(noF.length)return err('FİN kodu məcburidir (7 simvol): '+noF.map(x=>esc(x.p.n)).join(', '));
     const btn=$('#biok');btn.disabled=true;btn.textContent='Saxlanılır…';
-    let done=0,skip=0,fail=0;const bad=[];
+    let done=0,skip=0,fail=0,bad=[];const out=[];
     for(const x of rows){
       if(hasOpen(x.p.n,x.f)){skip++;continue}
       const rec={id:newId(),n:x.p.n,f:x.f,c:x.c,i:d,it:t,o:'',ot:'',q:x.note,m:'',md:'',t:Date.now(),reg:regNow(rpu)};
@@ -2235,8 +2246,12 @@ function bulkInSheet(){
       const saved=[];
       for(const f of x.files){try{saved.push((await mediaSave(rec.id,f)).id)}catch(e){fail++}}
       if(saved.length)rec.equipmentMedia=saved;
-      try{await store.putSure(rec);done++}catch(e){bad.push(x.p.n);break}
+      out.push({rec,n:x.p.n});
     }
+    /* v293: bütün seçilmişlərin girişi TƏK sorğu ilə serverə yazılır */
+    btn.textContent='Saxlanılır…';
+    try{await store.putSureMany(out.map(x=>x.rec));done=out.length}
+    catch(e){const dn=Math.max(0,Math.min(out.length,(e&&e.done)||0));done=dn;bad=out.slice(dn).map(x=>x.n)}
     if(bad.length){btn.disabled=false;btn.textContent='Girişi qeydə al ('+jobs.size+')';return err('Serverə yazılmadı: '+bad.map(esc).join(', ')+'. İnterneti yoxlayıb yenidən cəhd edin.'+(done?' ('+done+' nəfərin girişi yazıldı, təkrar basanda onlar atlanacaq.)':''))}
     if(!col)syncCos();
     ui.isel=new Set();ui.iman=new Map();playStatusSound(fail||skip?'warning':'entry');closeSheet();refresh();
@@ -4608,16 +4623,21 @@ function bulkExitSheet(presetDate,presetTime){
     /* forma dəyərləri fayllar saxlanmazdan əvvəl götürülür */
     const jobs=now.map(r=>({id:r.id,took:!!(q('bxeq',r.id)||{}).checked,note:((q('bxq',r.id)||{}).value||'').trim(),files:(files.get(r.id)||[]).slice()}));
     const btn=$('#bxok'),btxt=btn.textContent;btn.disabled=true;btn.textContent='Saxlanılır…';
-    let done=0,nf=0,fail=0;const unsaved=[];
+    let done=0,nf=0,fail=0,unsaved=[];const out=[];let jk=0;
     for(const j of jobs){
+      jk++;if(j.files.length)btn.textContent='Fayllar yüklənir… ('+jk+'/'+jobs.length+')';
       const saved=[];
       for(const f of j.files){try{saved.push((await mediaSave(j.id,f,'x')).id)}catch(e){fail++}}
       const r=S.recs.find(x=>x.id===j.id);if(!r||status(r)!=='Ərazidədir')continue;
       const extra={o:d,ot:t,xreg:regNow(rpu),equipmentTaken:j.took||saved.length>0};
       if(saved.length)extra.exitMedia=(r.exitMedia||[]).concat(saved);
       if(j.note)extra.xq=j.note;
-      try{await store.putSure(Object.assign({},r,extra));done++;nf+=saved.length}catch(e){unsaved.push(r.n);break}
+      out.push({rec:Object.assign({},r,extra),n:r.n,nf:saved.length});
     }
+    /* v293: bütün seçilmişlərin çıxışı TƏK sorğu ilə serverə yazılır */
+    btn.textContent='Saxlanılır…';
+    try{await store.putSureMany(out.map(x=>x.rec));done=out.length;nf=out.reduce((a,x)=>a+x.nf,0)}
+    catch(e){const dn=Math.max(0,Math.min(out.length,(e&&e.done)||0));done=dn;unsaved=out.slice(dn).map(x=>x.n)}
     if(unsaved.length){btn.disabled=false;btn.textContent=btxt;return err('Serverə yazılmadı: '+unsaved.map(esc).join(', ')+'. İnterneti yoxlayıb yenidən cəhd edin.'+(done?' ('+done+' nəfərin çıxışı yazıldı, təkrar basanda onlar atlanacaq.)':''))}
     ui.xsel=new Set();playStatusSound(fail?'warning':'exit');closeSheet();refresh();
     toast(done+' nəfərə çıxış verildi'+(nf?' ('+nf+' fayl)':'')+(fail?' · '+fail+' fayl saxlanmadı':''));
@@ -7468,6 +7488,33 @@ function syncDb(cfg){
     sureP=p.catch(()=>{});
     return p.finally(ovEnd);
   };
+  /* v293: bir neçə qeydi TƏK sorğu ilə təsdiqli yazmaq (toplu giriş/çıxış): 20 nəfər = 1 sorğu */
+  const sureRunMany=async ops=>{
+    if(partial)throw new Error('loading');
+    if(!ops.length)return;
+    if(navigator.onLine===false){ops.forEach(enqueueSure);return 'queued'}
+    let w=0;while((busy||cur.length)&&w<150){await new Promise(r=>setTimeout(r,100));w++}
+    if(busy){ops.forEach(enqueueSure);return 'queued'}
+    busy=true;let bad=0;
+    try{
+      const j=await post({a:'push',ops},60000);
+      const rs=new Set(Array.isArray(j&&j.rejected)?j.rejected:[]);
+      ops.forEach(o=>{if(rs.has(o.c+'/'+o.i)){bad++;return}st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d});
+      emitCol(ops[0].c);
+    }catch(e){
+      if(HARD.test(String((e&&e.message)||'')))throw e;
+      busy=false;ops.forEach(enqueueSure);return 'queued'
+    }finally{busy=false}
+    if(bad){st.sv=-1;st.pv=-1}
+    try{pull()}catch(e){}
+    if(bad)throw new Error('rejected');
+  };
+  const pushSureMany=ops=>{
+    ovBegin();
+    const p=sureP.then(()=>sureRunMany(ops),()=>sureRunMany(ops));
+    sureP=p.catch(()=>{});
+    return p.finally(ovEnd);
+  };
   /* v270: hər əməliyyat serverə yazılıb təsdiq gələnə qədər icra olunmur; alınmasa yerli dəyişiklik server vəziyyətinə qaytarılır */
   let sureMsgAt=0;
   let sureRbAt=0;
@@ -7492,6 +7539,7 @@ function syncDb(cfg){
     pullNow(){return pull()},
     flushNow(){if(q.length&&!busy)kick()},
     collection(name){return {
+      setManySure(items){return pushSureMany(items.map(x=>({t:'s',c:name,i:x.id,d:x.d})))},
       doc(id){return {
         set(d){if(name==='presence'){if(partial)return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})}return sureOp({t:'s',c:name,i:id,d})},
         setSure(d){return pushSure({t:'s',c:name,i:id,d})},
@@ -9653,6 +9701,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v293',d:'18.12.2026',items:['AA1 → Toplu çıxış və toplu giriş: seçilmiş bütün işçilərin qeydi hər biri üçün ayrıca deyil, TƏK sorğu ilə serverə yazılır (20 nəfər artıq «Saxlanılır…» yazısında ilişmir, qeydlər sistemə dərhal düşür). İnternet kəsilərsə qeydlər cihazda saxlanılır və internet gələndə avtomatik göndərilir.']},
   {v:'v292',d:'18.12.2026',items:['Menecer → Texnikaların davamiyyəti: düymə serverin cavabını gözləmir, qeyd dərhal cihaza yazılır və serverə arxa planda göndərilir; səhifədən çıxsanız da itmir.']},
   {v:'v291',d:'17.12.2026',items:['Super Admin profil şəbəkəsi 3 sütun: Avtomatik yedəkləmə, Köçürmə və bərpa, Server haqqında yan-yana.']},
   {v:'v284',d:'17.12.2026',items:['Mesajı göndərən şəxsin ekranında server hələ qəbul etməyibsə mesajın saatının yanında kiçik 🕓 işarəsi görünür; server qəbul edən kimi özü silinir. Digər gözləyən əməliyyatlar yenə gizlidir.']},

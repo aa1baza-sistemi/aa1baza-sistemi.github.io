@@ -1,7 +1,14 @@
 {
-  "v": "v292",
+  "v": "v293",
   "d": "18.12.2026",
   "log": [
+    {
+      "v": "v293",
+      "d": "18.12.2026",
+      "items": [
+        "AA1 → Toplu çıxış və toplu giriş: seçilmiş bütün işçilərin qeydi hər biri üçün ayrıca deyil, TƏK sorğu ilə serverə yazılır (20 nəfər artıq «Saxlanılır…» yazısında ilişmir, qeydlər sistemə dərhal düşür). İnternet kəsilərsə qeydlər cihazda saxlanılır və internet gələndə avtomatik göndərilir."
+      ]
+    },
     {
       "v": "v292",
       "d": "18.12.2026",
