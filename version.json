@@ -1,7 +1,14 @@
 {
-  "v": "v291",
-  "d": "17.12.2026",
+  "v": "v292",
+  "d": "18.12.2026",
   "log": [
+    {
+      "v": "v292",
+      "d": "18.12.2026",
+      "items": [
+        "Menecer → Texnikaların davamiyyəti: düymə serverin cavabını gözləmir, qeyd dərhal cihaza yazılır və serverə arxa planda göndərilir; səhifədən çıxsanız da itmir."
+      ]
+    },
     {
       "v": "v291",
       "d": "17.12.2026",
@@ -899,6 +906,6 @@
       ]
     }
   ],
-  "version": "v291",
-  "date": "17.12.2026"
+  "version": "v292",
+  "date": "18.12.2026"
 }

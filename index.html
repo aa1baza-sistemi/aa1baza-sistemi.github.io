@@ -263,7 +263,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v291', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='v292', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function css(){
     if(document.getElementById('upd-banner-css'))return;
@@ -9653,6 +9653,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'v292',d:'18.12.2026',items:['Menecer → Texnikaların davamiyyəti: düymə serverin cavabını gözləmir, qeyd dərhal cihaza yazılır və serverə arxa planda göndərilir; səhifədən çıxsanız da itmir.']},
   {v:'v291',d:'17.12.2026',items:['Super Admin profil şəbəkəsi 3 sütun: Avtomatik yedəkləmə, Köçürmə və bərpa, Server haqqında yan-yana.']},
   {v:'v284',d:'17.12.2026',items:['Mesajı göndərən şəxsin ekranında server hələ qəbul etməyibsə mesajın saatının yanında kiçik 🕓 işarəsi görünür; server qəbul edən kimi özü silinir. Digər gözləyən əməliyyatlar yenə gizlidir.']},
   {v:'v283',d:'17.12.2026',items:['Gözləyən əməliyyatlar istifadəçiyə göstərilmir: «serverə hələ çatmayıb» nişanı, qeyd üzərindəki ⏳ yazısı və bu mənada bütün bildirişlər ləğv edildi; göndərmə tam arxa planda gedir.']},
@@ -13577,7 +13578,8 @@ async function txPutSure(id,rec,btn){
   if(btn){btn.disabled=true;btn.classList.add('lx-busy');btn.setAttribute('aria-busy','true')}
   try{
     const d=TX.col.doc(id);
-    if(d.setSure)await d.setSure(rec);else await d.set(rec);
+    /* v292: davamiyyət dərhal cihaza yazılır və dayanıqlı növbəyə qoyulur, serverə arxa planda göndərilir (fırlanma və itkiyə son) */
+    await d.set(rec);
   }finally{if(btn){btn.classList.remove('lx-busy');btn.removeAttribute('aria-busy')}}
 }
 const TX_FAIL=e=>{const m=String((e&&e.message)||'');return m==='loading'?'Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin':'Serverə yazılmadı. İnterneti yoxlayıb yenidən cəhd edin. Heç nə yadda saxlanmayıb'};
