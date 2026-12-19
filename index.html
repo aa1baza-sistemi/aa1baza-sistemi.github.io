@@ -7348,8 +7348,8 @@ async function sbFetch(url,init){
   if(a==='avPull'){return sbRes({items:{},gone:[],av:sbLastAv})}                    /* TODO: avatars üçün RPC */
   if(SB_TODO.test(a)){console.warn('[sb] hələ köçürülməyib:',a);return sbRes({error:'unsupported'})}
   if(!tok)return sbRes({error:'auth'});
-  if(a==='pull')j=await sbRpc('app_pull',{sv:b.sv,pv:b.pv,co:b.co},tok,init);
-  else if(a==='push')j=await sbRpc('app_push',{ops:b.ops,co:b.co},tok,init);
+  if(a==='pull')j=await sbRpc('app_pull',{p:{sv:b.sv,pv:b.pv,co:b.co}},tok,init)   /* SQL: app_pull(p jsonb) → gövdə {p:{…}} */;
+  else if(a==='push')j=await sbRpc('app_push',{p:{ops:b.ops,co:b.co}},tok,init);
   else if(a==='whoami')j=await sbRpc('app_whoami',{},tok,init);
   else if(a==='logout')j=await sbRpc('app_logout',{},tok,init);
   else{console.warn('[sb] naməlum əmr:',a);return sbRes({error:'bad'})}
