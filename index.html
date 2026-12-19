@@ -1751,7 +1751,7 @@ function mediaToggle(){
   if(ROLE==='superadmin'){saPlatDraw();return}
   settings();
 }
-const DEVKEY='tornado-dev-v1';let DEV={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',adminAs:false,apk:''},devDoc=null;
+const DEVKEY='tornado-dev-v1';let DEV={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',ph:'',pp:'',pa:'',pk:'',ps:true,adminAs:false,apk:''},devDoc=null;
 try{Object.assign(DEV,JSON.parse(localStorage.getItem(DEVKEY)||'{}'))}catch(e){}
 const devOn=k=>DEV[k]!==false;
 function devApply(){try{const c=document.body.classList;c.toggle('dv-nocam',!devOn('cam'));c.toggle('dv-nogal',!devOn('gal'))}catch(e){}try{bellUpdate()}catch(e){}try{confDevApply()}catch(e){}}
@@ -1766,7 +1766,7 @@ function devCard(){
   ${devRow('İşçi avadanlığı üçün foto / video',MEDIA_ENABLED,'media-toggle','','Funksiya aktivdir. İşçi kartında çəkiliş bölməsi görünür.','Funksiya deaktivdir. İşçi kartında çəkiliş bölməsi gizlidir.')}
   ${devRow('Admin keçidində qeydiyyatçı adı',DEV.adminAs===true,'dev-toggle','adminAs','Aktivdir. Admin başqa hesaba keçid edib giriş-çıxış qeydiyyatı apardıqda həmin hesabın ad soyadı və vəzifəsi yazılır (“admin tərəfindən” qeydi olmadan).','Deaktivdir. Admin başqa hesaba keçid edib qeydiyyat apardıqda həmin hesabın adı ilə yanında “(admin tərəfindən)” sözü yazılır.')}
   ${devRow('📞 Konfrans (canlı səsli yayım)',devOn('conf'),'dev-toggle','conf','Aktivdir. Rəhbərlik və Admin tarix və saat təyin edib konfrans planlaşdırır, bütün hesabların bildirişinə düşür, hesablar yalnız bildiriş vasitəsilə qoşulur. “Bildirişlər (ikon)” də aktiv olmalıdır.','Deaktivdir. Konfrans planlaşdırma və bildirişləri gizlidir.')}
-  <details class="grp" ${dAttr('dev:conf')}><summary><span class="gn">Konfrans şəbəkə ayarı (TURN, istəyə bağlı)</span></summary><div class="inner"><p class="note" style="margin:0">Bəzi mobil şəbəkələrdə birbaşa bağlantı alınmır. Öz TURN serverinizin məlumatları varsa yazın; boş qalsa standart ictimai relay istifadə olunur. Ünvan nümunəsi: turn:server.example.com:3478</p><label>TURN ünvanı<input type="text" id="cf-tu" autocomplete="off" value="${esc(DEV.tu||'')}"></label><label>İstifadəçi adı<input type="text" id="cf-tn" autocomplete="off" value="${esc(DEV.tn||'')}"></label><label>Parol<input type="text" id="cf-tc" autocomplete="off" value="${esc(DEV.tc||'')}"></label><button type="button" class="btn primary" data-act="conf-net-save">Saxla</button></div></details>
+  <details class="grp" ${dAttr('dev:conf')}><summary><span class="gn">Konfrans şəbəkə ayarı (TURN, istəyə bağlı)</span></summary><div class="inner"><p class="note" style="margin:0">Bəzi mobil şəbəkələrdə birbaşa bağlantı alınmır. Öz TURN serverinizin məlumatları varsa yazın; boş qalsa standart ictimai relay istifadə olunur. Ünvan nümunəsi: turn:server.example.com:3478</p><label>TURN ünvanı<input type="text" id="cf-tu" autocomplete="off" value="${esc(DEV.tu||'')}"></label><label>İstifadəçi adı<input type="text" id="cf-tn" autocomplete="off" value="${esc(DEV.tn||'')}"></label><label>Parol<input type="text" id="cf-tc" autocomplete="off" value="${esc(DEV.tc||'')}"></label>${confSrvFieldsHTML()}<button type="button" class="btn primary" data-act="conf-net-save">Saxla</button></div></details>
   ${devRow('Çat',devOn('chat'),'dev-toggle','chat','Çat aktivdir. Mesaj qutusu hamıya görünür.','Çat deaktivdir. Mesaj qutusu gizlidir.')}
   <details class="grp" ${dAttr('dev:chat')}><summary><span class="gn">Çat qurğuları</span><b class="cnt">${sub.filter(x=>devOn(x[0])).length}/${sub.length}</b></summary><div class="inner">${sub.map(([k,t])=>devRow(t,devOn(k),'dev-toggle',k,'Aktivdir.','Deaktivdir.')).join('')}</div></details>
   <details class="grp" ${dAttr('dev:app')}><summary><span class="gn">Tətbiq qurğuları</span><b class="cnt">${app.filter(x=>devOn(x[0])).length}/${app.length}</b></summary><div class="inner">${app.map(([k,t])=>devRow(t,devOn(k),'dev-toggle',k,'Aktivdir.','Deaktivdir.')).join('')}</div></details>
@@ -5210,7 +5210,7 @@ function saOpenPanel(panel){
 }
 const saMsg=(t,c='err')=>{const e=$('#sa-msg');if(e)e.innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`:''};
 /* ---------- Super Admin: şirkət üzrə platforma parametrləri (Qurğular · Musiqi · Sinxronizasiya) ---------- */
-const SA_DEV0={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',adminAs:false,apk:''};
+const SA_DEV0={chat:true,aud:true,img:true,vid:true,file:true,vmsg:true,cam:true,gal:true,snd:true,vib:true,bell:true,conf:false,tu:'',tn:'',tc:'',ph:'',pp:'',pa:'',pk:'',ps:true,adminAs:false,apk:''};
 const SA_MUS0={enabled:false,id:'',name:'',type:'audio/mpeg',total:0,size:0,volume:0.35};
 function saFeat(tint,ic,title,desc,inner){
   return `<div class="sa-feat" style="--sa-tint:${tint}"><div class="sa-feat-h"><span class="sa-fico"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><div><b>${title}</b><small>${desc}</small></div></div><div class="sa-feat-b">${inner}</div></div>`;
@@ -5434,7 +5434,7 @@ function devAppPanelHTML(){
   return `${devRow('İşçi avadanlığı üçün foto / video',MEDIA_ENABLED,'media-toggle','','Funksiya aktivdir. İşçi kartında çəkiliş bölməsi görünür.','Funksiya deaktivdir. İşçi kartında çəkiliş bölməsi gizlidir.')}
   ${devRow('Admin keçidində qeydiyyatçı adı',DEV.adminAs===true,'dev-toggle','adminAs','Aktivdir. Admin başqa hesaba keçid edib qeydiyyat apardıqda həmin hesabın adı yazılır.','Deaktivdir. Qeydiyyat Admin adı ilə işarələnir.')}
   ${devRow('📞 Konfrans (canlı səsli yayım)',devOn('conf'),'dev-toggle','conf','Aktivdir.','Deaktivdir.')}
-  <details class="grp"><summary><span class="gn">Konfrans şəbəkə ayarı (TURN)</span></summary><div class="inner"><label>TURN ünvanı<input type="text" id="cf-tu" value="${esc(DEV.tu||'')}"></label><label>İstifadəçi adı<input type="text" id="cf-tn" value="${esc(DEV.tn||'')}"></label><label>Parol<input type="text" id="cf-tc" value="${esc(DEV.tc||'')}"></label><button type="button" class="btn primary" data-act="conf-net-save">Saxla</button></div></details>
+  <details class="grp"><summary><span class="gn">Konfrans şəbəkə ayarı (TURN)</span></summary><div class="inner"><label>TURN ünvanı<input type="text" id="cf-tu" value="${esc(DEV.tu||'')}"></label><label>İstifadəçi adı<input type="text" id="cf-tn" value="${esc(DEV.tn||'')}"></label><label>Parol<input type="text" id="cf-tc" value="${esc(DEV.tc||'')}"></label>${confSrvFieldsHTML()}<button type="button" class="btn primary" data-act="conf-net-save">Saxla</button></div></details>
   ${app.map(([k,t])=>devRow(t,devOn(k),'dev-toggle',k,'Aktivdir.','Deaktivdir.')).join('')}
   <p class="note">Bu qurğular seçilmiş şirkətin bütün cihazlarında eyni vaxtda tətbiq olunur.</p>`;
 }
@@ -5590,11 +5590,11 @@ function saContactDraw(){
   const keep=$('#sa-tinp'),draft=keep?keep.value:'',tt=SA_TL.find(t=>t.code===SA_TH.code)||{name:SA_TH.code,code:SA_TH.code};
   const pend=SA_PEND.filter(q=>q.code===SA_TH.code&&!SA_TH.out.some(x=>x.id===q.m.id)).map(q=>Object.assign({},q.m,{o:1,pend:1}));
   const all=SA_TH.in.map(m=>Object.assign({},m,{o:0})).concat(SA_TH.out.map(m=>Object.assign({},m,{o:1}))).concat(pend).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  const log=SA_TH.ld?'<p class="note" style="margin:0">Yüklənir…</p>':(all.length?all.map(m=>{const a=m.att?Object.assign({},m.att,{co:m.att.co||SA_TH.code}):null;return `<div class="sa-chat-bubble ${m.o?'is-out':'is-in'}${m.pend?' is-pend':''}"><div class="sa-chat-meta">${m.o?'Siz':esc(m.n||'Admin')} · ${m.pend?'Göndərilir…':esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attHTML(a):''}</div></div>`}).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>');
+  const log=SA_TH.ld?'<p class="note" style="margin:0">Yüklənir…</p>':(all.length?all.map(m=>{const a=attsOf(m).length?1:0;return `<div class="sa-chat-bubble ${m.o?'is-out':'is-in'}${m.pend?' is-pend':''}"><div class="sa-chat-meta">${m.o?'Siz':esc(m.n||'Admin')} · ${m.pend?'Göndərilir…':esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attsHTML(m,SA_TH.code):''}</div></div>`}).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>');
   h.innerHTML=`<div class="sm-th"><button type="button" class="sm-back" onclick="saThreadBack()" aria-label="Geri">←</button><div class="sm-av">${esc(saInitials(tt.name))}</div><div style="min-width:0"><div class="sm-nm">${esc(tt.name)}</div><div class="sm-sub">${esc(tt.code)} · Şirkət Admini</div></div></div>
   <div id="sa-tbox" class="sa-chat-log">${log}</div>
   ${pendHTML('sat:'+tt.code)}<div class="sa-compose-field"><textarea id="sa-tinp" rows="2" maxlength="2000" placeholder="Mesajınızı yazın…"></textarea>${saPinHTML('saThreadChoose')}</div>
-  <div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
+  <div class="sa-compose-actions"><button class="btn primary${PEND_BUSY?' lx-busy':''}" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
   const t=$('#sa-tinp');if(t&&draft)t.value=draft;
   const b=$('#sa-tbox');if(b){b.scrollTop=b.scrollHeight;hydrateAtt(b)}
 }
@@ -5645,19 +5645,22 @@ function saOutgoing(code,m,up){
   const p={code,m};SA_PEND.push(p);
   if(SA_TH.code===code)saContactDraw();
   const upP=up?Promise.resolve().then(up):Promise.resolve();upP.catch(()=>{});
-  SA_PQ=SA_PQ.then(async()=>{
+  const res=SA_PQ=SA_PQ.then(async()=>{
     try{
       const r=await Promise.all([upP,saThreadFetch(code,true)]);
       const list=r[1].out.filter(x=>x.id!==m.id).concat(m).slice(-100);
       await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list}}]});
       SA_PEND=SA_PEND.filter(x=>x!==p);
       if(SA_TH.code===code){SA_TH.in=r[1].in;SA_TH.out=list;saContactDraw()}
+      return true;
     }catch(e){
       SA_PEND=SA_PEND.filter(x=>x!==p);
       if(SA_TH.code===code){saContactDraw();const i=$('#sa-tinp');if(i&&!i.value&&m.t&&!m.att)i.value=m.t}
       toast((m.att?'Fayl göndərilmədi: ':'Göndərilmədi: ')+((e&&e.message)||'server xətası'));
+      return false;
     }
   });
+  return res;
 }
 async function saThreadSendFile(file,companyCode,textOverride){
   const code=companyCode||SA_TH.code;if(!code||!file)return;
@@ -5725,9 +5728,19 @@ async function saThreadSend(){
   if(!code||(!t&&!files.length))return;
   if(!files.length){if(i)i.value='';saOutgoing(code,{id:newId(),ts:Date.now(),n:'Platforma sahibi',t},null);return}
   if(PEND_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
-  PEND_BUSY=true;PEND[key]=[];pendRedraw(key);
-  try{for(let k=0;k<files.length;k++){await saThreadSendFile(files[k],code,k?'':undefined)}}   /* mətn ilk faylla birgə gedir */
-  finally{PEND_BUSY=false}
+  PEND_BUSY=true;PEND[key]=[];pendRedraw(key);   /* göndər düyməsi yüklənmə işarəsi ilə çəkilir */
+  try{
+    const ps=[];
+    for(const f of files){try{ps.push(await saPrepFile(f,code))}catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'xəta'))}}
+    if(!ps.length)return;
+    const i2=$('#sa-tinp');if(i2&&i2.value.trim()===t)i2.value='';
+    const m={id:newId(),ts:Date.now(),n:'Platforma sahibi',t,att:ps[0].att};
+    if(ps.length>1)m.atts=ps.map(p=>p.att);
+    /* mətn və bütün qoşmalar BİR mesaj kimi göndərilir; bitənə qədər gözlənilir */
+    const ok=await saOutgoing(code,m,async()=>{for(const p of ps)await saPutChunks(p,code)});
+    if(!ok){PEND[key]=files.concat(PEND[key]||[]);const i3=$('#sa-tinp');if(i3&&!i3.value&&t)i3.value=t}
+    else toast(ps.length>1?ps.length+' fayl bir mesajda göndərildi':'Göndərildi');
+  }finally{PEND_BUSY=false;pendRedraw(key)}
 }
 /* ---------- v86: şirkət ID, giriş loqosu, Super Admin mesaj qutusu, statistika ---------- */
 async function brCodeSave(){
@@ -5765,7 +5778,7 @@ let SA_NOTES={},SA_NSEEN=(()=>{try{return Number(localStorage.getItem('aa1-sa-ns
 const saNoteList=()=>Object.values(SA_NOTES).sort((a,b)=>b.ts-a.ts);
 const saNoteUnread=()=>saNoteList().filter(n=>n.ts>SA_NSEEN).length;
 /* ---------- v87: müasir Bildirişlər pəncərəsi (Gələn / Göndər, şirkət seçimi ayrıca pəncərədə) ---------- */
-let SA_BCAST_FILE=null,SA_BC_SEL=new Set(),SA_BC_TEXT='',SA_BN_TAB='in',SA_BN_F='all',SA_BN_SEEN=0;
+let SA_BCAST_FILES=[],SA_BC_SEL=new Set(),SA_BC_TEXT='',SA_BN_TAB='in',SA_BN_F='all',SA_BN_SEEN=0;
 const SA_I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const SA_IC={
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -5860,31 +5873,39 @@ function saBcPickAll(on){
 function saBcPickFilter(q){const l=$('#nb2-pk-list');if(!l)return;const t=String(q||'').trim().toLocaleLowerCase('az');l.querySelectorAll('.nb2-opt').forEach(r=>{r.style.display=!t||(r.dataset.s||'').includes(t)?'':'none'})}
 function saBcChoose(kind){
   const spec=SA_PICK[kind];if(!spec)return;
-  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs[0]){SA_BCAST_FILE=fs[0];saBroadcastFileDraw()}});
+  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length){SA_BCAST_FILES=SA_BCAST_FILES.concat(Array.from(fs)).slice(0,PEND_MAX);saBroadcastFileDraw()}});
   document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
-function saBroadcastFileDraw(){const e=$('#sa-bcast-file');if(!e)return;const f=SA_BCAST_FILE;e.hidden=!f;e.innerHTML=f?`<span class="name">📎 ${esc(f.name||'əlavə')} · ${attSz(f.size)}</span><button type="button" onclick="SA_BCAST_FILE=null;saBroadcastFileDraw()" aria-label="Əlavəni sil">×</button>`:''}
+function saBcRm(i){SA_BCAST_FILES.splice(i,1);saBroadcastFileDraw()}
+function saBroadcastFileDraw(){const e=$('#sa-bcast-file');if(!e)return;const L=SA_BCAST_FILES;e.hidden=!L.length;e.innerHTML=L.length?'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">'+L.map((f,i)=>`<div style="display:flex;align-items:center;gap:8px"><span class="name">📎 ${esc(f.name||'əlavə')} · ${attSz(f.size)}</span><button type="button" onclick="saBcRm(${i})" aria-label="Əlavəni sil">×</button></div>`).join('')+'</div>':''}
 async function saBroadcastSend(){
-  const msg=((($('#sa-bcast-text')||{}).value)||SA_BC_TEXT||'').trim(),out=$('#sa-bcast-msg');let file=SA_BCAST_FILE;
+  const msg=((($('#sa-bcast-text')||{}).value)||SA_BC_TEXT||'').trim(),out=$('#sa-bcast-msg');let files=SA_BCAST_FILES.slice();
   const codes=SA_TL.filter(t=>SA_BC_SEL.has(t.code)).map(t=>t.code);
   if(!codes.length){if(out)out.innerHTML='<div class="msg err">Əvvəlcə “Şirkət seç” düyməsi ilə ən azı bir şirkət seçin.</div>';return}
-  if(!msg&&!file){if(out)out.innerHTML='<div class="msg err">Mətn yazın və ya fayl əlavə edin.</div>';return}
-  const btn=$('#sa-bcast-send');if(btn)btn.disabled=true;
+  if(!msg&&!files.length){if(out)out.innerHTML='<div class="msg err">Mətn yazın və ya fayl əlavə edin.</div>';return}
+  const btn=$('#sa-bcast-send');if(btn){btn.disabled=true;spinOn(btn)}
   try{
-    if(file){if(out)out.innerHTML='<div class="msg">Fayl hazırlanır…</div>';file=await shrinkImg(file);if(/^audio\//i.test(file.type||''))file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Fayl '+ATTMAX_MB+' MB-dan böyükdür')}
-  }catch(e){if(out)out.innerHTML='<div class="msg err">'+esc((e&&e.message)||'Fayl hazırlanmadı')+'</div>';if(btn)btn.disabled=false;return}
+    if(files.length){
+      if(out)out.innerHTML='<div class="msg">Fayllar hazırlanır…</div>';
+      const pf=[];
+      for(let f of files){f=await shrinkImg(f);if(/^audio\//i.test(f.type||''))f=await audioToWav(f);if(f.size>ATTMAX)throw new Error('Fayl '+ATTMAX_MB+' MB-dan böyükdür');pf.push(f)}
+      files=pf;
+    }
+  }catch(e){if(out)out.innerHTML='<div class="msg err">'+esc((e&&e.message)||'Fayl hazırlanmadı')+'</div>';if(btn){btn.disabled=false;spinOff(btn)}return}
   let ok=0,fail=0;
-  for(const code of codes){
-    const o2=$('#sa-bcast-msg');if(o2)o2.innerHTML=`<div class="msg">Göndərilir… ${ok+fail+1}/${codes.length}</div>`;
-    try{
-      const att=file?await saUploadFile(file,code,true):null;
-      const d=await saThreadFetch(code,true),item={id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,kind:'broadcast'};if(att)item.att=att;
-      await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list:d.out.concat(item).slice(-100)}}]});ok++;
-    }catch(e){fail++}
-  }
-  const o3=$('#sa-bcast-msg');if(o3)o3.innerHTML=`<div class="msg ${fail?'warn':'ok'}">Göndərildi: ${ok}${fail?'. Uğursuz: '+fail:''}</div>`;
-  const b2=$('#sa-bcast-send');if(b2)b2.disabled=false;
-  if(ok){SA_BC_TEXT='';SA_BCAST_FILE=null;if(!fail)SA_BC_SEL.clear();const t=$('#sa-bcast-text');if(t)t.value='';saBroadcastFileDraw();saBcSummary();toast(ok+' şirkətə bildiriş göndərildi')}
+  try{
+    for(const code of codes){
+      const o2=$('#sa-bcast-msg');if(o2)o2.innerHTML=`<div class="msg">Göndərilir… ${ok+fail+1}/${codes.length}</div>`;
+      try{
+        const atts=[];for(const f of files)atts.push(await saUploadFile(f,code,true));
+        const d=await saThreadFetch(code,true),item={id:newId(),ts:Date.now(),n:'Platforma sahibi',t:msg,kind:'broadcast'};
+        if(atts.length){item.att=atts[0];if(atts.length>1)item.atts=atts}
+        await mApi({a:'push',co:code,ops:[{t:'p',p:'cfg/sa-out',d:{list:d.out.concat(item).slice(-100)}}]});ok++;
+      }catch(e){fail++}
+    }
+    const o3=$('#sa-bcast-msg');if(o3)o3.innerHTML=`<div class="msg ${fail?'warn':'ok'}">Göndərildi: ${ok}${fail?'. Uğursuz: '+fail:''}</div>`;
+    if(ok){SA_BC_TEXT='';SA_BCAST_FILES=[];if(!fail)SA_BC_SEL.clear();const t=$('#sa-bcast-text');if(t)t.value='';saBroadcastFileDraw();saBcSummary();toast(ok+' şirkətə bildiriş göndərildi')}
+  }finally{const b2=$('#sa-bcast-send');if(b2){b2.disabled=false;spinOff(b2)}}
 }
 let SA_INBOX_TIMER=0;
 /* Mesaj qutusu: şirkət kartları; oxunmamış mesaj varsa həmin yazışma avtomatik açılır (bir dəfə) */
@@ -6051,25 +6072,25 @@ const saAUnread=()=>saOwnerMsgs().filter(m=>(m.ts||0)>SA_ASEEN).length;
 /* Platforma sahibinin bildirişləri (Bildiriş göndər) müştəri Adminin Bildirişlər bölməsinə düşür, mesaj qutusuna yox */
 function saBcastNotices(){
   if(ROLE!=='admin')return [];
-  return SAOUT.filter(saIsBc).map(m=>({id:'sa-'+(m.id||m.ts),ts:m.ts||0,f:'Platforma sahibi',r:'superadmin',u:'__sa',text:m.t||'',att:m.att?Object.assign({},m.att,{co:m.att.co||TENANT_CODE}):null,sa:1}));
+  return SAOUT.filter(saIsBc).map(m=>({id:'sa-'+(m.id||m.ts),ts:m.ts||0,f:'Platforma sahibi',r:'superadmin',u:'__sa',text:m.t||'',att:m.att?Object.assign({},m.att,{co:m.att.co||TENANT_CODE}):null,atts:Array.isArray(m.atts)?m.atts.map(a=>Object.assign({},a,{co:a.co||TENANT_CODE})):undefined,sa:1}));
 }
 const nAll=()=>NOT.list.concat(saBcastNotices());
 function saOwnerCardHTML(){
   const L=saOwnerMsgs().slice().sort((a,b)=>(a.ts||0)-(b.ts||0)),last=L[L.length-1],u=saAUnread();
-  const pv=last?(last.t||(last.att?(last.att.k==='aud'?'🎤 Səs mesajı':last.att.k==='img'?'🖼 Şəkil':last.att.k==='vid'?'🎬 Video':'📎 '+(last.att.name||'Fayl')):'')):'';
+  const pv=last?(last.t||(attsOf(last).length>1?'📎 '+attsOf(last).length+' fayl':last.att?(last.att.k==='aud'?'🎤 Səs mesajı':last.att.k==='img'?'🖼 Şəkil':last.att.k==='vid'?'🎬 Video':'📎 '+(last.att.name||'Fayl')):'')):'';
   return `<div class="row dm-row sa-owner-row" onclick="saAMailSheet()"><span class="sa-am-crown big">${SA_CROWN}</span><div class="who"><span class="nm">Platforma sahibi</span><span class="meta">${last?esc(pv).slice(0,48)+' · '+ctm(last.ts):'Mesaj, şəkil, video və ya səs göndərin'}</span></div>${u?`<span class="pill on">${u} yeni</span>`:''}</div>`;
 }
 function saASeen(){const mx=SAOUT.reduce((a,m)=>Math.max(a,m.ts||0),SA_ASEEN);if(mx!==SA_ASEEN){SA_ASEEN=mx;try{localStorage.setItem('aa1-sa-aseen',String(mx))}catch(e){}}}
 const SA_CROWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.2 3.2L12 4l4.8 7.2L21 8l-2 11H5L3 8Z"/><path d="M5 22h14"/></svg>';
 function saAMsgHTML(m){
-  if(m.me){const ma=m.att?Object.assign({},m.att,{co:m.att.co||TENANT_CODE}):null;return `<div class="sa-am me${m.pend?' is-pend':''}"><div class="sa-am-meta">${esc(m.n||'Siz')} · ${m.pend?'Göndərilir…':esc(fmtDT(m.ts))}</div>${m.t?`<div class="sa-am-t">${esc(m.t)}</div>`:''}${ma?`<div class="sa-am-att">${attHTML(ma)}</div>`:''}</div>`}
-  const a=m.att?Object.assign({},m.att,{co:m.att.co||TENANT_CODE}):null;
-  return `<div class="sa-am own"><div class="sa-am-hd"><span class="sa-am-crown">${SA_CROWN}</span><b>Platforma sahibi</b>${m.kind==='broadcast'?'<i>Bildiriş</i>':''}<time>${esc(fmtDT(m.ts))}</time></div>${m.t?`<div class="sa-am-t">${esc(m.t)}</div>`:''}${a?`<div class="sa-am-att">${attHTML(a)}</div>`:''}</div>`;
+  if(m.me){const ma=attsOf(m).length;return `<div class="sa-am me${m.pend?' is-pend':''}"><div class="sa-am-meta">${esc(m.n||'Siz')} · ${m.pend?'Göndərilir…':esc(fmtDT(m.ts))}</div>${m.t?`<div class="sa-am-t">${esc(m.t)}</div>`:''}${ma?`<div class="sa-am-att">${attsHTML(m,TENANT_CODE)}</div>`:''}</div>`}
+  const a=attsOf(m).length;
+  return `<div class="sa-am own"><div class="sa-am-hd"><span class="sa-am-crown">${SA_CROWN}</span><b>Platforma sahibi</b>${m.kind==='broadcast'?'<i>Bildiriş</i>':''}<time>${esc(fmtDT(m.ts))}</time></div>${m.t?`<div class="sa-am-t">${esc(m.t)}</div>`:''}${a?`<div class="sa-am-att">${attsHTML(m,TENANT_CODE)}</div>`:''}</div>`;
 }
 function saAHTML(){
   if(ROLE!=='admin')return '';
   const u=saAUnread(),all=SAIN.map(m=>Object.assign({},m,{me:1})).concat(SA_APEND.filter(q=>!SAIN.some(x=>x.id===q.id)).map(m=>Object.assign({},m,{me:1,pend:1}))).concat(saOwnerMsgs().map(m=>Object.assign({},m,{me:0}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  return `<details class="grp" ${SA_AOPEN?'open':''} ontoggle="saAToggle(this)"><summary><span class="gn">Platforma sahibi ilə əlaqə</span><b class="cnt">${u?u+' yeni':all.length}</b></summary><div class="inner stack"><p class="note" style="margin:0">Yazdığınız mesajı yalnız platformanın sahibi (Super Admin) görür.</p><div id="sa-abox" class="sa-abox">${all.length?all.map(saAMsgHTML).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div>${pendHTML('saa')}<div class="sa-compose-field"><textarea id="sa-ainp" rows="2" maxlength="1000" placeholder="Platforma sahibinə mesaj yazın…"></textarea>${saPinHTML('saAChoose')}</div><div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saASend()">Göndər</button><button id="sa-arec-btn" class="sa-record-btn${SA_AREC?' recording':''}" type="button" onclick="saARecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div></div></details>`;
+  return `<details class="grp" ${SA_AOPEN?'open':''} ontoggle="saAToggle(this)"><summary><span class="gn">Platforma sahibi ilə əlaqə</span><b class="cnt">${u?u+' yeni':all.length}</b></summary><div class="inner stack"><p class="note" style="margin:0">Yazdığınız mesajı yalnız platformanın sahibi (Super Admin) görür.</p><div id="sa-abox" class="sa-abox">${all.length?all.map(saAMsgHTML).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div>${pendHTML('saa')}<div class="sa-compose-field"><textarea id="sa-ainp" rows="2" maxlength="1000" placeholder="Platforma sahibinə mesaj yazın…"></textarea>${saPinHTML('saAChoose')}</div><div class="sa-compose-actions"><button class="btn primary${PEND_BUSY?' lx-busy':''}" style="flex:1;min-height:44px" type="button" onclick="saASend()">Göndər</button><button id="sa-arec-btn" class="sa-record-btn${SA_AREC?' recording':''}" type="button" onclick="saARecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div></div></details>`;
 }
 function saAToggle(d){SA_AOPEN=d.open;if(d.open){saASeen();const c=d.querySelector('.cnt');if(c)c.textContent=SAIN.length+saOwnerMsgs().length;const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight}}
 function saARefresh(){
@@ -6086,9 +6107,12 @@ async function saASend(){
   if((!t&&!files.length)||!saInDoc||ROLE!=='admin')return;
   if(files.length){
     if(PEND_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
-    PEND_BUSY=true;PEND.saa=[];pendRedraw('saa');
-    try{for(let k=0;k<files.length;k++){await saASendFile(files[k],k?'':undefined)}}
-    finally{PEND_BUSY=false}
+    PEND_BUSY=true;PEND.saa=[];pendRedraw('saa');   /* göndər düyməsi yüklənmə işarəsi ilə çəkilir */
+    try{
+      const ok=await saASendFiles(files,t);
+      if(ok){const i2=document.getElementById('sa-ainp');if(i2&&i2.value.trim()===t)i2.value=''}
+      else{PEND.saa=files.concat(PEND.saa||[]);const i3=document.getElementById('sa-ainp');if(i3&&!i3.value&&t)i3.value=t}
+    }finally{PEND_BUSY=false;pendRedraw('saa')}
     return;
   }
   SAIN=SAIN.concat({id:newId(),ts:Date.now(),n:ACCT.n||ACCT.u||'Admin',t}).slice(-100);
@@ -6102,21 +6126,25 @@ function saAChoose(kind){
   pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)pendAdd('saa',fs)});
   document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
-async function saASendFile(file,textOverride){
-  if(ROLE!=='admin'||!file)return;
-  if(!saInDoc){toast('Göndərilmədi. Server rejimi lazımdır.');return}
+async function saASendFile(file,textOverride){return saASendFiles(file?[file]:[],textOverride)}
+async function saASendFiles(files,textOverride){
+  if(ROLE!=='admin'||!files||!files.length)return false;
+  if(!saInDoc){toast('Göndərilmədi. Server rejimi lazımdır.');return false}
   const i=document.getElementById('sa-ainp'),msg=(textOverride!==undefined?String(textOverride||''):((i&&i.value)||'')).trim().slice(0,1000);
-  let pr;
-  try{pr=await saPrepFile(file,TENANT_CODE)}catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'xəta'));return}
+  const ps=[];
+  for(const f of files){try{ps.push(await saPrepFile(f,TENANT_CODE))}catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'xəta'))}}
+  if(!ps.length)return false;
   if(i&&textOverride===undefined)i.value='';
-  const m={id:newId(),ts:Date.now(),n:ACCT.n||ACCT.u||'Admin',t:msg,att:pr.att};
+  const m={id:newId(),ts:Date.now(),n:ACCT.n||ACCT.u||'Admin',t:msg,att:ps[0].att};
+  if(ps.length>1)m.atts=ps.map(p=>p.att);
   SA_APEND.push(m);SA_AOPEN=true;saARefresh();
   try{
-    await saPutChunks(pr,TENANT_CODE);
+    for(const p of ps)await saPutChunks(p,TENANT_CODE);
     SAIN=SAIN.filter(x=>x.id!==m.id).concat(m).slice(-100);
     await saInDoc.set({list:SAIN});
-    toast('Göndərildi');
-  }catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'server xətası'))}
+    toast(ps.length>1?ps.length+' fayl bir mesajda göndərildi':'Göndərildi');
+    return true;
+  }catch(e){toast('Fayl göndərilmədi: '+((e&&e.message)||'server xətası'));return false}
   finally{SA_APEND=SA_APEND.filter(x=>x.id!==m.id);saARefresh()}
 }
 async function saARecordToggle(btn){
@@ -6763,7 +6791,7 @@ const lxSum=(a,b)=>`<div class="lx-sum"><span>${a}</span><span>${b||''}</span></
     if(t.closest('input,select,textarea,label,audio,video,.no-spin')||t.matches('.no-spin'))return;
     if(t.offsetHeight>180||t.offsetWidth<24)return;
     t.classList.add('lx-busy');
-    setTimeout(()=>{try{t.classList.remove('lx-busy')}catch(x){}},650);
+    setTimeout(()=>{try{if(!(t.dataset&&t.dataset.keep))t.classList.remove('lx-busy')}catch(x){}},650);
   },true);
 })();
 function ldTxDetail(m,hist,R){
@@ -8786,7 +8814,7 @@ function wcPick(peer){
 }
 function bubHTML(m,right){
   const lead=!right&&dmRole(ui.mt)==='lead';
-  return `<div class="bub ${right?'me':'ot'}">${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}${m.text?esc(m.text):''}${wcHTML(m.card)}${attHTML(m.att)}<small>${esc(m.from||'')}${lead?' · Rəhbərlik':''} · ${ctm(m.ts)}${(right&&m.id&&window.PEND_MID&&window.PEND_MID.has(m.id))?' 🕓':''}</small></div>`;
+  return `<div class="bub ${right?'me':'ot'}">${lead?'<span class="dm-lead-tag">★ RƏHBƏR</span>':''}${m.text?esc(m.text):''}${wcHTML(m.card)}${attsHTML(m)}<small>${esc(m.from||'')}${lead?' · Rəhbərlik':''} · ${ctm(m.ts)}${(right&&m.id&&window.PEND_MID&&window.PEND_MID.has(m.id))?' 🕓':''}</small></div>`;
 }
 function mailUpdate(){
   try{bellUpdate()}catch(e){}
@@ -8822,7 +8850,7 @@ function nLatest(){return nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE=
 function nTopHTML(){
   const n=nLatest(),un=nUnreadN();
   if(!n)return `<div class="nb-top" style="cursor:default"><span class="nb-ic">🔔</span><div class="nb-tx"><small>Ən son bildiriş</small><b>Hələ bildiriş yoxdur</b></div></div>`;
-  const pv=n.text||(n.att?(n.att.k==='aud'?'🎤 Səs mesajı':n.att.k==='img'?'🖼 Şəkil':n.att.k==='vid'?'🎬 Video':'📎 '+(n.att.name||'Fayl')):'');
+  const pv=n.text||(attsOf(n).length>1?'📎 '+attsOf(n).length+' fayl':n.att?(n.att.k==='aud'?'🎤 Səs mesajı':n.att.k==='img'?'🖼 Şəkil':n.att.k==='vid'?'🎬 Video':'📎 '+(n.att.name||'Fayl')):'');
   return `<button type="button" class="nb-top" data-act="nread"><span class="nb-ic">🔔</span><div class="nb-tx"><small>Ən son bildiriş · ${ctm(n.ts)}</small><b>${esc(n.f||ROLES[n.r]||'')}</b><span class="nb-pv">${esc(pv)}</span></div>${un?'<i class="nb-dot"></i>':''}</button>`;
 }
 function bellOpen(){
@@ -8837,12 +8865,12 @@ function bellOpen(){
   <div class="nb-grid">${ROLE==='admin'?tile('t-req','reqopen','📥','Sorğular və məktublar',rp?'Gözləyən var':'Yeni sorğu yoxdur',rp):''}${tile('t-send','nsend','📢','Bildiriş göndər','Hamıya və ya rola',0)}${confCanPlan()?tile('t-conf','cf-plan','📞','Konfrans planlaşdır','Tarix və saat təyin et',0):''}${tile('t-read','nread','📨','Bildirişləri oxu',n?'Oxunmamış var':'Hamısı oxunub',n)}</div>`);
 }
 function ntAttDraw(){
-  const e=$('#nt-att');if(!e)return;const a=NDR.att;
-  e.innerHTML=a?`${a.k==='aud'?'🎤 Səs mesajı':a.k==='img'?'🖼 Şəkil':a.k==='vid'?'🎬 Video':'📎 '+esc(a.name)} əlavə edildi <button type="button" class="btn small" data-act="ntrm">Çıxar</button>`:'Əlavə seçilməyib.';
+  const e=$('#nt-att');if(!e)return;const l=PEND['@notice']||[];
+  e.innerHTML=l.length?pendHTML('@notice'):'Əlavə seçilməyib.';
 }
 function noticeCompose(){
   if(!nCanSend())return;
-  NDR={att:null};
+  NDR={att:null};PEND['@notice']=[];
   sheet(`<div class="head"><h2>Bildiriş göndər</h2><button type="button" class="btn small xic bk" data-act="bell" aria-label="Geri" title="Geri"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="nc-hero"><span class="hi">📢</span><div><b>Yeni bildiriş</b><small>Mətn yazın və istəsəniz əlavə seçin</small></div></div>
   <div class="nc-box"><textarea id="nt-txt" rows="4" maxlength="2000" placeholder="Bildirişin mətni…"></textarea></div>
@@ -8860,21 +8888,29 @@ function noticeCompose(){
   <div id="nt-msg"></div>
   <button class="btn ok block nt-go" data-act="ntgo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Göndər</button>`);
 }
+let NT_BUSY=false;
 async function noticeGo(){
-  const t=(($('#nt-txt')||{}).value||'').trim(),m=$('#nt-msg');
-  if(!t&&!NDR.att){if(m)m.innerHTML='<div class="msg err">Mətn yazın və ya səs, video, şəkil əlavə edin.</div>';return}
-  const it={id:cid(),ts:Date.now(),f:meN(),r:ROLE,u:meU(),text:t};
-  if(NDR.att)it.att=NDR.att;
-  NOT.list=NOT.list.concat(it).slice(-100);
-  await noticeSave();NDR={att:null};
-  closeSheet();toast('Bildiriş göndərildi');bellUpdate();
+  if(NT_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
+  const t=(($('#nt-txt')||{}).value||'').trim(),m=$('#nt-msg'),files=(PEND['@notice']||[]).slice();
+  if(!t&&!files.length){if(m)m.innerHTML='<div class="msg err">Mətn yazın və ya səs, video, şəkil əlavə edin.</div>';return}
+  NT_BUSY=true;const btn=$('.nt-go');spinOn(btn);
+  try{
+    /* bütün qoşmalar yüklənməyincə bildiriş göndərilmir və fırlanan işarə dayanmır */
+    const r=await attUploadAll(files,'@notice');
+    if(r.failed.length){const mm=$('#nt-msg');if(mm)mm.innerHTML='<div class="msg err">'+r.failed.length+' fayl yüklənmədi. Bildiriş göndərilmədi, yenidən “Göndər” basın.</div>';return}
+    const it={id:cid(),ts:Date.now(),f:meN(),r:ROLE,u:meU(),text:t};
+    if(r.atts.length){it.att=r.atts[0];if(r.atts.length>1)it.atts=r.atts}
+    NOT.list=NOT.list.concat(it).slice(-100);
+    await noticeSave();NDR={att:null};PEND['@notice']=[];
+    closeSheet();toast(r.atts.length>1?'Bildiriş '+r.atts.length+' faylla göndərildi':'Bildiriş göndərildi');bellUpdate();
+  }finally{NT_BUSY=false;spinOff(btn)}
 }
 function noticeReadHTML(){return (ROLE==='hr'?hrPendingHTML():'')+confNoticeHTML(noticeReadHTML0())}
 function noticeReadHTML0(){
   const L=nAll().filter(n=>nFresh(n)&&(!n.to||n.to===ROLE||ROLE==='admin')).sort((a,b)=>b.ts-a.ts),rd=nRead();
   if(!L.length)return '<div class="rq-empty"><span class="big">🔔</span>Hələ bildiriş yoxdur.<br><small>Bildirişlər 24 saatdan sonra avtomatik silinir.</small></div>';
   return L.map(n=>{const del=!n.sa&&(ROLE==='admin'||(ROLE==='lead'&&nMine(n))),fresh=n.ts>rd&&!nMine(n),nm=n.f||ROLES[n.r]||'?';
-    return `<div class="nr-card${fresh?' fresh':''}${n.sa?' sa':''}" style="--kc:${ROLE_RC[n.r]||'#6366f1'}"><div class="nr-top">${av({n:nm,au:n.u||''})}<div class="nr-t"><b>${esc(nm)}${fresh?'<span class="nr-new">YENİ</span>':''}</b><span class="nr-role">${esc(ROLES[n.r]||'')}</span></div><span class="nr-time">${ctm(n.ts)}</span></div>${n.text?`<div class="nr-txt">${esc(n.text)}</div>`:''}${n.att?attHTML(n.att):''}${del?`<button type="button" class="btn small danger xic nr-del" data-act="ntdel" data-id="${esc(n.id)}" aria-label="Sil" title="Sil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}</div>`}).join('');
+    return `<div class="nr-card${fresh?' fresh':''}${n.sa?' sa':''}" style="--kc:${ROLE_RC[n.r]||'#6366f1'}"><div class="nr-top">${av({n:nm,au:n.u||''})}<div class="nr-t"><b>${esc(nm)}${fresh?'<span class="nr-new">YENİ</span>':''}</b><span class="nr-role">${esc(ROLES[n.r]||'')}</span></div><span class="nr-time">${ctm(n.ts)}</span></div>${n.text?`<div class="nr-txt">${esc(n.text)}</div>`:''}${attsHTML(n)}${del?`<button type="button" class="btn small danger xic nr-del" data-act="ntdel" data-id="${esc(n.id)}" aria-label="Sil" title="Sil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`:''}</div>`}).join('');
 }
 function noticeReadDraw(){const b=$('#nread');if(!b)return;b.innerHTML=noticeReadHTML();hydrateAtt(b)}
 function noticeRead(){
@@ -8887,7 +8923,7 @@ function noticeRead(){
 function noticeDel(id){
   const n=NOT.list.find(x=>x.id===id);if(!n)return;
   if(!(ROLE==='admin'||(ROLE==='lead'&&nMine(n))))return;
-  NOT.list=NOT.list.filter(x=>x.id!==id);noticeSave();if(n.att&&n.att.id)mApi({a:'fdel',id:n.att.id,total:n.att.total}).catch(()=>{});noticeReadDraw();bellUpdate();
+  NOT.list=NOT.list.filter(x=>x.id!==id);noticeSave();attsOf(n).forEach(a=>{if(a&&a.id)mApi({a:'fdel',id:a.id,total:a.total}).catch(()=>{})});noticeReadDraw();bellUpdate();
 }
 function mailSheet(){
   if(ROLE==='superadmin'){saMailSheet();return}
@@ -8954,12 +8990,20 @@ async function dmSendText(){
   if(!v&&!files.length)return;
   if(!files.length){t.value='';dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});return}
   if(PEND_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
-  PEND_BUSY=true;PEND[key]=[];pendRedraw(key);t.value='';
+  PEND_BUSY=true;
+  const btn=document.querySelector('[data-act="dmsend"]');spinOn(btn);
   try{
-    if(v)dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});
-    const rest=await attSendMany(files,peer);
-    if(rest&&rest.length){PEND[key]=rest.concat(PEND[key]||[]);pendRedraw(key);toast(rest.length+' fayl göndərilmədi. Yenidən "Göndər" basın')}
-  }finally{PEND_BUSY=false}
+    /* bütün fayllar yüklənir, sonra mətn və qoşmalar BİR mesaj kimi göndərilir */
+    const r=await attUploadAll(files,peer);
+    if(r.failed.length){toast(r.failed.length+' fayl göndərilmədi. Heç nə göndərilmədi, yenidən \"Göndər\" basın');return}
+    PEND[key]=(PEND[key]||[]).filter(f=>!files.includes(f));
+    const m={id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400),att:r.atts[0]};
+    if(r.atts.length>1)m.atts=r.atts;
+    dmSend(peer,m);
+    const t2=document.getElementById('dmt');if(t2&&ui.mt===peer&&t2.value.trim()===v)t2.value='';
+    pendRedraw(key);
+    toast(r.atts.length>1?r.atts.length+' fayl bir mesajda göndərildi':'Göndərildi');
+  }finally{PEND_BUSY=false;spinOff(btn)}
 }
 
 /* Dialoq siyahısında uzun basma: silmə və yönləndirmə */
@@ -9254,7 +9298,7 @@ function notifCard(){
   const ok='Notification' in window,p=ok?Notification.permission:'none';
   return `<div class="card stack" style="margin-top:12px"><b>Bildirişlər</b><p class="note" style="margin:0">${!ok?'Bu brauzer bildirişləri dəstəkləmir.':p==='granted'?'Bildirişlər aktivdir: yeni mesaj gələndə səs çıxır və telefonun bildiriş siyahısında görünür (tətbiq açıq və ya arxa planda olduqda).':p==='denied'?'Bildirişlər brauzer ayarlarında bloklanıb. Sayt ayarlarından icazə verin.':'Mesaj bildirişləri üçün icazə verin.'}</p>${p==='default'?'<button class="btn primary" data-act="notifask">Bildirişləri aktiv et</button>':p==='granted'?'<button class="btn" data-act="nottest">Sınaq bildirişi</button>':''}<div class="note" style="margin:0">Bildiriş səsi: <b>${sndGet()?esc(sndGet().n||'Telefondan seçilmiş'):'Standart'}</b></div><div class="btns"><button class="btn small primary" data-act="sndpick">Telefondan seç</button>${sndGet()?'<button class="btn small" data-act="sndtest">Dinlə</button><button class="btn small" data-act="sndreset">Standart səs</button>':''}</div></div>`;
 }
-function prevTxt(m){return m.text||(m.card?'🪪 İşçi kartı: '+m.card.n:'')||(m.att?(m.att.k==='aud'?'🎤 Səs mesajı':m.att.k==='img'?'🖼 Şəkil':m.att.k==='vid'?(/^vmsg-/.test(m.att.name||'')?'🎥 Görüntülü səs':'🎬 Video'):'📎 '+m.att.name):'')}
+function prevTxt(m){if(!m.text&&!m.card&&attsOf(m).length>1)return '📎 '+attsOf(m).length+' fayl';return m.text||(m.card?'🪪 İşçi kartı: '+m.card.n:'')||(m.att?(m.att.k==='aud'?'🎤 Səs mesajı':m.att.k==='img'?'🖼 Şəkil':m.att.k==='vid'?(/^vmsg-/.test(m.att.name||'')?'🎥 Görüntülü səs':'🎬 Video'):'📎 '+m.att.name):'')}
 /* çat qoşmaları */
 const ATTMAX_MB=200,ATTMAX=ATTMAX_MB*1024*1024,ACACHE=new Map();   /* çat fayl limiti: tək yerdən dəyişdirilir */
 const attKind=t=>/^image\//.test(t)?'img':/^video\//.test(t)?'vid':/^audio\//.test(t)?'aud':'file';
@@ -9463,15 +9507,19 @@ async function audioToWav(file){
   }catch(e){return file}
   finally{if(ctx)try{await ctx.close()}catch(e){}}
 }
-async function attSend(file,peer,prog){
-  if(!file||!peer)return false;
-  if(file.size>ATTMAX){toast((file.name?file.name+': ':'')+'Fayl '+ATTMAX_MB+' MB-dan böyükdür');return false}
+/* Faylı serverə yükləyir və qoşma məlumatını qaytarır (mesaj göndərmir). Uğursuz olarsa null. Yüklənmiş fayl yadda qalır: təkrar cəhddə yenidən yüklənmir. */
+async function attUpload(orig,peer,prog){
+  if(!orig||!peer)return null;
+  if(orig.__att)return orig.__att;
+  let file=orig;
+  if(file.size>ATTMAX){toast((file.name?file.name+': ':'')+'Fayl '+ATTMAX_MB+' MB-dan böyükdür');return null}
   file=await shrinkImg(file);
   if(/^audio\//i.test(file.type||'')){
     file=await audioToWav(file);
-    if(file.size>ATTMAX){toast('Səs faylı '+ATTMAX_MB+' MB-dan böyükdür');return false}
+    if(file.size>ATTMAX){toast('Səs faylı '+ATTMAX_MB+' MB-dan böyükdür');return null}
   }
   const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type=file.type||'application/octet-stream',total=Math.max(1,Math.ceil(file.size/MCH)),name=file.name||'fayl';
+  const lab=prog&&prog.n>1?prog.i+'/'+prog.n+' · ':'';
   toast(prog&&prog.n>1?'Göndərilir '+prog.i+'/'+prog.n+'…':'Göndərilir…');
   try{
     let sess='';   /* Drive yükləmə sessiyası: 1-ci hissədən alınır, sonrakılarla göndərilir */
@@ -9479,16 +9527,40 @@ async function attSend(file,peer,prog){
       const data=await blobB64(file.slice(i*MCH,(i+1)*MCH));let ok=false;
       for(let t=0;t<3&&!ok;t++){try{const jj=await mApi({a:'fup',id,wid:peer==='@notice'?'notice':'chat',name,type,created:Date.now(),size:file.size,idx:i,total,data,sess});if(jj&&jj.sess)sess=jj.sess;ok=true}catch(e){await mSleep(1200)}}
       if(!ok)throw 0;
-      if(total>2)toast('Göndərilir '+(prog&&prog.n>1?prog.i+'/'+prog.n+' · ':'')+Math.round((i+1)/total*100)+'%');
+      if(total>2)toast('Göndərilir '+lab+Math.round((i+1)/total*100)+'%');
     }
-  }catch(e){toast('Fayl göndərilmədi. Serveri və interneti yoxlayın.');return false}
+  }catch(e){toast('Fayl göndərilmədi. Serveri və interneti yoxlayın.');return null}
   ACACHE.set(id,Promise.resolve(file));
-  if(peer==='@notice'){NDR.att={id,name,type,size:file.size,total,k:attKind(type)};ntAttDraw();toast('Əlavə edildi');return true}
-  dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:'',att:{id,name,type,size:file.size,total,k:attKind(type)}});
-  if(!(prog&&prog.n>1&&prog.i<prog.n))toast(prog&&prog.n>1?prog.n+' fayl göndərildi':'Göndərildi');
+  const att={id,name,type,size:file.size,total,k:attKind(type)};
+  try{orig.__att=att}catch(e){}
+  return att;
+}
+/* Tək fayl (səs, görüntülü səs və s.): çatda dərhal göndərilir, bildirişdə qoşma siyahısına düşür */
+async function attSend(file,peer,prog){
+  if(!file||!peer)return false;
+  if(peer==='@notice'){pendAdd('@notice',[file]);return true}
+  const att=await attUpload(file,peer,prog);if(!att)return false;
+  dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:'',att});
+  toast('Göndərildi');
   return true;
 }
+/* Bir neçə faylı ardıcıl yüklə. Uğursuz olan ilk fayldan başlayanlar failed-də qaytarılır. */
+async function attUploadAll(fs,peer){
+  fs=Array.from(fs||[]).filter(Boolean);const atts=[];
+  for(let i=0;i<fs.length;i++){
+    const a=await attUpload(fs[i],peer,{i:i+1,n:fs.length});
+    if(!a)return {atts,failed:fs.slice(i)};
+    atts.push(a);
+  }
+  return {atts,failed:[]};
+}
 /* ---- Qoşmalar əvvəlcə mesaj çərçivəsinə düşür, "Göndər" basılanda göndərilir ---- */
+/* Göndərmə tam bitənə qədər fırlanan işarə dayanmır */
+function spinOn(b){if(!b)return;b.dataset.keep='1';b.classList.add('lx-busy')}
+function spinOff(b){if(!b)return;try{delete b.dataset.keep}catch(e){}b.classList.remove('lx-busy')}
+/* Bir mesajda bir neçə qoşma: yeni "atts" massivi; köhnə mesajlardakı tək "att" də oxunur */
+const attsOf=m=>!m?[]:(Array.isArray(m.atts)&&m.atts.length?m.atts:(m.att?[m.att]:[]));
+const attsHTML=(m,co)=>attsOf(m).map(a=>attHTML(co?Object.assign({},a,{co:a.co||co}):a)).join('');
 const PEND={},PEND_MAX=10;let PEND_BUSY=false;
 function pendHTML(key){
   const l=PEND[key]||[];if(!l.length)return '';
@@ -9499,6 +9571,7 @@ function pendRedraw(key){
   if(key.indexOf('dm:')===0){const e=document.getElementById('dmpend');if(e)e.innerHTML=pendHTML(key)}
   else if(key.indexOf('sat:')===0){try{saContactDraw()}catch(e){}}
   else if(key==='saa'){try{saARefresh()}catch(e){}}
+  else if(key==='@notice'){try{ntAttDraw()}catch(e){}}
 }
 function pendAdd(key,fs){
   const l=PEND[key]=PEND[key]||[];let big=0,full=0;
@@ -9514,14 +9587,6 @@ function pendAdd(key,fs){
   pendRedraw(key);
 }
 function pendRm(key,i){const l=PEND[key]||[];l.splice(i,1);pendRedraw(key)}
-/* Bir neçə faylı ardıcıl göndər (çat). Bildirişə yalnız bir qoşma əlavə olunur. Göndərilməyənlər qaytarılır. */
-async function attSendMany(fs,peer){
-  fs=Array.from(fs||[]).filter(Boolean);if(!fs.length)return [];
-  if(peer==='@notice'){if(fs.length>1)toast('Bildirişə bir fayl əlavə olunur: '+(fs[0].name||'fayl'));await attSend(fs[0],peer);return []}
-  if(fs.length>10){toast('Bir dəfəyə ən çox 10 fayl göndərilir');fs=fs.slice(0,10)}
-  for(let i=0;i<fs.length;i++){if(!(await attSend(fs[i],peer,{i:i+1,n:fs.length})))return fs.slice(i)}
-  return [];
-}
 /* Səs yazısı: bir toxunuşla başla, ikinci toxunuşla dayandır və göndər. */
 let REC=null,RECWANT=false,RECWHO='',RECBTN=null,RECTXT='',RECCANCEL=false,HOLD=null;
 function recIdleTxt(b){return (b&&b.dataset&&b.dataset.idle)||'🎤 Başlat / dayandır'}
@@ -11317,8 +11382,8 @@ document.addEventListener('click',e=>{
   else if(a==='nsend')noticeCompose();
   else if(a==='nread')noticeRead();
   else if(a==='ntvid')openVideoMsg('@notice');
-  else if(a==='ntpick'){pickMulti(el.dataset.m==='img'?'image/*':el.dataset.m==='vid'?'video/*':'*/*',el.dataset.c==='1',false,fs=>{if(fs&&fs[0])adjusted(out=>attSend(out[0],'@notice'))([fs[0]]);else toast('Fayl seçilmədi')})}
-  else if(a==='ntrm'){NDR.att=null;ntAttDraw()}
+  else if(a==='ntpick'){pickMulti(el.dataset.m==='img'?'image/*':el.dataset.m==='vid'?'video/*':'*/*',el.dataset.c==='1',el.dataset.c!=='1',fs=>{if(fs&&fs.length)pendAdd('@notice',fs);else toast('Fayl seçilmədi')})}
+  else if(a==='ntrm'){PEND['@notice']=[];ntAttDraw()}
   else if(a==='ntgo')noticeGo();
   else if(a==='mig-pull')migPullOld();
   else if(a==='mig-file')migReadFile();
@@ -11364,7 +11429,8 @@ document.addEventListener('click',e=>{
     else if(el.dataset.armed)confHostEnd(CF.view);
     else{el.dataset.armed='1';el.classList.add('armed');el.innerHTML=cfIc('check');toast('Konfransı bitirmək üçün bir daha toxunun');setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove('armed');el.innerHTML=cfIc('end')}},4000)}}
   else if(a==='cf-cancel')arm(el,()=>confCancel(CF.view),'Plan ləğv edilsin?');
-  else if(a==='conf-net-save'&&(ROLE==='admin'||ROLE==='superadmin')){DEV.tu=(($('#cf-tu')||{}).value||'').trim();DEV.tn=(($('#cf-tn')||{}).value||'').trim();DEV.tc=(($('#cf-tc')||{}).value||'').trim();devSave();toast('Saxlanıldı')}
+  else if(a==='conf-net-save'&&(ROLE==='admin'||ROLE==='superadmin')){const g=id=>(($('#'+id)||{}).value||'').trim();DEV.tu=g('cf-tu');DEV.tn=g('cf-tn');DEV.tc=g('cf-tc');DEV.ph=g('cf-ph').replace(/^[a-z]+:\/\//i,'').replace(/[\/?#].*$/,'');DEV.pp=g('cf-pp').replace(/\D/g,'');DEV.pa=g('cf-pa');DEV.pk=g('cf-pk');const sc=$('#cf-ps');DEV.ps=sc?!!sc.checked:true;devSave();toast('Saxlanıldı. Ayar bütün cihazlara yayılır')}
+  else if(a==='conf-net-test'&&(ROLE==='admin'||ROLE==='superadmin'))confNetTest();
   else if(a==='music-upload')musicUpload();
   else if(a==='music-toggle')musicToggle();
   else if(a==='music-delete')arm(el,musicDelete,'Musiqi faylı silinsin?');
@@ -11377,7 +11443,7 @@ document.addEventListener('click',e=>{
   else if(a==='actog'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{off:x.off?0:1}));
   else if(a==='acfin'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{fin:x.fin?0:1}));
   else if(a==='acdel'&&ROLE==='admin'){const u=el.dataset.u;arm(el,()=>acctUpd(u,()=>null),'Əminsiniz? Sil')}
-  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(!(fs&&fs[0])){toast('Fayl seçilmədi');return}if(w==='@notice')attSendMany(fs,w);else pendAdd('dm:'+w,fs)})   /* çatda "Şəkli yerləşdir" pəncərəsi yoxdur: şəkillər birbaşa (kiçildilərək) göndərilir */}
+  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(!(fs&&fs[0])){toast('Fayl seçilmədi');return}if(w==='@notice')pendAdd('@notice',fs);else pendAdd('dm:'+w,fs)})   /* çatda "Şəkli yerləşdir" pəncərəsi yoxdur: şəkillər birbaşa (kiçildilərək) göndərilir */}
   else if(a==='vmsg')openVideoMsg(el.dataset.w);
   else if(a==='attget')attOpen(el);
   else if(a==='notifask')notifAsk();
@@ -14666,7 +14732,7 @@ async function init(){
   cdocs.in.onSnapshot(sn=>chatSnap('in',sn),e=>{});cdocs.out.onSnapshot(sn=>chatSnap('out',sn),e=>{});
   noticeDoc=db.doc('cfg/notices');noticeDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;const L=(d&&Array.isArray(d.list))?d.list:[];const prev=NOT.list.reduce((a,x)=>Math.max(a,x.ts||0),0);NOT={list:L};try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(NINIT&&ROLE&&devOn('bell')){const fr=L.filter(x=>x.ts>prev&&x.ts>nRead()&&!nMine(x));if(fr.length){const x=fr[fr.length-1];if(notifOnce('notice',x.ts)){toast('Yeni bildiriş');notify(x.f||'Bildiriş',x.text||prevTxt(x))}}}NINIT=true;bellUpdate();if(document.getElementById('nread'))noticeReadDraw()},e=>{});
   confInit(db);
-  devDoc=db.doc('cfg/devs');devDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(!d)return;['chat','aud','img','vid','file','vmsg','cam','gal','snd','vib','bell','conf','adminAs'].forEach(k=>{if(typeof d[k]==='boolean')DEV[k]=d[k]});['tu','tn','tc'].forEach(k=>{if(typeof d[k]==='string')DEV[k]=d[k]});devApply();if(typeof d.apk==='string')DEV.apk=d.apk;try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}try{mailUpdate()}catch(e){}if(ROLE&&!LOADING){if(!DEV.chat&&ui.tab==='chat'){ui.tab='on';draw()}else{const ae=document.activeElement;if(ui.tab==='pf'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf()}}},e=>{});
+  devDoc=db.doc('cfg/devs');devDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(!d)return;['chat','aud','img','vid','file','vmsg','cam','gal','snd','vib','bell','conf','adminAs','ps'].forEach(k=>{if(typeof d[k]==='boolean')DEV[k]=d[k]});['tu','tn','tc','ph','pp','pa','pk'].forEach(k=>{if(typeof d[k]==='string')DEV[k]=d[k]});devApply();if(typeof d.apk==='string')DEV.apk=d.apk;try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}try{mailUpdate()}catch(e){}if(ROLE&&!LOADING){if(!DEV.chat&&ui.tab==='chat'){ui.tab='on';draw()}else{const ae=document.activeElement;if(ui.tab==='pf'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf()}}},e=>{});
   mediaDoc=db.doc('cfg/media');mediaDoc.onSnapshot(snap=>{
     const d=snap.exists?snap.data():null;
     if(d&&typeof d.on==='boolean'&&d.on!==MEDIA_ENABLED){
@@ -14915,8 +14981,16 @@ function confSave(fn){
   const L=CONF.list.map(x=>Object.assign({},x)),R=fn(L)||L;
   CONF={list:R,cfg:CONF.cfg||{}};try{localStorage.setItem(CFKEY,JSON.stringify(CONF))}catch(e){}
   try{if(ui.tab==='conf')vConf()}catch(e){}
-  if(confDoc)return confDoc.set({list:R,cfg:CONF.cfg||{}}).catch(dbFail);
-  return Promise.resolve();
+  if(!confDoc){const q=Promise.reject(new Error('conf-offline'));q.catch(()=>{});return q}
+  /* serverə yazma 3 dəfə təkrarlanır; uğursuz olarsa promise rədd edilir (əvvəl xəta gizlədilir və "uğurlu" göstərilirdi) */
+  const q=(async()=>{
+    for(let n=1;;n++){
+      try{await confDoc.set({list:CONF.list,cfg:CONF.cfg||{}});return true}
+      catch(e){if(n>=3){dbFail(e);throw e}await mSleep(700*n)}
+    }
+  })();
+  q.catch(()=>{});
+  return q;
 }
 const confTs=c=>c.startedAt||c.cts||0;
 const confRead=()=>+lsGet(CFREAD,0)||0;
@@ -15032,13 +15106,12 @@ function confCreate(){
   if(!isFinite(ts))return err('Tarix və ya saat düzgün deyil.');
   if(ts<Date.now()+60000)return err('Konfrans vaxtı gələcəkdə olmalıdır.');
   const c={id:cid(),title:t,note:n,ts:ts,cts:Date.now(),by:meU(),byN:meN(),byR:ROLE,st:'planned'};
-  confSave(L=>L.concat(c).slice(-80));
-  closeSheet();toast('Konfrans planlaşdırıldı, bildiriş göndərildi');bellUpdate();
+  const cb=document.querySelector('[data-act="cf-create"]');spinOn(cb);
+  confSave(L=>L.concat(c).slice(-80)).then(()=>{closeSheet();toast('Konfrans planlaşdırıldı, bildiriş göndərildi');bellUpdate()}).catch(()=>{spinOff(cb);err('Server qeydi qəbul etmədi. İnterneti yoxlayıb yenidən cəhd edin.')});
 }
 function confCancel(id){
   const c=CONF.list.find(x=>x.id===id);if(!c||!confCanHost(c)||c.st==='live')return;
-  confSave(L=>{const x=L.find(y=>y.id===id);if(x){x.st='ended';x.cancelled=true;x.endedAt=Date.now()}return L});
-  toast('Konfrans ləğv edildi');closeSheet();CF.view=null;bellUpdate();
+  confSave(L=>{const x=L.find(y=>y.id===id);if(x){x.st='ended';x.cancelled=true;x.endedAt=Date.now()}return L}).then(()=>{toast('Konfrans ləğv edildi');closeSheet();CF.view=null;bellUpdate()}).catch(()=>toast('Ləğv edilmədi: server qeydi qəbul etmədi'));
 }
 
 
@@ -15200,9 +15273,9 @@ function confCfgSave(){
   const m=$('#cfp-msg');
   if(cap==='n'&&!(capN>=2&&capN<=500)){if(m)m.innerHTML='<div class="msg err">Tutum 2 ilə 500 arasında olmalıdır.</div>';return}
   CONF.cfg={cap:cap,capN:cap==='n'?capN:(+confCfg('capN')||0),full:g('cfp-full')==='oldest'?'oldest':'deny',hand:g('cfp-hand')==='off'?false:true,early:+g('cfp-early')||10,hist:+g('cfp-hist')||30,lkOn:false};
-  confSave(L=>L);closeSheet();toast('Konfrans parametrləri saxlanıldı');CF.vs='';vConf(true);
+  confSave(L=>L).then(()=>{closeSheet();toast('Konfrans parametrləri saxlanıldı');CF.vs='';vConf(true)}).catch(()=>{const mm=$('#cfp-msg');if(mm)mm.innerHTML='<div class="msg err">Server qəbul etmədi. Yenidən cəhd edin.</div>'});
 }
-function confHistClear(){confSave(L=>L.filter(x=>confState(x)!=='ended'));toast('Tarixçə təmizləndi')}
+function confHistClear(){confSave(L=>L.filter(x=>confState(x)!=='ended')).then(()=>toast('Tarixçə təmizləndi')).catch(()=>toast('Tarixçə təmizlənmədi: server xətası'))}
 function vConf(force){
   const host=$('#view');if(!host||ui.tab!=='conf')return;
   const ae=document.activeElement;
@@ -15212,6 +15285,7 @@ function vConf(force){
   let h=`<div class="cf-hero" style="margin:4px 0 16px">${ROLE==='admin'||ROLE==='lead'?'<button type="button" class="cf-gear" data-act="cf-cfg" aria-label="Parametrlər" title="Parametrlər">'+cfIc('gear')+'</button>':''}<div class="cf-hero-title"><span>◉</span> Konfrans mərkəzi <span class="cf-account-quality">Sizin internet ${confWave(myQ)} ${confQualityName(myQ)}</span></div><div class="cf-hero-sub">Canlı yayımlara qoşulun, iştirakçıları və bağlantı keyfiyyətini real vaxtda izləyin.</div><div class="cf-hero-status"><span class="cf-led ${liveNow?'on':''}"></span>${liveNow?'Canlı yayım aktivdir':'Hazırda canlı yayım yoxdur'}</div></div>`;
   if(!SYNC)h+='<div class="msg warn">Konfrans üçün server qoşulmalıdır.</div>';
   else if(!devOn('bell'))h+='<div class="msg warn">Konfrans bildirişlər vasitəsilə işləyir. Admin “Bildirişlər (ikon)” funksiyasını da aktiv etməlidir.</div>';
+  h+=confSrvLine();
   const act=confActive(),L=confList(),hist=confHistory();
   h+=confRoomHTML(act);
   if(confCanPlan())h+=`<div class="cf-tiles"><button type="button" class="cf-tile plan" data-act="cf-tabplan"><i>${cfIc('cal')}</i><b>Planlaşdır</b><small>Tarix və saat seç</small></button><button type="button" class="cf-tile sos" data-act="cf-emergency-sheet"><i>${cfIc('bolt')}</i><b>Təcili konfrans</b><small>Dərhal başlat</small></button></div>`;
@@ -15341,12 +15415,12 @@ function confInit(db){
         else if(p&&p.st!=='live'&&c.st==='live'){const m=c.urgent?'Təcili konfrans başladı: '+c.title+'. Hesabınız avtomatik qoşulur.':'Konfrans başladı: '+c.title+'. Qoşulmaq üçün bildirişlərə daxil olun.';toast(c.urgent?'🚨 Təcili konfrans başladı':'🔴 Konfrans başladı');notify(c.urgent?'🚨 Təcili konfrans':'🔴 Konfrans başladı',m)}
       });
     }
-    CINIT=true;
+    CINIT=true;CF.srvErr=0;
     try{confSync()}catch(e){}
     try{confPreload()}catch(e){}
     try{confAutoJoinUrgent()}catch(e){}
     CF.sig='';confRefreshUI();
-  },e=>{});
+  },e=>{CF.srvErr=Date.now();CF.sig='';try{confRefreshUI()}catch(x){}});
 }
 function confRemind(now){
   if(!confOn())return;
@@ -15366,7 +15440,7 @@ function confTick(){
   if(!ROLE){confBarDraw();return}
   const now=Date.now();
   document.querySelectorAll('[data-cf-cd]').forEach(e=>{const c=CONF.list.find(x=>x.id===e.dataset.cfCd);if(c)e.textContent=confCdTxt(c)});
-  const sig=CONF.list.map(c=>c.id+confState(c)).join('|')+'|'+(confOn()?1:0);
+  const sig=CONF.list.map(c=>c.id+confState(c)).join('|')+'|'+(confOn()?1:0)+(navigator.onLine===false?0:1)+(CF.srvErr?1:0);
   if(sig!==CF.sig){CF.sig=sig;confRefreshUI()}
   confRemind(now);
   if(CS&&CS.role==='host'&&confOn()){
@@ -15401,8 +15475,65 @@ const CF_ICE=[
   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:global.stun.twilio.com:3478']},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
 ];
+/* ---------- Konfrans: server ayarları, yoxlama, xəta mətnləri ---------- */
+function confSrvFieldsHTML(){
+  return `<div class="note" style="margin:8px 0 0"><b>Yayım (siqnal) serveri.</b> Boş qalsa ictimai PeerJS serveri (0.peerjs.com) istifadə olunur. Öz serveriniz varsa yazın: ayar bütün cihazlara avtomatik yayılır.</div>
+  <label>Server ünvanı<input type="text" id="cf-ph" autocomplete="off" placeholder="peer.sirket.az" value="${esc(DEV.ph||'')}"></label>
+  <div class="cf-two"><label>Port<input type="text" inputmode="numeric" id="cf-pp" placeholder="443" value="${esc(DEV.pp||'')}"></label><label>Yol<input type="text" id="cf-pa" placeholder="/" value="${esc(DEV.pa||'')}"></label></div>
+  <label>Açar (istəyə bağlı)<input type="text" id="cf-pk" autocomplete="off" placeholder="peerjs" value="${esc(DEV.pk||'')}"></label>
+  <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cf-ps" style="width:auto;margin:0" ${DEV.ps===false?'':'checked'}> Təhlükəsiz bağlantı (HTTPS)</label>
+  <button type="button" class="btn block" data-act="conf-net-test">Serverləri yoxla</button><div id="cf-nettest" style="margin:8px 0"></div>`;
+}
+function confPeerWhy(e){
+  const t=String((e&&e.type)||e||'');
+  return ({'browser-incompatible':'bu brauzer səsli yayımı dəstəkləmir','invalid-id':'otaq nömrəsi etibarsızdır','invalid-key':'server açarı yanlışdır','unavailable-id':'otaq nömrəsi məşğuldur','ssl-unavailable':'təhlükəsiz (HTTPS) bağlantı mümkün deyil','server-error':'yayım serveri cavab vermir','socket-error':'yayım serveri ilə bağlantı kəsildi','socket-closed':'yayım serveri bağlantını bağladı','network':'şəbəkə xətası','webrtc':'səs bağlantısı qurulmadı (TURN ayarını yoxlayın)','peer-unavailable':'aparıcı tapılmadı'})[t]||t||'naməlum xəta';
+}
+function confSrvLine(){
+  if(!SYNC)return '';
+  const ok=CINIT&&!CF.srvErr&&navigator.onLine!==false,own=!!String(DEV.ph||'').trim();
+  return `<div class="msg ${ok?'ok':'warn'}" style="margin:0 0 10px;font-size:12.5px">${ok?'🟢 Server qoşulub':CF.srvErr?'🔴 Server ilə əlaqə kəsilib':'🟡 Server ilə əlaqə qurulur…'} · Yayım serveri: ${own?esc(DEV.ph):'ictimai (standart)'}</div>`;
+}
+async function confNetTest(){
+  const out=$('#cf-nettest');if(!out)return;
+  const rows=[],draw=()=>{out.innerHTML=rows.map(r=>'<div class="msg '+r[0]+'">'+esc(r[1])+'</div>').join('')};
+  const add=(c,t)=>{rows.push([c,t]);draw()};
+  out.innerHTML='<div class="msg">Yoxlanılır…</div>';
+  /* 1. əsas server (Supabase): konfrans sənədi */
+  if(!SYNC)add('warn','Əsas server: qoşulmayıb');
+  else if(!confDoc||!CINIT)add('warn','Əsas server: konfrans sənədi hələ yüklənməyib'+(CF.srvErr?' (oxuma xətası)':''));
+  else add('ok','Əsas server: konfrans sənədi qoşulub ('+CONF.list.length+' qeyd)');
+  /* 2. yayım (siqnal) serveri */
+  const o=confPeerOpts(),own=!!o.host,sec=own?o.secure:true,host=own?o.host:'0.peerjs.com',port=own?o.port:443,path=own?o.path:'/',key=o.key||'peerjs';
+  const url=(sec?'https':'http')+'://'+host+':'+port+path+key+'/id';
+  try{
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+    const r=await fetch(url,{cache:'no-store',signal:ac.signal});clearTimeout(tm);
+    const tx=(await r.text()).trim();
+    if(r.ok&&tx.length>=8)add('ok','Yayım serveri: '+host+' cavab verir'+(own?'':' (ictimai server)'));
+    else add('err','Yayım serveri: '+host+' düzgün cavab vermir (HTTP '+r.status+'). Port, yol və açarı yoxlayın.');
+  }catch(e){add('err','Yayım serverinə qoşulmaq olmadı: '+host+(own?'. Ünvanı, portu və HTTPS ayarını yoxlayın.':'. İctimai server əlçatan deyil, öz serverinizi yazın.'))}
+  /* 3. STUN / TURN (relay) */
+  try{
+    if(!window.RTCPeerConnection)throw 0;
+    const pc=new RTCPeerConnection({iceServers:o.config.iceServers}),types=new Set();
+    pc.createDataChannel('t');
+    const done=new Promise(res=>{const tm=setTimeout(res,7000);pc.onicecandidate=e=>{if(!e.candidate){clearTimeout(tm);res();return}const m=/ typ (\w+)/.exec(e.candidate.candidate||'');if(m)types.add(m[1])}});
+    await pc.setLocalDescription(await pc.createOffer());await done;try{pc.close()}catch(e){}
+    if(types.has('srflx'))add('ok','STUN işləyir (xarici ünvan tapıldı)');else add('warn','STUN cavab vermədi: şəbəkə birbaşa bağlantını bloklaya bilər.');
+    if(types.has('relay'))add('ok','TURN (relay) işləyir: zəif mobil şəbəkədə də səs gedəcək');
+    else add(DEV.tu?'err':'warn','TURN relay alınmadı.'+(DEV.tu?' TURN ünvanı, istifadəçi adı və parolu yoxlayın.':' Ictimai relay etibarlı deyil, öz TURN serverinizi yazmaq tövsiyə olunur.'));
+  }catch(e){add('err','Bu cihaz WebRTC-ni dəstəkləmir.')}
+  /* 4. mikrofon icazəsi */
+  try{const st=await navigator.permissions.query({name:'microphone'});add(st.state==='denied'?'err':'ok','Mikrofon icazəsi: '+({granted:'verilib',denied:'bloklanıb (telefon ayarlarından icazə verin)',prompt:'konfransa girəndə soruşulacaq'})[st.state])}catch(e){}
+}
 function confPeerOpts(){
   const o={debug:0};
+  const ph=String(DEV.ph||'').trim();
+  if(ph){   /* şirkətin öz yayım (siqnal) serveri */
+    o.host=ph;o.secure=DEV.ps!==false;const pt=+DEV.pp;o.port=pt>0?pt:(o.secure?443:80);
+    let pa=String(DEV.pa||'/').trim()||'/';if(pa[0]!=='/')pa='/'+pa;if(pa[pa.length-1]!=='/')pa+='/';o.path=pa;
+    if(String(DEV.pk||'').trim())o.key=String(DEV.pk).trim();
+  }
   const ice=[];
   if(DEV.tu){
     const t={urls:String(DEV.tu).split(',').map(x=>x.trim()).filter(Boolean)};
@@ -15472,7 +15603,7 @@ async function confHostStart(id){
     const peer=new Peer(me.pid,confPeerOpts());me.peer=peer;
     peer.on('open',()=>{
       if(CS!==me)return;
-      me.stat='Yayım gedir';
+      me.nerr=0;me.stat='Yayım gedir';
       const pid=me.pid;
       confSave(L=>{const x=L.find(y=>y.id===id);if(x){x.st='live';x.startedAt=x.startedAt||Date.now();x.pid=pid}return L});
       confUIPoke();
@@ -15487,9 +15618,9 @@ async function confHostStart(id){
     peer.on('error',err=>{
       if(CS!==me)return;
       if(err&&err.type==='unavailable-id'&&tries++<3){try{peer.destroy()}catch(e){}open();return}
-      if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'||err.type==='socket-closed')){me.stat='Şəbəkə xətası, yenidən qoşulur…';confUIPoke();return}
+      if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'||err.type==='socket-closed')){me.nerr=(me.nerr||0)+1;if(me.nerr>=8){confFail('Yayım serverinə qoşulmaq alınmadı: '+confPeerWhy(err)+'. Admin “Konfrans şəbəkə ayarı”nda serverləri yoxlasın.');return}me.stat='Şəbəkə xətası, yenidən qoşulur…';confUIPoke();setTimeout(()=>{try{if(CS===me&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500);return}
       if(err&&err.type==='peer-unavailable')return;
-      confFail('Yayım başladıla bilmədi ('+((err&&err.type)||'xəta')+').');
+      confFail('Yayım başladıla bilmədi: '+confPeerWhy(err)+'.');
     });
   };
   open();
@@ -15660,7 +15791,7 @@ async function confJoin(id){
   try{await confLoadLib()}catch(e){if(CS===me)confFail('İnternet bağlantısı və ya yayım kitabxanası yüklənmədi.');return}
   if(CS!==me)return;
   const peer=new Peer(confPeerOpts());me.peer=peer;
-  peer.on('open',()=>{if(CS===me)confListenConnect(me.hostPid)});
+  peer.on('open',()=>{if(CS===me){me.nerr=0;confListenConnect(me.hostPid)}});
   peer.on('call',call=>{
     if(CS!==me)return;
     call.answer();
@@ -15676,8 +15807,8 @@ async function confJoin(id){
       me.stat='Aparıcı gözlənilir…';confUIPoke();
       clearTimeout(me.rt);me.rt=setTimeout(()=>{if(CS===me){const x=CONF.list.find(y=>y.id===me.cid);confListenConnect(x&&x.pid?x.pid:me.hostPid)}},1200);return;
     }
-    if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'||err.type==='socket-closed')){me.stat='Şəbəkə xətası, yenidən qoşulur…';confUIPoke();clearTimeout(me.rt);me.rt=setTimeout(()=>{try{if(CS===me&&me.peer&&!me.peer.destroyed){if(me.peer.disconnected)me.peer.reconnect();else if(me.peer.open)confListenConnect(me.hostPid)}}catch(e){}},1500);return}
-    confFail('Qoşulmaq alınmadı ('+((err&&err.type)||'xəta')+').');
+    if(err&&(err.type==='network'||err.type==='server-error'||err.type==='socket-error'||err.type==='socket-closed')){me.nerr=(me.nerr||0)+1;if(me.nerr>=8){confFail('Yayım serverinə qoşulmaq alınmadı: '+confPeerWhy(err)+'.');return}me.stat='Şəbəkə xətası, yenidən qoşulur…';confUIPoke();clearTimeout(me.rt);me.rt=setTimeout(()=>{try{if(CS===me&&me.peer&&!me.peer.destroyed){if(me.peer.disconnected)me.peer.reconnect();else if(me.peer.open)confListenConnect(me.hostPid)}}catch(e){}},1500);return}
+    confFail('Qoşulmaq alınmadı: '+confPeerWhy(err)+'.');
   });
 }
 function confListenConnect(pid){

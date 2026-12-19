@@ -1,6 +1,27 @@
 {
-  "v": "1.2.0",
+  "v": "1.2.2",
   "log": [
+    {
+      "v": "1.2.2",
+      "d": "19.12.2026",
+      "items": [
+        "Konfrans: yayım (siqnal) serveri ayarı əlavə olundu (Admin → Konfrans şəbəkə ayarı). Öz serverinizin ünvanı, portu, yolu və açarı bütün cihazlara avtomatik yayılır; boş qalsa ictimai server işləyir.",
+        "Konfrans: «Serverləri yoxla» düyməsi əsas serveri, yayım serverini, STUN/TURN relay-i və mikrofon icazəsini yoxlayıb nəticəni göstərir.",
+        "Konfrans: planlaşdırma, ləğv, parametrlər və tarixçə silmə artıq server qeydi təsdiqlənəndən sonra «uğurlu» deyir (əvvəl server qəbul etməsə də uğurlu göstərilirdi). Yazma xətada 3 dəfə təkrarlanır.",
+        "Konfrans: səhifədə server vəziyyəti (qoşulub / əlaqə kəsilib) və hansı yayım serverindən istifadə olunduğu göstərilir.",
+        "Konfrans: yayım xətaları başa düşülən mətnlə yazılır; server cavab verməyəndə sonsuz «yenidən qoşulur» əvəzinə 8 uğursuz cəhddən sonra səbəb göstərilir.",
+        "Konfrans səlahiyyətləri dəyişməyib: planlaşdırma və yayım yalnız Admin və Rəhbərlik, dinləmək hamı üçün. Bu qaydalar serverdə smoke testə əlavə olundu."
+      ]
+    },
+    {
+      "v": "1.2.1",
+      "d": "19.12.2026",
+      "items": [
+        "Mesajlaşmada və bildirişlərdə seçilmiş bir neçə şəkil, video və fayl artıq tək-tək yox, mətnlə birlikdə BİR mesaj/bildiriş kimi göndərilir (Admin ilə işçi, Platforma sahibi ilə Admin, Bildiriş göndər, Platforma sahibinin bildirişi).",
+        "Göndərmə tam bitməyincə «Göndər» düyməsindəki fırlanan işarə dayanmır. Fayllardan biri yüklənməsə, heç nə göndərilmir, seçilənlər yerində qalır və yenidən «Göndər» basanda yalnız yüklənməyənlər təkrar yüklənir.",
+        "Bildiriş göndərərkən də fayllar əvvəlcə çip kimi görünür (× ilə çıxarılır), «Göndər» basılanda yüklənir."
+      ]
+    },
     {
       "v": "1.2.0",
       "d": "19.12.2026",
