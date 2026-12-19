@@ -1,6 +1,24 @@
 {
-  "v": "1.0.1",
+  "v": "1.0.3",
   "log": [
+    {
+      "v": "1.0.3",
+      "d": "19.12.2026",
+      "items": [
+        "Bütün rollarda giriş-çıxış qeydiyyatı, davamiyyət və digər əməliyyatlar klik zamanı birbaşa serverə göndərilir və server təsdiq etməyincə icra olunmur (əvvəl cihaza yazılıb sonra göndərmə rejimi ləğv edildi).",
+        "Serverə çatmaq mümkün olmasa, əməliyyat itmir: cihazda gözləmədə saxlanılır, istifadəçiyə bildirilir və bağlantı bərpa olunanda avtomatik göndərilir."
+      ]
+    },
+    {
+      "v": "1.0.2",
+      "d": "19.12.2026",
+      "items": [
+        "Şirkət məlumatlarının idarə edilməsi bir paneldə birləşdirildi: Yedək və bərpa, İxrac, İdxal, Sıfırlama (ayrı «İxrac və idxal» və «Bərpa və sıfırlama» bölmələri ləğv edildi).",
+        "Eyni işi görən «Tam yedək yarat» və «Tam bazanı ixrac et» düymələri vahid «Yedək yarat və yüklə» düyməsinə çevrildi.",
+        "Yedək və bərpa rolları və hesabları da əhatə edir (yalnız serverdə olmayanlar əlavə olunur, mövcud hesab və şifrələrə toxunulmur).",
+        "Yedək və bərpa serveri tanıyır: yedək faylına server və şirkət kodu yazılır, bərpa zamanı fayl cari serverlə yoxlanılır; başqa serverə aid yedək yalnız ayrıca təsdiqlə qəbul edilir."
+      ]
+    },
     {
       "v": "1.0.1",
       "d": "19.12.2026",

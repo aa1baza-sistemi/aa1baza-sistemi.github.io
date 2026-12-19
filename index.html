@@ -277,7 +277,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.0.1', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.0.3', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -419,6 +419,22 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .pf-ico{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:var(--pf-icobg);color:var(--pf-ico);z-index:1}
 .pf-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pf-tile b,.pf-tile small,.pf-tile .pf-count{z-index:1}
+.cd-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--grey-bg);margin:0 0 12px}
+.cd-tabs button{min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer}
+.cd-tabs button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 5px rgba(20,40,60,.14)}
+.cd-h{display:flex;align-items:center;gap:12px}
+.cd-h small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:400}
+.cd-ic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.cd-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cd-ic.red{background:var(--red-bg);color:var(--red)}
+.cd-srv-h{display:flex;align-items:center;gap:9px}.cd-srv-h .pill{margin-left:auto}
+.cd-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--grey)}
+.cd-dot.on{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}.cd-dot.off{background:var(--amber);box-shadow:0 0 0 4px var(--amber-bg)}
+.cd-kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.cd-kv span{color:var(--muted)}.cd-kv b{text-align:right;overflow-wrap:anywhere}
+.cd-ck{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}.cd-ck input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.cd-lnk{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.cd-reset{border-color:var(--red)!important}
 .pf-tile b{font-size:14px;letter-spacing:-.01em;color:var(--pf-ink)}
 .pf-tile small{font-size:12px;color:var(--pf-sub);line-height:1.4}
 .pf-tile .pf-count{font-size:11px;color:var(--pf-cnt);font-weight:700}
@@ -1786,12 +1802,11 @@ const store={
   /* v294: fast=true → qeyd əvvəl tətbiqə (ekrana və cihaza) yerləşir, sonra serverə göndərilir. fast=false (şəkil/video olanda) → əvvəl server təsdiq edir, sonra tətbiqə düşür */
   async putSure(r,fast){
     if(RO)return;
-    if(col){const d=Object.assign({},r);delete d.id;const dc=col.doc(r.id);if(fast||!dc.setSure)await dc.set(d);else await dc.setSure(d);return}
+    if(col){const d=Object.assign({},r);delete d.id;const dc=col.doc(r.id);if(dc.setSure)await dc.setSure(d);else await dc.set(d);return}
     const k=S.recs.findIndex(x=>x.id===r.id);if(k>=0)S.recs[k]=r;else S.recs.push(r);save();
   },
   async putSureMany(list,fast){
     if(RO||!list.length)return;
-    if(fast&&col){for(const r of list){const d=Object.assign({},r);delete d.id;await col.doc(r.id).set(d)}return}
     if(col&&col.setManySure){
       for(let k=0;k<list.length;k+=100){
         const part=list.slice(k,k+100).map(r=>{const d=Object.assign({},r);delete d.id;return {id:r.id,d}});
@@ -4875,39 +4890,49 @@ function settingsHTML(){
 `);
 }
 function companyDataDownload(pack,kind){
+  const sv=cdServer();
+  if(!pack.server)pack.server={type:sv.type.toLowerCase(),id:sv.id,host:sv.host};   /* yedək hansı serverə aiddirsə, faylda qeyd olunur */
   const code=pack.tenant||TENANT_CODE,stamp=(new Date()).toISOString().replace(/[:.]/g,'-');
-  const name='tornado-'+kind+'-'+code+'-'+stamp+'.json';
+  const name='tornado-'+kind+'-'+code+'-'+String(pack.server.id||'').slice(0,8)+'-'+stamp+'.json';
   const blob=new Blob([JSON.stringify(pack)],{type:'application/json;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),15000);return name;
 }
 function companyDataBind(){
-  const msg=$('#co-msg'),say=(t,c='ok')=>{if(msg)msg.innerHTML=`<div class="msg ${c}">${esc(t)}</div>`};
+  const sv=cdServer(),msg=$('#co-msg'),say=(t,c='ok')=>{if(msg)msg.innerHTML=`<div class="msg ${c}">${esc(t)}</div>`};
   const busy=(el,on)=>{if(!el)return;if(on){el.dataset.old=el.textContent;el.disabled=true;el.textContent='Gözləyin…'}else{el.disabled=false;el.textContent=el.dataset.old||el.textContent}};
-  const backup=async(action,kind)=>{
-    const el=action==='companyBackup'?$('#co-backup'):$('#co-export');busy(el,true);
-    try{const j=await srv({a:action});const name=companyDataDownload(j.package,kind);
-      say(action==='companyBackup'?'Serverdə ehtiyat nüsxə yaradıldı və fayl yüklənməyə göndərildi: '+(j.saved||name):'Tam məlumat bazası ixrac edildi: '+name);
-    }catch(e){const m={'backup-too-large':'Yedək 8.5 MB limitini keçir. Faylların həcmini azaldıb yenidən cəhd edin.','backup-file-missing':'Yedək zamanı serverdə fayl hissəsi tapılmadı. Məlumat dəyişdirilməyib.'};say(m[e.message]||('Əməliyyat alınmadı: '+(e.message||'server')),'err')}
+  const errMap={'backup-invalid':'Yedək faylının quruluşu düzgün deyil.','backup-too-large':'Yedək serverin ölçü limitini keçir.','tenant-mismatch':'Yedək başqa şirkət koduna aiddir.','server-mismatch':'Yedək başqa serverə aiddir.','backup-file-missing':'Yedəkdə fayl hissəsi çatışmır.','unsupported':'Bu əməliyyat bu serverdə hələ aktiv deyil.'};
+  if($('#co-backup'))$('#co-backup').onclick=async()=>{
+    const el=$('#co-backup');busy(el,true);
+    try{const j=await srv({a:'companyBackup'});const name=companyDataDownload(j.package,'yedek');
+      say('Yedək «'+sv.id+'» serverindən götürüldü və cihaza yükləndi: '+name+(j.saved?' · Serverdə də saxlandı: '+j.saved:''));
+    }catch(e){const m={'backup-too-large':'Yedək 8.5 MB limitini keçir. Faylların həcmini azaldıb yenidən cəhd edin.','backup-file-missing':'Yedək zamanı serverdə fayl hissəsi tapılmadı. Məlumat dəyişdirilməyib.'};say(m[e.message]||('Yedək alınmadı: '+(e.message||'server')),'err')}
     finally{busy(el,false)}
   };
-  if($('#co-backup'))$('#co-backup').onclick=()=>backup('companyBackup','yedek');
-  if($('#co-export'))$('#co-export').onclick=()=>backup('companyExport','ixrac');
   if($('#co-file'))$('#co-file').onchange=e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
     const box=$('#co-restore-preview'),rd=new FileReader();box.innerHTML='<div class="msg ok">Yedək yoxlanılır…</div>';
     rd.onload=()=>{
       try{
-        const o=JSON.parse(rd.result);
+        let o=JSON.parse(rd.result);
+        /* avtomatik/e-poçt yedəyi (tornado-aa v3) də qəbul edilir: şirkət yedəyi formatına çevrilir */
+        if(o&&o.app==='tornado-aa'&&o.v===3&&o.main&&o.company)o={app:'tornado-aa-company',schema:1,tenant:o.company,createdAt:o.ts,main:o.main,pres:o.pres||{},reqs:o.reqs||[],files:[],avatars:{}};
         if(!o||o.app!=='tornado-aa-company'||o.schema!==1||!o.main||!o.pres||!Array.isArray(o.reqs)||!Array.isArray(o.files)||!o.avatars)throw new Error('backup-invalid');
         if(o.tenant!==TENANT_CODE)throw new Error('tenant-mismatch');
-        box.innerHTML=`<div class="msg warn">Yedək düzgündür. Şirkət: <b>${esc(o.tenant)}</b> · Tarix: ${esc(o.createdAt||'—')} · Qeyd: ${Object.keys(o.main.recs||{}).length} · Hesab: ${Object.keys(((o.main.docs||{})['auth/cfg']||{}).accts||{}).length}. Bərpa cari məlumatları tam əvəz edəcək.</div><label>Təsdiq üçün şirkət kodunu yazın<input id="co-restore-code" autocomplete="off" placeholder="${esc(TENANT_CODE)}"></label><button class="btn danger block" id="co-restore-go">Yedəkdən bərpa et</button><div id="co-restore-msg"></div>`;
+        /* server yoxlaması: yedək bu serverdən götürülüb, başqa serverdəndir, yoxsa server qeyd olunmayıb */
+        const os=o.server&&o.server.id?o.server:null,same=!!os&&os.id===sv.id,foreign=!!os&&!same;
+        const srvBox=same?`<div class="msg ok">✔ Yedək bu serverdən götürülüb: <b>${esc(sv.host)}</b>.</div>`
+          :foreign?`<div class="msg warn">⚠ Yedək başqa serverə aiddir: <b>${esc(os.host||os.id)}</b>. Cari server: <b>${esc(sv.host)}</b>.</div><label class="cd-ck"><input type="checkbox" id="co-restore-foreign"><span>Yedəyin başqa serverdən olduğunu bilirəm və cari serverə bərpa etmək istəyirəm.</span></label>`
+          :`<div class="msg warn">Bu yedəkdə server məlumatı yoxdur (köhnə yedək). Bərpa cari serverə aparılacaq: <b>${esc(sv.host)}</b>.</div>`;
+        box.innerHTML=`<div class="msg ok">Yedək düzgündür. Şirkət: <b>${esc(o.tenant)}</b> · Tarix: ${esc(o.createdAt||'—')} · Qeyd: ${Object.keys(o.main.recs||{}).length} · Hesab: ${Object.keys((((o.main.docs||{})['auth/cfg'])||{}).accts||{}).length}.</div>${srvBox}<label>Təsdiq üçün şirkət kodunu yazın<input id="co-restore-code" autocomplete="off" placeholder="${esc(TENANT_CODE)}"></label><button class="btn danger block" id="co-restore-go">Yedəkdən bərpa et</button><div id="co-restore-msg"></div>`;
         $('#co-restore-go').onclick=async()=>{
-          const m=$('#co-restore-msg');if($('#co-restore-code').value.trim().toUpperCase()!==TENANT_CODE){m.innerHTML='<div class="msg err">Şirkət kodu uyğun deyil.</div>';return}
+          const m=$('#co-restore-msg');
+          if($('#co-restore-code').value.trim().toUpperCase()!==TENANT_CODE){m.innerHTML='<div class="msg err">Şirkət kodu uyğun deyil.</div>';return}
+          if(foreign&&!$('#co-restore-foreign').checked){m.innerHTML='<div class="msg err">Başqa serverdən olan yedək üçün yuxarıdakı təsdiq xanasını işarələyin.</div>';return}
           const b=$('#co-restore-go');b.disabled=true;b.textContent='Bərpa olunur…';
-          try{const r=await srv({a:'companyRestore',package:o});m.innerHTML=`<div class="msg ok">Bərpa tamamlandı. ${r.records||0} qeyd və ${r.accounts||0} hesab.${r.media?' Media: '+r.media+'.':''}${r.mskip?' Yüklənməyən media: '+r.mskip+'.':''}${r.existing?' Mövcud olduğu üçün toxunulmayan: '+r.existing+'.':''}${r.rejected?' Rədd edilən: '+r.rejected+'.':''} Tətbiq yenilənir…</div>`;setTimeout(()=>location.reload(),1200)}
-          catch(x){const map={'backup-invalid':'Yedək faylının quruluşu düzgün deyil.','backup-too-large':'Yedək serverin ölçü limitini keçir.','tenant-mismatch':'Yedək başqa şirkət koduna aiddir.','backup-file-missing':'Yedəkdə fayl hissəsi çatışmır.'};m.innerHTML=`<div class="msg err">${esc(map[x.message]||('Bərpa alınmadı: '+(x.message||'server')))}</div>`;b.disabled=false;b.textContent='Yedəkdən bərpa et'}
+          try{const r=await srv({a:'companyRestore',package:o,foreign});m.innerHTML=`<div class="msg ok">Bərpa «${esc(sv.id)}» serverinə yazıldı. ${r.records||0} qeyd${r.accounts?', '+r.accounts+' hesab':''}${r.roles?', '+r.roles+' rol şifrəsi':''}.${r.authSkipped?' Hesab sənədi serverdə oxunmadığı üçün hesablar atlandı.':''}${r.media?' Media: '+r.media+'.':''}${r.mskip?' Yüklənməyən media: '+r.mskip+'.':''}${r.existing?' Mövcud olduğu üçün toxunulmayan: '+r.existing+'.':''}${r.rejected?' Rədd edilən: '+r.rejected+'.':''} Tətbiq yenilənir…</div>`;setTimeout(()=>location.reload(),1200)}
+          catch(x){m.innerHTML=`<div class="msg err">${esc(errMap[x.message]||('Bərpa alınmadı: '+(x.message||'server')))}</div>`;b.disabled=false;b.textContent='Yedəkdən bərpa et'}
         };
       }catch(x){box.innerHTML=`<div class="msg err">${esc(x.message==='tenant-mismatch'?'Bu yedək başqa şirkət koduna aiddir.':'Fayl tam şirkət yedəyi deyil və ya zədələnib.')}</div>`}
     };
@@ -4919,7 +4944,7 @@ function companyDataBind(){
     if(!confirm('Diqqət! Bu şirkətin bütün əməliyyat məlumatları silinəcək. Serverdə əvvəlcədən yedək yaradılacaq. Davam edilsin?'))return;
     b.disabled=true;b.textContent='Sıfırlanır…';
     try{await srv({a:'companyReset',confirm:code});m.innerHTML='<div class="msg ok">Şirkət məlumatları sıfırlandı. Hesablar saxlanılıb. Tətbiq yenilənir…</div>';setTimeout(()=>location.reload(),1200)}
-    catch(x){m.innerHTML=`<div class="msg err">${esc(x.message==='backup-too-large'?'Sıfırlamadan əvvəl yedək yaradıla bilmədi: məlumat həcmi limitdən böyükdür. Heç nə silinməyib.':'Sıfırlama alınmadı: '+(x.message||'server'))}</div>`;b.disabled=false;b.textContent='Şirkət məlumatlarını sıfırla'}
+    catch(x){m.innerHTML=`<div class="msg err">${esc(x.message==='backup-too-large'?'Sıfırlamadan əvvəl yedək yaradıla bilmədi: məlumat həcmi limitdən böyükdür. Heç nə silinməyib.':x.message==='unsupported'?errMap.unsupported+' Heç nə silinməyib.':'Sıfırlama alınmadı: '+(x.message||'server'))}</div>`;b.disabled=false;b.textContent='Şirkət məlumatlarını sıfırla'}
   };
 }
 function settingsBind(){
@@ -4968,8 +4993,8 @@ function settingsBind(){
       try{const o=JSON.parse($('#s-paste').value);if(!o||!Array.isArray(o.recs))throw 0;arm(e.target,()=>apply(o.recs,o.cos),'Əminsiniz? Bərpa et')}
       catch(err){toast('Yedək mətni düz deyil')}
     };
-    $('#s-seed').onclick=e=>arm(e.target,()=>{seed();save();closeSheet();draw();toast('İlkin məlumatlar bərpa olundu')});
   }
+  if($('#s-seed'))$('#s-seed').onclick=e=>arm(e.target,()=>{seed();save();closeSheet();draw();toast('İlkin məlumatlar bərpa olundu')});
 }
 
 /* ---------- canlı saat və onlayn işığı ---------- */
@@ -6137,39 +6162,78 @@ const pfAcctRow=()=>`<div class="pf-acts"><button type="button" class="btn pf-ou
 function pfMyProfHTML(){const rows=[['Ad Soyad',ACCT.n],['Loqin',ACCT.u],['Profil rolu',ROLES[ROLE]],['Vəzifəsi',ACCT.pos],['Şirkət/Qurum',ACCT.org]].filter(x=>x[1]);return avCardHTML(meU(),ACCT.n)+`<div class="card stack">${rows.map(([k,v])=>`<div class="pf-kv"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}<p class="note" style="margin:0">Ad, loqin və şifrənin dəyişdirilməsi Admin tərəfindən aparılır (Rollar və hesablar bölməsi).</p></div>`}
 const pfOpen=h=>String(h||'').replace('<details','<details open');
 function pfAdminProfHTML(){return avCardHTML(meU(),adminProfile().name||ACCT.n)+`<div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div>`}
-function pfExportHTML(){return `<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
-    <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
-    <button class="btn primary" id="s-pdf">PDF yüklə</button>
-    <button class="btn" id="s-tsv">Cədvəli kopyala</button>
-    <button class="btn" id="s-json">Yedək kopyala</button></div>
-    <p class="note" style="margin:0">“Cədvəli kopyala” mətni Excel-də birbaşa yapışdırmaq üçündür. Yükləmə düyməsi brauzerdə işləməsə, kopyalama düymələrindən istifadə edin.</p></div>
-  <div class="card stack"><b>Excel faylını yerləşdir</b>
-    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, FİN kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
-    <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`}
-function pfDelHTML(){return `<div class="card stack"><b>Qeydləri sil</b><p class="note" style="margin:0">Qeydləri seçib silin və ya hamısını seçib birdəfəyə silin.</p><button class="btn danger" data-act="delwin">Qeydləri sil pəncərəsini aç</button></div>${pfOpen(satChecksCard())}`}
-function pfCompanyDataHTML(){return `<div class="card stack">
-  <b>Şirkət üzrə tam ehtiyat nüsxə</b>
-  <p class="note" style="margin:0">Şirkət kodu: <b>${esc(TENANT_CODE)}</b>. Bütün hesabların məlumatları, giriş-çıxış qeydləri, davamiyyət, parametrlər, mesaj və bildiriş məlumatları, profil şəkilləri və serverə yüklənmiş fayllar birlikdə götürülür.</p>
-  <button class="btn primary block" id="co-backup">Tam yedək yarat və yüklə</button>
-  <button class="btn block" id="co-export">Tam məlumat bazasını ixrac et (.json)</button>
-  <p class="note" style="margin:0">Yedək serverdə ayrıca ehtiyat qovluğunda saxlanılır. İxrac olunan JSON faylı başqa cihazda saxlanıla və eyni şirkət koduna bərpa edilə bilər.</p>
-  <div id="co-msg"></div></div>
-  <div class="card stack">
-  <b>Yedək faylından bərpa et</b>
-  <p class="note" style="margin:0">Yalnız bu şirkət kodu üçün yaradılmış tam Tornado şirkət yedəyi qəbul edilir. Bərpa cari şirkətin məlumatlarını fayldakı məlumatlarla əvəz edəcək. Əməliyyatdan əvvəl serverdə avtomatik təhlükəsizlik nüsxəsi yaradılır.</p>
-  <input type="file" id="co-file" accept=".json,application/json">
-  <div id="co-restore-preview"></div></div>
-  <div class="card stack">
-  <b>Şirkət məlumatlarını sıfırla</b>
-  <p class="note" style="margin:0">Bütün şirkət məlumatları, qeydlər, davamiyyətlər, texnika bazası, fayllar, mesajlar və parametrlər təmizlənəcək. Şirkət Admini və digər hesabların giriş məlumatları saxlanılacaq. Əməliyyatdan əvvəl tam server yedəyi yaradılır.</p>
-  <label>Təsdiq üçün şirkət kodunu yazın<input id="co-reset-code" autocomplete="off" placeholder="${esc(TENANT_CODE)}"></label>
-  <button class="btn danger block" id="co-reset">Şirkət məlumatlarını sıfırla</button>
-  <div id="co-reset-msg"></div></div>`}
-function pfRestoreHTML(){return `<div class="card stack"><b>Yedəkdən bərpa et</b>
+/* ---------- Şirkət məlumatlarının idarə edilməsi: vahid panel (Yedək və bərpa · İxrac · İdxal · Sıfırlama) ---------- */
+let CD_TAB='bk';
+const CD_IC={
+  bk:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',
+  rs:'<path d="M12 21V9m0 0l-4 4m4-4l4 4M4 7V4h16v3"/>',
+  ex:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6m0 0l-2 2m2-2l2 2"/>',
+  im:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6m0 0l-2-2m2 2l2-2"/>',
+  del:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
+};
+/* Server tanıma: tətbiqin qoşulduğu Supabase layihəsinin ünvanı və ID-si */
+function cdServer(){
+  let host='',id='';
+  try{host=new URL(SB.url).hostname;id=host.split('.')[0]}catch(e){}
+  return {type:'Supabase',id,host,on:!!SYNC};
+}
+const cdHead=(k,t,d,cls)=>`<div class="cd-h"><span class="cd-ic${cls?' '+cls:''}"><svg viewBox="0 0 24 24" aria-hidden="true">${CD_IC[k]}</svg></span><div><b>${t}</b><small>${d}</small></div></div>`;
+function cdServerCard(){
+  const s=cdServer(),on=s.on,ms=(typeof SRV_INFO!=='undefined'&&SRV_INFO.ms)||0;
+  const row=(k,v)=>`<div class="cd-kv"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="card stack cd-srv"><div class="cd-srv-h"><span class="cd-dot ${on?'on':'off'}"></span><b>${on?'Server qoşulub':'Server qoşulmayıb'}</b><span class="pill ${on?'on':'out'}">${esc(s.type)}</span></div>
+  ${on?row('Server',esc(s.host||'—'))+row('Layihə ID',esc(s.id||'—'))+row('Şirkət kodu',esc(TENANT_CODE))+row('Cavab müddəti',ms?ms+' ms':'—')+'<p class="note" style="margin:0">Yedək və bərpa yalnız bu serverlə və bu şirkət kodu ilə işləyir.</p>':'<p class="note" style="margin:0">Server qoşulmayıb: məlumatlar yalnız bu cihazdadır. Yedək və bərpa bu cihazın məlumatları üzərində aparılır.</p>'}</div>`;
+}
+function cdTabs(){
+  const T=[['bk','Yedək və bərpa'],['ex','İxrac'],['im','İdxal'],['rs','Sıfırlama']];
+  return `<div class="cd-tabs" role="tablist">${T.map(([k,l])=>`<button type="button" role="tab" class="${CD_TAB===k?'on':''}" aria-selected="${CD_TAB===k}" onclick="cdTab('${k}')">${l}</button>`).join('')}</div>`;
+}
+function cdTab(k){
+  CD_TAB=k;const b=$('#pf-panel-body');if(!b)return;
+  b.innerHTML=pfCompanyDataHTML();try{settingsBind()}catch(e){console.error(e)}
+  const sc=b.closest('.sheet');if(sc)sc.scrollTop=0;
+}
+function cdTabBackup(){
+  const s=cdServer();
+  if(s.on)return `<div class="card stack">${cdHead('bk','Yedəkləmə','Bütün şirkət məlumatı bir faylda')}
+    <p class="note" style="margin:0">Rollar və hesablar, qeydlər, davamiyyət, parametrlər, mesaj və bildirişlər, profil şəkilləri və fayllar <b>${esc(s.host)}</b> serverindən götürülür və .json fayl kimi cihaza yüklənir. Faylda server və şirkət kodu (<b>${esc(TENANT_CODE)}</b>) qeyd olunur.</p>
+    <button class="btn primary block" id="co-backup">Yedək yarat və yüklə</button><div id="co-msg"></div></div>
+  <div class="card stack">${cdHead('rs','Bərpa','Yedək faylından serverə qaytarma')}
+    <p class="note" style="margin:0">Fayl əvvəlcə cari serverlə və şirkət kodu ilə yoxlanılır. Bərpa mövcud məlumata toxunmur: serverdə artıq olan qeydlər atlanır, yalnız çatışanlar əlavə olunur. Rollar və hesablar da bərpa olunur, amma yalnız serverdə olmayanlar əlavə edilir: mövcud hesab və şifrələrə toxunulmur. Əvvəlcə yuxarıdan cari vəziyyətin yedəyini götürməyi məsləhət görürük.</p>
+    <input type="file" id="co-file" accept=".json,application/json">
+    <div id="co-restore-preview"></div></div>`;
+  return `<div class="card stack">${cdHead('bk','Yedəkləmə','Bu cihazdakı qeydlər')}
+    <p class="note" style="margin:0">Server qoşulmadığı üçün yedək yalnız bu cihazın qeydlərindən mətn kimi kopyalanır.</p>
+    <button class="btn primary block" id="s-json">Yedəyi kopyala</button></div>`+
+  (col?'':`<div class="card stack">${cdHead('rs','Bərpa','Kopyalanmış yedək mətnindən')}
     <textarea id="s-paste" placeholder="Kopyaladığınız yedək mətnini bura yapışdırın"></textarea>
-    <button class="btn" id="s-restore">Yapışdırılan yedəkdən bərpa et</button></div>
-  <div class="card stack"><b>Sıfırlama</b>
-    <button class="btn danger" id="s-seed">İlkin Excel məlumatlarını bərpa et</button></div>`}
+    <button class="btn block" id="s-restore">Yapışdırılan yedəkdən bərpa et</button></div>`);
+}
+function cdTabExport(){
+  return `<div class="card stack">${cdHead('ex','Cədvəlin ixracı','Qeydlər Excel, PDF və ya mətn kimi')}
+    <div class="btns"><button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button><button class="btn primary" id="s-pdf">PDF yüklə</button><button class="btn" id="s-tsv">Cədvəli kopyala</button></div>
+    <p class="note" style="margin:0">«Cədvəli kopyala» mətni Excel-də birbaşa yapışdırmaq üçündür. Yükləmə düyməsi brauzerdə işləməsə, kopyalama düyməsindən istifadə edin.</p>
+    ${cdServer().on?`<p class="note" style="margin:0">Bütün məlumat bazasının ehtiyat nüsxəsi üçün <button type="button" class="cd-lnk" onclick="cdTab('bk')">Yedək və bərpa</button> bölməsinə keçin.</p>`:''}</div>`;
+}
+function cdTabImport(){
+  return `<div class="card stack">${cdHead('im','Faylı yerləşdir','Excel və ya JSON faylından qeydlər')}
+    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, FİN kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. «Excel yüklə» ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
+    <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`;
+}
+function cdTabReset(){
+  const s=cdServer();
+  return (s.on?`<div class="card stack cd-reset">${cdHead('del','Şirkət məlumatlarını sıfırla','Server üzərində geri qaytarılmaz əməliyyat','red')}
+    <p class="note" style="margin:0">Bütün şirkət məlumatları, qeydlər, davamiyyətlər, texnika bazası, fayllar, mesajlar və parametrlər <b>${esc(s.host)}</b> serverindən təmizlənəcək. Şirkət Admini və digər hesabların giriş məlumatları saxlanılacaq. Əməliyyatdan əvvəl tam server yedəyi yaradılır.</p>
+    <label>Təsdiq üçün şirkət kodunu yazın<input id="co-reset-code" autocomplete="off" placeholder="${esc(TENANT_CODE)}"></label>
+    <button class="btn danger block" id="co-reset">Şirkət məlumatlarını sıfırla</button>
+    <div id="co-reset-msg"></div></div>`:'')+
+  (col?'':`<div class="card stack">${cdHead('del','İlkin məlumatlar','Bu cihazda ilkin Excel məlumatlarına qayıt','red')}
+    <button class="btn danger block" id="s-seed">İlkin Excel məlumatlarını bərpa et</button></div>`);
+}
+function pfCompanyDataHTML(){
+  const body=CD_TAB==='ex'?cdTabExport():CD_TAB==='im'?cdTabImport():CD_TAB==='rs'?cdTabReset():cdTabBackup();
+  return cdServerCard()+cdTabs()+body;
+}
 function pfPanelDefs(){
   const adm=ROLE==='admin',D=[],add=(k,tint,ic,t,d,body,meta)=>D.push({k,tint,ic,t,d,body,meta:meta||''});
   if(!ROLE)return D;
@@ -6184,11 +6248,9 @@ function pfPanelDefs(){
     add('cos','#fef3c7',PF_IC.cos,'Şirkətlər','Şirkət siyahısı və yeni şirkət',()=>pfOpen(coCard()),S.cos.length+' şirkət');
     add('areas','#cffafe',PF_IC.area,'Ərazilər','Sətəm yoxlaması üçün ərazilər',()=>pfOpen(areaCard()),areaList().length+' ərazi');
     add('posts','#fee2e2',PF_IC.shield,'Mühafizə','Mühafizə postları: əlavə et, aktiv / deaktiv et',()=>pfOpen(postCard()),postActive().length+'/'+postAll().length+' aktiv post');
-    add('export','#ecfccb',PF_IC.exp,'İxrac və idxal','Excel, PDF, yedək və fayl yükləmə',pfExportHTML);
     add('server','#e0f2fe',PF_IC.sync,'Server haqqında','Serverin və tətbiqin versiyası, bağlantı vəziyyəti',srvInfoHTML,SRV_INFO.ver||'—');
-    add('companydata','#dbeafe',PF_IC.sync,'Şirkət məlumatlarının idarə edilməsi','Tam yedək, ixrac, bərpa və sıfırlama',pfCompanyDataHTML);
+    add('companydata','#dbeafe',PF_IC.sync,'Şirkət məlumatlarının idarə edilməsi','Yedək, bərpa, ixrac, idxal və sıfırlama',pfCompanyDataHTML,SYNC?'Server qoşulub':'Yalnız cihaz');
     add('del','#ffe4e6',PF_IC.del,'Qeydləri sil','Qeydlər və Sətəm yoxlamaları',pfDelHTML);
-    if(!col)add('restore','#e2e8f0',PF_IC.sync,'Bərpa və sıfırlama','Yedəkdən bərpa, ilkin məlumatlar',pfRestoreHTML);
   }
   if(ROLE==='adminmgr')add('txstatus','#dcfce7',PF_IC.pencil,'Davamiyyət statusları','Statusların siyahısı, adlarının redaktəsi və yeni status',txStatusEditorHTML,txAllStatuses().length+' status');
   if(!adm&&ROLE!=='sitem')add('staff','#ede9fe',PF_IC.staff,'Mühafizə xidməti əməkdaşları','Əməkdaşların siyahısı',()=>pfOpen(staffCard()),STAFF.length+' nəfər');
@@ -6196,7 +6258,7 @@ function pfPanelDefs(){
 }
 function pfPanelOpen(k){
   const d=pfPanelDefs().find(x=>x.k===k);if(!d)return;
-  ui.pfPanel=k;
+  ui.pfPanel=k;if(k==='companydata')CD_TAB='bk';
   sheet(`<div class="head"><h2>${d.t}</h2><button class="btn small" data-act="close">Bağla</button></div><div id="pf-panel-body" class="sa-panel stack">${d.body()}</div>`);
   try{settingsBind()}catch(e){console.error(e)}
 }
@@ -7348,10 +7410,14 @@ async function sbCompanyPack(b,tok,init){
   }
   if(!j||!j.main)return {error:'server'};
   const m=j.main;
-  return {package:{app:'tornado-aa-company',schema:1,tenant:b.co||'',createdAt:new Date().toISOString(),source:'supabase',main:{recs:m.recs||{},cols:m.cols||{},docs:m.docs||{}},pres:j.pres||{},reqs:[],files:[],avatars:{}},saved:''};
+  let ref='',host='';try{host=new URL(SB.url).hostname;ref=host.split('.')[0]}catch(e){}
+  return {package:{app:'tornado-aa-company',schema:1,tenant:b.co||'',createdAt:new Date().toISOString(),source:'supabase',server:{type:'supabase',id:ref,host},main:{recs:m.recs||{},cols:m.cols||{},docs:m.docs||{}},pres:j.pres||{},reqs:[],files:[],avatars:{}},saved:''};
 }
 async function sbCompanyRestore(b,tok,init){
   const o=b.package;if(!o||!o.main)return {error:'bad'};
+  /* server yoxlaması: yedək başqa Supabase layihəsinə aiddirsə, yalnız açıq təsdiqlə qəbul edilir */
+  let ref='';try{ref=new URL(SB.url).hostname.split('.')[0]}catch(e){}
+  if(o.server&&o.server.id&&ref&&o.server.id!==ref&&!b.foreign)return {error:'server-mismatch'};
   const co=b.co,m=o.main,ops=[];let rec=0;
   const ent=x=>Array.isArray(x)?x.map(r=>[r&&r.id,r]):Object.entries(x||{});
   ent(m.recs).forEach(([i,d])=>{if(i!=null&&i!=='undefined'){ops.push({t:'s',c:'recs',i:String(i),d});rec++}});
@@ -7367,9 +7433,25 @@ async function sbCompanyRestore(b,tok,init){
   const total=ops.length;
   for(let i=ops.length-1;i>=0;i--){const x=ops[i];if(has.has(x.t==='p'?x.p:x.c+'/'+x.i))ops.splice(i,1)}
   const kept=ops.length;rec=ops.filter(x=>x.t==='s'&&x.c==='recs').length;
+  /* rollar və hesablar: yalnız serverdə olmayanlar əlavə olunur, mövcud hesab və şifrələrə toxunulmur */
+  let acctAdded=0,roleAdded=0,authSkipped=false;
+  const bAuth=(m.docs||{})['auth/cfg'],cAuth=(cm.docs||{})['auth/cfg'];
+  if(bAuth){
+    if(!cAuth)authSkipped=true;   /* serverin cari hesab sənədi oxunmayıb: üstündən yazmamaq üçün atlanır */
+    else{
+      const nx=JSON.parse(JSON.stringify(cAuth));nx.users=nx.users||{};nx.accts=nx.accts||{};
+      Object.entries(bAuth.users||{}).forEach(([k,v])=>{if(!nx.users[k]){nx.users[k]=v;roleAdded++}});
+      Object.entries(bAuth.accts||{}).forEach(([k,v])=>{if(!nx.accts[k]){nx.accts[k]=v;acctAdded++}});
+      let ap=false;if(!nx.adminProfile&&bAuth.adminProfile){nx.adminProfile=bAuth.adminProfile;ap=true}
+      if(acctAdded||roleAdded||ap)ops.push({t:'p',p:'auth/cfg',d:nx});
+    }
+  }
   let rejected=0;
-  for(let i=0;i<ops.length;i+=200){
-    const j=await sbRpc('app_push',{p:{ops:ops.slice(i,i+200),co}},tok,init);
+  const batches=[];let cb=[],cs=0;
+  ops.forEach(x=>{const z=JSON.stringify(x).length;if(cb.length&&(cb.length>=200||cs+z>1500000)){batches.push(cb);cb=[];cs=0}cb.push(x);cs+=z});
+  if(cb.length)batches.push(cb);
+  for(const bt of batches){
+    const j=await sbRpc('app_push',{p:{ops:bt,co}},tok,init);
     if(!j||j.error)return j||{error:'server'};
     rejected+=Array.isArray(j.rejected)?j.rejected.length:0;
   }
@@ -7392,7 +7474,7 @@ async function sbCompanyRestore(b,tok,init){
       }catch(e){mskip++}
     }
   }
-  return {ok:true,records:rec,accounts:0,rejected,media,mskip,existing:total-kept};
+  return {ok:true,records:rec,accounts:acctAdded,roles:roleAdded,authSkipped,rejected,media,mskip,existing:total-kept,server:ref};
 }
 async function sbEdge(body,init){
   const r=await fetch(SB_AUTH,{method:'POST',headers:sbHdr(''),body:JSON.stringify(body),signal:init&&init.signal});
@@ -7630,7 +7712,7 @@ function syncDb(cfg){
     if(op.t==='s'){st.cols[op.c]=st.cols[op.c]||{};st.cols[op.c][op.i]=op.d;emitCol(op.c)}else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}else if(op.t==='p'){st.docs[op.p]=op.d;emitDoc(op.p);emitPre()}
     qSave();
     pendWarn=true;pendShown=true;
-    try{if(navigator.onLine===false)toast('İnternet yoxdur. Əməliyyat gözləmədədir, internet gələndə avtomatik göndəriləcək')}catch(e){}
+    try{toast(navigator.onLine===false?'İnternet yoxdur. Əməliyyat gözləmədədir, internet gələndə avtomatik göndəriləcək':'Serverə çatılmadı. Əməliyyat gözləmədədir, bağlantı bərpa olunanda avtomatik göndəriləcək')}catch(e){}
     if(navigator.onLine!==false)later(3000);
     return 'queued';
   };
@@ -7701,7 +7783,7 @@ function syncDb(cfg){
     try{if(e&&typeof e==='object')e.aaShown=true}catch(x){}
     throw e;
   };
-  const sureOp=op=>MSGOP(op)?pushSure(op).catch(sureFail):fastOp(op);/* v295: silmə də əvvəl tətbiqdən silinir, sonra serverə göndərilir */
+  const sureOp=op=>pushSure(op).catch(sureFail);/* v1.0.3: bütün yazma və silmə əməliyyatları serverin təsdiqini gözləyir, sonra icra olunur */
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   /* v279: tətbiq açıq olduqca server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır */
@@ -7720,7 +7802,7 @@ function syncDb(cfg){
       doc(id){return {
         set(d){if(name==='presence'){if(partial)return push({c:name});st.cols[name]=st.cols[name]||{};st.cols[name][id]=d;emitCol(name);return push({t:'s',c:name,i:id,d})}return sureOp({t:'s',c:name,i:id,d})},
         setSure(d){return pushSure({t:'s',c:name,i:id,d})},
-        deleteSure(){return fastOp({t:'d',c:name,i:id})},
+        deleteSure(){return pushSure({t:'d',c:name,i:id}).catch(sureFail)},
         get(){const d=(st.cols[name]||{})[id];return Promise.resolve({exists:d!=null,data:()=>d})},
         delete(){if(name==='presence'){if(partial)return push({c:name});if(st.cols[name])delete st.cols[name][id];emitCol(name);return push({t:'d',c:name,i:id})}return sureOp({t:'d',c:name,i:id})}
       }},
@@ -9893,6 +9975,8 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.0.3',d:'19.12.2026',items:["Bütün rollarda giriş-çıxış qeydiyyatı, davamiyyət və digər əməliyyatlar klik zamanı birbaşa serverə göndərilir və server təsdiq etməyincə icra olunmur (əvvəl cihaza yazılıb sonra göndərmə rejimi ləğv edildi).", "Serverə çatmaq mümkün olmasa, əməliyyat itmir: cihazda gözləmədə saxlanılır, istifadəçiyə bildirilir və bağlantı bərpa olunanda avtomatik göndərilir."]},
+  {v:'1.0.2',d:'19.12.2026',items:["Şirkət məlumatlarının idarə edilməsi bir paneldə birləşdirildi: Yedək və bərpa, İxrac, İdxal, Sıfırlama (ayrı «İxrac və idxal» və «Bərpa və sıfırlama» bölmələri ləğv edildi).", "Eyni işi görən «Tam yedək yarat» və «Tam bazanı ixrac et» düymələri vahid «Yedək yarat və yüklə» düyməsinə çevrildi.", "Yedək və bərpa rolları və hesabları da əhatə edir (yalnız serverdə olmayanlar əlavə olunur, mövcud hesab və şifrələrə toxunulmur).", "Yedək və bərpa serveri tanıyır: yedək faylına server və şirkət kodu yazılır, bərpa zamanı fayl cari serverlə yoxlanılır; başqa serverə aid yedək yalnız ayrıca təsdiqlə qəbul edilir."]},
   {v:'1.0.1',d:'19.12.2026',items:["Yeni server: tətbiq artıq Supabase serveri ilə işləyir (giriş, qeydlər və cihazlar arası sinxronizasiya).", "Foto, video və səs faylları Google Drive-da saxlanılır və serverdən oxunur; köhnə fayllar da görünməyə davam edir.", "Yedək və bərpa Supabase ilə işləyir: «Tam yedək yarat», «İxrac» və «Yedək faylından bərpa et». Bərpa mövcud məlumata toxunmur, yalnız çatışmayanları əlavə edir."]},
   {v:'v293',d:'18.12.2026',items:['AA1 → Toplu çıxış və toplu giriş: seçilmiş bütün işçilərin qeydi hər biri üçün ayrıca deyil, TƏK sorğu ilə serverə yazılır (20 nəfər artıq «Saxlanılır…» yazısında ilişmir, qeydlər sistemə dərhal düşür). İnternet kəsilərsə qeydlər cihazda saxlanılır və internet gələndə avtomatik göndərilir.']},
   {v:'v292',d:'18.12.2026',items:['Menecer → Texnikaların davamiyyəti: düymə serverin cavabını gözləmir, qeyd dərhal cihaza yazılır və serverə arxa planda göndərilir; səhifədən çıxsanız da itmir.']},
