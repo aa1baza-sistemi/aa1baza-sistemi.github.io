@@ -5,7 +5,8 @@
 .msg-composer{padding:8px!important;gap:5px!important}
 .compose-line{display:flex;align-items:flex-end;gap:7px}
 textarea.cta{min-height:48px;height:48px;max-height:100px;resize:vertical;padding:10px 11px;flex:1;min-width:0}
-.attbar{display:flex;align-items:center;gap:5px;margin:0;flex:none}
+.pend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.pchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 5px 4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px}.pchip .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44vw}.pchip small{color:var(--muted);white-space:nowrap}.pchip .px{border:0;background:var(--line);color:var(--ink);width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;padding:0}
+  .attbar{display:flex;align-items:center;gap:5px;margin:0;flex:none}
 .micbtn.voice-main{min-width:50px;width:50px;height:50px;min-height:50px;border-radius:50%;font-size:23px;padding:0;display:grid;place-items:center}
 .send-compact{min-width:44px;width:44px;height:44px;padding:0;border-radius:12px;font-size:20px;flex:none}
 .attach-pin{position:relative}
@@ -5592,7 +5593,7 @@ function saContactDraw(){
   const log=SA_TH.ld?'<p class="note" style="margin:0">Yüklənir…</p>':(all.length?all.map(m=>{const a=m.att?Object.assign({},m.att,{co:m.att.co||SA_TH.code}):null;return `<div class="sa-chat-bubble ${m.o?'is-out':'is-in'}${m.pend?' is-pend':''}"><div class="sa-chat-meta">${m.o?'Siz':esc(m.n||'Admin')} · ${m.pend?'Göndərilir…':esc(fmtDT(m.ts))}</div><div class="sa-chat-text">${m.t?esc(m.t):''}${a?attHTML(a):''}</div></div>`}).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>');
   h.innerHTML=`<div class="sm-th"><button type="button" class="sm-back" onclick="saThreadBack()" aria-label="Geri">←</button><div class="sm-av">${esc(saInitials(tt.name))}</div><div style="min-width:0"><div class="sm-nm">${esc(tt.name)}</div><div class="sm-sub">${esc(tt.code)} · Şirkət Admini</div></div></div>
   <div id="sa-tbox" class="sa-chat-log">${log}</div>
-  <div class="sa-compose-field"><textarea id="sa-tinp" rows="2" maxlength="2000" placeholder="Mesajınızı yazın…"></textarea>${saPinHTML('saThreadChoose')}</div>
+  ${pendHTML('sat:'+tt.code)}<div class="sa-compose-field"><textarea id="sa-tinp" rows="2" maxlength="2000" placeholder="Mesajınızı yazın…"></textarea>${saPinHTML('saThreadChoose')}</div>
   <div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saThreadSend()">Göndər</button><button id="sa-rec-btn" class="sa-record-btn" type="button" onclick="saThreadRecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div>`;
   const t=$('#sa-tinp');if(t&&draft)t.value=draft;
   const b=$('#sa-tbox');if(b){b.scrollTop=b.scrollHeight;hydrateAtt(b)}
@@ -5601,10 +5602,10 @@ let SA_REC=null,SA_REC_STREAM=null,SA_REC_CODE='',SA_REC_TEXT='',SA_SEND_BUSY=fa
 /* v87: fayl hazırlığı və yükləmə ayrıldı – göndərilən mesaj (səs, şəkil, mətn) dərhal göstərilir, serverə fonda gedir */
 async function saPrepFile(file,code,prepared){
   if(!file||!code)throw new Error('Fayl və şirkət seçilməyib');
-  if(file.size>ATTMAX)throw new Error('Fayl 15 MB-dan böyükdür');
+  if(file.size>ATTMAX)throw new Error('Fayl '+ATTMAX_MB+' MB-dan böyükdür');
   if(!prepared)file=await shrinkImg(file);
   const isAudio=/^audio\//i.test(file.type||'');
-  if(isAudio&&!prepared){file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Səs faylı 15 MB-dan böyükdür')}
+  if(isAudio&&!prepared){file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Səs faylı '+ATTMAX_MB+' MB-dan böyükdür')}
   const id='sa'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type=file.type||'application/octet-stream',name=file.name||'əlavə';
   /* Audio is sent in smaller pieces: Apps Script/WebView is more reliable with short base64 requests. */
   const chunkSize=isAudio?786432:MCH,total=Math.max(1,Math.ceil(file.size/chunkSize));
@@ -5614,11 +5615,12 @@ async function saPrepFile(file,code,prepared){
 async function saPutChunks(p,code){
   const {file,chunkSize,att}=p;
   try{
+    let sess='';
     for(let i=0;i<att.total;i++){
       const data=await blobB64(file.slice(i*chunkSize,Math.min(file.size,(i+1)*chunkSize)));
       let lastErr=null,done=false;
       for(let n=0;n<4&&!done;n++){
-        try{await mApi({a:'fup',co:code,id:att.id,wid:'chat',name:att.name,type:att.type,created:Date.now(),size:file.size,idx:i,total:att.total,data});done=true}
+        try{const jj=await mApi({a:'fup',co:code,id:att.id,wid:'chat',name:att.name,type:att.type,created:Date.now(),size:file.size,idx:i,total:att.total,data,sess});if(jj&&jj.sess)sess=jj.sess;done=true}
         catch(e){lastErr=e;if(n<3)await mSleep([400,900,1800][n])}
       }
       if(!done)throw new Error('server-upload-'+((lastErr&&lastErr.message)||'xəta'));
@@ -5633,7 +5635,7 @@ async function saUploadFile(file,code,prepared){
 function saThreadChoose(kind){
   const code=SA_TH.code;if(!code)return;
   const spec=SA_PICK[kind];if(!spec)return;
-  pickMulti(spec[0],spec[1],spec[2],async fs=>{if(!(fs&&fs.length))return;fs=fs.slice(0,10);for(let k=0;k<fs.length;k++){await saThreadSendFile(fs[k],code,k?'':undefined)}});
+  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)pendAdd('sat:'+code,fs)});
   document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
 /* Göndərmə növbəsi: mesaj dərhal ekranda görünür ("Göndərilir…"), yükləmə və serverə yazma fonda gedir.
@@ -5719,9 +5721,13 @@ async function saThreadOpen(code){
   await load();
 }
 async function saThreadSend(){
-  const code=SA_TH.code,i=$('#sa-tinp'),t=((i&&i.value)||'').trim().slice(0,2000);if(!code||!t)return;
-  if(i)i.value='';
-  saOutgoing(code,{id:newId(),ts:Date.now(),n:'Platforma sahibi',t},null);
+  const code=SA_TH.code,i=$('#sa-tinp'),t=((i&&i.value)||'').trim().slice(0,2000),key='sat:'+code,files=(PEND[key]||[]).slice();
+  if(!code||(!t&&!files.length))return;
+  if(!files.length){if(i)i.value='';saOutgoing(code,{id:newId(),ts:Date.now(),n:'Platforma sahibi',t},null);return}
+  if(PEND_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
+  PEND_BUSY=true;PEND[key]=[];pendRedraw(key);
+  try{for(let k=0;k<files.length;k++){await saThreadSendFile(files[k],code,k?'':undefined)}}   /* mətn ilk faylla birgə gedir */
+  finally{PEND_BUSY=false}
 }
 /* ---------- v86: şirkət ID, giriş loqosu, Super Admin mesaj qutusu, statistika ---------- */
 async function brCodeSave(){
@@ -5865,7 +5871,7 @@ async function saBroadcastSend(){
   if(!msg&&!file){if(out)out.innerHTML='<div class="msg err">Mətn yazın və ya fayl əlavə edin.</div>';return}
   const btn=$('#sa-bcast-send');if(btn)btn.disabled=true;
   try{
-    if(file){if(out)out.innerHTML='<div class="msg">Fayl hazırlanır…</div>';file=await shrinkImg(file);if(/^audio\//i.test(file.type||''))file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Fayl 15 MB-dan böyükdür')}
+    if(file){if(out)out.innerHTML='<div class="msg">Fayl hazırlanır…</div>';file=await shrinkImg(file);if(/^audio\//i.test(file.type||''))file=await audioToWav(file);if(file.size>ATTMAX)throw new Error('Fayl '+ATTMAX_MB+' MB-dan böyükdür')}
   }catch(e){if(out)out.innerHTML='<div class="msg err">'+esc((e&&e.message)||'Fayl hazırlanmadı')+'</div>';if(btn)btn.disabled=false;return}
   let ok=0,fail=0;
   for(const code of codes){
@@ -6063,7 +6069,7 @@ function saAMsgHTML(m){
 function saAHTML(){
   if(ROLE!=='admin')return '';
   const u=saAUnread(),all=SAIN.map(m=>Object.assign({},m,{me:1})).concat(SA_APEND.filter(q=>!SAIN.some(x=>x.id===q.id)).map(m=>Object.assign({},m,{me:1,pend:1}))).concat(saOwnerMsgs().map(m=>Object.assign({},m,{me:0}))).sort((a,b)=>(a.ts||0)-(b.ts||0));
-  return `<details class="grp" ${SA_AOPEN?'open':''} ontoggle="saAToggle(this)"><summary><span class="gn">Platforma sahibi ilə əlaqə</span><b class="cnt">${u?u+' yeni':all.length}</b></summary><div class="inner stack"><p class="note" style="margin:0">Yazdığınız mesajı yalnız platformanın sahibi (Super Admin) görür.</p><div id="sa-abox" class="sa-abox">${all.length?all.map(saAMsgHTML).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div><div class="sa-compose-field"><textarea id="sa-ainp" rows="2" maxlength="1000" placeholder="Platforma sahibinə mesaj yazın…"></textarea>${saPinHTML('saAChoose')}</div><div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saASend()">Göndər</button><button id="sa-arec-btn" class="sa-record-btn${SA_AREC?' recording':''}" type="button" onclick="saARecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div></div></details>`;
+  return `<details class="grp" ${SA_AOPEN?'open':''} ontoggle="saAToggle(this)"><summary><span class="gn">Platforma sahibi ilə əlaqə</span><b class="cnt">${u?u+' yeni':all.length}</b></summary><div class="inner stack"><p class="note" style="margin:0">Yazdığınız mesajı yalnız platformanın sahibi (Super Admin) görür.</p><div id="sa-abox" class="sa-abox">${all.length?all.map(saAMsgHTML).join(''):'<p class="note" style="margin:0">Hələ mesaj yoxdur.</p>'}</div>${pendHTML('saa')}<div class="sa-compose-field"><textarea id="sa-ainp" rows="2" maxlength="1000" placeholder="Platforma sahibinə mesaj yazın…"></textarea>${saPinHTML('saAChoose')}</div><div class="sa-compose-actions"><button class="btn primary" style="flex:1;min-height:44px" type="button" onclick="saASend()">Göndər</button><button id="sa-arec-btn" class="sa-record-btn${SA_AREC?' recording':''}" type="button" onclick="saARecordToggle(this)" aria-label="Səs yazısı" title="Səs yazısı"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button></div></div></details>`;
 }
 function saAToggle(d){SA_AOPEN=d.open;if(d.open){saASeen();const c=d.querySelector('.cnt');if(c)c.textContent=SAIN.length+saOwnerMsgs().length;const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight}}
 function saARefresh(){
@@ -6075,9 +6081,16 @@ function saARefresh(){
   const n=document.getElementById('sa-ainp');if(n&&dr){n.value=dr;if(foc)n.focus()}
   const b=document.getElementById('sa-abox');if(b)b.scrollTop=b.scrollHeight;
 }
-function saASend(){
-  const i=document.getElementById('sa-ainp'),t=((i&&i.value)||'').trim().slice(0,1000);
-  if(!t||!saInDoc||ROLE!=='admin')return;
+async function saASend(){
+  const i=document.getElementById('sa-ainp'),t=((i&&i.value)||'').trim().slice(0,1000),files=(PEND.saa||[]).slice();
+  if((!t&&!files.length)||!saInDoc||ROLE!=='admin')return;
+  if(files.length){
+    if(PEND_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
+    PEND_BUSY=true;PEND.saa=[];pendRedraw('saa');
+    try{for(let k=0;k<files.length;k++){await saASendFile(files[k],k?'':undefined)}}
+    finally{PEND_BUSY=false}
+    return;
+  }
   SAIN=SAIN.concat({id:newId(),ts:Date.now(),n:ACCT.n||ACCT.u||'Admin',t}).slice(-100);
   if(i)i.value='';SA_AOPEN=true;
   saInDoc.set({list:SAIN}).then(()=>toast('Göndərildi')).catch(()=>toast('Göndərilmədi. İnterneti yoxlayın.'));
@@ -6086,7 +6099,7 @@ function saASend(){
 /* Admin → Platforma sahibi: şəkil, video, fayl və səs yazısı */
 function saAChoose(kind){
   const spec=SA_PICK[kind];if(!spec)return;
-  pickMulti(spec[0],spec[1],spec[2],async fs=>{if(!(fs&&fs.length))return;fs=fs.slice(0,10);for(let k=0;k<fs.length;k++){await saASendFile(fs[k],k?'':undefined)}});
+  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)pendAdd('saa',fs)});
   document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
 async function saASendFile(file,textOverride){
@@ -8843,7 +8856,7 @@ function noticeCompose(){
     <button type="button" class="nt-tile c-file" data-act="ntpick" data-m="file"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg><span>Fayl seç</span></button>
   </div>
   <div id="nt-att" class="note">Əlavə seçilməyib.</div>
-  <p class="nc-info">Səs, video, şəkil və fayl üçün server qoşulu olmalıdır. Fayl 15 MB-dan böyük olmamalıdır. Bildiriş və fayl 24 saatdan sonra avtomatik silinir.</p>
+  <p class="nc-info">Səs, video, şəkil və fayl üçün server qoşulu olmalıdır. Fayl ölçüsü 200 MB-dan çox olmamalıdır. Bildiriş və fayl 24 saatdan sonra avtomatik silinir.</p>
   <div id="nt-msg"></div>
   <button class="btn ok block nt-go" data-act="ntgo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Göndər</button>`);
 }
@@ -8920,7 +8933,7 @@ function dmDrawThread(root){
     ${dmRole(peer)==='lead'?'<div class="msg" style="margin:0 0 9px;background:#fffbeb;border-color:#f59e0b;color:#92400e;font-weight:700">Diqqət: Siz Rəhbərlik hesabına mesaj yazırsınız.</div>':''}
     <p class="note">Mesajlar 24 saatdan sonra avtomatik silinir.</p>
     <div class="chat" id="dmmsgs" style="max-height:48vh"></div>
-    <div class="card stack msg-composer" style="margin-top:8px"><div class="compose-line"><div class="cbox"><textarea id="dmt" class="cta" maxlength="400" placeholder="Mesaj yazın…"></textarea>${attParts(peer).pin}</div>${attParts(peer).mic}<button class="btn primary send-compact" data-act="dmsend" aria-label="Göndər">➤</button></div><button type="button" class="btn small" data-act="wcpick" style="align-self:flex-start">🪪 İşçi kartı göndər</button><div id="dmmsg"></div></div>`;
+    <div class="card stack msg-composer" style="margin-top:8px"><div id="dmpend">${pendHTML('dm:'+peer)}</div><div class="compose-line"><div class="cbox"><textarea id="dmt" class="cta" maxlength="400" placeholder="Mesaj yazın…"></textarea>${attParts(peer).pin}</div>${attParts(peer).mic}<button class="btn primary send-compact" data-act="dmsend" aria-label="Göndər">➤</button></div><button type="button" class="btn small" data-act="wcpick" style="align-self:flex-start">🪪 İşçi kartı göndər</button><div id="dmmsg"></div></div>`;
   }
   const el=document.getElementById('dmmsgs');
   if(el){
@@ -8935,11 +8948,18 @@ function dmDrawThread(root){
   const mx=msgs.reduce((a,m)=>m.mine?a:Math.max(a,m.ts),0);if(mx)dmReadSet(peer,mx);
   try{mailUpdate()}catch(e){}drawTabs();
 }
-function dmSendText(){
+async function dmSendText(){
   const peer=ui.mt,t=document.getElementById('dmt');if(!peer||!t)return;
-  const v=t.value.trim();if(!v)return;
-  t.value='';
-  dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});
+  const v=t.value.trim(),key='dm:'+peer,files=(PEND[key]||[]).slice();
+  if(!v&&!files.length)return;
+  if(!files.length){t.value='';dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});return}
+  if(PEND_BUSY){toast('Əvvəlki göndərişin bitməsini gözləyin');return}
+  PEND_BUSY=true;PEND[key]=[];pendRedraw(key);t.value='';
+  try{
+    if(v)dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:v.slice(0,400)});
+    const rest=await attSendMany(files,peer);
+    if(rest&&rest.length){PEND[key]=rest.concat(PEND[key]||[]);pendRedraw(key);toast(rest.length+' fayl göndərilmədi. Yenidən "Göndər" basın')}
+  }finally{PEND_BUSY=false}
 }
 
 /* Dialoq siyahısında uzun basma: silmə və yönləndirmə */
@@ -9236,7 +9256,7 @@ function notifCard(){
 }
 function prevTxt(m){return m.text||(m.card?'🪪 İşçi kartı: '+m.card.n:'')||(m.att?(m.att.k==='aud'?'🎤 Səs mesajı':m.att.k==='img'?'🖼 Şəkil':m.att.k==='vid'?(/^vmsg-/.test(m.att.name||'')?'🎥 Görüntülü səs':'🎬 Video'):'📎 '+m.att.name):'')}
 /* çat qoşmaları */
-const ATTMAX=15*1024*1024,ACACHE=new Map();
+const ATTMAX_MB=200,ATTMAX=ATTMAX_MB*1024*1024,ACACHE=new Map();   /* çat fayl limiti: tək yerdən dəyişdirilir */
 const attKind=t=>/^image\//.test(t)?'img':/^video\//.test(t)?'vid':/^audio\//.test(t)?'aud':'file';
 const attSz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function attParts(who){const w=esc(who);
@@ -9445,19 +9465,21 @@ async function audioToWav(file){
 }
 async function attSend(file,peer,prog){
   if(!file||!peer)return false;
-  if(file.size>ATTMAX){toast((file.name?file.name+': ':'')+'Fayl 15 MB-dan böyükdür');return false}
+  if(file.size>ATTMAX){toast((file.name?file.name+': ':'')+'Fayl '+ATTMAX_MB+' MB-dan böyükdür');return false}
   file=await shrinkImg(file);
   if(/^audio\//i.test(file.type||'')){
     file=await audioToWav(file);
-    if(file.size>ATTMAX){toast('Səs faylı 15 MB-dan böyükdür');return false}
+    if(file.size>ATTMAX){toast('Səs faylı '+ATTMAX_MB+' MB-dan böyükdür');return false}
   }
   const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type=file.type||'application/octet-stream',total=Math.max(1,Math.ceil(file.size/MCH)),name=file.name||'fayl';
   toast(prog&&prog.n>1?'Göndərilir '+prog.i+'/'+prog.n+'…':'Göndərilir…');
   try{
+    let sess='';   /* Drive yükləmə sessiyası: 1-ci hissədən alınır, sonrakılarla göndərilir */
     for(let i=0;i<total;i++){
       const data=await blobB64(file.slice(i*MCH,(i+1)*MCH));let ok=false;
-      for(let t=0;t<3&&!ok;t++){try{await mApi({a:'fup',id,wid:peer==='@notice'?'notice':'chat',name,type,created:Date.now(),size:file.size,idx:i,total,data});ok=true}catch(e){await mSleep(1200)}}
+      for(let t=0;t<3&&!ok;t++){try{const jj=await mApi({a:'fup',id,wid:peer==='@notice'?'notice':'chat',name,type,created:Date.now(),size:file.size,idx:i,total,data,sess});if(jj&&jj.sess)sess=jj.sess;ok=true}catch(e){await mSleep(1200)}}
       if(!ok)throw 0;
+      if(total>2)toast('Göndərilir '+(prog&&prog.n>1?prog.i+'/'+prog.n+' · ':'')+Math.round((i+1)/total*100)+'%');
     }
   }catch(e){toast('Fayl göndərilmədi. Serveri və interneti yoxlayın.');return false}
   ACACHE.set(id,Promise.resolve(file));
@@ -9466,12 +9488,39 @@ async function attSend(file,peer,prog){
   if(!(prog&&prog.n>1&&prog.i<prog.n))toast(prog&&prog.n>1?prog.n+' fayl göndərildi':'Göndərildi');
   return true;
 }
-/* Bir neçə faylı ardıcıl göndər (çat). Bildirişə yalnız bir qoşma əlavə olunur. */
+/* ---- Qoşmalar əvvəlcə mesaj çərçivəsinə düşür, "Göndər" basılanda göndərilir ---- */
+const PEND={},PEND_MAX=10;let PEND_BUSY=false;
+function pendHTML(key){
+  const l=PEND[key]||[];if(!l.length)return '';
+  const k=encodeURIComponent(key).replace(/'/g,'%27');
+  return '<div class="pend">'+l.map((f,i)=>'<span class="pchip"><span>'+(/^image\//.test(f.type||'')?'🖼':/^video\//.test(f.type||'')?'🎬':/^audio\//.test(f.type||'')?'🎤':'📎')+'</span><span class="pn">'+esc(f.name||'fayl')+'</span><small>'+attSz(f.size)+'</small><button type="button" class="px" aria-label="Çıxar" onclick="pendRm(decodeURIComponent(\''+k+'\'),'+i+')">×</button></span>').join('')+'</div>';
+}
+function pendRedraw(key){
+  if(key.indexOf('dm:')===0){const e=document.getElementById('dmpend');if(e)e.innerHTML=pendHTML(key)}
+  else if(key.indexOf('sat:')===0){try{saContactDraw()}catch(e){}}
+  else if(key==='saa'){try{saARefresh()}catch(e){}}
+}
+function pendAdd(key,fs){
+  const l=PEND[key]=PEND[key]||[];let big=0,full=0;
+  Array.from(fs||[]).forEach(f=>{
+    if(!f)return;
+    if(f.size>ATTMAX){big++;return}
+    if(l.length>=PEND_MAX){full++;return}
+    l.push(f);
+  });
+  if(big)toast(big+' fayl '+ATTMAX_MB+' MB-dan böyük olduğu üçün əlavə edilmədi');
+  else if(full)toast('Bir mesaja ən çox '+PEND_MAX+' fayl əlavə olunur');
+  else if(l.length)toast(l.length+' fayl əlavə edildi. Göndər düyməsini basın');
+  pendRedraw(key);
+}
+function pendRm(key,i){const l=PEND[key]||[];l.splice(i,1);pendRedraw(key)}
+/* Bir neçə faylı ardıcıl göndər (çat). Bildirişə yalnız bir qoşma əlavə olunur. Göndərilməyənlər qaytarılır. */
 async function attSendMany(fs,peer){
-  fs=Array.from(fs||[]).filter(Boolean);if(!fs.length)return;
-  if(peer==='@notice'){if(fs.length>1)toast('Bildirişə bir fayl əlavə olunur: '+(fs[0].name||'fayl'));await attSend(fs[0],peer);return}
+  fs=Array.from(fs||[]).filter(Boolean);if(!fs.length)return [];
+  if(peer==='@notice'){if(fs.length>1)toast('Bildirişə bir fayl əlavə olunur: '+(fs[0].name||'fayl'));await attSend(fs[0],peer);return []}
   if(fs.length>10){toast('Bir dəfəyə ən çox 10 fayl göndərilir');fs=fs.slice(0,10)}
-  for(let i=0;i<fs.length;i++){if(!(await attSend(fs[i],peer,{i:i+1,n:fs.length})))break}
+  for(let i=0;i<fs.length;i++){if(!(await attSend(fs[i],peer,{i:i+1,n:fs.length})))return fs.slice(i)}
+  return [];
 }
 /* Səs yazısı: bir toxunuşla başla, ikinci toxunuşla dayandır və göndər. */
 let REC=null,RECWANT=false,RECWHO='',RECBTN=null,RECTXT='',RECCANCEL=false,HOLD=null;
@@ -9650,7 +9699,7 @@ function vmNative(who){
   pickVid(fs=>{
     const f=fs&&fs[0];
     if(!f){toast('Video çəkilmədi');return}
-    if(f.size>ATTMAX){toast('Video '+(f.size/1048576).toFixed(0)+' MB-dır (limit 15 MB). 10–15 saniyəlik qısa video çəkin.');return}
+    if(f.size>ATTMAX){toast('Video '+(f.size/1048576).toFixed(0)+' MB-dır (limit '+ATTMAX_MB+' MB). Daha qısa video çəkin.');return}
     const type=f.type||'video/mp4',ext=/webm/.test(type)?'webm':/3gpp/.test(type)?'3gp':'mp4';
     vmSendFile(new File([f],'vmsg-'+Date.now().toString(36)+'.'+ext,{type}),who);
   });
@@ -9758,7 +9807,7 @@ function vmPrev(st){
   o.innerHTML=
     '<div style="position:relative;flex:1;min-height:0;background:#000"><video id="vmp" controls playsinline src="'+st.url+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video></div>'+
     '<div style="padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#000;display:flex;flex-direction:column;gap:8px">'+
-      '<div style="text-align:center;font-size:13px;opacity:.9">'+st.dur+' san · '+attSz(st.blob.size)+(big?' · <b style="color:#ff8a8a">15 MB-dan böyükdür, yenidən çəkin</b>':' · Səsi yoxlamaq üçün oynadın')+'</div>'+
+      '<div style="text-align:center;font-size:13px;opacity:.9">'+st.dur+' san · '+attSz(st.blob.size)+(big?' · <b style="color:#ff8a8a">'+ATTMAX_MB+' MB-dan böyükdür, yenidən çəkin</b>':' · Səsi yoxlamaq üçün oynadın')+'</div>'+
       '<div style="display:flex;gap:8px"><button type="button" class="btn" id="vmagain" style="flex:1">Yenidən çək</button><button type="button" class="btn ok" id="vmsend" style="flex:1"'+(big?' disabled':'')+'>Göndər</button></div>'+
       '<button type="button" class="btn" id="vmcancel">Ləğv et</button>'+
     '</div>';
@@ -11328,7 +11377,7 @@ document.addEventListener('click',e=>{
   else if(a==='actog'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{off:x.off?0:1}));
   else if(a==='acfin'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{fin:x.fin?0:1}));
   else if(a==='acdel'&&ROLE==='admin'){const u=el.dataset.u;arm(el,()=>acctUpd(u,()=>null),'Əminsiniz? Sil')}
-  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(fs&&fs[0])attSendMany(fs,w);else toast('Fayl seçilmədi')})   /* çatda "Şəkli yerləşdir" pəncərəsi yoxdur: şəkillər birbaşa (kiçildilərək) göndərilir */}
+  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(!(fs&&fs[0])){toast('Fayl seçilmədi');return}if(w==='@notice')attSendMany(fs,w);else pendAdd('dm:'+w,fs)})   /* çatda "Şəkli yerləşdir" pəncərəsi yoxdur: şəkillər birbaşa (kiçildilərək) göndərilir */}
   else if(a==='vmsg')openVideoMsg(el.dataset.w);
   else if(a==='attget')attOpen(el);
   else if(a==='notifask')notifAsk();

@@ -1,6 +1,27 @@
 {
-  "v": "1.1.2",
+  "v": "1.2.0",
   "log": [
+    {
+      "v": "1.2.0",
+      "d": "19.12.2026",
+      "items": [
+        "Mesajlaşmada seçilən şəkil, video və fayllar dərhal göndərilmir: mesaj çərçivəsində kiçik çiplər kimi görünür (× ilə çıxarmaq olar), \"Göndər\" düyməsi basılanda mətnlə birlikdə göndərilir. Admin ilə işçi çatında və Platforma sahibi ilə Admin yazışmasında."
+      ]
+    },
+    {
+      "v": "1.1.4",
+      "d": "19.12.2026",
+      "items": [
+        "Çatda fayl limiti 15 MB-dan 200 MB-a qaldırıldı (Admin ilə işçi, Platforma sahibi ilə Admin). Böyük fayl göndərilərkən faiz göstərilir."
+      ]
+    },
+    {
+      "v": "1.1.3",
+      "d": "19.12.2026",
+      "items": [
+        "Çatda 1,5 MB-dan böyük fayllar (məsələn HTML, PDF, böyük şəkil və video) göndərilmirdi: böyük fayl hissələrə bölünəndə ikinci hissə serverə düzgün bağlanmırdı. Düzəldildi (Admin ilə Platforma sahibi yazışmasında da)."
+      ]
+    },
     {
       "v": "1.1.2",
       "d": "19.12.2026",
