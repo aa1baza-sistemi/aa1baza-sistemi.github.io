@@ -1,6 +1,13 @@
 {
-  "v": "1.0.3",
+  "v": "1.0.4",
   "log": [
+    {
+      "v": "1.0.4",
+      "d": "19.12.2026",
+      "items": [
+        "«İdxal» bölməsi ləğv edildi. «İxrac» bölməsində bölmə (AA1 giriş-çıxış, NVGÇS, texnika davamiyyəti, kadrlar, mühafizə əməkdaşları, Sətəm yoxlamaları, hesablar), qeyd növü (ərazidə olanlar, giriş edənlər, çıxış edənlər və s.) və tarix aralığı seçilərək Excel və ya PDF ixrac edilir."
+      ]
+    },
     {
       "v": "1.0.3",
       "d": "19.12.2026",

@@ -277,7 +277,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.0.3', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.0.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -419,7 +419,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .pf-ico{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:var(--pf-icobg);color:var(--pf-ico);z-index:1}
 .pf-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pf-tile b,.pf-tile small,.pf-tile .pf-count{z-index:1}
-.cd-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--grey-bg);margin:0 0 12px}
+.cd-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--grey-bg);margin:0 0 12px}
 .cd-tabs button{min-height:44px;padding:6px 4px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer}
 .cd-tabs button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 5px rgba(20,40,60,.14)}
 .cd-h{display:flex;align-items:center;gap:12px}
@@ -435,6 +435,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .cd-ck{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}.cd-ck input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
 .cd-lnk{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .cd-reset{border-color:var(--red)!important}
+.cd-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cd-quick{display:flex;gap:6px;flex-wrap:wrap}
 .pf-tile b{font-size:14px;letter-spacing:-.01em;color:var(--pf-ink)}
 .pf-tile small{font-size:12px;color:var(--pf-sub);line-height:1.4}
 .pf-tile .pf-count{font-size:11px;color:var(--pf-cnt);font-weight:700}
@@ -4950,6 +4951,7 @@ function companyDataBind(){
 function settingsBind(){
   bkBind();
   companyDataBind();
+  exportBind();
   if($('#music-volume'))$('#music-volume').onchange=musicVolumeSave;
   if($('#s-xlsx'))$('#s-xlsx').onclick=exportXlsx;
   if($('#s-pdf'))$('#s-pdf').onclick=exportPdf;
@@ -6169,7 +6171,6 @@ const CD_IC={
   bk:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>',
   rs:'<path d="M12 21V9m0 0l-4 4m4-4l4 4M4 7V4h16v3"/>',
   ex:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6m0 0l-2 2m2-2l2 2"/>',
-  im:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6m0 0l-2-2m2 2l2-2"/>',
   del:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
 };
 /* Server tanıma: tətbiqin qoşulduğu Supabase layihəsinin ünvanı və ID-si */
@@ -6186,7 +6187,7 @@ function cdServerCard(){
   ${on?row('Server',esc(s.host||'—'))+row('Layihə ID',esc(s.id||'—'))+row('Şirkət kodu',esc(TENANT_CODE))+row('Cavab müddəti',ms?ms+' ms':'—')+'<p class="note" style="margin:0">Yedək və bərpa yalnız bu serverlə və bu şirkət kodu ilə işləyir.</p>':'<p class="note" style="margin:0">Server qoşulmayıb: məlumatlar yalnız bu cihazdadır. Yedək və bərpa bu cihazın məlumatları üzərində aparılır.</p>'}</div>`;
 }
 function cdTabs(){
-  const T=[['bk','Yedək və bərpa'],['ex','İxrac'],['im','İdxal'],['rs','Sıfırlama']];
+  const T=[['bk','Yedək və bərpa'],['ex','İxrac'],['rs','Sıfırlama']];
   return `<div class="cd-tabs" role="tablist">${T.map(([k,l])=>`<button type="button" role="tab" class="${CD_TAB===k?'on':''}" aria-selected="${CD_TAB===k}" onclick="cdTab('${k}')">${l}</button>`).join('')}</div>`;
 }
 function cdTab(k){
@@ -6210,16 +6211,151 @@ function cdTabBackup(){
     <textarea id="s-paste" placeholder="Kopyaladığınız yedək mətnini bura yapışdırın"></textarea>
     <button class="btn block" id="s-restore">Yapışdırılan yedəkdən bərpa et</button></div>`);
 }
-function cdTabExport(){
-  return `<div class="card stack">${cdHead('ex','Cədvəlin ixracı','Qeydlər Excel, PDF və ya mətn kimi')}
-    <div class="btns"><button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button><button class="btn primary" id="s-pdf">PDF yüklə</button><button class="btn" id="s-tsv">Cədvəli kopyala</button></div>
-    <p class="note" style="margin:0">«Cədvəli kopyala» mətni Excel-də birbaşa yapışdırmaq üçündür. Yükləmə düyməsi brauzerdə işləməsə, kopyalama düyməsindən istifadə edin.</p>
-    ${cdServer().on?`<p class="note" style="margin:0">Bütün məlumat bazasının ehtiyat nüsxəsi üçün <button type="button" class="cd-lnk" onclick="cdTab('bk')">Yedək və bərpa</button> bölməsinə keçin.</p>`:''}</div>`;
+/* ---------- Vahid ixrac: bölmə, qeyd növü və tarix seçimi ilə Excel / PDF (bütün rollar üzrə məlumat dəstləri) ---------- */
+const EX={ds:'aa1',mode:'on',df:'',dt:''};
+const exIn=(d,df,dt)=>!!d&&(!df||d>=df)&&(!dt||d<=dt);
+const exOv=(a,b,df,dt)=>!!a&&(!dt||a<=dt)&&(!df||(b||TODAY())>=df);
+const exDay=ms=>ms?iso(new Date(ms)):'';
+function exDefs(){return [
+  {k:'aa1',t:'AA1 · Giriş-çıxış jurnalı',modes:[['on','Ərazidə olanlar'],['in','Giriş edənlər'],['out','Çıxış edənlər'],['susp','Şübhəli hallar'],['all','Bütün qeydlər']],
+   hint:'Ərazidə olanlar: tarix seçilməsə hazırda ərazidə olanlar, seçilsə həmin aralıqda ərazidə olmuş şəxslər.',
+   get(m,df,dt){const dated=!!(df||dt);let L=(S.recs||[]).slice();
+     if(m==='on')L=L.filter(r=>dated?exOv(r.i,r.o,df,dt):isOn(r));
+     else if(m==='in')L=L.filter(r=>exIn(r.i,df,dt));
+     else if(m==='out')L=L.filter(r=>r.o&&exIn(r.o,df,dt));
+     else if(m==='susp')L=L.filter(r=>status(r)==='Şübhəli hal'&&(!dated||exOv(r.i,r.o,df,dt)));
+     else L=L.filter(r=>!dated||exOv(r.i,r.o,df,dt));
+     L.sort((a,b)=>((a.i||'')+(a.it||'')).localeCompare((b.i||'')+(b.it||'')));
+     const A=aoaFor(L).slice(1).map(x=>x.slice(1));
+     return {recs:L,head:HEAD.slice(1),rows:A,sheet:'Jurnal'}}},
+  {k:'nv',t:'NVGÇS · Nəqliyyat vasitələri',modes:[['now','Hazırda ərazidə olanlar'],['in','Giriş edənlər'],['out','Çıxış edənlər'],['all','Bütün qeydlər']],
+   get(m,df,dt){const dated=!!(df||dt);
+     const L=nvVisits(NV.items||[]).reverse().filter(v=>{const ed=v.en&&v.en.d,xd=v.ex&&v.ex.d;
+       if(m==='now')return v.inside&&(!dated||exIn(ed,df,dt));
+       if(m==='in')return exIn(ed,df,dt);
+       if(m==='out')return exIn(xd,df,dt);
+       return !dated||exIn(ed,df,dt)||exIn(xd,df,dt)});
+     return {head:['Nişan','Nəqliyyat növü','Şirkət','Sürücü','Ərazi','Getdiyi ərazi','Giriş','Çıxış','Ərazidə qalma','Yük','Vəziyyət'],
+       rows:L.map(v=>{const d=nvInfo(v);return [d.plate,d.vt,d.co,d.drv,d.area,d.dest,d.tin,d.tout,d.stay,d.op,d.st]}),sheet:'NVGÇS'}}},
+  {k:'tx',t:'Texnika davamiyyəti',modes:[['run','Hazırda işləyənlər'],['start','İşə başlayanlar'],['end','İşi bitirənlər'],['all','Bütün qeydlər']],
+   get(m,df,dt){const dated=!!(df||dt);
+     const L=(TX.items||[]).filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&r.sd).filter(r=>{const on=txIsOn(r);
+       if(m==='run')return on&&(!dated||exIn(r.sd,df,dt));
+       if(m==='start')return exIn(r.sd,df,dt);
+       if(m==='end')return !on&&exIn(r.ed,df,dt);
+       return !dated||exOv(r.sd,r.ed,df,dt)}).sort((a,b)=>txStartMs(b)-txStartMs(a));
+     return {head:['Nişan','Növ','Şirkət','Operator / sürücü','Başlama','Bitmə','Müddət','Ərazi'],
+       rows:L.map(r=>{const t=txpRowTxt(r);return [r.plate||'',r.type||'',r.co||'',t.op,t.a,t.b,t.d,t.ar]}),sheet:'Texnika'}}},
+  {k:'hr',t:'Kadrlar · İşçilər',modes:[['cur','Hazırkı işçilər'],['left','İşdən çıxanlar']],
+   get(m,df,dt){const dated=!!(df||dt);
+     if(m==='left'){const L=(HRDATA.left||[]).filter(e=>!dated||exIn(exDay(e.leftAt),df,dt));
+       return {head:['Ad Soyad','Vəzifə','Şirkət','Telefon','İşdən çıxma tarixi','Çıxaran'],rows:L.map(e=>[e.n||'',e.pos||'',e.company||'',e.phone||'',fmt(exDay(e.leftAt)).replace('—',''),e.leftBy||'']),sheet:'İşdən çıxanlar'}}
+     const L=(HRDATA.employees||[]).filter(e=>!dated||exIn(exDay(e.created),df,dt));
+     return {head:['Ad Soyad','Vəzifə','Şirkət','Telefon','Qeydiyyat tarixi'],rows:L.map(e=>[e.n||'',e.pos||'',e.company||'',e.phone||'',fmt(exDay(e.created)).replace('—','')]),sheet:'İşçilər'}}},
+  {k:'staff',t:'Mühafizə xidməti əməkdaşları',nodate:true,modes:[['all','Bütün əməkdaşlar']],
+   get(){return {head:['Vəzifə','Ad Soyad Ata adı','Növbə'],rows:(STAFF||[]).map(s=>[s.pos||'',s.n||'',s.sh||'']),sheet:'Əməkdaşlar'}}},
+  {k:'sat',t:'Sətəm · Ərazi yoxlamaları',modes:[['all','Bütün yoxlamalar'],['ok','Ərazidə görülənlər'],['undo','Ləğv edilənlər']],
+   get(m,df,dt){let A=[];try{A=checkArchive()}catch(e){}
+     const L=A.filter(x=>(m==='all'||(m==='undo')===(x.act==='undo'))&&(!(df||dt)||exIn(exDay(x.at),df,dt)));
+     return {head:['Ad Soyad','Şirkət','Yoxlayan Sətəm','Ərazi','Yoxlama saatı','Vəziyyət'],rows:L.map(x=>[x.n||'',x.c||'',x.by||'',x.area||'',fmtDT(x.at),x.act==='undo'?'Ləğv edilib':'Ərazidə görülüb']),sheet:'Yoxlamalar'}}},
+  {k:'acc',t:'Rollar və hesablar',nodate:true,modes:[['all','Bütün hesablar']],
+   get(){const A=(AUTH&&AUTH.accts)||{};return {head:['Ad Soyad','Loqin','Rol','Vəzifə','Şirkət / qurum'],rows:Object.entries(A).map(([u,a])=>[a.n||'',u,ROLES[accountRole(a)]||'',a.pos||'',a.org||'']),sheet:'Hesablar'}}}
+]}
+const exDef=k=>exDefs().find(x=>x.k===k)||exDefs()[0];
+function exRun(){
+  const D=exDef(EX.ds);if(!D.modes.some(m=>m[0]===EX.mode))EX.mode=D.modes[0][0];
+  const df=D.nodate?'':EX.df,dt=D.nodate?'':EX.dt,r=D.get(EX.mode,df,dt);
+  const ml=(D.modes.find(m=>m[0]===EX.mode)||[])[1]||'';
+  r.key=D.k;r.def=D;r.title=D.t+' · '+ml;
+  r.period=D.nodate?'Cari vəziyyət':(df||dt)?('Tarix: '+(df?fmt(df):'…')+' – '+(dt?fmt(dt):'…')):'Bütün tarixlər';
+  return r;
 }
-function cdTabImport(){
-  return `<div class="card stack">${cdHead('im','Faylı yerləşdir','Excel və ya JSON faylından qeydlər')}
-    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, FİN kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. «Excel yüklə» ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
-    <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`;
+async function exXlsx(r){
+  const end=shareBrandBusy('Excel hazırlanır…'),name='ixrac-'+r.key+'-'+TODAY();
+  try{
+    const aoa=[[r.title],[hdrApp()+' · '+coName()],[r.period+' · Cəmi: '+r.rows.length],[],r.head].concat(r.rows);
+    let ok=true;try{await loadX()}catch(e){ok=false}
+    if(!ok){const csv='\ufeff'+aoa.map(x=>x.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+      end();await saveFile(name+'.csv',csv,'text/csv;charset=utf-8');toast('Excel kitabxanası yüklənmədi (internet yoxdur), CSV faylı hazırlandı');return}
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols']=r.head.map((h,i)=>({wch:Math.min(50,Math.max(String(h).length,...r.rows.slice(0,300).map(x=>String(x[i]==null?'':x[i]).length))+2)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(r.sheet||'İxrac').slice(0,31));
+    const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});end();
+    const s=await saveFile(name+'.xlsx',data,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    toast(s==='cancel'?'Yükləmə ləğv edildi':'Excel faylı hazırlandı');
+  }catch(e){end();toast('Excel hazırlanmadı. Yenidən cəhd edin.')}
+}
+async function exPdf(r){
+  if(r.rows.length>2500){toast('PDF üçün qeyd çoxdur ('+r.rows.length+'). Tarix aralığını daraldın və ya Excel seçin');return}
+  const end=shareBrandBusy('PDF hazırlanır…');
+  try{
+    const W=1754,H=1240,M=50,RH=36,HH=44,TOP=125,F='Arial,"Segoe UI",Roboto,sans-serif',per=Math.floor((H-TOP-HH-M-30)/RH);
+    const mc=document.createElement('canvas').getContext('2d');mc.font='700 19px '+F;
+    const head=['№'].concat(r.head),rows=r.rows.map((x,i)=>[i+1].concat(x)),np=Math.max(1,Math.ceil(rows.length/per));
+    let cw=head.map((h,i)=>{let w=mc.measureText(String(h)).width+30;mc.font='18px '+F;rows.slice(0,200).forEach(x=>{w=Math.max(w,Math.min(520,mc.measureText(String(x[i]==null?'':x[i])).width+26))});mc.font='700 19px '+F;return Math.min(w,520)});
+    const sum=cw.reduce((a,b)=>a+b,0);cw=cw.map(w=>w*(W-2*M)/sum);
+    const fit=(x,t,w)=>{t=String(t==null?'':t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+    const pages=[],lg=brandLogoEl();
+    for(let p=0;p<np;p++){
+      const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';
+      x.fillStyle='#13201e';x.font='700 34px '+F;x.fillText(fit(x,r.title,W-2*M-110),M,48);
+      if(lg){try{x.drawImage(lg,W-M-84,10,84,84)}catch(e){}}
+      x.font='20px '+F;x.fillStyle='#5a6a66';x.fillText(fit(x,hdrApp()+' · '+coName(),W-2*M-110),M,82);
+      x.fillText(r.period+' · Cəmi qeyd: '+r.rows.length,M,108);
+      let y=TOP,cx=M;x.fillStyle='#1d5fd1';x.fillRect(M,y,W-2*M,HH);x.fillStyle='#fff';x.font='700 19px '+F;
+      head.forEach((h,i)=>{x.fillText(fit(x,h,cw[i]-16),cx+10,y+HH/2);cx+=cw[i]});y+=HH;
+      rows.slice(p*per,(p+1)*per).forEach((row,k)=>{
+        if(k%2){x.fillStyle='#f1f4f3';x.fillRect(M,y,W-2*M,RH)}
+        x.fillStyle='#13201e';x.font='18px '+F;cx=M;
+        row.forEach((v,i)=>{x.fillText(fit(x,v,cw[i]-16),cx+10,y+RH/2);cx+=cw[i]});
+        y+=RH;x.strokeStyle='#dbe2e0';x.beginPath();x.moveTo(M,y);x.lineTo(W-M,y);x.stroke();
+      });
+      x.fillStyle='#5a6a66';x.font='18px '+F;x.fillText('Səhifə '+(p+1)+' / '+np,M,H-30);
+      const bin=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      pages.push({bytes,w:W,h:H});await new Promise(res=>setTimeout(res,0));
+    }
+    const out=pdfFromJpegs(pages,842,595);end();
+    const s=await saveFile('ixrac-'+r.key+'-'+TODAY()+'.pdf',out,'application/pdf');
+    toast(s==='cancel'?'Yükləmə ləğv edildi':'PDF faylı hazırlandı');
+  }catch(e){end();toast('PDF hazırlanmadı. Yenidən cəhd edin.')}
+}
+function exportBind(){
+  const sel=$('#ex-ds');if(!sel)return;
+  const D0=()=>exDef(EX.ds);
+  const fill=()=>{const D=D0(),m=$('#ex-mode');
+    m.innerHTML=D.modes.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+    if(!D.modes.some(x=>x[0]===EX.mode))EX.mode=D.modes[0][0];m.value=EX.mode;
+    $('#ex-dates').hidden=!!D.nodate;$('#ex-hint').textContent=D.hint||'';$('#ex-hint').hidden=!D.hint};
+  const count=()=>{let r;try{r=exRun()}catch(e){$('#ex-count').innerHTML='<div class="msg warn">Məlumat hələ yüklənməyib. Bir neçə saniyə sonra yenidən cəhd edin.</div>';return null}
+    $('#ex-count').innerHTML=`<div class="msg ${r.rows.length?'ok':'warn'}">${r.rows.length?'Tapılan qeyd: <b>'+r.rows.length+'</b> · '+esc(r.period):'Seçilmiş şərtlərə uyğun qeyd tapılmadı.'}</div>`;return r};
+  sel.value=EX.ds;fill();$('#ex-df').value=EX.df;$('#ex-dt').value=EX.dt;count();
+  sel.onchange=()=>{EX.ds=sel.value;EX.mode=D0().modes[0][0];fill();count()};
+  $('#ex-mode').onchange=e=>{EX.mode=e.target.value;count()};
+  $('#ex-df').onchange=e=>{EX.df=e.target.value;count()};$('#ex-dt').onchange=e=>{EX.dt=e.target.value;count()};
+  document.querySelectorAll('[data-exq]').forEach(b=>b.onclick=()=>{
+    const t=TODAY(),q=b.dataset.exq;
+    if(q==='today'){EX.df=t;EX.dt=t}else if(q==='w'){EX.df=addDays(t,-6);EX.dt=t}else if(q==='m'){EX.df=t.slice(0,8)+'01';EX.dt=t}else{EX.df='';EX.dt=''}
+    $('#ex-df').value=EX.df;$('#ex-dt').value=EX.dt;count()});
+  const need=()=>{const r=count();if(!r)return null;if(!r.rows.length){toast('Seçilmiş şərtlərə uyğun qeyd yoxdur');return null}return r};
+  $('#ex-xlsx').onclick=()=>{if(ROLE!=='admin'){toast('Yalnız Admin ixrac edə bilər');return}const r=need();if(!r)return;if(r.def.k==='aa1')exportXlsx(null,r.recs);else exXlsx(r)};
+  $('#ex-pdf').onclick=()=>{if(ROLE!=='admin'){toast('Yalnız Admin ixrac edə bilər');return}const r=need();if(!r)return;if(r.def.k==='aa1')exportPdf(null,r.recs);else exPdf(r)};
+  $('#ex-copy').onclick=()=>{const r=need();if(!r)return;copyText([r.head].concat(r.rows).map(x=>x.map(c=>String(c==null?'':c).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n'),'Cədvəl')};
+}
+function cdTabExport(){
+  const opts=exDefs().map(d=>`<option value="${d.k}">${esc(d.t)}</option>`).join('');
+  return `<div class="card stack">${cdHead('ex','Məlumatların ixracı','Bölmə, qeyd növü və tarix seçin')}
+    <label>Bölmə<select id="ex-ds">${opts}</select></label>
+    <label>Hansı qeydlər<select id="ex-mode"></select></label>
+    <p class="note" id="ex-hint" style="margin:0" hidden></p>
+    <div id="ex-dates" class="stack" style="gap:8px">
+      <div class="cd-dates"><label>Başlanğıc tarix<input type="date" id="ex-df"></label><label>Son tarix<input type="date" id="ex-dt"></label></div>
+      <div class="cd-quick"><button type="button" class="btn small" data-exq="today">Bu gün</button><button type="button" class="btn small" data-exq="w">Son 7 gün</button><button type="button" class="btn small" data-exq="m">Bu ay</button><button type="button" class="btn small" data-exq="all">Hamısı</button></div>
+      <p class="note" style="margin:0">Tarixlər boş buraxılsa, bütün tarixlər üzrə ixrac edilir.</p></div>
+    <div id="ex-count"></div>
+    <div class="btns"><button type="button" class="btn primary" id="ex-xlsx">Excel (.xlsx)</button><button type="button" class="btn primary" id="ex-pdf">PDF</button><button type="button" class="btn" id="ex-copy">Kopyala</button></div>
+    ${cdServer().on?`<p class="note" style="margin:0">Bütün şirkətin ehtiyat nüsxəsi üçün <button type="button" class="cd-lnk" onclick="cdTab('bk')">Yedək və bərpa</button> bölməsinə keçin.</p>`:''}</div>`;
 }
 function cdTabReset(){
   const s=cdServer();
@@ -6232,7 +6368,7 @@ function cdTabReset(){
     <button class="btn danger block" id="s-seed">İlkin Excel məlumatlarını bərpa et</button></div>`);
 }
 function pfCompanyDataHTML(){
-  const body=CD_TAB==='ex'?cdTabExport():CD_TAB==='im'?cdTabImport():CD_TAB==='rs'?cdTabReset():cdTabBackup();
+  const body=CD_TAB==='ex'?cdTabExport():CD_TAB==='rs'?cdTabReset():cdTabBackup();
   return cdServerCard()+cdTabs()+body;
 }
 function pfPanelDefs(){
@@ -9976,6 +10112,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.0.4',d:'19.12.2026',items:[["«İdxal» bölməsi ləğv edildi. «İxrac» bölməsində bölmə (AA1 giriş-çıxış, NVGÇS, texnika davamiyyəti, kadrlar, mühafizə əməkdaşları, Sətəm yoxlamaları, hesablar), qeyd növü (ərazidə olanlar, giriş edənlər, çıxış edənlər və s.) və tarix aralığı seçilərək Excel və ya PDF ixrac edilir."]]},
   {v:'1.0.3',d:'19.12.2026',items:["Bütün rollarda giriş-çıxış qeydiyyatı, davamiyyət və digər əməliyyatlar klik zamanı birbaşa serverə göndərilir və server təsdiq etməyincə icra olunmur (əvvəl cihaza yazılıb sonra göndərmə rejimi ləğv edildi).", "Serverə çatmaq mümkün olmasa, əməliyyat itmir: cihazda gözləmədə saxlanılır, istifadəçiyə bildirilir və bağlantı bərpa olunanda avtomatik göndərilir."]},
   {v:'1.0.2',d:'19.12.2026',items:["Şirkət məlumatlarının idarə edilməsi bir paneldə birləşdirildi: Yedək və bərpa, İxrac, İdxal, Sıfırlama (ayrı «İxrac və idxal» və «Bərpa və sıfırlama» bölmələri ləğv edildi).", "Eyni işi görən «Tam yedək yarat» və «Tam bazanı ixrac et» düymələri vahid «Yedək yarat və yüklə» düyməsinə çevrildi.", "Yedək və bərpa rolları və hesabları da əhatə edir (yalnız serverdə olmayanlar əlavə olunur, mövcud hesab və şifrələrə toxunulmur).", "Yedək və bərpa serveri tanıyır: yedək faylına server və şirkət kodu yazılır, bərpa zamanı fayl cari serverlə yoxlanılır; başqa serverə aid yedək yalnız ayrıca təsdiqlə qəbul edilir."]},
   {v:'1.0.1',d:'19.12.2026',items:["Yeni server: tətbiq artıq Supabase serveri ilə işləyir (giriş, qeydlər və cihazlar arası sinxronizasiya).", "Foto, video və səs faylları Google Drive-da saxlanılır və serverdən oxunur; köhnə fayllar da görünməyə davam edir.", "Yedək və bərpa Supabase ilə işləyir: «Tam yedək yarat», «İxrac» və «Yedək faylından bərpa et». Bərpa mövcud məlumata toxunmur, yalnız çatışmayanları əlavə edir."]},
