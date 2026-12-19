@@ -11328,7 +11328,7 @@ document.addEventListener('click',e=>{
   else if(a==='actog'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{off:x.off?0:1}));
   else if(a==='acfin'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{fin:x.fin?0:1}));
   else if(a==='acdel'&&ROLE==='admin'){const u=el.dataset.u;arm(el,()=>acctUpd(u,()=>null),'Əminsiniz? Sil')}
-  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(fs&&fs[0])adjusted(out=>attSendMany(out,w))(fs);else toast('Fayl seçilmədi')})}
+  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(fs&&fs[0])attSendMany(fs,w);else toast('Fayl seçilmədi')})   /* çatda "Şəkli yerləşdir" pəncərəsi yoxdur: şəkillər birbaşa (kiçildilərək) göndərilir */}
   else if(a==='vmsg')openVideoMsg(el.dataset.w);
   else if(a==='attget')attOpen(el);
   else if(a==='notifask')notifAsk();

@@ -1,6 +1,13 @@
 {
-  "v": "1.1.1",
+  "v": "1.1.2",
   "log": [
+    {
+      "v": "1.1.2",
+      "d": "19.12.2026",
+      "items": [
+        "Çatda şəkil seçəndə \"Şəkli yerləşdir\" pəncərəsi çıxırdı və şəkil göndərilmirdi. İndi çat şəkilləri birbaşa (avtomatik kiçildilərək) göndərilir, bir neçə şəkli birdən seçmək olur."
+      ]
+    },
     {
       "v": "1.1.1",
       "d": "19.12.2026",
