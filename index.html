@@ -171,6 +171,20 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .mv{position:relative}
 .mv-fs{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(15,23,42,.62);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .mv-fs:active{transform:scale(.92)}
+/* İşçi kartı: giriş (sol) / çıxış (sağ) görüntüləri */
+.pm-grp{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px;margin-bottom:12px}
+.pm-hd{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;overflow-wrap:anywhere}
+.pm-hd b{font-size:14px}
+.pm-hd span{font-size:12.5px;color:var(--muted)}
+.pm-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.pm-col{min-width:0;display:flex;flex-direction:column;gap:8px}
+.pm-t{font:600 12.5px/1.2 var(--font-body);padding:7px 6px;border-radius:8px;text-align:center}
+.pm-in .pm-t{background:var(--green-bg);color:var(--green)}
+.pm-out .pm-t{background:var(--orange-bg);color:var(--orange)}
+.pm-it{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pm-it .mv-fs{width:30px;height:30px;top:5px;right:5px}
+.pm-it .note{font-size:11.5px;text-align:center}
+.pm-no{padding:18px 6px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:10px}
 .toast{z-index:400!important}
 #mvv{position:fixed;inset:0;z-index:130;background:rgba(2,6,23,.96);display:flex;flex-direction:column;color:#fff;touch-action:none}
 #mvv .mvv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent);position:relative;z-index:2}
@@ -3611,7 +3625,7 @@ function personSheet(id){
   `<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${av(r)}<div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(r.n)}</b><div class="note" style="margin:2px 0 0">${finTxt(r)} · ${esc(cos.join(', '))}</div>${regLine(L.find(x=>x.reg))}<div style="margin-top:6px">${workerBadges(r,'guard')}</div></div></div>${archiveHTML(r.n)}
   <div class="tiles"><div class="tile g"><b style="font-size:19px;line-height:1.3">${fmtMs(total)}</b><span>Ümumi işlədiyi müddət</span></div><div class="tile b"><b>${L.length}</b><span>Giriş sayı</span></div><div class="tile ${cur?'o':'v'}"><b style="font-size:15px;line-height:1.25">${cur?'Ərazidədir':'Çıxış edib'}</b><span>Hazırkı status</span></div></div>
   ${cos.length>1?`<h3>Şirkətlər üzrə</h3><div class="list">${cos.map(c=>{const ls=L.filter(x=>x.c===c);return `<div class="row" style="cursor:default"><div class="who"><span class="nm">${esc(c)}</span><span class="sub">${ls.length} giriş · ${fmtMs(totalMs(ls))}</span></div></div>`}).join('')}</div>`:''}
-  <h3>Giriş zamanı qeydə alınmış avadanlıq / ləvazimat</h3><div id="person-media"><div class="empty">Görüntülər yoxlanılır…</div></div>
+  <h3>Qeydə alınmış avadanlıq / ləvazimat (foto və video)</h3><div id="person-media"><div class="empty">Görüntülər yoxlanılır…</div></div>
   ${discSectionHTML(r)}
   <h3>Giriş-çıxış tarixləri</h3><div class="list">`+L.map(x=>`<div class="row" style="cursor:default"><div class="who"><span class="nm">${esc(x.c||'—')}</span><span class="sub">Giriş: ${fmtT(x.i,x.it)}</span><span class="sub">Çıxış: ${x.o?fmtT(x.o,x.ot):x.m==='Araşdırma'&&x.md?'araşdırma '+fmt(x.md):'hələ ərazidədir'}</span><span class="meta">İşlədiyi müddət: ${dur(x)}${x.q?' · '+esc(x.q):''}${x.xq?' · <b>Çıxış qeydi:</b> '+esc(x.xq):''}${x.equipmentMedia&&x.equipmentMedia.length&&x.o?' · Avadanlıq: '+(x.equipmentTaken?'özü ilə apardı':'özü ilə aparmadı'):''}</span>${regLine(x)}</div>${pill(x)}${RO?'':`<button class="btn small" data-act="edit" data-id="${x.id}">Dəyiş</button>`}</div>`).join('')+'</div>');
   renderPersonMedia(id);
@@ -5014,7 +5028,7 @@ async function getNet(){
 function presLoadLocal(){try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');PRES=Object.keys(o).map(k=>Object.assign({id:k},o[k]))}catch(e){}}
 function presPut(extra,last){
   if(!PS.id||!PS.role)return Promise.resolve();
-  const d=Object.assign({role:PS.role,u:PS.u||'',dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},extra||{});
+  const d=Object.assign({role:PS.role,u:PS.u||'',dev:PS.dev,ip:PS.ip,loc:PS.loc,t0:PS.t0,seen:Date.now()},(window.SYNCQ_GET?{sq:window.SYNCQ_GET()}:{}),extra||{});
   if(pcol){const pp=pcol.doc(PS.id).set(d).catch(()=>{});if(last&&LASTD)LASTD(PS.role).set(d).catch(()=>{});return pp}
   try{
     const o=JSON.parse(localStorage.getItem(PKEY)||'{}');o[PS.id]=d;
@@ -7317,7 +7331,14 @@ function syncDb(cfg){
   let cur=[],gap=5000,qChain=Promise.resolve(),pendWarn=false,pendShown=false,kt=null;
   const later=ms=>{clearTimeout(kt);kt=setTimeout(()=>kick(),ms)};
   const qk='q:'+ckey();
-  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op,sure:x.sure?1:0,late:(x.tries>=1||navigator.onLine===false)?1:0}));try{const ps=arr.filter(x=>x.sure&&x.late);window.PEND_IDS=new Set(ps.map(x=>String(x.op.i!=null?x.op.i:x.op.p)));pendChip(ps.length);pendMark()}catch(e9){}qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{})};
+  /* v296: Server haqqında → göndərmə sayğacları (çatmayıb / gözləmədə / rədd edilib) */
+  const REJK='aa1-rej-v1',WK=6048e5;
+  const rejList=()=>{try{const a=JSON.parse(localStorage.getItem(REJK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const sqGet=()=>{const off=navigator.onLine===false;let f=0,w=0;cur.concat(q).forEach(x=>{if(!x||!x.op||x.op.c==='presence')return;if(off||x.tries>=1)f++;else w++});const t=Date.now();return {f,w,r:rejList().filter(x=>t-x<WK).length}};
+  const sqUi=()=>{try{if(typeof srvQRedraw==='function')srvQRedraw()}catch(e){}};
+  const rejAdd=n=>{if(cfg.soft||!(n>0))return;try{const a=rejList(),t=Date.now();for(let i=0;i<n;i++)a.push(t);localStorage.setItem(REJK,JSON.stringify(a.filter(x=>t-x<WK).slice(-500)))}catch(e){}sqUi()};
+  if(!cfg.soft)window.SYNCQ_GET=sqGet;
+  const qSave=()=>{if(cfg.soft)return;const arr=cur.concat(q).map(x=>({ts:x.ts||(x.ts=Date.now()),op:x.op,sure:x.sure?1:0,late:(x.tries>=1||navigator.onLine===false)?1:0}));try{const ps=arr.filter(x=>x.sure&&x.late);window.PEND_IDS=new Set(ps.map(x=>String(x.op.i!=null?x.op.i:x.op.p)));pendChip(ps.length);pendMark()}catch(e9){}qChain=qChain.then(()=>arr.length?qPut(qk,arr):qDel(qk)).catch(()=>{});sqUi()};
   try{let c=null;try{c=JSON.parse(localStorage.getItem(ckey())||'null')}catch(e0){}if(!(c&&c.main)&&TCPRE&&TCPRE.k===ckey())c=TCPRE.v;if(c&&c.main){st.sv=c.sv;st.cols=Object.assign({presence:{}},c.main.cols||{},{recs:c.main.recs||{}});st.docs=c.main.docs||{};st.dir=Array.isArray(c.dir)?c.dir:[];ready=true}}catch(e){}
   /* cihazda saxlanmış, serverə çatmamış qeydləri bərpa et (3 gündən köhnələr atılır) */
   try{if(!cfg.soft&&QPRE&&QPRE.k===qk&&Array.isArray(QPRE.v)){const now=Date.now();QPRE.v.forEach(x=>{if(!x||!x.op)return;const o=x.op;if(!x.sure&&now-(x.ts||0)>90*864e5)return;
@@ -7406,6 +7427,7 @@ function syncDb(cfg){
         });
         pmDel(accepted);
         if(denied.length){
+          rejAdd(denied.length);
           /* Server icazə vermədiyi / tanımadığı əməliyyatı uğurlu kimi göstərmə; server vəziyyətini yenidən oxu. */
           st.sv=-1;st.pv=-1;
           denied.forEach(x=>{try{x.rej(new Error('rejected'))}catch(e){}});
@@ -7423,7 +7445,7 @@ function syncDb(cfg){
         const hard=/^(big|forbidden|bad)$/.test(String(e&&e.message||''));
         let lost=false,mx=1;const again=[];
         batch.forEach(x=>{
-          if(hard){lost=true;x.rej(e);if(x.sure){try{toast('Server gözləyən əməliyyatı qəbul etmədi: dəyişiklik icra olunmadı')}catch(e6){}}return}
+          if(hard){lost=true;rejAdd(1);x.rej(e);if(x.sure){try{toast('Server gözləyən əməliyyatı qəbul etmədi: dəyişiklik icra olunmadı')}catch(e6){}}return}
           x.tries=(x.tries||0)+1;mx=Math.max(mx,x.tries);
           if(x.tries===3&&!x.warned){x.warned=1;x.res();if(x.op&&x.op.c!=='presence')pendWarn=true}   /* tətbiqdə saxlanıb sayılır, serverə sonra çatacaq */
           again.push(x);
@@ -7466,7 +7488,7 @@ function syncDb(cfg){
     if(MSGOP(op)){
       /* v282: mesaj və bildirişlər birbaşa serverə göndərilir (qarşı tərəfə anında çatsın); server cavab verməsə növbədə qalır */
       try{await post({a:'push',ops:[op]},40000);applyOp(op)}
-      catch(e){if(HARD.test(String((e&&e.message)||'')))throw e;pmAdd(op);return enqueueSure(op)}
+      catch(e){if(HARD.test(String((e&&e.message)||''))){rejAdd(1);throw e}pmAdd(op);return enqueueSure(op)}
       try{pull()}catch(e){}
       return;
     }
@@ -7480,7 +7502,7 @@ function syncDb(cfg){
       else if(op.t==='d'){if(st.cols[op.c])delete st.cols[op.c][op.i];emitCol(op.c)}
       else if(op.t==='p'){st.docs[op.p]=op.d;emitDoc(op.p);emitPre()}
     }catch(e){
-      if(HARD.test(String((e&&e.message)||'')))throw e;
+      if(HARD.test(String((e&&e.message)||''))){rejAdd(1);throw e}
       busy=false;return enqueueSure(op)
     }finally{busy=false}
     try{pull()}catch(e){}
@@ -7505,10 +7527,10 @@ function syncDb(cfg){
       ops.forEach(o=>{if(rs.has(o.c+'/'+o.i)){bad++;return}st.cols[o.c]=st.cols[o.c]||{};st.cols[o.c][o.i]=o.d});
       emitCol(ops[0].c);
     }catch(e){
-      if(HARD.test(String((e&&e.message)||'')))throw e;
+      if(HARD.test(String((e&&e.message)||''))){rejAdd(ops.length);throw e}
       busy=false;ops.forEach(enqueueSure);return 'queued'
     }finally{busy=false}
-    if(bad){st.sv=-1;st.pv=-1}
+    if(bad){rejAdd(bad);st.sv=-1;st.pv=-1}
     try{pull()}catch(e){}
     if(bad)throw new Error('rejected');
   };
@@ -7737,12 +7759,14 @@ async function renderPersonMedia(personId){
   const L=peopleRecs(S.recs.find(x=>x.id===personId)||{}),all=[];window.__pmId=personId;window.__pmIds=L.map(r=>r.id);mediaSyncRun(mWids());
   try{for(const r of L){const xs=await mediaItems(r.id);xs.forEach(x=>all.push({record:r,item:x}))}}
   catch(e){host.innerHTML='<div class="msg warn">Foto/video fayllarını oxumaq mümkün olmadı.</div>';return}
-  if(!all.length){host.innerHTML='<div class="empty">Bu işçi üçün giriş zamanı foto və ya video əlavə edilməyib.</div>';return}
-  host.innerHTML='<div class="list">'+all.map(({record:r,item:x})=>{
-    const url=URL.createObjectURL(x.blob);mediaUrls.push(url);
-    const view=mvEl(x,url,260);
-    return `<div class="card stack">${view}<span class="note">${x.id[0]==='x'?'<b>Çıxışda apardığı:</b> '+fmtT(r.o,r.ot):'Giriş: '+fmtT(r.i,r.it)} · ${esc(x.name)}</span></div>`;
-  }).join('')+'</div>';
+  const byRec=new Map();
+  all.forEach(({record:r,item:x})=>{const k=x.id[0];if(k!=='m'&&k!=='x')return;let g=byRec.get(r.id);if(!g){g={r,i:[],o:[]};byRec.set(r.id,g)}(k==='x'?g.o:g.i).push(x)});
+  const groups=L.map(r=>byRec.get(r.id)).filter(Boolean);
+  if(!groups.length){host.innerHTML='<div class="empty">Bu işçi üçün foto və ya video qeydə alınmayıb.</div>';return}
+  const tm=t=>new Date(t).toLocaleString('az-AZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const col=(cls,ttl,xs)=>`<div class="pm-col ${cls}"><div class="pm-t">${ttl} (${xs.length})</div>`+(xs.length?xs.slice().sort((a,b)=>a.created-b.created).map(x=>{const url=URL.createObjectURL(x.blob);mediaUrls.push(url);return `<div class="pm-it">${mvEl(x,url,170)}<span class="note">${tm(x.created)}</span></div>`}).join(''):'<div class="pm-no">Yoxdur</div>')+'</div>';
+  const grp=g=>{const r=g.r;return `<div class="pm-grp"><div class="pm-hd"><b>${esc(r.c||'—')}</b><span>Giriş: ${fmtT(r.i,r.it)} · Çıxış: ${r.o?fmtT(r.o,r.ot):'hələ ərazidədir'}</span></div><div class="pm-cols">${col('pm-in','Giriş zamanı',g.i)}${col('pm-out','Çıxış zamanı',g.o)}</div></div>`};
+  host.innerHTML=grp(groups[0])+(groups.length>1?`<h3>Köhnə tarixli qeydlər (${groups.length-1})</h3>`+groups.slice(1).map(grp).join(''):'');
 }
 function mediaPut(item){
   return openMediaDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('items','readwrite');tx.objectStore('items').put(item);tx.oncomplete=()=>res(item);tx.onerror=()=>rej(tx.error)}));
@@ -12060,11 +12084,45 @@ function srvInfoHTML(){
     ${row('Cavab müddəti',SRV_INFO.ms?SRV_INFO.ms+' ms':'—')}
     ${row('Son yoxlama',esc(tm(SRV_INFO.at)))}
     ${row('Server yenilənməsi (bu cihazda görülən)',esc(tm(SRV_INFO.upd)))}
+    <div id="srv-q">${srvQHTML()}</div>
     ${SYNC&&known&&!ok?`<div class="msg warn" style="margin:0">Server Code.gs <b>${esc(SRV_NEED)}</b> dərc edilməlidir: Google Apps Script → Code.gs-i yeniləyin → Deploy → Manage deployments → New version.</div>`:''}
     <p class="note" style="margin:0">Server yenilənəndə ekranın yuxarısında qısa «Server yeniləndi» bildirişi çıxır.</p>
     <button type="button" id="srv-recheck" class="btn block" onclick="srvRecheck()">Yenidən yoxla</button>
   </div>`;
 }
+function srvQData(){
+  const mine={f:0,w:0,r:0},me=window.SYNCQ_GET?window.SYNCQ_GET():mine,t=Date.now(),by=new Map();
+  const myKey=(PS&&PS.u||'')+'|'+(PS&&PS.dev||'');
+  (Array.isArray(PRES)?PRES:[]).forEach(p=>{
+    if(!p||!p.sq||!p.role||t-(p.seen||0)>6048e5)return;
+    const k=(p.u||'')+'|'+(p.dev||'')+'|'+p.role,o=by.get(k);
+    if(!o||(p.seen||0)>(o.seen||0))by.set(k,p);
+  });
+  const roles={};
+  by.forEach((p,k)=>{
+    if(PS&&PS.on&&(p.u||'')+'|'+(p.dev||'')===myKey&&p.role===PS.role)return;
+    const g=roles[p.role]=roles[p.role]||{n:0,f:0,w:0,r:0};
+    g.n++;g.f+=+p.sq.f||0;g.w+=+p.sq.w||0;g.r+=+p.sq.r||0;
+  });
+  if(PS&&PS.on&&PS.role){const g=roles[PS.role]=roles[PS.role]||{n:0,f:0,w:0,r:0};g.n++;g.f+=me.f;g.w+=me.w;g.r+=me.r}
+  const tot={f:0,w:0,r:0};Object.values(roles).forEach(g=>{tot.f+=g.f;tot.w+=g.w;tot.r+=g.r});
+  return {roles,tot,me};
+}
+function srvQHTML(){
+  const d=srvQData();
+  const cell=(n,l,c)=>`<div style="flex:1;min-width:0;text-align:center;padding:10px 4px;border-radius:12px;background:var(--${c}-bg);color:var(--${c})"><b style="display:block;font-size:22px;line-height:1.1">${n}</b><span style="font-size:11.5px;line-height:1.2;display:block;margin-top:3px">${l}</span></div>`;
+  const tri=o=>`<div style="display:flex;gap:8px">${cell(o.f,'Serverə çatmayıb','red')}${cell(o.w,'Gözləmədə (çatmağa doğru)','amber')}${cell(o.r,'Server rədd edib','violet')}</div>`;
+  const keys=Object.keys(d.roles).sort((a,b)=>(d.roles[b].f+d.roles[b].w+d.roles[b].r)-(d.roles[a].f+d.roles[a].w+d.roles[a].r));
+  const num=(n,c)=>`<b style="color:${n?`var(--${c})`:'var(--muted)'}">${n}</b>`;
+  const rows=keys.map(k=>{const g=d.roles[k];return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere">${esc(ROLES[k]||k)} <span class="note" style="margin:0">· ${g.n} cihaz</span></span><span style="display:flex;gap:14px;flex:none;font-size:15px">${num(g.f,'red')}${num(g.w,'amber')}${num(g.r,'violet')}</span></div>`}).join('');
+  return `<div style="margin-top:6px"><b>Məlumatların serverə göndərilməsi</b>
+    <p class="note" style="margin:4px 0 8px">Bütün rolların cihazları üzrə cəmi. Rədd edilənlər son 7 gün üçündür.</p>
+    ${tri(d.tot)}
+    ${keys.length?`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)"><span>Rol</span><span style="display:flex;gap:10px"><span style="color:var(--red)">çatmayıb</span><span style="color:var(--amber)">gözləmədə</span><span style="color:var(--violet)">rədd</span></span></div>${rows}`:'<div class="note" style="margin:8px 0 0">Hələ rolların cihazlarından məlumat gəlməyib.</div>'}
+    <p class="note" style="margin:8px 0 0">Bu cihazın rəqəmləri canlıdır; digər cihazlar öz son bildirişini (təxminən hər dəqiqə) göndərir. Serverə çata bilməyən cihaz yalnız əlaqə bərpa olunanda yenilənir.</p>
+  </div>`;
+}
+function srvQRedraw(){const e=document.getElementById('srv-q');if(e)e.innerHTML=srvQHTML()}
 function srvRedraw(){const e=document.getElementById('srv-info');if(e)e.outerHTML=srvInfoHTML()}
 let SRV_WAKE=false;
 async function srvRecheck(){
