@@ -2022,7 +2022,7 @@ function adminReturnButton(){
 }
 function go(t){try{const cp=pageCur();if(t!=='chat'&&!pageHas(cp,t)){const pp=PAGES.find(x=>pageOk(x)&&pageHas(x,t));if(pp&&pp.id!==cp.id){ui.page=pp.id;try{sessionStorage.setItem(TXK,pp.id)}catch(e){}}}}catch(e){}pkReset();if(t==='txJS')TX.jsF=null;ui.tab=t;ui.hkOpen=false;ui.df='';ui.dt='';ui.q='';ui.co='';ui.cos=[];ui.st='';ui.pst='';ui.lim=60;draw();window.scrollTo(0,0)}
 let toastT;
-function toast(m){const x=String(m);if(/göndəriləcək/i.test(x)||(/(edildi|olundu|alındı|silindi|yazıldı|göndərildi|saxlandı|saxlanıldı|yeniləndi|yaradıldı|kopyalandı|yükləndi|dəyişdirildi|bərpa olundu)(?![a-zəğıöşüç])/i.test(x)&&!/(madı|mədi|yoxdur|xəta|seçin|yazın|artıq|olmadı)/i.test(x)))return;const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+function toast(m){try{console.log('[toast]',String(m))}catch(e){}}   /* aşağıdakı qara fonlu bildirişlər göstərilmir (mətn yalnız konsola yazılır) */
 function welcomeShow(){if(!ROLE)return;const name=ROLE==='admin'?(adminProfile().name||ACCT.n||'Admin'):(ACCT.n||ROLES[ROLE]);if(!document.getElementById('welcome-css')){const c=document.createElement('style');c.id='welcome-css';c.textContent='@keyframes welcomeflash{0%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}33%{background:rgba(34,197,94,.82);box-shadow:0 6px 26px rgba(34,197,94,.6)}66%{background:rgba(16,185,129,.7);box-shadow:0 6px 20px rgba(16,185,129,.4)}100%{background:rgba(22,163,74,.62);box-shadow:0 6px 20px rgba(22,163,74,.35)}}';document.head.appendChild(c)}const old=document.getElementById('welcome-toast');if(old)old.remove();const n=document.createElement('div');n.id='welcome-toast';n.setAttribute('role','status');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:99999;max-width:520px;margin:0 auto;background:rgba(22,163,74,.8);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:welcomeflash 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.35);text-align:center;font-weight:700;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:10px';{const au=meU();if(au)n.insertAdjacentHTML('beforeend',avHTML(au,name,42))}const wt=document.createElement('span');wt.textContent='Xoş gəlmisiniz '+name;n.appendChild(wt);document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 let WELPEND=false;
 /* Qeydiyyatı aparan hesab */
@@ -7540,7 +7540,7 @@ const SB_FN={fup:'app_fup',fget:'app_fget',flist:'app_flist',fdel:'app_fdel'};  
 const SB_SUPER={superListTenants:'app_super_list_tenants',superStats:'app_super_stats',superContacts:'app_super_contacts',superBackup:'app_super_backup',superCreateTenant:'app_super_create_tenant',superRenameTenant:'app_super_rename_tenant',superSetTenantActive:'app_super_set_active',superChangePassword:'app_super_change_password',superSetAppName:'app_super_set_app_name',superSetLoginLogo:'app_super_set_logo',superSetStory:'app_super_set_story',superDeleteTenant:'app_super_delete_tenant',superResetAdminPassword:'app_super_reset_admin'};
 const SB_TODO=/^(fupb|sfget|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|setup|companyReset|adminChangeTenantCode|super[A-Za-z]*)$/;
 let sbLastAv='',sbAvAt=0,sbRefAt=0,sbRefP=null,sbDbgAt=0;
-function sbDbg(t){console.error('[sb]',t);if(Date.now()-sbDbgAt<20000)return;sbDbgAt=Date.now();try{if(typeof toast==='function')toast('Supabase: '+String(t).slice(0,220))}catch(e){}}
+function sbDbg(t){console.error('[sb]',t)}   /* texniki xəta mətni ekranda göstərilmir, yalnız konsolda */
 const sbRes=j=>new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});
 const sbHdr=tok=>({'Content-Type':'application/json',apikey:SB.anon,Authorization:'Bearer '+(tok||SB.anon)});
 function sbExp(t){try{const p=String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return (JSON.parse(atob(p+'='.repeat((4-p.length%4)%4))).exp||0)*1000}catch(e){return 0}}
@@ -7667,6 +7667,7 @@ async function sbFetch(url,init){
     if(!tok)return sbRes({error:'auth'});
     const p=Object.assign({},b);delete p.a;delete p.tok;
     j=await sbRpc(a==='avPull'?'app_av_pull':'app_av_set',{p},tok,init);
+    if(j&&j.error==='auth'){console.warn('[sb] '+a+': auth xətası (04_avatars.sql claim adlarını yoxlayın) — çıxış edilmir');j={error:'server'}}   /* şəkil xətası heç vaxt sessiyanı bağlamasın */
     if(j&&!j.error&&j.av!==undefined)sbLastAv=String(j.av);
     return sbRes(j);
   }
@@ -9057,6 +9058,13 @@ function msgSound(){
   if(sndPlay()){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}return}
   try{const C=window.AudioContext||window.webkitAudioContext,c=new C();[880,1175].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18)});setTimeout(()=>{try{c.close()}catch(e){}},900)}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+}
+/* telefon bildirişi eyni mesaj üçün yalnız bir dəfə: çıxış-giriş və ya yenidən yükləmədən sonra təkrarlanmasın */
+function notifOnce(kind,ts){
+  ts=+ts||0;if(!ts)return true;
+  const k='aa1-nlast:'+kind+':'+(TENANT_CODE||'')+':'+(typeof meU==='function'?meU():'');
+  try{const last=+localStorage.getItem(k)||0;if(ts<=last)return false;localStorage.setItem(k,String(ts))}catch(e){}
+  return true;
 }
 function notify(title,body){
   msgSound();
@@ -14583,8 +14591,8 @@ async function init(){
   secDoc=db.doc('cfg/sec');secDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;SEC={empOff:!!(d&&d.empOff),off:objOf(d&&d.off),names:objOf(d&&d.names),del:objOf(d&&d.del),ips:(d&&Array.isArray(d.ips))?d.ips.slice():[]};applyNames();if(authReady)gate();if(ROLE&&ROLE!=='admin'&&SEC.off[ROLE]){roleOffOut();return}if(ROLE&&ROLE!=='admin'&&PS.ip&&ipBlocked(PS.ip)){blockOut();return}const ae=document.activeElement;if(ROLE&&!LOADING&&!document.querySelector('#overlay .sheet')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){if(ui.tab!=='pf')refresh();else if(ROLE==='admin')vPf();else drawTabs()}},e=>{});
   saInDoc=db.doc('cfg/sa-in');saInDoc.onSnapshot(sn=>{const d=sn.exists?sn.data():null;SAIN=(d&&Array.isArray(d.list))?d.list:[];if(ROLE==='admin')saARefresh()},e=>{});
   db.doc('cfg/sa-out').onSnapshot(sn=>{const d=sn.exists?sn.data():null,L=(d&&Array.isArray(d.list))?d.list:[],prev=SAOUT.reduce((a,m)=>Math.max(a,m.ts||0),0),first=!SAOK;SAOUT=L;SAOK=true;if(ROLE==='admin'){const nb=L.filter(m=>saIsBc(m)&&(m.ts||0)>prev).pop(),nc=L.filter(m=>!saIsBc(m)&&(m.ts||0)>prev).pop();
-      if(!first&&nc&&!SA_AOPEN){toast('Platforma sahibindən yeni mesaj');try{notify('Platforma sahibi',nc.t||'Yeni mesaj')}catch(e){}}
-      if(!first&&nb){toast('Platforma sahibindən yeni bildiriş');try{notify('📢 Platforma sahibi',nb.t||'Yeni bildiriş')}catch(e){}}
+      if(!first&&nc&&!SA_AOPEN&&(nc.ts||0)>SA_ASEEN&&Date.now()-(nc.ts||0)<6e5&&notifOnce('saout',nc.ts)){toast('Platforma sahibindən yeni mesaj');try{notify('Platforma sahibi',nc.t||'Yeni mesaj')}catch(e){}}
+      if(!first&&nb&&(nb.ts||0)>SA_ASEEN&&Date.now()-(nb.ts||0)<6e5&&notifOnce('sabc',nb.ts)){toast('Platforma sahibindən yeni bildiriş');try{notify('📢 Platforma sahibi',nb.t||'Yeni bildiriş')}catch(e){}}
       saARefresh();try{bellUpdate()}catch(e){}
       if(document.getElementById('nread'))noticeReadDraw();
       if(ui.tab==='chat'&&document.getElementById('dmroot'))dmDraw()}},e=>{});
@@ -14595,7 +14603,7 @@ async function init(){
   if(DMDB){db.dir(d=>{DIR=(Array.isArray(d)?d:[]).filter(x=>x&&roleKey(x.r)!=='superadmin');dmRefresh()});db.prefix('dm/',dmSnap)}
   cdocs.in=db.doc('chat/in');cdocs.out=db.doc('chat/out');
   cdocs.in.onSnapshot(sn=>chatSnap('in',sn),e=>{});cdocs.out.onSnapshot(sn=>chatSnap('out',sn),e=>{});
-  noticeDoc=db.doc('cfg/notices');noticeDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;const L=(d&&Array.isArray(d.list))?d.list:[];const prev=NOT.list.reduce((a,x)=>Math.max(a,x.ts||0),0);NOT={list:L};try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(NINIT&&ROLE&&devOn('bell')){const fr=L.filter(x=>x.ts>prev&&!nMine(x));if(fr.length){const x=fr[fr.length-1];toast('Yeni bildiriş');notify(x.f||'Bildiriş',x.text||prevTxt(x))}}NINIT=true;bellUpdate();if(document.getElementById('nread'))noticeReadDraw()},e=>{});
+  noticeDoc=db.doc('cfg/notices');noticeDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;const L=(d&&Array.isArray(d.list))?d.list:[];const prev=NOT.list.reduce((a,x)=>Math.max(a,x.ts||0),0);NOT={list:L};try{localStorage.setItem(NKEY,JSON.stringify(NOT))}catch(e){}if(NINIT&&ROLE&&devOn('bell')){const fr=L.filter(x=>x.ts>prev&&x.ts>nRead()&&!nMine(x));if(fr.length){const x=fr[fr.length-1];if(notifOnce('notice',x.ts)){toast('Yeni bildiriş');notify(x.f||'Bildiriş',x.text||prevTxt(x))}}}NINIT=true;bellUpdate();if(document.getElementById('nread'))noticeReadDraw()},e=>{});
   confInit(db);
   devDoc=db.doc('cfg/devs');devDoc.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(!d)return;['chat','aud','img','vid','file','vmsg','cam','gal','snd','vib','bell','conf','adminAs'].forEach(k=>{if(typeof d[k]==='boolean')DEV[k]=d[k]});['tu','tn','tc'].forEach(k=>{if(typeof d[k]==='string')DEV[k]=d[k]});devApply();if(typeof d.apk==='string')DEV.apk=d.apk;try{localStorage.setItem(DEVKEY,JSON.stringify(DEV))}catch(e){}try{mailUpdate()}catch(e){}if(ROLE&&!LOADING){if(!DEV.chat&&ui.tab==='chat'){ui.tab='on';draw()}else{const ae=document.activeElement;if(ui.tab==='pf'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))vPf()}}},e=>{});
   mediaDoc=db.doc('cfg/media');mediaDoc.onSnapshot(snap=>{
