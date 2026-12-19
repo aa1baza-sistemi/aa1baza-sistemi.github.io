@@ -7327,6 +7327,16 @@ async function sbRpc(fn,args,tok,init){
   if(code==='PT404')return {error:'tenant'};
   sbDbg(fn+' → HTTP '+r.status+' '+code+' '+String(j&&(j.message||j.hint||j.details)||''));return {error:'server'};
 }
+const SB_MEDIA_URL=SB.url+'/functions/v1/media';
+async function sbMedia(b,init){
+  let r;
+  try{r=await fetch(SB_MEDIA_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.anon},body:JSON.stringify(b),signal:init&&init.signal})}
+  catch(e){sbDbg('media: şəbəkə/CORS xətası ('+(e&&e.message||e)+')');return {error:'server'}}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!j){sbDbg('media: HTTP '+r.status);return {error:'server'}}
+  if(j.error==='server')sbDbg('media: '+String(j.msg||r.status));
+  return j;
+}
 async function sbEdge(body,init){
   const r=await fetch(SB_AUTH,{method:'POST',headers:sbHdr(''),body:JSON.stringify(body),signal:init&&init.signal});
   try{return await r.json()}catch(e){console.error('[sb] auth',r.status);return {error:'server'}}
@@ -7354,6 +7364,15 @@ async function sbFetch(url,init){
   else if(a==='push')j=await sbRpc('app_push',{p:{ops:b.ops,co:b.co}},tok,init);
   else if(a==='whoami')j=await sbRpc('app_whoami',{},tok,init);
   else if(a==='logout')j=await sbRpc('app_logout',{},tok,init);
+  else if(a==='fup'){j=await sbMedia(b,init)}   /* yeni fayllar Google Drive-a (media funksiyası) */
+  else if(a==='fget'){j=await sbMedia(b,init);if(j&&j.error==='nofile'){const p=Object.assign({},b);delete p.a;delete p.tok;j=await sbRpc('app_fget',{p},tok,init)}}   /* köhnə fayllar bazada qalıb */
+  else if(a==='flist'){const p=Object.assign({},b);delete p.a;delete p.tok;
+    const o=await sbRpc('app_flist',{p},tok,init),n=await sbMedia(b,init);
+    if(o&&o.error)j=o;else if(n&&n.error)j=n;
+    else{const m=new Map();((o&&o.items)||[]).forEach(x=>m.set(x.id,x));((n&&n.items)||[]).forEach(x=>m.set(x.id,x));j={items:[...m.values()]}}}
+  else if(a==='fdel'){const p=Object.assign({},b);delete p.a;delete p.tok;
+    const o=await sbRpc('app_fdel',{p},tok,init),n=await sbMedia(b,init);
+    j=(n&&n.error)?n:o}
   else if(SB_FN[a]){const p=Object.assign({},b);delete p.a;delete p.tok;j=await sbRpc(SB_FN[a],{p},tok,init)}
   else{console.warn('[sb] naməlum əmr:',a);return sbRes({error:'bad'})}
   if(j&&!j.error&&typeof j==='object'){
@@ -7897,10 +7916,10 @@ function mediaWids(){return mWids()}
 function mDelQ(){try{return JSON.parse(localStorage.getItem(MDELK)||'[]')}catch(e){return[]}}
 function mDelSet(a){try{localStorage.setItem(MDELK,JSON.stringify(a))}catch(e){}}
 async function mediaUpload(it){
-  const total=Math.max(1,Math.ceil(it.blob.size/MCH));
+  const total=Math.max(1,Math.ceil(it.blob.size/MCH));let sess='';
   for(let i=0;i<total;i++){
     const data=await blobB64(it.blob.slice(i*MCH,(i+1)*MCH));let ok=false;
-    for(let t=0;t<3&&!ok;t++){try{await mApi({a:'fup',id:it.id,wid:it.workerId,name:it.name,type:it.type,created:it.created,size:it.blob.size,idx:i,total,data});ok=true}catch(e){await mSleep(1500)}}
+    for(let t=0;t<3&&!ok;t++){try{const jj=await mApi({a:'fup',id:it.id,wid:it.workerId,name:it.name,type:it.type,created:it.created,size:it.blob.size,idx:i,total,data,sess});if(jj&&jj.sess)sess=jj.sess;ok=true}catch(e){await mSleep(1500)}}
     if(!ok)throw new Error('upload');
   }
 }
