@@ -1,12 +1,15 @@
 {
-  "v": "1.0.9",
+  "v": "1.1.0",
   "log": [
     {
-      "v": "1.0.9",
+      "v": "1.1.0",
       "d": "19.12.2026",
       "items": [
         "Profil şəkli yükləmə Supabase-də aktivləşdirildi (şəkillər serverdə saxlanır və bütün cihazlarda görünür). Server tərəfdə 04_avatars.sql işə salınmalıdır.",
-        "Şəkil xətası mesajı dəqiqləşdirildi: «İnterneti yoxlayın» əvəzinə həqiqi səbəb (server aktiv deyil, sessiya bitib, server xətası) göstərilir."
+        "Şəkil xətası mesajı dəqiqləşdirildi: «İnterneti yoxlayın» əvəzinə həqiqi səbəb (server aktiv deyil, sessiya bitib, server xətası) göstərilir.",
+        "Aşağıdakı qara fonlu bildiriş yazıları göstərilmir.",
+        "Oxunmuş Super Admin bildirişi çıxış-girişdən sonra telefonun bildiriş siyahısına təkrar düşmür.",
+        "Texniki «Supabase: …» xəta yazıları ekranda göstərilmir."
       ]
     },
     {

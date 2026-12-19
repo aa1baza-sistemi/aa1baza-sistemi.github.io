@@ -185,7 +185,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 .pm-it .mv-fs{width:30px;height:30px;top:5px;right:5px}
 .pm-it .note{font-size:11.5px;text-align:center}
 .pm-no{padding:18px 6px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:10px}
-.toast{z-index:400!important}
+.toast{z-index:400!important;display:none!important}   /* aşağıdakı qara fonlu bildiriş yazıları göstərilmir */
 #mvv{position:fixed;inset:0;z-index:130;background:rgba(2,6,23,.96);display:flex;flex-direction:column;color:#fff;touch-action:none}
 #mvv .mvv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent);position:relative;z-index:2}
 #mvv .mvv-cnt{font-size:13px;font-weight:700;opacity:.9;min-width:48px}
@@ -277,7 +277,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.0.9', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.1.0', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
