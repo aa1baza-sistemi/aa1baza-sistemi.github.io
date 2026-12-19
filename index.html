@@ -5572,7 +5572,7 @@ function saPinHTML(fn){
   <button type="button" onclick="${fn}('audio')">${I('<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>')}Səs faylı seç</button>
   <button type="button" onclick="${fn}('file')">${I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>')}Fayl göndər</button></div></details>`;
 }
-const SA_PICK={gallery:['image/*,video/*',false,true],photoCam:['image/*','environment',false],videoCam:['video/*','environment',false],file:['*/*',false,false],audio:['audio/*',false,false]};
+const SA_PICK={gallery:['image/*,video/*',false,true],photoCam:['image/*','environment',false],videoCam:['video/*','environment',false],file:['*/*',false,true],audio:['audio/*',false,false]};
 function saThreadBack(){clearInterval(SA_TIMER);SA_TH={code:'',in:[],out:[]};saContactDraw()}
 function saMailFilter(q){const t=String(q||'').trim().toLocaleLowerCase('az');document.querySelectorAll('#sm-list .sm-card').forEach(c=>{c.style.display=!t||(c.dataset.s||'').includes(t)?'':'none'})}
 function saContactDraw(){
@@ -5633,7 +5633,7 @@ async function saUploadFile(file,code,prepared){
 function saThreadChoose(kind){
   const code=SA_TH.code;if(!code)return;
   const spec=SA_PICK[kind];if(!spec)return;
-  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)saThreadSendFile(fs[0],code)});
+  pickMulti(spec[0],spec[1],spec[2],async fs=>{if(!(fs&&fs.length))return;fs=fs.slice(0,10);for(let k=0;k<fs.length;k++){await saThreadSendFile(fs[k],code,k?'':undefined)}});
   document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
 /* Göndərmə növbəsi: mesaj dərhal ekranda görünür ("Göndərilir…"), yükləmə və serverə yazma fonda gedir.
@@ -6086,7 +6086,7 @@ function saASend(){
 /* Admin → Platforma sahibi: şəkil, video, fayl və səs yazısı */
 function saAChoose(kind){
   const spec=SA_PICK[kind];if(!spec)return;
-  pickMulti(spec[0],spec[1],spec[2],fs=>{if(fs&&fs.length)saASendFile(fs[0])});
+  pickMulti(spec[0],spec[1],spec[2],async fs=>{if(!(fs&&fs.length))return;fs=fs.slice(0,10);for(let k=0;k<fs.length;k++){await saASendFile(fs[k],k?'':undefined)}});
   document.querySelectorAll('.sa-pin-wrap').forEach(d=>d.open=false);
 }
 async function saASendFile(file,textOverride){
@@ -8331,11 +8331,15 @@ function pickMulti(accept,capture,multiple,cb){
   inp.setAttribute('aria-label','Fayl seç');
   inp.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;z-index:2147483647;pointer-events:auto';
   document.body.appendChild(inp);
-  let finished=false;
-  const cleanup=()=>{if(finished)return;finished=true;window.removeEventListener('focus',onFocus);try{inp.onchange=null;inp.remove()}catch(e){}};
-  const onFocus=()=>{setTimeout(()=>{if(!finished)cleanup()},1200)};
+  /* Əvvəlki yarımçıq seçimin inputu varsa təmizlə (künc toxunuşlarını tutmasın) */
+  if(window.PM_CUR){try{window.PM_CUR()}catch(e){}window.PM_CUR=null}
+  let finished=false,tm=0;
+  /* Input yalnız seçim gələndə, ləğv ediləndə və ya 10 dəqiqə sonra silinir. Əvvəl pəncərə bağlanandan 1,2 san sonra silinirdi:
+     yavaş telefonda fayl hazırlanana qədər "change" gəlmirdi və seçilən fayl itirilirdi. */
+  const cleanup=()=>{if(finished)return;finished=true;clearTimeout(tm);if(window.PM_CUR===cleanup)window.PM_CUR=null;try{inp.onchange=null;inp.remove()}catch(e){}};
   inp.onchange=()=>{const fs=Array.from(inp.files||[]);cleanup();if(fs.length&&typeof cb==='function')cb(fs)};
-  window.addEventListener('focus',onFocus,{once:true});
+  inp.addEventListener('cancel',cleanup);
+  tm=setTimeout(cleanup,600000);window.PM_CUR=cleanup;
   /* click() toxunuş daxilində — WebView üçün vacib; showPicker istifadə etmə (capture pozulur) */
   try{inp.click()}catch(e){cleanup();toast('Fayl seçimi açıla bilmədi. Tətbiq ayarlarında Foto, video və Fayllar icazəsini yoxlayın.')}
 }
@@ -9439,27 +9443,35 @@ async function audioToWav(file){
   }catch(e){return file}
   finally{if(ctx)try{await ctx.close()}catch(e){}}
 }
-async function attSend(file,peer){
-  if(!file||!peer)return;
-  if(file.size>ATTMAX){toast('Fayl 15 MB-dan böyükdür');return}
+async function attSend(file,peer,prog){
+  if(!file||!peer)return false;
+  if(file.size>ATTMAX){toast((file.name?file.name+': ':'')+'Fayl 15 MB-dan böyükdür');return false}
   file=await shrinkImg(file);
   if(/^audio\//i.test(file.type||'')){
     file=await audioToWav(file);
-    if(file.size>ATTMAX){toast('Səs faylı 15 MB-dan böyükdür');return}
+    if(file.size>ATTMAX){toast('Səs faylı 15 MB-dan böyükdür');return false}
   }
   const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type=file.type||'application/octet-stream',total=Math.max(1,Math.ceil(file.size/MCH)),name=file.name||'fayl';
-  toast('Göndərilir…');
+  toast(prog&&prog.n>1?'Göndərilir '+prog.i+'/'+prog.n+'…':'Göndərilir…');
   try{
     for(let i=0;i<total;i++){
       const data=await blobB64(file.slice(i*MCH,(i+1)*MCH));let ok=false;
       for(let t=0;t<3&&!ok;t++){try{await mApi({a:'fup',id,wid:peer==='@notice'?'notice':'chat',name,type,created:Date.now(),size:file.size,idx:i,total,data});ok=true}catch(e){await mSleep(1200)}}
       if(!ok)throw 0;
     }
-  }catch(e){toast('Fayl göndərilmədi. Serveri və interneti yoxlayın.');return}
+  }catch(e){toast('Fayl göndərilmədi. Serveri və interneti yoxlayın.');return false}
   ACACHE.set(id,Promise.resolve(file));
-  if(peer==='@notice'){NDR.att={id,name,type,size:file.size,total,k:attKind(type)};ntAttDraw();toast('Əlavə edildi');return}
+  if(peer==='@notice'){NDR.att={id,name,type,size:file.size,total,k:attKind(type)};ntAttDraw();toast('Əlavə edildi');return true}
   dmSend(peer,{id:cid(),ts:Date.now(),from:meN(),text:'',att:{id,name,type,size:file.size,total,k:attKind(type)}});
-  toast('Göndərildi');
+  if(!(prog&&prog.n>1&&prog.i<prog.n))toast(prog&&prog.n>1?prog.n+' fayl göndərildi':'Göndərildi');
+  return true;
+}
+/* Bir neçə faylı ardıcıl göndər (çat). Bildirişə yalnız bir qoşma əlavə olunur. */
+async function attSendMany(fs,peer){
+  fs=Array.from(fs||[]).filter(Boolean);if(!fs.length)return;
+  if(peer==='@notice'){if(fs.length>1)toast('Bildirişə bir fayl əlavə olunur: '+(fs[0].name||'fayl'));await attSend(fs[0],peer);return}
+  if(fs.length>10){toast('Bir dəfəyə ən çox 10 fayl göndərilir');fs=fs.slice(0,10)}
+  for(let i=0;i<fs.length;i++){if(!(await attSend(fs[i],peer,{i:i+1,n:fs.length})))break}
 }
 /* Səs yazısı: bir toxunuşla başla, ikinci toxunuşla dayandır və göndər. */
 let REC=null,RECWANT=false,RECWHO='',RECBTN=null,RECTXT='',RECCANCEL=false,HOLD=null;
@@ -11316,7 +11328,7 @@ document.addEventListener('click',e=>{
   else if(a==='actog'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{off:x.off?0:1}));
   else if(a==='acfin'&&ROLE==='admin')acctUpd(el.dataset.u,x=>Object.assign({},x,{fin:x.fin?0:1}));
   else if(a==='acdel'&&ROLE==='admin'){const u=el.dataset.u;arm(el,()=>acctUpd(u,()=>null),'Əminsiniz? Sil')}
-  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,false,fs=>{if(fs&&fs[0])adjusted(out=>attSend(out[0],w))([fs[0]]);else toast('Fayl seçilmədi')})}
+  else if(a==='attpick'){const m=el.dataset.m,w=el.dataset.w;pickMulti(m==='img'?'image/*':m==='vid'?'video/*':'*/*',false,true,fs=>{if(fs&&fs[0])adjusted(out=>attSendMany(out,w))(fs);else toast('Fayl seçilmədi')})}
   else if(a==='vmsg')openVideoMsg(el.dataset.w);
   else if(a==='attget')attOpen(el);
   else if(a==='notifask')notifAsk();

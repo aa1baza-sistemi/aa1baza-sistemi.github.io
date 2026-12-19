@@ -1,6 +1,14 @@
 {
-  "v": "1.1.0",
+  "v": "1.1.1",
   "log": [
+    {
+      "v": "1.1.1",
+      "d": "19.12.2026",
+      "items": [
+        "Mesaj bölməsində sancaqla fayl seçəndə fayl bəzən göndərilmirdi (seçim pəncərəsi bağlandıqdan sonra seçim itirilirdi) — düzəldildi.",
+        "Çatda şəkil, video və fayllardan bir neçəsini birdən seçib göndərmək olur (bir dəfəyə 10-a qədər). Platforma sahibi ilə Admin yazışmasında da."
+      ]
+    },
     {
       "v": "1.1.0",
       "d": "19.12.2026",
