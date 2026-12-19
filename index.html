@@ -277,8 +277,9 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='v293', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.0.1', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
+  function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
     if(document.getElementById('upd-banner-css'))return;
     var s=document.createElement('style');s.id='upd-banner-css';
@@ -356,7 +357,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
       if(!r.ok)return;
       var j=await r.json(), nv=String(j&&j.v||'');
       if(!nv||nv===APP_VERSION)return;
-      var a=parseInt(nv.replace(/\D/g,''),10), c=parseInt(APP_VERSION.replace(/\D/g,''),10);
+      var a=vnum(nv), c=vnum(APP_VERSION);
       if(!isNaN(a)&&!isNaN(c)&&a<=c)return; /* köhnə/eyni versiya üçün göstərmə */
       var dn=null;try{dn=localStorage.getItem('aa1-upd-done')}catch(e){}
       if(dn===nv)return; /* bu versiya üçün artıq «Yenilə» basılıb – təkrar göstərmə */
@@ -4905,7 +4906,7 @@ function companyDataBind(){
         $('#co-restore-go').onclick=async()=>{
           const m=$('#co-restore-msg');if($('#co-restore-code').value.trim().toUpperCase()!==TENANT_CODE){m.innerHTML='<div class="msg err">Şirkət kodu uyğun deyil.</div>';return}
           const b=$('#co-restore-go');b.disabled=true;b.textContent='Bərpa olunur…';
-          try{const r=await srv({a:'companyRestore',package:o});m.innerHTML=`<div class="msg ok">Bərpa tamamlandı. ${r.records||0} qeyd və ${r.accounts||0} hesab. Tətbiq yenilənir…</div>`;setTimeout(()=>location.reload(),1200)}
+          try{const r=await srv({a:'companyRestore',package:o});m.innerHTML=`<div class="msg ok">Bərpa tamamlandı. ${r.records||0} qeyd və ${r.accounts||0} hesab.${r.media?' Media: '+r.media+'.':''}${r.mskip?' Yüklənməyən media: '+r.mskip+'.':''}${r.existing?' Mövcud olduğu üçün toxunulmayan: '+r.existing+'.':''}${r.rejected?' Rədd edilən: '+r.rejected+'.':''} Tətbiq yenilənir…</div>`;setTimeout(()=>location.reload(),1200)}
           catch(x){const map={'backup-invalid':'Yedək faylının quruluşu düzgün deyil.','backup-too-large':'Yedək serverin ölçü limitini keçir.','tenant-mismatch':'Yedək başqa şirkət koduna aiddir.','backup-file-missing':'Yedəkdə fayl hissəsi çatışmır.'};m.innerHTML=`<div class="msg err">${esc(map[x.message]||('Bərpa alınmadı: '+(x.message||'server')))}</div>`;b.disabled=false;b.textContent='Yedəkdən bərpa et'}
         };
       }catch(x){box.innerHTML=`<div class="msg err">${esc(x.message==='tenant-mismatch'?'Bu yedək başqa şirkət koduna aiddir.':'Fayl tam şirkət yedəyi deyil və ya zədələnib.')}</div>`}
@@ -7308,7 +7309,7 @@ const SB={
 const SB_AUTH=SB.url+'/functions/v1/auth',SB_RPC=SB.url+'/rest/v1/rpc/';
 const SB_REFRESH_LEFT=30*60000,SB_REFRESH_GAP=5*60000;   /* token bitməsinə 30 dəq qalmış yenilə, 5 dəqiqədən tez-tez yox */
 const SB_FN={fup:'app_fup',fget:'app_fget',flist:'app_flist',fdel:'app_fdel'};   /* 03_media.sql */
-const SB_TODO=/^(fupb|sfget|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|avSet|setup|companyReset|companyRestore|adminChangeTenantCode|super[A-Za-z]*)$/;
+const SB_TODO=/^(fupb|sfget|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|avSet|setup|companyReset|adminChangeTenantCode|super[A-Za-z]*)$/;
 let sbLastAv='',sbRefAt=0,sbRefP=null,sbDbgAt=0;
 function sbDbg(t){console.error('[sb]',t);if(Date.now()-sbDbgAt<20000)return;sbDbgAt=Date.now();try{if(typeof toast==='function')toast('Supabase: '+String(t).slice(0,220))}catch(e){}}
 const sbRes=j=>new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});
@@ -7337,6 +7338,62 @@ async function sbMedia(b,init){
   if(j.error==='server')sbDbg('media: '+String(j.msg||r.status));
   return j;
 }
+/* ---- yedək / bərpa (Supabase üzərində, mövcud pull/push ilə) ---- */
+async function sbCompanyPack(b,tok,init){
+  let j=null,pv=-1;
+  for(let i=0;i<6;i++){
+    j=await sbRpc('app_pull',{p:{sv:-1,pv,co:b.co}},tok,init);
+    if(!j||j.error)return j||{error:'server'};
+    if(!j.partial)break;pv=j.pv;
+  }
+  if(!j||!j.main)return {error:'server'};
+  const m=j.main;
+  return {package:{app:'tornado-aa-company',schema:1,tenant:b.co||'',createdAt:new Date().toISOString(),source:'supabase',main:{recs:m.recs||{},cols:m.cols||{},docs:m.docs||{}},pres:j.pres||{},reqs:[],files:[],avatars:{}},saved:''};
+}
+async function sbCompanyRestore(b,tok,init){
+  const o=b.package;if(!o||!o.main)return {error:'bad'};
+  const co=b.co,m=o.main,ops=[];let rec=0;
+  const ent=x=>Array.isArray(x)?x.map(r=>[r&&r.id,r]):Object.entries(x||{});
+  ent(m.recs).forEach(([i,d])=>{if(i!=null&&i!=='undefined'){ops.push({t:'s',c:'recs',i:String(i),d});rec++}});
+  Object.entries(m.cols||{}).forEach(([c,v])=>{if(c==='recs'||c==='presence'||!v)return;ent(v).forEach(([i,d])=>{if(i!=null&&i!=='undefined')ops.push({t:'s',c,i:String(i),d})})});
+  Object.entries(m.docs||{}).forEach(([p,d])=>{if(/^auth\//.test(p))return;ops.push({t:'p',p,d})});   /* hesab/parol sənədlərinə toxunulmur */
+  /* mövcud məlumata toxunma: serverdə artıq olan qeyd/sənəd atlanır, yalnız çatışmayanlar əlavə olunur */
+  const cur=await sbCompanyPack({co},tok,init);
+  if(!cur||cur.error||!cur.package)return cur||{error:'server'};
+  const cm=cur.package.main,has=new Set();
+  Object.entries(cm.recs||{}).forEach(([i])=>has.add('recs/'+i));
+  Object.entries(cm.cols||{}).forEach(([c,v])=>Object.keys(v||{}).forEach(i=>has.add(c+'/'+i)));
+  Object.keys(cm.docs||{}).forEach(p=>has.add(p));
+  const total=ops.length;
+  for(let i=ops.length-1;i>=0;i--){const x=ops[i];if(has.has(x.t==='p'?x.p:x.c+'/'+x.i))ops.splice(i,1)}
+  const kept=ops.length;rec=ops.filter(x=>x.t==='s'&&x.c==='recs').length;
+  let rejected=0;
+  for(let i=0;i<ops.length;i+=200){
+    const j=await sbRpc('app_push',{p:{ops:ops.slice(i,i+200),co}},tok,init);
+    if(!j||j.error)return j||{error:'server'};
+    rejected+=Array.isArray(j.rejected)?j.rejected.length:0;
+  }
+  /* köhnə yedəkdəki media faylları varsa, Drive-a yüklə */
+  let media=0,mskip=0;
+  const files=Array.isArray(o.files)?o.files:[];
+  if(files.length){
+    const G=new Map();
+    files.forEach(f=>{if(!f||!f.id)return;let g=G.get(f.id);if(!g){g={m:f,parts:[]};G.set(f.id,g)}
+      if(Array.isArray(f.parts))f.parts.forEach(x=>g.parts.push(x));else if(typeof f.data==='string')g.parts[f.idx||0]=f.data});
+    let have=new Set();
+    try{const l=await sbMedia(Object.assign({},b,{a:'flist'}),init);if(l&&l.items)have=new Set(l.items.map(x=>x.id))}catch(e){}
+    for(const [id,g] of G){
+      const f=g.m,wid=String(f.wid||f.workerId||f.w||'');
+      if(have.has(id))continue;
+      if(!/^[A-Za-z0-9_\-]{1,120}$/.test(id)||!/^[A-Za-z0-9_\-]{1,120}$/.test(wid)||!g.parts.length||g.parts.some(x=>typeof x!=='string')){mskip++;continue}
+      try{
+        const blob=new Blob(g.parts.map(x=>b64U8(String(x).split(',').pop())),{type:f.type||'application/octet-stream'});
+        await mediaUpload({id,workerId:wid,name:f.name||'media',type:f.type||'application/octet-stream',created:f.created||Date.now(),blob});media++;
+      }catch(e){mskip++}
+    }
+  }
+  return {ok:true,records:rec,accounts:0,rejected,media,mskip,existing:total-kept};
+}
 async function sbEdge(body,init){
   const r=await fetch(SB_AUTH,{method:'POST',headers:sbHdr(''),body:JSON.stringify(body),signal:init&&init.signal});
   try{return await r.json()}catch(e){console.error('[sb] auth',r.status);return {error:'server'}}
@@ -7364,6 +7421,8 @@ async function sbFetch(url,init){
   else if(a==='push')j=await sbRpc('app_push',{p:{ops:b.ops,co:b.co}},tok,init);
   else if(a==='whoami')j=await sbRpc('app_whoami',{},tok,init);
   else if(a==='logout')j=await sbRpc('app_logout',{},tok,init);
+  else if(a==='companyBackup'||a==='companyExport'){j=await sbCompanyPack(b,tok,init)}
+  else if(a==='companyRestore'){j=await sbCompanyRestore(b,tok,init)}
   else if(a==='fup'){j=await sbMedia(b,init)}   /* yeni fayllar Google Drive-a (media funksiyası) */
   else if(a==='fget'){j=await sbMedia(b,init);if(j&&j.error==='nofile'){const p=Object.assign({},b);delete p.a;delete p.tok;j=await sbRpc('app_fget',{p},tok,init)}}   /* köhnə fayllar bazada qalıb */
   else if(a==='flist'){const p=Object.assign({},b);delete p.a;delete p.tok;
@@ -9834,6 +9893,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.0.1',d:'19.12.2026',items:["Yeni server: tətbiq artıq Supabase serveri ilə işləyir (giriş, qeydlər və cihazlar arası sinxronizasiya).", "Foto, video və səs faylları Google Drive-da saxlanılır və serverdən oxunur; köhnə fayllar da görünməyə davam edir.", "Yedək və bərpa Supabase ilə işləyir: «Tam yedək yarat», «İxrac» və «Yedək faylından bərpa et». Bərpa mövcud məlumata toxunmur, yalnız çatışmayanları əlavə edir."]},
   {v:'v293',d:'18.12.2026',items:['AA1 → Toplu çıxış və toplu giriş: seçilmiş bütün işçilərin qeydi hər biri üçün ayrıca deyil, TƏK sorğu ilə serverə yazılır (20 nəfər artıq «Saxlanılır…» yazısında ilişmir, qeydlər sistemə dərhal düşür). İnternet kəsilərsə qeydlər cihazda saxlanılır və internet gələndə avtomatik göndərilir.']},
   {v:'v292',d:'18.12.2026',items:['Menecer → Texnikaların davamiyyəti: düymə serverin cavabını gözləmir, qeyd dərhal cihaza yazılır və serverə arxa planda göndərilir; səhifədən çıxsanız da itmir.']},
   {v:'v291',d:'17.12.2026',items:['Super Admin profil şəbəkəsi 3 sütun: Avtomatik yedəkləmə, Köçürmə və bərpa, Server haqqında yan-yana.']},
@@ -10135,12 +10195,13 @@ const APP_CHANGELOG=[
 ];
 /* Yeniliklər version.json-dakı "log" siyahısından avtomatik oxunur (index.html-i dəyişmək lazım deyil) */
 const appCur=()=>APP_CHANGELOG.find(x=>x.v===window.AA1_VERSION)||APP_CHANGELOG[0];
+const aa1VerNum=v=>{v=String(v||'');const m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)};
 async function appLogLoad(){
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const j=await r.json(),L=Array.isArray(j&&j.log)?j.log:[];
     L.forEach(e=>{if(!e||!e.v||!Array.isArray(e.items))return;const o={v:String(e.v),d:String(e.d||''),items:e.items.map(String)},i=APP_CHANGELOG.findIndex(x=>x.v===o.v);if(i>=0)APP_CHANGELOG[i]=o;else APP_CHANGELOG.push(o)});
-    APP_CHANGELOG.sort((a,b)=>(parseInt(String(b.v).replace(/\D/g,''),10)||0)-(parseInt(String(a.v).replace(/\D/g,''),10)||0));
+    APP_CHANGELOG.sort((a,b)=>aa1VerNum(b.v)-aa1VerNum(a.v));
   }catch(e){}
 }
 appLogLoad();
