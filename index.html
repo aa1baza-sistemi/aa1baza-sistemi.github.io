@@ -277,7 +277,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.0.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.0.9', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -1688,7 +1688,7 @@ function avMake(file){return new Promise((res,rej)=>{
   }catch(e){URL.revokeObjectURL(url);rej(e)}};
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url;
 })}
-function avErr(e){const c=String(e&&e.message||'');toast(c==='wait'?'Çox tez-tez cəhd edildi. Bir az sonra yenidən yoxlayın':c==='bad'?'Şəkil formatı uyğun deyil':c==='forbidden'||c==='noacct'?'Bu hesab üçün icazə yoxdur':c==='nosync'?'Şəkil üçün server qoşulması lazımdır':'Şəkil yüklənmədi. İnterneti yoxlayın')}
+function avErr(e){const c=String(e&&e.message||'');toast(c==='wait'?'Çox tez-tez cəhd edildi. Bir az sonra yenidən yoxlayın':c==='bad'?'Şəkil formatı uyğun deyil':c==='forbidden'||c==='noacct'?'Bu hesab üçün icazə yoxdur':c==='nosync'?'Şəkil üçün server qoşulması lazımdır':c==='unsupported'?'Profil şəkli bu serverdə hələ aktiv deyil':c==='auth'?'Sessiya başa çatıb. Yenidən daxil olun':c==='server'?'Server xətası. Bir az sonra yenidən yoxlayın':'Şəkil yüklənmədi. İnterneti yoxlayın')}
 async function avSend(target,d){
   const mine=target===meU();
   if(!mine&&ROLE!=='admin')throw new Error('forbidden');
@@ -7538,8 +7538,8 @@ const SB_AUTH=SB.url+'/functions/v1/auth',SB_RPC=SB.url+'/rest/v1/rpc/';
 const SB_REFRESH_LEFT=30*60000,SB_REFRESH_GAP=5*60000;   /* token bitməsinə 30 dəq qalmış yenilə, 5 dəqiqədən tez-tez yox */
 const SB_FN={fup:'app_fup',fget:'app_fget',flist:'app_flist',fdel:'app_fdel'};   /* 03_media.sql */
 const SB_SUPER={superListTenants:'app_super_list_tenants',superStats:'app_super_stats',superContacts:'app_super_contacts',superBackup:'app_super_backup',superCreateTenant:'app_super_create_tenant',superRenameTenant:'app_super_rename_tenant',superSetTenantActive:'app_super_set_active',superChangePassword:'app_super_change_password',superSetAppName:'app_super_set_app_name',superSetLoginLogo:'app_super_set_logo',superSetStory:'app_super_set_story',superDeleteTenant:'app_super_delete_tenant',superResetAdminPassword:'app_super_reset_admin'};
-const SB_TODO=/^(fupb|sfget|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|avSet|setup|companyReset|adminChangeTenantCode|super[A-Za-z]*)$/;
-let sbLastAv='',sbRefAt=0,sbRefP=null,sbDbgAt=0;
+const SB_TODO=/^(fupb|sfget|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|setup|companyReset|adminChangeTenantCode|super[A-Za-z]*)$/;
+let sbLastAv='',sbAvAt=0,sbRefAt=0,sbRefP=null,sbDbgAt=0;
 function sbDbg(t){console.error('[sb]',t);if(Date.now()-sbDbgAt<20000)return;sbDbgAt=Date.now();try{if(typeof toast==='function')toast('Supabase: '+String(t).slice(0,220))}catch(e){}}
 const sbRes=j=>new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});
 const sbHdr=tok=>({'Content-Type':'application/json',apikey:SB.anon,Authorization:'Bearer '+(tok||SB.anon)});
@@ -7663,7 +7663,13 @@ async function sbFetch(url,init){
     j=await sbEdge({a,co:b.co,u:b.u,h:b.h},init);return sbRes(j);
   }
   if(a==='status'){return sbRes({setup:false})}                                     /* ilk quraşdırma Supabase-də SQL ilə aparılır */
-  if(a==='avPull'){return sbRes({items:{},gone:[],av:sbLastAv})}                    /* TODO: avatars üçün RPC */
+  if(a==='avPull'||a==='avSet'){   /* profil şəkilləri: 04_avatars.sql */
+    if(!tok)return sbRes({error:'auth'});
+    const p=Object.assign({},b);delete p.a;delete p.tok;
+    j=await sbRpc(a==='avPull'?'app_av_pull':'app_av_set',{p},tok,init);
+    if(j&&!j.error&&j.av!==undefined)sbLastAv=String(j.av);
+    return sbRes(j);
+  }
   if(SB_SUPER[a]){if(!tok)return sbRes({error:'auth'});const sp=Object.assign({},b);delete sp.a;delete sp.tok;return sbRes(await sbRpc(SB_SUPER[a],{p:sp},tok,init))}   /* Super Admin: 03_super.sql */
   if(SB_TODO.test(a)){console.warn('[sb] hələ köçürülməyib:',a);return sbRes({error:'unsupported'})}
   if(!tok)return sbRes({error:'auth'});
@@ -7686,7 +7692,11 @@ async function sbFetch(url,init){
   else if(SB_FN[a]){const p=Object.assign({},b);delete p.a;delete p.tok;j=await sbRpc(SB_FN[a],{p},tok,init)}
   else{console.warn('[sb] naməlum əmr:',a);return sbRes({error:'bad'})}
   if(j&&!j.error&&typeof j==='object'){
-    if(a==='pull'&&j.av!==undefined)sbLastAv=String(j.av);
+    if(a==='pull'){
+      if(j.av!==undefined)sbLastAv=String(j.av);
+      else if(Date.now()-sbAvAt>20000){sbAvAt=Date.now();try{const v=await sbRpc('app_av_ver',{p:{co:b.co}},tok,init);if(v&&!v.error&&v.av!==undefined)sbLastAv=String(v.av)}catch(e){}j.av=sbLastAv}
+      else j.av=sbLastAv;
+    }
     if(a!=='logout'){                                                               /* sürüşən token: köhnə server `ntok` göndərirdi */
       const e=sbExp(tok);
       if(e&&e-Date.now()<SB_REFRESH_LEFT&&Date.now()-sbRefAt>SB_REFRESH_GAP){const n=await sbRefresh(tok);if(n)j.ntok=n}

@@ -1,6 +1,14 @@
 {
-  "v": "1.0.8",
+  "v": "1.0.9",
   "log": [
+    {
+      "v": "1.0.9",
+      "d": "19.12.2026",
+      "items": [
+        "Profil şəkli yükləmə Supabase-də aktivləşdirildi (şəkillər serverdə saxlanır və bütün cihazlarda görünür). Server tərəfdə 04_avatars.sql işə salınmalıdır.",
+        "Şəkil xətası mesajı dəqiqləşdirildi: «İnterneti yoxlayın» əvəzinə həqiqi səbəb (server aktiv deyil, sessiya bitib, server xətası) göstərilir."
+      ]
+    },
     {
       "v": "1.0.8",
       "d": "19.12.2026",
