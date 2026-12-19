@@ -4707,7 +4707,7 @@ function gate(){
   const u=AUTH.users&&AUTH.users[ROLE];
   if(!u||u.h!==SESSH)logout();
 }
-function logout(){try{accDrop()}catch(e){}try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
+function logout(){try{accDrop()}catch(e){}try{localStorage.setItem('tornado-show-info-next-login','1')}catch(e){}ADMIN_ROLE_RETURN=false;if(SYNC){try{if(TOK&&SYNC.url)sbFetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:TOK}),keepalive:true}).catch(()=>{})}catch(e){}tokClear();location.reload();return}ROLE=null;SESSH='';try{localStorage.removeItem(RK)}catch(e){}sessSave();applyRole();showLogin()}
 function showLogin(){showLogin0();const bx=document.querySelector('#login .lbox');if(bx&&!inClaude())void 0}
 function showLogin0(){
   closeSheet();
@@ -5266,7 +5266,7 @@ async function migPullOld(){
   migMsg('Köhnə serverdən yüklənir…','ok');
   try{
     let j=null;
-    try{if(SYNC&&SYNC.url&&tok){const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok})});j=await r.json();if(j&&j.error)j=null}}catch(e){j=null}
+    try{if(SYNC&&SYNC.url&&tok){const r=await sbFetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok})});j=await r.json();if(j&&j.error)j=null}}catch(e){j=null}
     if(!j){
       const r=await fetch(url,{method:'POST',body:JSON.stringify({a:'superBackup',co,tok:tok||undefined})});
       j=await r.json();
@@ -7292,8 +7292,76 @@ async function bkSend(){
   <a class="btn block" href="mailto:${esc(BK.mail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}" style="text-align:center;text-decoration:none">Poçt tətbiqini aç</a></div>`);
 }
 
+/* ---------- Supabase adapteri: köhnə Apps Script sorğularını (a:'pull', a:'push' …) Supabase-ə yönləndirir ----------
+   Tətbiqin qalan kodu dəyişmir: əvvəlki sbFetch(SYNC.url, {body: JSON}) çağırışları sbFetch(...) ilə əvəz olunub,
+   cavab isə köhnə formatda ({...} və ya {error:'kod'}) qaytarılır.
+   Yönləndirmə:
+     salt, login          → Edge Function  /functions/v1/auth
+     pull, push           → RPC app_pull, app_push
+     whoami, logout       → RPC app_whoami, app_logout
+     token yenilənməsi    → Edge Function (a:'refresh'); yeni token cavabda `ntok` kimi qaytarılır (köhnə tokRenew ilə eyni)
+   Hələ Supabase-də qarşılığı olmayan əmrlər {error:'unsupported'} qaytarır (aşağıda SB_TODO). */
+const SB={
+  url:'https://kalaslpcyyrwfcqiswhu.supabase.co',     /* Project Settings → API → Project URL */
+  anon:'sb_publishable_PoRq2yvGZn1L5Jr9rLi8yA_s96w2Ndq'                          /* Project Settings → API → anon / publishable key */
+};
+const SB_AUTH=SB.url+'/functions/v1/auth',SB_RPC=SB.url+'/rest/v1/rpc/';
+const SB_REFRESH_LEFT=30*60000,SB_REFRESH_GAP=5*60000;   /* token bitməsinə 30 dəq qalmış yenilə, 5 dəqiqədən tez-tez yox */
+const SB_TODO=/^(fup|fupb|fget|sfget|fdel|flist|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|avSet|setup|companyReset|companyRestore|adminChangeTenantCode|super[A-Za-z]*)$/;
+let sbLastAv='',sbRefAt=0,sbRefP=null;
+const sbRes=j=>new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});
+const sbHdr=tok=>({'Content-Type':'application/json',apikey:SB.anon,Authorization:'Bearer '+(tok||SB.anon)});
+function sbExp(t){try{const p=String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return (JSON.parse(atob(p+'='.repeat((4-p.length%4)%4))).exp||0)*1000}catch(e){return 0}}
+async function sbRpc(fn,args,tok,init){
+  const r=await fetch(SB_RPC+fn,{method:'POST',headers:sbHdr(tok),body:JSON.stringify(args||{}),signal:init&&init.signal,keepalive:!!(init&&init.keepalive)});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.ok)return j;
+  const code=String(j&&j.code||'');
+  if(r.status===401||code==='PT401'||/^PGRST30[1-3]$/.test(code))return {error:'auth'};   /* token ləğv/bitmiş/yanlış */
+  if(code==='PT403')return {error:'forbidden'};
+  if(code==='PT404')return {error:'tenant'};
+  console.error('[sb] rpc',fn,r.status,j);return {error:'server'};
+}
+async function sbEdge(body,init){
+  const r=await fetch(SB_AUTH,{method:'POST',headers:sbHdr(''),body:JSON.stringify(body),signal:init&&init.signal});
+  try{return await r.json()}catch(e){console.error('[sb] auth',r.status);return {error:'server'}}
+}
+function sbRefresh(tok){   /* bir anda yalnız bir yenilənmə sorğusu */
+  if(sbRefP)return sbRefP;
+  sbRefAt=Date.now();
+  sbRefP=sbEdge({a:'refresh',tok}).then(j=>(j&&typeof j.tok==='string')?j.tok:'').catch(()=>'').finally(()=>{sbRefP=null});
+  return sbRefP;
+}
+async function sbFetch(url,init){
+  init=init||{};
+  if(String(init.method||'GET').toUpperCase()!=='POST')return sbRes({ok:true});     /* Apps Script «isitmə» sorğuları artıq lazım deyil */
+  if(/YOUR-/.test(SB.url+SB.anon)){console.error('[sb] SB.url / SB.anon doldurulmayıb');return sbRes({error:'config'})}
+  let b;try{b=JSON.parse(init.body||'{}')}catch(e){return sbRes({error:'bad'})}
+  const a=String(b.a||''),tok=String(b.tok||'');let j;
+  if(a==='salt'||a==='login'){
+    j=await sbEdge({a,co:b.co,u:b.u,h:b.h},init);return sbRes(j);
+  }
+  if(a==='status'){return sbRes({setup:false})}                                     /* ilk quraşdırma Supabase-də SQL ilə aparılır */
+  if(a==='avPull'){return sbRes({items:{},gone:[],av:sbLastAv})}                    /* TODO: avatars üçün RPC */
+  if(SB_TODO.test(a)){console.warn('[sb] hələ köçürülməyib:',a);return sbRes({error:'unsupported'})}
+  if(!tok)return sbRes({error:'auth'});
+  if(a==='pull')j=await sbRpc('app_pull',{sv:b.sv,pv:b.pv,co:b.co},tok,init);
+  else if(a==='push')j=await sbRpc('app_push',{ops:b.ops,co:b.co},tok,init);
+  else if(a==='whoami')j=await sbRpc('app_whoami',{},tok,init);
+  else if(a==='logout')j=await sbRpc('app_logout',{},tok,init);
+  else{console.warn('[sb] naməlum əmr:',a);return sbRes({error:'bad'})}
+  if(j&&!j.error&&typeof j==='object'){
+    if(a==='pull'&&j.av!==undefined)sbLastAv=String(j.av);
+    if(a!=='logout'){                                                               /* sürüşən token: köhnə server `ntok` göndərirdi */
+      const e=sbExp(tok);
+      if(e&&e-Date.now()<SB_REFRESH_LEFT&&Date.now()-sbRefAt>SB_REFRESH_GAP){const n=await sbRefresh(tok);if(n)j.ntok=n}
+    }
+  }
+  return sbRes(j);
+}
+
 /* ---------- ortaq server (Google Apps Script) ilə sinxronizasiya: istənilən brauzer ---------- */
-const SYNC_DEFAULT={url:'https://script.google.com/macros/s/AKfycbwRURZUaQK0uPt1fUa_7KAd4UvKdxHNhJwxTVeewbcykxg03cewoP35QeVa4N-U_9c/exec'}; /* YENİ SERVER ÜNVANI: Apps Script Deploy-dan çıxan https://script.google.com/macros/s/.../exec ünvanını bura yazın (və ya tətbiqin ilk ekranında yapışdırın) */
+const SYNC_DEFAULT={url:SB_AUTH}; /* YENİ SERVER ÜNVANI: Apps Script Deploy-dan çıxan https://script.google.com/macros/s/.../exec ünvanını bura yazın (və ya tətbiqin ilk ekranında yapışdırın) */
 const SKEY='tornado-sync-v1';
 let SYNC=null;
 (function(){try{
@@ -7347,7 +7415,7 @@ function syncDb(cfg){
   const post=async(b,ms)=>{
     const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),ms||(b.a==='push'?90000:60000));
     try{
-      const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({co:cfg.co||TENANT_CODE,tok:TOK},b)),signal:ctl&&ctl.signal});
+      const r=await sbFetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({co:cfg.co||TENANT_CODE,tok:TOK},b)),signal:ctl&&ctl.signal});
       const j=await r.json();
       if(j&&j.error==='auth'&&!cfg.soft)tokBad();
       if(!j||j.error)throw new Error(j&&j.error||'server');
@@ -7553,7 +7621,7 @@ function syncDb(cfg){
   const push=op=>new Promise((res,rej)=>{if(partial&&op.c!=='presence'){try{toast('Məlumatlar hələ yüklənir, bir neçə saniyə sonra təkrar edin')}catch(e){}rej(new Error('loading'));return}q.push({op,ts:Date.now(),res,rej});qSave();kick()});
   (function loop(){setTimeout(()=>{pull().then(loop,loop)},gap)})();
   /* v279: tətbiq açıq olduqca server hər 90 saniyədən bir yüngül sorğu ilə aktiv saxlanılır */
-  setInterval(()=>{if(cfg.soft||document.visibilityState!=='visible'||navigator.onLine===false)return;try{fetch(cfg.url,{method:'GET',mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}},90000);
+  setInterval(()=>{if(cfg.soft||document.visibilityState!=='visible'||navigator.onLine===false)return;try{sbFetch(cfg.url,{method:'GET',mode:'no-cors',cache:'no-store'}).catch(()=>{})}catch(e){}},90000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){fails=0;resumeTry=4;gap=5000;pull()}});
   addEventListener('online',()=>{fails=0;resumeTry=4;if(q.length||cur.length)kick();else pull()});
   addEventListener('pageshow',()=>{fails=0;resumeTry=4;pull()});
@@ -7813,7 +7881,7 @@ let mBusy=false,mAgain=false;
 const mSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function mApi(b){
   const c=syncCfg();if(!c||!TOK)throw new Error('nosync');
-  const r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({co:(ROLE==='superadmin'&&SA_TENANT)||TENANT_CODE,tok:TOK},b))});
+  const r=await sbFetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({co:(ROLE==='superadmin'&&SA_TENANT)||TENANT_CODE,tok:TOK},b))});
   const j=await r.json();if(j&&j.error==='auth'&&ROLE!=='superadmin')tokBad();if(!j||j.error)throw new Error(j&&j.error||'server');tokRenew(j);return j;
 }
 const blobB64=bl=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(fr.error);fr.readAsDataURL(bl)});
@@ -9508,7 +9576,7 @@ function accSnap(){
 }
 function accDrop(){if(!ROLE)return;const id=accCur();accPut(accList().filter(x=>x.id!==id))}
 {const _tr=tokRenew;tokRenew=function(j){const o=TOK;_tr(j);if(TOK!==o){try{accSnap()}catch(e){}}}}
-async function accCall(b){const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(b)});const j=await r.json();if(!j||j.error)throw new Error((j&&j.error)||'server');return j}
+async function accCall(b){const r=await sbFetch(SYNC.url,{method:'POST',body:JSON.stringify(b)});const j=await r.json();if(!j||j.error)throw new Error((j&&j.error)||'server');return j}
 function accEnter(role,tok,who){
   try{localStorage.setItem(TK,roleKey(role)+':'+tok);localStorage.setItem(WHOK,JSON.stringify(who));sessionStorage.removeItem('tornado-tok')}catch(e){}
   location.reload();
@@ -9536,7 +9604,7 @@ async function accAddDo(){
     const sj=await accCall({a:'salt',co:co0,u});if(!sj||!sj.s)throw new Error('wrong');
     const j=await accCall({a:'login',co:co0,u,h:await hashPw(pw,sj.s)});
     const role=roleKey(j.role),co=role==='superadmin'?'':(j.tenant||co0),uu=j.u||u,id=co+'|'+(uu||role);
-    if(id===accCur()){try{fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',co:co0,tok:j.tok})}).catch(()=>{})}catch(e){}say('Bu hesab artıq daxil olub.');if(b)b.disabled=false;return}
+    if(id===accCur()){try{sbFetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',co:co0,tok:j.tok})}).catch(()=>{})}catch(e){}say('Bu hesab artıq daxil olub.');if(b)b.disabled=false;return}
     accSnap();
     const a=accList().filter(x=>x.id!==id);a.unshift({id,co,u:uu,role,n:j.n||uu,tok:j.tok,t:Date.now()});accPut(a);
     accEnter(role,j.tok,{tenant:j.tenant||co0,role,u:uu,n:j.n||'',pos:j.pos||'',org:j.org||''});
@@ -9554,7 +9622,7 @@ function accAddOpen(){
 }
 async function srv(b){
   let r;
-  try{r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({co:TENANT_CODE,tok:TOK},b))})}catch(fe){fe.dbg=b.a+' | fetch alınmadı';throw fe}
+  try{r=await sbFetch(SYNC.url,{method:'POST',body:JSON.stringify(Object.assign({co:TENANT_CODE,tok:TOK},b))})}catch(fe){fe.dbg=b.a+' | fetch alınmadı';throw fe}
   const raw=await r.text(),dbg=b.a+' | HTTP '+r.status+' | '+raw.slice(0,300).replace(/\s+/g,' ');
   let j;
   try{j=JSON.parse(raw)}catch(pe){pe.dbg=dbg;throw pe}
@@ -9623,7 +9691,7 @@ async function syncLogin(f,say,enter){
         }catch(e){lastE=e;if(e&&e.message!=='tenant')break}
       }
       if(!j){if(lastE&&lastE.message&&lastE.message!=='wrong')throw lastE;say('Loqin və ya şifrə yanlışdır.');return}
-      if(!co0&&roleKey(j.role)!=='superadmin'){try{fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:j.tok})}).catch(()=>{})}catch(e){}throw new Error('needco')}
+      if(!co0&&roleKey(j.role)!=='superadmin'){try{sbFetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'logout',tok:j.tok})}).catch(()=>{})}catch(e){}throw new Error('needco')}
       if(co0&&roleKey(j.role)!=='superadmin')lastCoSet(co0);
     }
     TOK=j.tok;ROLE=roleKey(j.role);acctApply(j);whoSave(j);appNameSet(j.appName);
@@ -12135,7 +12203,7 @@ async function srvRecheck(){
   /* server oyanana qədər (ən çox ~100 san) təkrar-təkrar oyatma sorğusu göndərilir */
   while(!ok&&Date.now()-t0<100000){
     try{
-      try{await lim(fetch(SYNC.url,{method:'GET',mode:'no-cors',cache:'no-store'}),20000)}catch(e1){}
+      try{await lim(sbFetch(SYNC.url,{method:'GET',mode:'no-cors',cache:'no-store'}),20000)}catch(e1){}
       await lim(srv({a:'whoami'}),35000);ok=true;
     }catch(e){
       if(String((e&&e.message)||'')==='auth')break;
@@ -15334,7 +15402,7 @@ async function bkLocal(name,blob,forceDl){
 async function bkMail(name,txt){
   if(!okMail(BK.mail))throw new Error('Gmail ünvanı yazılmayıb');
   if(!SYNC||!SYNC.url)throw new Error('server qoşulmayıb');
-  const r=await fetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'bkmail',tok:TOK,to:BK.mail,name:name,subj:'Tornado yedək '+name.replace('tornado-yedek-','').replace('.json',''),data:btoa(unescape(encodeURIComponent(txt)))})});
+  const r=await sbFetch(SYNC.url,{method:'POST',body:JSON.stringify({a:'bkmail',tok:TOK,to:BK.mail,name:name,subj:'Tornado yedək '+name.replace('tornado-yedek-','').replace('.json',''),data:btoa(unescape(encodeURIComponent(txt)))})});
   const j=await r.json();if(!j||j.ok!==true)throw new Error((j&&(j.error||j.e))||'serverdə «bkmail» əmri yoxdur');
 }
 async function bkFullSA(){
