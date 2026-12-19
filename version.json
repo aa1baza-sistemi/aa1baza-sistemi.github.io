@@ -1,6 +1,36 @@
 {
-  "v": "1.0.4",
+  "v": "1.0.8",
   "log": [
+    {
+      "v": "1.0.8",
+      "d": "19.12.2026",
+      "items": [
+        "Super Admin şirkət Adminin şifrəsini sıfırlaya bilir: yeni təsadüfi şifrə yaradılır, Adminin köhnə sessiyaları bağlanır, giriş kilidi götürülür."
+      ]
+    },
+    {
+      "v": "1.0.7",
+      "d": "19.12.2026",
+      "items": [
+        "Super Admin deaktiv edilmiş şirkəti serverdən silə bilir: şirkətin məlumatı bazadan, faylları Drive-dan (zibil qutusuna) silinir. Təsdiq üçün şirkət kodu yazılır; yedək qovluqları toxunulmaz qalır."
+      ]
+    },
+    {
+      "v": "1.0.6",
+      "d": "19.12.2026",
+      "items": [
+        "Super Admin bütün tətbiqin tam nüsxəsini ala bilir: bütün şirkətlərin məlumatları (JSON) və foto, video, səs faylları Google Drive-da ayrıca YEDEK qovluğuna kopyalanır.",
+        "Super Admin şirkət yarada, adını dəyişə, aktiv/deaktiv edə, öz şifrəsini, giriş adını və loqosunu dəyişə bilir; bütün bu əməliyyatlar serverdə yoxlanılır.",
+        "Super Admin şirkət Adminlərinə göndərdiyi bildiriş və mesajlardakı fayllar artıq həmin şirkətin qovluğuna yazılır."
+      ]
+    },
+    {
+      "v": "1.0.5",
+      "d": "19.12.2026",
+      "items": [
+        "Super Admin paneli Supabase ilə işləyir: şirkət siyahısı, platforma statistikası və şirkətlərdən gələn məktublar serverdən yüklənir."
+      ]
+    },
     {
       "v": "1.0.4",
       "d": "19.12.2026",

@@ -5486,7 +5486,7 @@ async function saAppNameSave(){
 }
 function saListDraw(){
   const host=$('#sa-list');if(!host)return;
-  host.innerHTML=SA_TL.map(t=>{const u=SA_UNREAD[t.code]||0;return `<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><div class="who"><b class="nm">${esc(t.name)}</b><span class="sub">${esc(t.code)} · Müştəri şirkəti</span></div><span class="pill ${t.active?'on':'out'}">${t.active?'Aktiv':'Deaktiv'}</span><button class="btn small" type="button" onclick="superRenameTenant('${esc(t.code)}')">Adı dəyiş</button><button class="btn small primary" type="button" onclick="saMailSheet('${esc(t.code)}')">Mesaj${u?' · '+u+' yeni':''}</button>${t.legacy?'':`<button class="btn small ${t.active?'danger':'ok'}" type="button" onclick="superToggleTenant('${esc(t.code)}',${!t.active})">${t.active?'Deaktiv et':'Aktiv et'}</button>`}</div>`}).join('')||'<p class="note">Şirkət yoxdur.</p>';
+  host.innerHTML=SA_TL.map(t=>{const u=SA_UNREAD[t.code]||0;return `<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><div class="who"><b class="nm">${esc(t.name)}</b><span class="sub">${esc(t.code)} · Müştəri şirkəti</span></div><span class="pill ${t.active?'on':'out'}">${t.active?'Aktiv':'Deaktiv'}</span><button class="btn small" type="button" onclick="superRenameTenant('${esc(t.code)}')">Adı dəyiş</button><button class="btn small" type="button" onclick="superResetAdminPw('${esc(t.code)}')">Admin şifrəsi</button><button class="btn small primary" type="button" onclick="saMailSheet('${esc(t.code)}')">Mesaj${u?' · '+u+' yeni':''}</button>${t.legacy?'':`<button class="btn small ${t.active?'danger':'ok'}" type="button" onclick="superToggleTenant('${esc(t.code)}',${!t.active})">${t.active?'Deaktiv et':'Aktiv et'}</button>`}${(t.legacy||t.active||t.code==='KBM'||t.code===TENANT_CODE)?'':`<button class="btn small danger" type="button" onclick="superDeleteTenant('${esc(t.code)}')">Sil</button>`}</div>`}).join('')||'<p class="note">Şirkət yoxdur.</p>';
 }
 async function superLoadTenants(){
   const host=$('#sa-list');if(host)host.innerHTML='<p class="note">Yüklənir…</p>';
@@ -5495,6 +5495,35 @@ async function superLoadTenants(){
     if(!SA_TENANT||!SA_TL.some(t=>t.code===SA_TENANT)){const f=SA_TL.find(t=>t.code===TENANT_CODE)||SA_TL[0];if(f)saPickTenant(f.code);else saPlatDraw()}else saPlatDraw();
     saScan();
   }catch(e){if(host)host.innerHTML='<div class="msg err">Şirkət siyahısı yüklənmədi: '+esc(e.message||'server')+'</div>'}
+}
+/* ---------- Super Admin: şirkət Adminin şifrəsini sıfırla (təsadüfi yeni şifrə yaradılır) ---------- */
+async function superResetAdminPw(code){
+  const t=SA_TL.find(x=>x.code===code);if(!t)return;
+  if(!confirm('«'+t.name+'» ('+code+') Adminin şifrəsi sıfırlansın? Adminin açıq sessiyaları bağlanacaq.'))return;
+  const al='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=new Uint8Array(12);crypto.getRandomValues(r);
+  const pw=Array.from(r,x=>al[x%al.length]).join('');
+  try{
+    const s=newSalt(),h=await hashPw(pw,s);
+    const j=await srv({a:'superResetAdminPassword',code,s,h});
+    prompt('Yeni şifrə (kopyalayın və Admin-ə verin). Giriş adı: '+((j&&j.login)||'admin'),pw);
+    toast('Admin şifrəsi sıfırlandı: '+code);
+  }catch(e){const m=(e&&e.message)||'server';toast(m==='tenant-missing'?'Şirkət tapılmadı':'Şifrə sıfırlanmadı ('+m+')')}
+}
+/* ---------- Super Admin: şirkəti sil (yalnız deaktiv şirkət; kodu yazmaqla təsdiq) ---------- */
+async function superDeleteTenant(code){
+  const t=SA_TL.find(x=>x.code===code);if(!t)return;
+  if(t.active){toast('Əvvəl şirkəti deaktiv edin');return}
+  if(code==='KBM'||code===TENANT_CODE){toast('Bu şirkət silinə bilməz');return}
+  if(!confirm('«'+t.name+'» ('+code+') şirkətinin bütün məlumatı və faylları silinəcək. Geri qaytarmaq mümkün olmayacaq. Əvvəlcə tam yedək almısınız?'))return;
+  const c=(prompt('Təsdiq üçün şirkət kodunu yazın: '+code)||'').trim().toUpperCase();
+  if(c!==code){toast('Kod uyğun gəlmədi, silinmədi');return}
+  try{
+    for(let g=0;g<5000;g++){const j=await mApi({a:'fpurge',co:code});if(!j.left)break;toast(code+': fayllar silinir, qalan '+j.left)}
+    await srv({a:'superDeleteTenant',code,confirm:c});
+    if(SA_TENANT===code)SA_TENANT='';
+    delete SA_INFO[code];
+    await superLoadTenants();toast('Şirkət silindi: '+code);
+  }catch(e){const m=(e&&e.message)||'server';toast(m==='tenant-active'?'Əvvəl şirkəti deaktiv edin':'Silinmədi ('+m+')')}
 }
 /* ---------- Super Admin: şirkət adını dəyiş ---------- */
 async function superRenameTenant(code){
@@ -7508,6 +7537,7 @@ const SB={
 const SB_AUTH=SB.url+'/functions/v1/auth',SB_RPC=SB.url+'/rest/v1/rpc/';
 const SB_REFRESH_LEFT=30*60000,SB_REFRESH_GAP=5*60000;   /* token bitməsinə 30 dəq qalmış yenilə, 5 dəqiqədən tez-tez yox */
 const SB_FN={fup:'app_fup',fget:'app_fget',flist:'app_flist',fdel:'app_fdel'};   /* 03_media.sql */
+const SB_SUPER={superListTenants:'app_super_list_tenants',superStats:'app_super_stats',superContacts:'app_super_contacts',superBackup:'app_super_backup',superCreateTenant:'app_super_create_tenant',superRenameTenant:'app_super_rename_tenant',superSetTenantActive:'app_super_set_active',superChangePassword:'app_super_change_password',superSetAppName:'app_super_set_app_name',superSetLoginLogo:'app_super_set_logo',superSetStory:'app_super_set_story',superDeleteTenant:'app_super_delete_tenant',superResetAdminPassword:'app_super_reset_admin'};
 const SB_TODO=/^(fupb|sfget|freq|fchk|fack|rlist|rres|rdel|lkt|cmsg|bkmail|avSet|setup|companyReset|adminChangeTenantCode|super[A-Za-z]*)$/;
 let sbLastAv='',sbRefAt=0,sbRefP=null,sbDbgAt=0;
 function sbDbg(t){console.error('[sb]',t);if(Date.now()-sbDbgAt<20000)return;sbDbgAt=Date.now();try{if(typeof toast==='function')toast('Supabase: '+String(t).slice(0,220))}catch(e){}}
@@ -7634,6 +7664,7 @@ async function sbFetch(url,init){
   }
   if(a==='status'){return sbRes({setup:false})}                                     /* ilk quraşdırma Supabase-də SQL ilə aparılır */
   if(a==='avPull'){return sbRes({items:{},gone:[],av:sbLastAv})}                    /* TODO: avatars üçün RPC */
+  if(SB_SUPER[a]){if(!tok)return sbRes({error:'auth'});const sp=Object.assign({},b);delete sp.a;delete sp.tok;return sbRes(await sbRpc(SB_SUPER[a],{p:sp},tok,init))}   /* Super Admin: 03_super.sql */
   if(SB_TODO.test(a)){console.warn('[sb] hələ köçürülməyib:',a);return sbRes({error:'unsupported'})}
   if(!tok)return sbRes({error:'auth'});
   if(a==='pull')j=await sbRpc('app_pull',{p:{sv:b.sv,pv:b.pv,co:b.co}},tok,init)   /* SQL: app_pull(p jsonb) → gövdə {p:{…}} */;
@@ -7642,6 +7673,7 @@ async function sbFetch(url,init){
   else if(a==='logout')j=await sbRpc('app_logout',{},tok,init);
   else if(a==='companyBackup'||a==='companyExport'){j=await sbCompanyPack(b,tok,init)}
   else if(a==='companyRestore'){j=await sbCompanyRestore(b,tok,init)}
+  else if(a==='fsnap'||a==='fpurge'){j=await sbMedia(b,init)}   /* Super Admin: fayl nüsxəsi (Drive-da qovluğa kopyalama) */
   else if(a==='fup'){j=await sbMedia(b,init)}   /* yeni fayllar Google Drive-a (media funksiyası) */
   else if(a==='fget'){j=await sbMedia(b,init);if(j&&j.error==='nofile'){const p=Object.assign({},b);delete p.a;delete p.tok;j=await sbRpc('app_fget',{p},tok,init)}}   /* köhnə fayllar bazada qalıb */
   else if(a==='flist'){const p=Object.assign({},b);delete p.a;delete p.tok;
@@ -11138,7 +11170,8 @@ document.addEventListener('click',e=>{
   else if(a==='appinfo')appInfoSheet();
   else if(a==='logout')logout();
   else if(a==='bksend')bkSend();
-  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|shareppt|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|share)$/.test(a)&&ROLE!=='admin')toast('Yalnız Admin ixrac və yedək edə bilər');
+  else if(/^(bksend|bkauto|bkdl|pkmode|pksheet|pkimg|pkpdf|pkppt|pkxls|sharepic|sharexl|sharepdf|shareppt|sharesec|tx-pimg|tx-ppdf|tx-pxl|coshare|share)$/.test(a)&&ROLE!=='admin'&&!(ROLE==='superadmin'&&/^(bkauto|bkdl)$/.test(a)))toast('Yalnız Admin ixrac və yedək edə bilər');
+  else if(a==='bkall')bkDownloadAll();
   else if(a==='bkauto')bkRun(true);
   else if(a==='bkdl')bkDownloadFull();
   else if(a==='syncui')syncUI();
@@ -15716,7 +15749,7 @@ async function bkMail(name,txt){
 async function bkFullSA(){
   const code=SA_TENANT;if(!code)throw new Error('şirkət seçilməyib');
   const j=await mApi({a:'superBackup',co:code});
-  return {app:'tornado-aa',v:3,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',company:code,main:j.main||null,pres:j.pres||null,reqs:j.reqs||null};
+  return {app:'tornado-aa',v:3,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',company:code,main:j.main||null,pres:j.pres||null,reqs:j.reqs||null,avatars:j.avatars||{},files:j.files||[],tenant:j.tenant||null};
 }
 const bkData=async()=>ROLE==='superadmin'?await bkFullSA():bkFull();
 async function bkRun(manual){
@@ -15733,10 +15766,44 @@ async function bkRun(manual){
   }catch(e){BK.err=(e&&e.message)||'xəta';bkSave();if(manual)toast('Yedək alınmadı: '+BK.err)}
   BKBUSY=false;bkCheck();if($('#bkst'))$('#bkst').innerHTML=bkStatus();
 }
-async function bkDownloadFull(){if(ROLE!=='superadmin'||!SA_TENANT){toast('Yalnız Super Admin şirkət seçib yedək ala bilər');return}
-  let txt;try{txt=JSON.stringify(await bkData())}catch(e){toast('Yedək alınmadı: '+((e&&e.message)||'server'));return}
-  const name='tornado-tam-yedek-'+SA_TENANT+'_'+bkStamp()+'.json';
-  if(await bkLocal(name,new Blob([txt],{type:'application/json'}),true))toast('Tam yedək yükləndi');else toast('Fayl yaradıla bilmədi');
+async function bkSnap(code,label,say){
+  let idx=0,j=null;
+  for(let g=0;g<5000;g++){
+    j=await mApi({a:'fsnap',co:code,label,idx});
+    if(say)say(code+': fayllar Drive-a kopyalanır '+Math.min(j.next||0,j.total||0)+'/'+(j.total||0));
+    if(j.done)return j;
+    if(!(j.next>idx))throw new Error('fsnap');
+    idx=j.next;
+  }
+  return j;
+}
+async function bkDownloadFull(){
+  if(ROLE!=='superadmin'||!SA_TENANT){toast('Yalnız Super Admin şirkət seçib yedək ala bilər');return}
+  const code=SA_TENANT,stamp=bkStamp();let txt;
+  try{txt=JSON.stringify(await bkData())}catch(e){toast('Yedək alınmadı: '+((e&&e.message)||'server'));return}
+  const name='tornado-tam-yedek-'+code+'_'+stamp+'.json';
+  if(!(await bkLocal(name,new Blob([txt],{type:'application/json'}),true))){toast('Fayl yaradıla bilmədi');return}
+  try{const r=await bkSnap(code,stamp,toast);toast('Tam yedək hazırdır. Fayllar Drive-da: '+(r&&r.folder||''))}
+  catch(e){toast('Məlumat yedəyi yükləndi, fayllar kopyalanmadı: '+((e&&e.message)||'server'))}
+}
+async function bkDownloadAll(){
+  if(ROLE!=='superadmin'){toast('Yalnız Super Admin');return}
+  const stamp=bkStamp(),all={app:'tornado-aa-all',v:1,ts:new Date().toISOString(),ver:window.AA1_VERSION||'',companies:{}};
+  try{
+    toast('Platforma məlumatı yığılır…');
+    all.platform=(await mApi({a:'superBackup',co:SA_TENANT||TENANT_CODE,platform:true})).platform||null;
+    const T=SA_TL.length?SA_TL:((await srv({a:'superListTenants'})).tenants||[]);
+    for(const t of T){
+      toast(t.code+': məlumat yığılır…');
+      const j=await mApi({a:'superBackup',co:t.code});
+      all.companies[t.code]={app:'tornado-aa',v:3,ts:all.ts,company:t.code,main:j.main||null,pres:j.pres||null,reqs:j.reqs||null,avatars:j.avatars||{},files:j.files||[],tenant:j.tenant||null};
+    }
+  }catch(e){toast('Yedək alınmadı: '+((e&&e.message)||'server'));return}
+  const name='tornado-tam-tetbiq-yedek_'+stamp+'.json';
+  if(!(await bkLocal(name,new Blob([JSON.stringify(all)],{type:'application/json'}),true))){toast('Fayl yaradıla bilmədi');return}
+  const bad=[];
+  for(const c of Object.keys(all.companies)){try{await bkSnap(c,stamp,toast)}catch(e){bad.push(c)}}
+  toast(bad.length?'Fayllar kopyalanmadı: '+bad.join(', '):'Bütün tətbiqin tam yedəyi hazırdır. Fayllar Drive-da YEDEK_*_'+stamp);
 }
 const bkDue=()=>{const p=BK_PER[BK.mode];return !!p&&(Date.now()-(+BK.ts||0))>=p};
 function bkTick(){if(ROLE==='superadmin'&&SA_TENANT&&!LOADING&&!BKBUSY&&bkDue())bkRun(false)}
@@ -15754,7 +15821,8 @@ function bkCardHTML(bare){
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bk-gm" style="width:auto"${BK.gm!==false?' checked':''}> Gmail hesabına göndər</label>
   <label>Gmail ünvanı<input type="email" id="bk-mail" value="${esc(BK.mail)}" placeholder="ad@gmail.com" autocomplete="email" inputmode="email"></label>
   <div class="btns"><button class="btn" id="bk-save">Ünvanı yadda saxla</button><button class="btn primary" data-act="bkauto">Yedəyi indi al</button></div>
-  <div class="btns"><button class="btn" data-act="bkdl">Tam yedək yüklə (.json)</button></div>
+  <div class="btns"><button class="btn" data-act="bkdl">Seçilmiş şirkət: tam yedək (fayllarla)</button></div>
+  <div class="btns"><button class="btn primary" data-act="bkall">Bütün tətbiqin tam nüsxəsi (fayllarla)</button></div>
   <p class="note" id="bkst" style="margin:0">${bkStatus()}</p>
   <p class="note" style="margin:0">Yedək Super Admin hesabı ilə tətbiq açıq olanda alınır (brauzer tətbiq bağlı ikən işləyə bilmir). Açılışda vaxtı keçmiş yedək dərhal alınır. Fayl telefonun Yükləmələr qovluğuna və tətbiq yaddaşına (son ${BK_KEEP}) yazılır. Gmail üçün serverə «bkmail» əmri əlavə olunmalıdır.</p><div id="bkmsg"></div>${bare?'':'</div>'}`;
 }
