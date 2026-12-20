@@ -1,6 +1,13 @@
 {
-  "v": "1.4.2",
+  "v": "1.4.3",
   "log": [
+    {
+      "v": "1.4.3",
+      "d": "20.12.2026",
+      "items": [
+        "Konfrans: yayım serveri yeni LiveKit layihəsinə (sahe360-rm56p250) keçirildi. Edge Function «livekit» üçün LIVEKIT_URL, LIVEKIT_API_KEY və LIVEKIT_API_SECRET yeni layihənin məlumatları ilə yenilənməlidir."
+      ]
+    },
     {
       "v": "1.4.2",
       "d": "20.12.2026",

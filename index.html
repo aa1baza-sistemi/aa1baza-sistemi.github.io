@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.4.2', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.3', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -10346,6 +10346,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.4.3',d:'20.12.2026',items:["Konfrans: yayım serveri yeni LiveKit layihəsinə (sahe360-rm56p250) keçirildi. Edge Function «livekit» üçün LIVEKIT_URL, LIVEKIT_API_KEY və LIVEKIT_API_SECRET yeni layihənin məlumatları ilə yenilənməlidir."]},
   {v:'1.4.2',d:'20.12.2026',items:["Admin və Super Admin profili: serverlə bağlı bütün məlumat yalnız «Server haqqında» bölməsində toplandı (əsas server, fayl saxlanması, konfrans yayım serveri LiveKit, tətbiq versiyası, göndərilmə sayğacları və «Konfrans serverlərini yoxla»). Köhnə Apps Script məlumatları (Code.gs versiyası, «tələb olunan server v99», yenilənmə xəbərdarlığı) silindi. Server məlumatı başqa yerlərdən (Şirkət məlumatları, Konfrans mərkəzi, Konfrans şəbəkə ayarı, NVGÇS) götürüldü."]},
   {v:'1.4.1',d:'20.12.2026',items:["Konfrans: server vəziyyəti sətri indi «Yayım serveri: LiveKit» göstərir. «Serverləri yoxla» düyməsi LiveKit-i də yoxlayır: bilet funksiyası, kitabxana və serverə real qoşulma."]},
   {v:'1.4.0',d:'20.12.2026',items:["Konfrans: yayım LiveKit (SFU) serveri ilə işləyir. Aparıcı səsi serverə bir dəfə göndərir, server dinləyicilərə paylayır (zəif internetdə daha stabil: Opus ~24 kbit/s, DTX, RED, avtomatik bərpa). Giriş biletləri Supabase Edge Function «livekit» ilə verilir, API açarı (secret) tətbiqdə saxlanmır. Söz verilən dinləyiciyə mikrofon icazəsi server tərəfdən verilir. LiveKit qoşulmasa aparıcı üçün köhnə standart yayım ehtiyat kimi qalır. Edge Function qurulmalıdır (supabase/functions/livekit/index.ts)."]},
@@ -14987,7 +14988,7 @@ const CF_AUTO_JOINED=new Set();
 const confCfg=k=>{const c=CONF.cfg||{};return c[k]};
 
 /* ===== LiveKit (v1.4.0): səsli konfrans üçün SFU server. Açar (secret) tətbiqdə YOXDUR; biletləri Supabase Edge Function «livekit» verir ===== */
-const LK_URL='wss://sahe360-hxpvn0js.livekit.cloud';
+const LK_URL='wss://sahe360-rm56p250.livekit.cloud';
 const LK_FN=SB.url+'/functions/v1/livekit';
 const LK_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/livekit-client/2.15.3/livekit-client.umd.min.js','https://cdn.jsdelivr.net/npm/livekit-client@2.15.3/dist/livekit-client.umd.js'];
 const LK_DEV=Math.random().toString(36).slice(2,8);
