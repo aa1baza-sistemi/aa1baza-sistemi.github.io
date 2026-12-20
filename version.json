@@ -1,6 +1,27 @@
 {
-  "v": "1.2.4",
+  "v": "1.2.7",
   "log": [
+    {
+      "v": "1.2.7",
+      "d": "20.12.2026",
+      "items": [
+        "Qeydiyyat nömrəsi paylaşım və ixrac fayllarında göstərilir: Excel, PDF, PPT və şəkil. Cədvəllərdə «Qeydiyyat №» sütunu (başlıqda), kartlarda və nişan başlıqlarında «Qeydiyyat №: B12» sətri yazılır. Əhatə: giriş-çıxış jurnalı (Paylaş, Seçilmiş işçilər, İxrac), NVGÇS, texnika və Statistika (nişan üzrə və birləşdirilmiş paylaşım), Kadrlar, Mühafizə heyəti, Sətəm yoxlamaları. Davamiyyət jurnalının paylaşım növlərində (Menecer daxil) qeydiyyat nömrəsi göstərilmir. Server tərəfdə yeni SQL tələb olunmur."
+      ]
+    },
+    {
+      "v": "1.2.6",
+      "d": "20.12.2026",
+      "items": [
+        "Qeydiyyat nömrəsi indi hərf + say kimi yazılır (A1, B2, H3 …). Hərf qeydi yazan rola görə verilir və dəyişmir: Admin A, Mühafizə B, Kadrlar H, Rəhbər R, Sətəm S, Menecer M, Podratçı P, İstifadəçi U. Say hər qeydiyyat sistemi üçün ortaq sayğacdan gəlir: Admin və Mühafizə eyni səhifələrdə eyni sıranı paylaşır (B1, A2, B3). Köhnə qeydlərə standart hərf verilib. Server tərəfdə 10_qeydiyyat_herf.sql işə salınmalıdır."
+      ]
+    },
+    {
+      "v": "1.2.5",
+      "d": "20.12.2026",
+      "items": [
+        "ID nömrəsi «İşçi kodu» adlandırıldı və bütün yerlərdə (siyahı, kart, redaktə, axtarış, Excel/PDF/PPT/şəkil) belə yazılır. «Giriş qeydə al» formasında İşçi kodu kilidli sahədir, dəyişdirilmir. Yeni: qeydiyyat nömrəsi (1-dən başlayır, hər qeydiyyat sistemində ayrıca): giriş-çıxış, NVGÇS, AA4/texnika, menecer texnika qeydiyyatı, Kadrlar, podratçı şirkətlər, Sətəm yoxlamaları, Mühafizə heyəti. Köhnə qeydlərə 1-dən nömrə verilib, yeni qeydlər davam edir. Davamiyyət jurnalında qeydiyyat nömrəsi göstərilmir. Server tərəfdə 09_qeydiyyat_no.sql işə salınmalıdır."
+      ]
+    },
     {
       "v": "1.2.4",
       "d": "20.12.2026",

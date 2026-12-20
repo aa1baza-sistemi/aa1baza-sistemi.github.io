@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.2.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.2.7', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -1794,7 +1794,11 @@ let ROLE=null,AUTH={users:{}},authReady=false,dbRO=false,authDoc=null,SESSH='',A
 const AKEY='tornado-auth-v1';
 function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead','adminmgr'].includes(ROLE);const home={admin:'on',superadmin:'pf',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on',adminmgr:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');let _lp='';try{_lp=localStorage.getItem('aa1-last-page')||''}catch(e){}const _l=PAGES.find(p=>p.id===_lp);ui.page=(_l&&pageOk(_l))?_l.id:((_h&&pageOk(_h))?'hm':'aa1');sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE==='superadmin')ui.tab='pf';if(ROLE&&ROLE!=='superadmin')presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
 const finSee=()=>true;
-const finTxt=r=>finSee()?esc(r.f||'ID yoxdur'):'ID gizlidir';
+const rnTxt=r=>r&&r.rn?'№ '+esc((r.rc||'')+r.rn)+' · ':'';
+/* paylaşım/ixrac faylları üçün: qeydiyyat nömrəsi mətni (məs. B12) */
+const rnLbl=r=>r&&r.rn?String(r.rc||'')+r.rn:'';
+const rnOf=(...a)=>[...new Set(a.map(rnLbl).filter(Boolean))].join(' → ');
+const finTxt=r=>rnTxt(r)+'İşçi kodu: '+esc((r&&r.f)||'yoxdur');
 /* v1.2.3: FİN ləğv edildi. İşçini 6 rəqəmli ID nömrəsi tanıdır; ID tətbiq tərəfindən, bazada olmayan rəqəmlərdən avtomatik verilir */
 const idValid=v=>/^\d{6}$/.test(String(v||'').trim());
 const idK=n=>norm(n).replace(/\s+/g,' ').trim();
@@ -1918,7 +1922,7 @@ function check(r){
   const e=[];
   if(r.m!=='Şübhəli hal'){
     if(!r.n)e.push('Ad yazılmayıb');else if(r.n.trim().split(/\s+/).length<3)e.push('Ad natamamdır (ata adı yoxdur)');
-    if(ROLE!=='user'){if(!r.f)e.push('ID nömrəsi yoxdur');else if(!idValid(r.f))e.push('ID nömrəsi 6 rəqəm olmalıdır')}
+    if(ROLE!=='user'){if(!r.f)e.push('İşçi kodu yoxdur');else if(!idValid(r.f))e.push('İşçi kodu 6 rəqəm olmalıdır')}
     if(!r.i)e.push('Giriş tarixi yoxdur');
   }
   if(r.i&&r.o&&(r.o+'T'+(r.ot||'00:00'))<(r.i+'T'+(r.it||'00:00')))e.push('Çıxış vaxtı girişdən əvvəldir');
@@ -2150,7 +2154,7 @@ function tilesOn(){
 }
 function vOn(){
   $('#view').innerHTML=`<div class="tiles" id="tiles">${tilesOn()}</div>
-  <div class="tools"><input type="search" id="q" placeholder="Ad, ID və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div>${postFilterBar('pst',ui.pst)}<div id="pkhead"></div><div id="list"></div>`;
+  <div class="tools"><input type="search" id="q" placeholder="Ad, işçi kodu və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div>${postFilterBar('pst',ui.pst)}<div id="pkhead"></div><div id="list"></div>`;
   {const co=$('#co');if(co&&Array.isArray(ui.cos))Array.from(co.options).forEach(o=>o.selected=ui.cos.includes(o.value))}
   drawOn();
 }
@@ -2207,7 +2211,7 @@ function entrySheet(){
   <div id="phbox">${phBoxHTML()}</div>
   <label>Ad Soyad Ata adı<input type="text" id="fn" value="${esc(f.n)}" placeholder="məs. Əhmədov Lazım Kazım"></label>
   <div class="sug" id="sug"></div>
-  <label>ID nömrəsi (avtomatik)<input type="text" id="ff" value="${esc(f.f)}" readonly inputmode="numeric" placeholder="avtomatik təyin olunur"></label>
+  <label>İşçi kodu (avtomatik) 🔒<input type="text" id="ff" value="${esc(f.f)}" disabled tabindex="-1" aria-disabled="true" style="background:var(--line);color:var(--muted);cursor:not-allowed;pointer-events:none;-webkit-user-select:none;user-select:none" placeholder="avtomatik təyin olunur"></label>
   <div class="two"><label>Giriş tarixi<input type="date" id="fd" value="${esc(f.d)}"></label>
   <label>Giriş saatı<input type="time" id="ft" value="${esc(f.t)}"></label></div>
   <label>Şirkət<select id="fc">${entryCoOptions(f.c)}</select></label>
@@ -2270,7 +2274,7 @@ function bulkInSheet(){
   const list=inPicked();if(!list.length){toast('İşçi seçilməyib');return}
   const jobs=new Map(list.map((p,i)=>['in'+i,{p,files:[]}]));
   const card=([id,j])=>`<div class="card stack" data-bx="${id}" style="margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc(j.p.n)}</b><div class="note" style="margin:0">${j.p.f&&idValid(j.p.f)?finTxt(j.p):'ID avtomatik təyin olunacaq'}</div></div><button type="button" class="btn small" data-act="xbdrop" data-id="${id}">Çıxar</button></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc(j.p.n)}</b><div class="note" style="margin:0">${j.p.f&&idValid(j.p.f)?finTxt(j.p):'İşçi kodu avtomatik təyin olunacaq'}</div></div><button type="button" class="btn small" data-act="xbdrop" data-id="${id}">Çıxar</button></div>
     <label style="margin:0">Şirkət<select data-bxco="${id}">${entryCoOptions(j.p.c)}</select></label>
     <label style="margin:0">Qeyd<input type="text" data-bxq="${id}" placeholder="İstəyə bağlıdır"></label>
     ${MEDIA_ENABLED?`<b style="font-size:13px">Avadanlıq / ləvazimat (foto / video)</b><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="b" data-wid="${id}">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="b" data-wid="${id}">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div class="note" data-bxfiles="${id}" style="margin:0">Heç bir fayl əlavə edilməyib.</div>`:''}</div>`;
@@ -2336,7 +2340,7 @@ async function submitIn0(){
   const err=m=>{playStatusSound('warning');box.innerHTML=`<div class="msg err">${m}</div>`};
   if(!n)return err('Ad Soyad Ata adını yazın.');
   if(!c)return err('Şirkəti seçin.');
-  if(!idValid(fin))return err('ID nömrəsi təyin edilmədi. Səhifəni yeniləyib təkrar cəhd edin.');
+  if(!idValid(fin))return err('İşçi kodu təyin edilmədi. Səhifəni yeniləyib təkrar cəhd edin.');
   if(!f.d)return err('Giriş tarixini seçin.');
   if(!f.t)return err('Giriş saatını seçin.');
   const rp=regPick();if(!rp.ok)return err(REG_MSG);
@@ -2446,7 +2450,7 @@ function pkSheet(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə
   </div>
   <label>Paylaşım başlığı<input type="text" id="pk-title" maxlength="160" autocomplete="off" placeholder="Şirkət adı" value="${esc(ui.pkTitle||'')}"></label>
   <p class="note" style="margin:-6px 0 8px">Seçilmiş şirkət(lər): <b>${esc(selectedCompanies.join(', ')||'Şirkət göstərilməyib')}</b>. PDF, PPT və Excel fayllarında bu ad başlıqda göstərilir.</p>
-  ${finSee()?`<label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px"><input type="checkbox" id="pk-fin" style="width:20px;height:20px;flex:none;margin:0"${ui.pkFin?' checked':''}> ID nömrəsini göstər</label>`:''}
+  ${finSee()?`<label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px"><input type="checkbox" id="pk-fin" style="width:20px;height:20px;flex:none;margin:0"${ui.pkFin?' checked':''}> İşçi kodunu göstər</label>`:''}
   <div class="count">${recs.length} işçi</div>
   <div class="list" style="margin-bottom:14px">${recs.map(r=>`<div class="row" style="cursor:default">${av(r)}<div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${esc(r.c||'—')}</span><span class="meta">${fmtT(r.i,r.it)}${r.o?' → '+fmtT(r.o,r.ot):''}</span></div><button type="button" class="btn small" data-act="pkrm" data-id="${esc(r.id)}" aria-label="Siyahıdan çıxar">✕</button></div>`).join('')}</div>`);
 }
@@ -2492,10 +2496,11 @@ async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
     const st=status(r),pillFont='700 22px '+F;mc.font=pillFont;const pw=Math.ceil(mc.measureText(st).width)+34;
     const nameW=cardX+cardW-30-pw-16-textX;
     const lines=[];
+    {const rl=rnLbl(r);if(rl)lines.push({t:'Qeydiyyat №: '+rl,f:'700 24px '+F,c:'#1d5fd1',h:32})}
     wrap('700 36px '+F,r.n||'—',nameW,2).forEach(t=>lines.push({t,f:'700 36px '+F,c:'#13201e',h:44}));
     const bodyW=cardX+cardW-30-textX;
     if(r.c)wrap('26px '+F,r.c,bodyW,2).forEach(t=>lines.push({t,f:'26px '+F,c:'#3c4a47',h:35}));
-    if(showFin)lines.push({t:'ID: '+(r.f||'yoxdur'),f:'26px '+F,c:'#3c4a47',h:35});
+    if(showFin)lines.push({t:'İşçi kodu: '+(r.f||'yoxdur'),f:'26px '+F,c:'#3c4a47',h:35});
     if(r.i){
       const end=r.o||(r.m==='Araşdırma'&&r.md?r.md:TODAY()),nd=Math.max(1,dnum(end)-dnum(r.i)+1);
       lines.push({t:'İşlədiyi gün: '+nd+' gün'+(r.o||r.m==='Araşdırma'?'':' (davam edir)'),f:'700 26px '+F,c:'#1d5fd1',h:35});
@@ -2767,6 +2772,7 @@ async function xlsxBuild(recs,cos){
   const list=recs.slice().sort((a,b)=>(((a.i||a.md||'9999')+(a.it||'')).localeCompare((b.i||b.md||'9999')+(b.it||'')))||(a.t||0)-(b.t||0));
   const cols=['B','C','D','E','F','K','L','M','Q','R'],st={};
   cols.forEach(c=>{const m=s1.match(new RegExp('<c r="'+c+'6" s="(\\d+)"'));st[c]=m?m[1]:'0'});
+  st.S=st.B;
   const showFin=finSee();
   const cells=(r,n)=>{
     const o={};
@@ -2780,14 +2786,30 @@ async function xlsxBuild(recs,cos){
     if(r.md)o.M=xN('M'+n,st.M,xSer(r.md));
     if(r.it)o.Q=xS('Q'+n,st.Q,r.it);
     if(r.ot)o.R=xS('R'+n,st.R,r.ot);
+    if(rnLbl(r))o.S=xS('S'+n,st.S,rnLbl(r));
     return o;
   };
   const CAP=996,byRow=new Map();
   list.slice(0,CAP).forEach((r,k)=>byRow.set(6+k,cells(r,6+k)));
   s1=s1.replace(/<row r="(\d+)"[^>]*>[\s\S]*?<\/row>/g,(m,rn)=>{
     const c=byRow.get(+rn);if(!c)return m;
-    return m.replace(/<c r="([BCDEFKLMQR])\d+"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g,(x,cl)=>c[cl]||x);
+    let mm=m.replace(/<c r="([BCDEFKLMQR])\d+"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g,(x,cl)=>c[cl]||x);
+    if(c.S)mm=mm.replace(/<\/row>$/,c.S+'</row>');
+    return mm;
   });
+  /* S sütunu: «Qeydiyyat №» başlığı (5-ci sətir) + sütun eni + ölçü */
+  {
+    const hm5=s1.match(/<row r="5"[^>]*>[\s\S]*?<\/row>/);
+    if(hm5&&!/<c r="S5"/.test(hm5[0])){
+      const hs=(hm5[0].match(/<c r="C5" s="(\d+)"/)||hm5[0].match(/<c r="B5" s="(\d+)"/)||hm5[0].match(/<c r="[A-Z]+5" s="(\d+)"/)||[])[1]||'0';
+      s1=s1.replace(hm5[0],hm5[0].replace(/<\/row>$/,xS('S5',hs,'Qeydiyyat №')+'</row>'));
+    }
+    if(/<\/cols>/.test(s1)){
+      const mx=[...s1.matchAll(/<col [^>]*?max="(\d+)"/g)].map(x=>+x[1]);
+      if(!mx.some(v=>v>=19))s1=s1.replace('</cols>','<col min="19" max="19" width="16" customWidth="1"/></cols>');
+    }
+    s1=s1.replace(/<dimension ref="A1:R(\d+)"\s*\/>/,'<dimension ref="A1:S$1"/>');
+  }
   if(list.length>CAP){
     const base=(s1.match(/<row r="1001"[^>]*>[\s\S]*?<\/row>/)||[])[0]||'';
     const formulaCols=['A','G','H','I','J','O','P'];let extra='',last=1001;
@@ -2800,10 +2822,10 @@ async function xlsxBuild(recs,cos){
         formulaCells[cl]=cell;
       });
       const c=cells(r,n);let row='<row r="'+n+'">';
-      ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R'].forEach(cl=>{row+=(c[cl]||formulaCells[cl]||'')});
+      ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R'].forEach(cl=>{row+=(c[cl]||formulaCells[cl]||'')});row+=(c.S||'');
       extra+=row+'</row>';
     });
-    s1=s1.replace('</sheetData>',extra+'</sheetData>').replace(/<dimension ref="A1:R\d+"\s*\/>/,`<dimension ref="A1:R${last}"/>`);
+    s1=s1.replace('</sheetData>',extra+'</sheetData>').replace(/<dimension ref="A1:[RS]\d+"\s*\/>/,`<dimension ref="A1:S${last}"/>`);
   }
   /* Şablonun bütün hesabat vərəqlərində sabit 996 sətrlik limitləri Excel-in son sətrinə qədər genişləndir */
   s1=s1.replace(/\$1001/g,'$1048576');
@@ -2846,8 +2868,8 @@ function pkPersons(){
     return {n:last.n||r0.n,f:last.f||r0.f||'',c:last.c||'',ph:(withPh&&withPh.ph)||phFor(last.n,last.f)||'',st:status(last),ents,days:ents.reduce((s,x)=>s+entryDays(x),0),first:ents.find(x=>x.i)||null,last,disc:discOn()?discFor({n:last.n||r0.n,f:last.f||r0.f||''}):[]};
   });
 }
-const pkRow=(x,k)=>[String(k+1),fmtT(x.i,x.it).replace('—',''),x.o?fmtT(x.o,x.ot):(status(x)==='Ərazidədir'?'ərazidədir':''),x.i?String(entryDays(x)):'',status(x),x.q||''];
-const PK_HEAD=['№','Giriş','Çıxış','Gün','Status','Qeyd'];
+const pkRow=(x,k)=>[String(k+1),rnLbl(x),fmtT(x.i,x.it).replace('—',''),x.o?fmtT(x.o,x.ot):(status(x)==='Ərazidədir'?'ərazidədir':''),x.i?String(entryDays(x)):'',status(x),x.q||''];
+const PK_HEAD=['№','Qeydiyyat №','Giriş','Çıxış','Gün','Status','Qeyd'];
 const PK_PILL={'Ərazidədir':['#e1f4ea','#1c7c54'],'Çıxış edib':['#e8edec','#5a6a66'],'Araşdırma':['#fdf0d5','#a86a00'],'Şübhəli hal':['#fbe3e0','#b3372c']};
 const pkHue=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h};
 const pkIni=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('az');
@@ -2908,7 +2930,7 @@ async function pkPdf(ps){
     y=bh+26;
   };
   const ensure=h=>{if(!pages.length||y+h>H-70)newPage()};
-  const RH=40,CW=[60,280,280,90,170,0];CW[5]=W-2*M-CW.slice(0,5).reduce((a,b)=>a+b,0);
+  const RH=40,CW=[50,150,200,200,70,150,0];CW[6]=W-2*M-CW.slice(0,6).reduce((a,b)=>a+b,0);
   const rowDraw=(vals,head,k)=>{
     if(head){x.fillStyle='#1d5fd1';x.fillRect(M,y,W-2*M,RH)}else if(k%2){x.fillStyle='#f1f4f3';x.fillRect(M,y,W-2*M,RH)}
     let cx=M;x.textBaseline='middle';
@@ -2932,7 +2954,7 @@ async function pkPdf(ps){
     x.font='700 20px '+F;const pw=Math.ceil(x.measureText(p.st).width)+32;
     x.fillStyle='#13201e';x.font='700 34px '+F;x.fillText(fit('700 34px '+F,p.n,bw-(tx-bx)-pw-50),tx,y+52);
     x.fillStyle='#3c4a47';x.font='24px '+F;x.fillText(fit('24px '+F,p.c||'—',bw-(tx-bx)-30),tx,y+88);
-    if(showFin){x.fillStyle='#5a6a66';x.font='22px '+F;x.fillText('ID: '+(p.f||'yoxdur'),tx,y+122)}
+    if(showFin){x.fillStyle='#5a6a66';x.font='22px '+F;x.fillText('İşçi kodu: '+(p.f||'yoxdur'),tx,y+122)}
     x.fillStyle=pc[0];rr(bx+bw-24-pw,y+22,pw,38,19);x.fill();x.fillStyle=pc[1];x.font='700 20px '+F;x.textAlign='center';x.fillText(p.st,bx+bw-24-pw/2,y+48);x.textAlign='left';
     y+=bh+14;
     /* ümumi göstəricilər */
@@ -3083,7 +3105,7 @@ async function sectionPptx(recs,nm,scopeName){
     slides.push({xml:wrap(b,'EEF2F1','<p:push dir="u"/>'),rels:[]});
   }
   /* 3) işçi kartları: hər işçi bir kart, qeydləri cədvəldə */
-  const showFin=finSee(),PER=8,CW=[50,235,235,70,150,460];
+  const showFin=finSee(),PER=8,CW=[50,110,200,200,60,130,450];
   for(let pi=0;pi<people.length;pi++){
     const p=people[pi];
     let rid=null;
@@ -3108,7 +3130,7 @@ async function sectionPptx(recs,nm,scopeName){
       b+=mk(()=>rid?pic(40,108,150,150,rid):shape(40,108,150,150,para(pkIni(p.n),{sz:44,b:1,c:'FFFFFF',al:'ctr'}),{geom:'ellipse',fill:hue}),'fade',0,500);
       b+=mk(()=>shape(215,104,760,52,para(p.n+(pg?' (davamı)':''),{sz:28,b:1})),'fade',200,500);
       b+=shape(215,158,760,36,para(p.c||'—',{sz:18,c:'3C4A47'}));
-      if(showFin)b+=shape(215,194,760,34,para('ID: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'}));
+      if(showFin)b+=shape(215,194,760,34,para('İşçi kodu: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'}));
       b+=mk(()=>shape(1040,112,200,38,para(p.st,{sz:14,b:1,c:pc[1].slice(1).toUpperCase(),al:'ctr'}),{geom:'roundRect',fill:pc[0].slice(1).toUpperCase()}),'fade',400,500);
       stats.forEach((st,i)=>{b+=mk(()=>shape(215+i*255,238,243,66,para(st[0],{sz:12,c:'5A6A66'})+para(st[1],{sz:17,b:1,c:'1D5FD1'}),{geom:'roundRect',fill:'E7EEFB',ins:14}),'fade',500+i*200,500)});
       b+=mk(()=>table(40,326,CW,rows),'fade',1400,700);
@@ -3150,7 +3172,7 @@ async function pkPptx(ps){
   const pic=(x,y,w,h,rid)=>`<p:pic><p:nvPicPr><p:cNvPr id="${sid++}" name="Photo ${sid}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xf(x,y,w,h)}<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
   const cell=(t,o={})=>`<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${para(t,Object.assign({sz:13},o))}</a:txBody><a:tcPr marL="${E(8)}" marR="${E(6)}" marT="${E(3)}" marB="${E(3)}" anchor="ctr"><a:lnL w="0"><a:noFill/></a:lnL><a:lnR w="0"><a:noFill/></a:lnR><a:lnT w="0"><a:noFill/></a:lnT><a:lnB w="9525"><a:solidFill><a:srgbClr val="DBE2E0"/></a:solidFill></a:lnB><a:solidFill><a:srgbClr val="${o.fill||'FFFFFF'}"/></a:solidFill></a:tcPr></a:tc>`;
   const table=(x,y,rows)=>{
-    const cw=[50,235,235,70,150,460],rh=38,w=cw.reduce((a,b)=>a+b,0);
+    const cw=[50,110,200,200,60,130,450],rh=38,w=cw.reduce((a,b)=>a+b,0);
     return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${sid++}" name="Table ${sid}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(rh*rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${cw.map(v=>`<a:gridCol w="${E(v)}"/>`).join('')}</a:tblGrid>${rows.map((r,i)=>`<a:tr h="${E(rh)}">${r.map(t=>cell(t,i===0?{b:1,c:'FFFFFF',fill:'1D5FD1'}:{fill:i%2?'FFFFFF':'F1F4F3'})).join('')}</a:tr>`).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
   };
   const wrapSlide=(body)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="EEF2F1"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${body}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
@@ -3179,7 +3201,7 @@ async function pkPptx(ps){
       else body+=shape(40,108,150,150,para(pkIni(p.n),{sz:44,b:1,c:'FFFFFF',al:'ctr'}),{geom:'ellipse',fill:(()=>{const h=pkHue(p.c||p.n||'')/360,q=.4,a=.52*Math.min(q,1-q),f=n=>{const k=(n+h*12)%12,v=q-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')};return (f(0)+f(8)+f(4)).toUpperCase()})()});
       body+=shape(215,104,760,52,para(p.n+(pg?' (davamı)':''),{sz:28,b:1}))
         +shape(215,158,760,36,para(p.c||'—',{sz:18,c:'3C4A47'}))
-        +(showFin?shape(215,194,760,34,para('ID: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'})):'')
+        +(showFin?shape(215,194,760,34,para('İşçi kodu: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'})):'')
         +shape(1040,112,200,38,para(p.st,{sz:14,b:1,c:pc[1].slice(1).toUpperCase(),al:'ctr'}),{geom:'roundRect',fill:pc[0].slice(1).toUpperCase()});
       stats.forEach((s,i)=>{body+=shape(215+i*255,238,243,66,para(s[0],{sz:12,c:'5A6A66'})+para(s[1],{sz:17,b:1,c:'1D5FD1'}),{geom:'roundRect',fill:'E7EEFB',ins:14})});
       body+=table(40,326,rows);
@@ -3237,7 +3259,7 @@ async function pkPptx(ps){
 /* Sadə Excel: yuxarıda loqo + başlıq, sonra cədvəl: Ad Soyad Ata adı, ID, Şirkət, Giriş/Çıxış tarixi və saatı */
 async function pkXlsx(ps){
   const showFin=finSee()&&ui.pkFin;
-  const COLS=[['№',9],['Ad Soyad Ata adı',36],['ID',12],['Şirkət',32],['Giriş tarixi',14],['Giriş saatı',11],['Çıxış tarixi',14],['Çıxış saatı',11]].filter((c,i)=>!(i===2&&!showFin));
+  const COLS=[['№',9],['Qeydiyyat №',14],['Ad Soyad Ata adı',36],['İşçi kodu',14],['Şirkət',32],['Giriş tarixi',14],['Giriş saatı',11],['Çıxış tarixi',14],['Çıxış saatı',11]].filter((c,i)=>!(i===3&&!showFin));
   const nC=COLS.length,L=i=>String.fromCharCode(65+i),last=L(nC-1),HR=5;
   const cos=[...new Set([].concat(...ps.map(p=>p.ents.map(e=>e.c))).filter(Boolean))].sort(az);
   const title=(ui.pkTitle||'').trim();
@@ -3261,8 +3283,8 @@ async function pkXlsx(ps){
     (es.length?es:[null]).forEach(e=>{
       k++;const r=HR+k;if(e)recN++;
       const open=e&&!e.o&&status(e)==='Ərazidədir';
-      const cells=[N('A'+r,6,k),T('B'+r,5,p.n||'')];
-      let ci=2;
+      const cells=[N('A'+r,6,k),T('B'+r,6,e?rnLbl(e):''),T('C'+r,5,p.n||'')];
+      let ci=3;
       if(showFin){cells.push(T(L(ci)+r,6,p.f||''));ci++}
       cells.push(T(L(ci)+r,5,(e&&e.c)||p.c||''));ci++;
       cells.push(e&&e.i?N(L(ci)+r,7,xSer(e.i)):T(L(ci)+r,6,''));ci++;
@@ -3567,7 +3589,7 @@ function drawAn(){
   el.innerHTML=(ui.st&&ui.st!=='Araşdırma'?'':sec('Araşdırma','Araşdırma','Şəxs ərazidə deyil, amma siyahıda görünür və çıxışı verilməyib. Ərazidə sayına daxil deyil.'))+(ui.st&&ui.st!=='Şübhəli hal'?'':sec('Şübhəli hal','Şübhəli hal','Şəxs ərazidədir, amma qeydiyyatdan keçməyib. Ərazidə sayına daxildir.'))+`<p class="note">Status təyin etmək üçün Jurnalda qeyd üzərinə basın və “Status” sahəsindən seçin.</p>`;
 }
 function vAn(){
-  $('#view').innerHTML=`<div class="tools three"><input type="search" id="q" placeholder="Ad, ID və ya şirkət axtar" value="${esc(ui.q)}"><select id="st" aria-label="Status">${[['','Bütün anormal statuslar'],['Araşdırma','Araşdırma'],['Şübhəli hal','Şübhəli hal']].map(([v,t])=>`<option value="${v}"${v===ui.st?' selected':''}>${t}</option>`).join('')}</select><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div><div id="list"></div>`;
+  $('#view').innerHTML=`<div class="tools three"><input type="search" id="q" placeholder="Ad, işçi kodu və ya şirkət axtar" value="${esc(ui.q)}"><select id="st" aria-label="Status">${[['','Bütün anormal statuslar'],['Araşdırma','Araşdırma'],['Şübhəli hal','Şübhəli hal']].map(([v,t])=>`<option value="${v}"${v===ui.st?' selected':''}>${t}</option>`).join('')}</select><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div><div id="list"></div>`;
   const co=$('#co');
   if(co&&Array.isArray(ui.cos))Array.from(co.options).forEach(o=>o.selected=ui.cos.includes(o.value));
   drawAn();
@@ -3615,7 +3637,7 @@ function editSheet(id){
   <p style="margin:0 0 12px">${pill(r)} <span class="note">Ərazidə qalma: ${dur(r)}</span></p>
   ${errs.length?`<div class="msg warn">${errs.map(esc).join('<br>')}</div>`:''}
   <label>Ad Soyad Ata adı<input type="text" id="en" value="${esc(r.n)}"></label>
-  <div class="two"><label>ID nömrəsi<input type="text" id="ef" value="${finSee()?esc(r.f):''}" readonly placeholder="${finSee()?'':'Gizlidir'}"></label>
+  <div class="two"><label>İşçi kodu 🔒<input type="text" id="ef" value="${esc(r.f)}" disabled tabindex="-1" style="background:var(--line);color:var(--muted);cursor:not-allowed;pointer-events:none" placeholder=""></label>
   <label>Şirkət<input type="text" id="ec" list="cos2" value="${esc(r.c)}"></label></div><datalist id="cos2">${S.cos.filter(c=>!coIsOff(c)||c===r.c).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="two"><label>Giriş tarixi<input type="date" id="ei" value="${esc(r.i)}"></label>
   <label>Giriş saatı<input type="time" id="eit" value="${esc(r.it||'')}"></label></div>
@@ -4253,7 +4275,7 @@ function idWizard(t){
   <div class="card stack" style="margin-bottom:12px${IDW.t==='exit'?';display:none':''}"><b>Üz tanıma şəkili əlavə et</b>
     <p class="note" style="margin:0">Vəsiqəni qaleryadan seçin. Yalnız vəsiqədəki üz şəkli kəsilib kartın profil şəkli olur; yazılara toxunulmur.</p><div id="idp1"></div></div>
   <div class="card stack"><b>Vəsiqəni Qaleryadan oxut</b>
-    <p class="note" style="margin:0">Vəsiqədən yalnız ad, soyad və ata adı oxunur. FİN oxunmur və saxlanmır; işçiyə tətbiq avtomatik 6 rəqəmli ID nömrəsi verir. Vəsiqə şəkli saxlanmır.</p><div id="idp2"></div></div>
+    <p class="note" style="margin:0">Vəsiqədən yalnız ad, soyad və ata adı oxunur. FİN oxunmur və saxlanmır; işçiyə tətbiq avtomatik 6 rəqəmli işçi kodu verir. Vəsiqə şəkli saxlanmır.</p><div id="idp2"></div></div>
   <button type="button" class="btn ok block" id="idfin" style="margin-top:12px">${IDW.t==='exit'?'Bağla':'Formaya keç'}</button>`);
   o.querySelector('#idx').onclick=idClose;o.querySelector('#idfin').onclick=idClose;
   if(IDW.t!=='exit')idP1();idP2();
@@ -4526,7 +4548,7 @@ async function faceSearch(file,sel,onPick){
   say('<div class="msg ok">Vəsiqədəki üz axtarılır…</div>');
   let qs=[];
   try{qs=await fdQueryFaces(await loadImg(file))}
-  catch(e){say('<div class="msg err">Üz tanıma modeli yüklənmədi (internet lazımdır). Ad/ID ilə axtarış işləyir.</div>');return}
+  catch(e){say('<div class="msg err">Üz tanıma modeli yüklənmədi (internet lazımdır). Ad/işçi kodu ilə axtarış işləyir.</div>');return}
   if(!qs.length){say('<div class="msg warn">Şəkildə üz tapılmadı. Vəsiqəni yaxından, üz hissəsi aydın görünən şəkildə çəkin.</div>');return}
   try{await fdEnsure(people,(i,n)=>say('<div class="msg ok">Profil şəkilləri yoxlanılır… '+i+' / '+n+'</div>'))}
   catch(e){say('<div class="msg err">Profil şəkilləri yoxlanıla bilmədi (üz tanıma modeli yüklənmədi).</div>');return}
@@ -4536,9 +4558,9 @@ async function faceSearch(file,sel,onPick){
   const hits=all.filter(x=>x.d<=FD_MAYBE).slice(0,5);
   const info=`<p class="note" style="margin:8px 0 0">Vəsiqədə ${qs.length} üz tapıldı · bütün sistem bölmələrindən ${people.length} şəkilli işçi üzrə ${checked} profil şəkli müqayisə edildi${FD.withoutPhoto?' · '+FD.withoutPhoto+' işçinin müqayisə üçün profil şəkli yoxdur':''}${skipped?' · <b>'+skipped+' profil şəklində üz tapılmadı</b> (həmin işçilərin şəkillərini yeniləyin)':''}</p>`;
   if(!hits.length){
-    say('<div class="msg warn">Etibarlı üz uyğunluğu tapılmadı. Zəif uyğunluqlar əlaqəsiz şəxsləri göstərməmək üçün gizlədildi. Profil şəkli olmayan işçilər ad/ID axtarışı ilə tapılmalıdır.</div>'+info);return;
+    say('<div class="msg warn">Etibarlı üz uyğunluğu tapılmadı. Zəif uyğunluqlar əlaqəsiz şəxsləri göstərməmək üçün gizlədildi. Profil şəkli olmayan işçilər ad/işçi kodu axtarışı ilə tapılmalıdır.</div>'+info);return;
   }
-  say('<b>Ən yaxın üz uyğunluqları</b><p class="note" style="margin:2px 0 8px">Namizədlər məsafəyə görə sıralanıb. Zəif oxşarlıq da göstərilir; düzgün işçini şəkillə əl ilə yoxlayın.</p><div class="list">'+hits.map((h,i)=>`<div class="row" data-fi="${i}" style="cursor:pointer"><span class="av"><img data-zoom src="${h.p.ph}" alt=""></span><div class="who"><span class="nm">${esc(h.p.n)}</span><span class="sub">${esc(h.p.f||'ID yoxdur')}${h.p.c?' · '+esc(h.p.c):''}${h.p.statuses&&h.p.statuses.length?' · '+esc(h.p.statuses.join(', ')):''}</span><span class="meta">${h.d<=FD_STRONG?'Güclü oxşarlıq':h.d<=FD_MAYBE?'Mümkün oxşarlıq':'Zəif oxşarlıq — əl ilə yoxlayın'} · məsafə ${h.d.toFixed(2)}</span></div></div>`).join('')+'</div>'+info);
+  say('<b>Ən yaxın üz uyğunluqları</b><p class="note" style="margin:2px 0 8px">Namizədlər məsafəyə görə sıralanıb. Zəif oxşarlıq da göstərilir; düzgün işçini şəkillə əl ilə yoxlayın.</p><div class="list">'+hits.map((h,i)=>`<div class="row" data-fi="${i}" style="cursor:pointer"><span class="av"><img data-zoom src="${h.p.ph}" alt=""></span><div class="who"><span class="nm">${esc(h.p.n)}</span><span class="sub">${esc('İşçi kodu: '+(h.p.f||'yoxdur'))}${h.p.c?' · '+esc(h.p.c):''}${h.p.statuses&&h.p.statuses.length?' · '+esc(h.p.statuses.join(', ')):''}</span><span class="meta">${h.d<=FD_STRONG?'Güclü oxşarlıq':h.d<=FD_MAYBE?'Mümkün oxşarlıq':'Zəif oxşarlıq — əl ilə yoxlayın'} · məsafə ${h.d.toFixed(2)}</span></div></div>`).join('')+'</div>'+info);
   document.querySelectorAll(sel+' [data-fi]').forEach(el=>{el.onclick=()=>onPick(hits[+el.dataset.fi].p)});
 }
 /* Axtarış zamanı da vəsiqə fotosunu istifadəçi özü kəsə bilər.
@@ -4626,7 +4648,7 @@ function exitFinder(){
   ui.xo=new Set();ui.xsel=new Set();
   sheet(`<div class="head"><h2>Çıxış ver / Bağla</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="two"><label>Çıxış tarixi<input type="date" id="xfd" value="${TODAY()}"></label><label>Çıxış saatı<input type="time" id="xft" value="${nowHM()}"></label></div>
-  <label>Axtar<input type="search" id="xfq" placeholder="Ad və ya ID" autocomplete="off"></label>
+  <label>Axtar<input type="search" id="xfq" placeholder="Ad və ya işçi kodu" autocomplete="off"></label>
   <div class="two" style="margin-bottom:10px"><button type="button" class="act a-scan mini" data-act="cam" data-t="exit">${ICON_CAM}<span>Vəsiqəni skan et</span></button><button type="button" class="act a-gal mini" data-act="gal" data-t="exit">${ICON_IMG}<span>Qaleryadan seç</span></button></div>
   <div id="xfmsg"></div><div id="xfl"></div><div id="xfbar" style="position:sticky;bottom:0;background:var(--bg);padding-top:8px"></div>`);
   xfDraw();
@@ -4795,8 +4817,8 @@ async function setPwUI(k){
 }
 
 /* ---------- ayarlar ---------- */
-const HEAD=['№','Ad Soyad Ata adı','ID nömrəsi','Şirkət','Giriş tarixi','Çıxış tarixi','Status','Ərazidə qalma (gün)','Qeyd','Status (əl ilə)','Status tarixi'];
-function aoaFor(recs){return [HEAD].concat((Array.isArray(recs)?recs:S.recs).map((r,k)=>[k+1,r.n,finSee()?r.f:'',r.c,fmtT(r.i,r.it).replace('—',''),fmtT(r.o,r.ot).replace('—',''),status(r),stay(r),r.q,r.m,fmt(r.md).replace('—','')]))}
+const HEAD=['№','Qeydiyyat №','Ad Soyad Ata adı','İşçi kodu','Şirkət','Giriş tarixi','Çıxış tarixi','Status','Ərazidə qalma (gün)','Qeyd','Status (əl ilə)','Status tarixi'];
+function aoaFor(recs){return [HEAD].concat((Array.isArray(recs)?recs:S.recs).map((r,k)=>[k+1,rnLbl(r),r.n,finSee()?r.f:'',r.c,fmtT(r.i,r.it).replace('—',''),fmtT(r.o,r.ot).replace('—',''),status(r),stay(r),r.q,r.m,fmt(r.md).replace('—','')]))}
 function aoa(){return aoaFor(S.recs)}
 function copyText(txt,label){
   const done=()=>toast(label+' kopyalandı');
@@ -4839,7 +4861,7 @@ function parseXlsx(buf){
       h=k;
       hs.forEach((x,j)=>{
         if(x.includes('ad soyad')&&col.n==null)col.n=j;
-        else if(x==='id nomresi'||x==='id'||x==='id nomre'||x==='fin kodu'||x==='fin')col.f=j;
+        else if(x==='isci kodu'||x==='id nomresi'||x==='id'||x==='id nomre'||x==='fin kodu'||x==='fin')col.f=j;
         else if(x.includes('sirket')&&col.c==null)col.c=j;
         else if(x.includes('status tarix'))col.md=j;
         else if(x.includes('status')&&x.includes('el ile'))col.m=j;
@@ -4903,7 +4925,7 @@ function settingsHTML(){
     <button class="btn" id="s-json">Yedək kopyala</button></div>
     <p class="note" style="margin:0">“Cədvəli kopyala” mətni Excel-də birbaşa yapışdırmaq üçündür. Yükləmə düyməsi brauzerdə işləməsə, kopyalama düymələrindən istifadə edin.</p></div>`}
   ${ROLE!=='admin'?'':`<div class="card stack" style="margin-top:12px"><b>Excel faylını yerləşdir</b>
-    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, ID nömrəsi, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
+    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, İşçi kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
     <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`}
   ${ROLE==='admin'?'<div class="card stack" style="margin-top:12px"><b>Qeydləri sil</b><p class="note" style="margin:0">Qeydləri seçib silin və ya hamısını seçib birdəfəyə silin.</p><button class="btn danger" data-act="delwin">Qeydləri sil pəncərəsini aç</button></div>':''}
   ${ROLE==='admin'?satChecksCard():''}
@@ -6328,8 +6350,8 @@ function exDefs(){return [
        if(m==='in')return exIn(ed,df,dt);
        if(m==='out')return exIn(xd,df,dt);
        return !dated||exIn(ed,df,dt)||exIn(xd,df,dt)});
-     return {head:['Nişan','Nəqliyyat növü','Şirkət','Sürücü','Ərazi','Getdiyi ərazi','Giriş','Çıxış','Ərazidə qalma','Yük','Vəziyyət'],
-       rows:L.map(v=>{const d=nvInfo(v);return [d.plate,d.vt,d.co,d.drv,d.area,d.dest,d.tin,d.tout,d.stay,d.op,d.st]}),sheet:'NVGÇS'}}},
+     return {head:['Qeydiyyat №','Nişan','Nəqliyyat növü','Şirkət','Sürücü','Ərazi','Getdiyi ərazi','Giriş','Çıxış','Ərazidə qalma','Yük','Vəziyyət'],
+       rows:L.map(v=>{const d=nvInfo(v);return [d.rn,d.plate,d.vt,d.co,d.drv,d.area,d.dest,d.tin,d.tout,d.stay,d.op,d.st]}),sheet:'NVGÇS'}}},
   {k:'tx',t:'Texnika davamiyyəti',modes:[['run','Hazırda işləyənlər'],['start','İşə başlayanlar'],['end','İşi bitirənlər'],['all','Bütün qeydlər']],
    get(m,df,dt){const dated=!!(df||dt);
      const L=(TX.items||[]).filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close'&&r.sd).filter(r=>{const on=txIsOn(r);
@@ -6337,20 +6359,20 @@ function exDefs(){return [
        if(m==='start')return exIn(r.sd,df,dt);
        if(m==='end')return !on&&exIn(r.ed,df,dt);
        return !dated||exOv(r.sd,r.ed,df,dt)}).sort((a,b)=>txStartMs(b)-txStartMs(a));
-     return {head:['Nişan','Növ','Şirkət','Operator / sürücü','Başlama','Bitmə','Müddət','Ərazi'],
-       rows:L.map(r=>{const t=txpRowTxt(r);return [r.plate||'',r.type||'',r.co||'',t.op,t.a,t.b,t.d,t.ar]}),sheet:'Texnika'}}},
+     return {head:['Qeydiyyat №','Nişan','Növ','Şirkət','Operator / sürücü','Başlama','Bitmə','Müddət','Ərazi'],
+       rows:L.map(r=>{const t=txpRowTxt(r);return [rnLbl(r),r.plate||'',r.type||'',r.co||'',t.op,t.a,t.b,t.d,t.ar]}),sheet:'Texnika'}}},
   {k:'hr',t:'Kadrlar · İşçilər',modes:[['cur','Hazırkı işçilər'],['left','İşdən çıxanlar']],
    get(m,df,dt){const dated=!!(df||dt);
      if(m==='left'){const L=(HRDATA.left||[]).filter(e=>!dated||exIn(exDay(e.leftAt),df,dt));
-       return {head:['Ad Soyad','Vəzifə','Şirkət','Telefon','İşdən çıxma tarixi','Çıxaran'],rows:L.map(e=>[e.n||'',e.pos||'',e.company||'',e.phone||'',fmt(exDay(e.leftAt)).replace('—',''),e.leftBy||'']),sheet:'İşdən çıxanlar'}}
+       return {head:['Qeydiyyat №','Ad Soyad','Vəzifə','Şirkət','Telefon','İşdən çıxma tarixi','Çıxaran'],rows:L.map(e=>[rnLbl(e),e.n||'',e.pos||'',e.company||'',e.phone||'',fmt(exDay(e.leftAt)).replace('—',''),e.leftBy||'']),sheet:'İşdən çıxanlar'}}
      const L=(HRDATA.employees||[]).filter(e=>!dated||exIn(exDay(e.created),df,dt));
-     return {head:['Ad Soyad','Vəzifə','Şirkət','Telefon','Qeydiyyat tarixi'],rows:L.map(e=>[e.n||'',e.pos||'',e.company||'',e.phone||'',fmt(exDay(e.created)).replace('—','')]),sheet:'İşçilər'}}},
+     return {head:['Qeydiyyat №','Ad Soyad','Vəzifə','Şirkət','Telefon','Qeydiyyat tarixi'],rows:L.map(e=>[rnLbl(e),e.n||'',e.pos||'',e.company||'',e.phone||'',fmt(exDay(e.created)).replace('—','')]),sheet:'İşçilər'}}},
   {k:'staff',t:'Mühafizə xidməti əməkdaşları',nodate:true,modes:[['all','Bütün əməkdaşlar']],
-   get(){return {head:['Vəzifə','Ad Soyad Ata adı','Növbə'],rows:(STAFF||[]).map(s=>[s.pos||'',s.n||'',s.sh||'']),sheet:'Əməkdaşlar'}}},
+   get(){return {head:['Qeydiyyat №','Vəzifə','Ad Soyad Ata adı','Növbə'],rows:(STAFF||[]).map(s=>[rnLbl(s),s.pos||'',s.n||'',s.sh||'']),sheet:'Əməkdaşlar'}}},
   {k:'sat',t:'Sətəm · Ərazi yoxlamaları',modes:[['all','Bütün yoxlamalar'],['ok','Ərazidə görülənlər'],['undo','Ləğv edilənlər']],
    get(m,df,dt){let A=[];try{A=checkArchive()}catch(e){}
      const L=A.filter(x=>(m==='all'||(m==='undo')===(x.act==='undo'))&&(!(df||dt)||exIn(exDay(x.at),df,dt)));
-     return {head:['Ad Soyad','Şirkət','Yoxlayan Sətəm','Ərazi','Yoxlama saatı','Vəziyyət'],rows:L.map(x=>[x.n||'',x.c||'',x.by||'',x.area||'',fmtDT(x.at),x.act==='undo'?'Ləğv edilib':'Ərazidə görülüb']),sheet:'Yoxlamalar'}}},
+     return {head:['Qeydiyyat №','Ad Soyad','Şirkət','Yoxlayan Sətəm','Ərazi','Yoxlama saatı','Vəziyyət'],rows:L.map(x=>[rnLbl(x),x.n||'',x.c||'',x.by||'',x.area||'',fmtDT(x.at),x.act==='undo'?'Ləğv edilib':'Ərazidə görülüb']),sheet:'Yoxlamalar'}}},
   {k:'acc',t:'Rollar və hesablar',nodate:true,modes:[['all','Bütün hesablar']],
    get(){const A=(AUTH&&AUTH.accts)||{};return {head:['Ad Soyad','Loqin','Rol','Vəzifə','Şirkət / qurum'],rows:Object.entries(A).map(([u,a])=>[a.n||'',u,ROLES[accountRole(a)]||'',a.pos||'',a.org||'']),sheet:'Hesablar'}}}
 ]}
@@ -6586,7 +6608,7 @@ function leadDetail(k){
 const MGR_NC='Şirkət göstərilməyib';
 const mgrDutyItems=date=>(CONTRACTOR.items||[]).filter(x=>x.status!=='cancelled'&&(x.workDate||'')===date).sort((a,b)=>az(a.company||'',b.company||'')||az(a.n||'',b.n||''));
 const mgrSrcOf=w=>(w.sourceKind==='guard'?(S.recs||[]).find(x=>String(x.id)===String(w.sourceId)):w.sourceKind==='hr'?(HRDATA.employees||[]).find(x=>String(x.id)===String(w.sourceId)):(STAFF||[]).find(x=>String(x.id)===String(w.sourceId)))||{};
-const mgrWorkerRow=(w,i)=>{const src=mgrSrcOf(w);return `<div class="row" style="cursor:default;align-items:flex-start"><div class="who"><b>${i+1}. ${esc(w.n||'Ad göstərilməyib')}</b><span class="sub">Mənbə: ${esc(w.source||w.sourceKind||'—')}</span><span class="meta">Vəzifə: ${esc(src.pos||src.position||'—')} · ID: ${esc(src.f||'—')} · Ərazi: ${esc(w.area||src.area||'—')}</span><span class="meta">Siyahıya əlavə edən: ${esc(w.by||'—')} · Tarix/saat: ${w.created?fmtDT(w.created):'—'}</span><div style="margin-top:5px">${verPill(w)}</div></div></div>`};
+const mgrWorkerRow=(w,i)=>{const src=mgrSrcOf(w);return `<div class="row" style="cursor:default;align-items:flex-start"><div class="who"><b>${i+1}. ${esc(w.n||'Ad göstərilməyib')}</b><span class="sub">Mənbə: ${esc(w.source||w.sourceKind||'—')}</span><span class="meta">Vəzifə: ${esc(src.pos||src.position||'—')} · İşçi kodu: ${esc(src.f||'—')} · Ərazi: ${esc(w.area||src.area||'—')}</span><span class="meta">Siyahıya əlavə edən: ${esc(w.by||'—')} · Tarix/saat: ${w.created?fmtDT(w.created):'—'}</span><div style="margin-top:5px">${verPill(w)}</div></div></div>`};
 function mgrDutySheet(k){
   const date=MANAGER_DUTY_DATE||TODAY(),all=mgrDutyItems(date);
   let list=all,title='Yazılan işçilər (cəmi)';
@@ -7068,7 +7090,7 @@ async function hrFormSave(place){if(!['admin','hr'].includes(ROLE))return;const 
   else{HRDATA.drafts=(HRDATA.drafts||[]).filter(x=>x.id!==id);const k=HRDATA.employees.findIndex(x=>x.id===id);if(k>=0)HRDATA.employees[k]=Object.assign({},HRDATA.employees[k],rec);else HRDATA.employees.push(Object.assign(rec,{created:Date.now()}))}
   hrSave();closeSheet();toast(place?'İşçi qeydiyyata yerləşdirildi':'Yadda saxlandı');HF.id='';HF.files=[];HF.v={};HF.draft=false;HF.skip=true;if(place)hrGo('hrE');else vHr()}
 async function hrView(id){const e=HRDATA.employees.find(x=>x.id===id)||(HRDATA.left||[]).find(x=>x.id===id);if(!e)return;const f=await hdGet(id),kv=(a,b)=>`<div><span class="note">${a}</span><br><b>${esc(b||'—')}</b></div>`;
-  sheet(`<div class="head"><h2>${esc(e.n)}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="card stack">${kv('Vəzifə',e.pos)}${kv('İşlədiyi şirkət',e.company)}${kv('Telefon',e.phone)}${e.reg?kv('Qeydiyyatçı',regVal(e.reg)):''}${kv('Qeydiyyat tarixi',e.created?fmtDT(e.created):'Göstərilməyib')}${e.leftAt?kv('İşdən çıxma tarixi',fmtDT(e.leftAt)):''}${archiveHTML(e.n)}<b>Sənədlər (${f.length})</b>${f.map(x=>`<a class="btn small" href="${x.data}" download="${esc(x.name)}" target="_blank" rel="noopener">📎 ${esc(x.name)}</a>`).join('')||'<p class="note">Sənəd yoxdur.</p>'}${e.leftAt?'':`<button class="btn" data-act="hr-form" data-id="${esc(e.id)}">Redaktə et / sənəd əlavə et</button><button class="btn danger" data-act="hr-leave" data-id="${esc(e.id)}">İşdən çıxar</button>`}${['admin','hr'].includes(ROLE)?`<button class="btn danger" data-act="hr-rec-del" data-id="${esc(e.id)}">🗑 Qeydiyyatı sil</button>`:''}</div>`)}
+  sheet(`<div class="head"><h2>${esc(e.n)}</h2><button class="btn small" data-act="close">Bağla</button></div><div class="card stack">${kv('Qeydiyyat №',e.rn?(e.rc||'')+e.rn:'')}${kv('Vəzifə',e.pos)}${kv('İşlədiyi şirkət',e.company)}${kv('Telefon',e.phone)}${e.reg?kv('Qeydiyyatçı',regVal(e.reg)):''}${kv('Qeydiyyat tarixi',e.created?fmtDT(e.created):'Göstərilməyib')}${e.leftAt?kv('İşdən çıxma tarixi',fmtDT(e.leftAt)):''}${archiveHTML(e.n)}<b>Sənədlər (${f.length})</b>${f.map(x=>`<a class="btn small" href="${x.data}" download="${esc(x.name)}" target="_blank" rel="noopener">📎 ${esc(x.name)}</a>`).join('')||'<p class="note">Sənəd yoxdur.</p>'}${e.leftAt?'':`<button class="btn" data-act="hr-form" data-id="${esc(e.id)}">Redaktə et / sənəd əlavə et</button><button class="btn danger" data-act="hr-leave" data-id="${esc(e.id)}">İşdən çıxar</button>`}${['admin','hr'].includes(ROLE)?`<button class="btn danger" data-act="hr-rec-del" data-id="${esc(e.id)}">🗑 Qeydiyyatı sil</button>`:''}</div>`)}
 function hrEHTML(){const E=HRDATA.employees,L=HRDATA.left||[];return `<div class="card stack"><input id="hr-q" autocomplete="off" placeholder="Ad, vəzifə və ya şirkət üzrə axtarış"><select id="hr-c"><option value="">Bütün şirkətlər</option>${HRDATA.companies.filter(c=>!coIsOff(c.name)).map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div><div class="count" id="hr-n"></div><div id="hr-list"></div><details class="grp" style="margin-top:12px"><summary><span class="gn">İşdən çıxanlar</span><b class="cnt">${L.length}</b></summary><div class="inner">${L.map(x=>`<div class="row" data-act="hr-view" data-id="${esc(x.id)}" style="cursor:pointer"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.company||'')}</span><span class="meta">${fmtDT(x.leftAt)}</span></div></div>`).join('')||'<div class="empty">Qeyd yoxdur.</div>'}</div></details>`}
 function hrEBind(){const E=HRDATA.employees,draw=()=>{const q=hrKey($('#hr-q').value),c=hrKey($('#hr-c').value),L=E.filter(x=>(!q||hrKey(x.n+' '+x.pos+' '+x.company).includes(q))&&(!c||hrKey(x.company)===c));$('#hr-n').textContent=L.length+' işçi';$('#hr-list').innerHTML=L.map(x=>`<div class="row" data-act="hr-view" data-id="${esc(x.id)}" style="cursor:pointer"><div class="who"><b>${esc(x.n)}</b><span class="sub">${esc(x.pos||'Vəzifə göstərilməyib')} · ${esc(x.company)}</span><span class="meta">${x.created?'Qeydiyyat: '+fmtDT(x.created):''}${x.docs?' · 📎 '+x.docs+' sənəd':''}</span>${regLine(x)}</div><span class="note">›</span></div>`).join('')||'<div class="empty">İşçi tapılmadı.</div>'};$('#hr-q').addEventListener('input',draw);$('#hr-c').addEventListener('input',draw);draw()}
 function hrSHTML(){const E=HRDATA.employees,cnt=(k,f)=>{const m=new Map();E.forEach(x=>{const v=(f(x)||'—');m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1])},card=(a,b,c,k)=>k?`<button type="button" class="card" data-act="hrs-d" data-k="${k}" style="text-align:left;cursor:pointer;font:inherit;color:inherit"><small class="note">${a}</small><div style="font-size:24px;font-weight:700;color:${c||'inherit'}">${b}</div><small class="note">Ətraflı üçün toxunun</small></button>`:`<div class="card"><small class="note">${a}</small><div style="font-size:24px;font-weight:700;color:${c||'inherit'}">${b}</div></div>`,mon=new Date(),M=[];for(let i=5;i>=0;i--){const d=new Date(mon.getFullYear(),mon.getMonth()-i,1);M.push({l:(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2),n:E.filter(x=>x.created&&new Date(x.created).getFullYear()===d.getFullYear()&&new Date(x.created).getMonth()===d.getMonth()).length+(HRDATA.left||[]).filter(x=>x.leftAt&&new Date(x.leftAt).getFullYear()===d.getFullYear()&&new Date(x.leftAt).getMonth()===d.getMonth()).length*0})}
@@ -7470,7 +7492,7 @@ async function exportPdf(out,sourceRecs){if(ROLE!=='admin'){toast('Yalnız Admin
   if(!recs.length){toast('İxrac üçün qeyd yoxdur');return}
   const endBusy=shareBrandBusy('PDF hazırlanır…');
   toast('PDF hazırlanır…');
-  const head=['№','Ad Soyad Ata adı','ID','Şirkət','Giriş','Çıxış','Status','Müddət'],cw=[60,360,120,340,220,220,160,174];
+  const head=['№','Qeydiyyat №','Ad Soyad Ata adı','İşçi kodu','Şirkət','Giriş','Çıxış','Status','Müddət'],cw=[50,140,300,120,300,210,210,160,164];
   const W=1754,H=1240,M=50,RH=36,HH=44,top=110,per=Math.floor((H-top-HH-M-30)/RH),np=Math.ceil(recs.length/per),F='Arial,"Segoe UI",Roboto,sans-serif',pages=[];
   const fit=(x,t,w)=>{if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
   for(let p=0;p<np;p++){
@@ -7483,7 +7505,7 @@ async function exportPdf(out,sourceRecs){if(ROLE!=='admin'){toast('Yalnız Admin
     head.forEach((h,i)=>{x.fillText(h,cx+10,y+HH/2);cx+=cw[i]});y+=HH;
     recs.slice(p*per,(p+1)*per).forEach((r,k)=>{
       if(k%2){x.fillStyle='#f1f4f3';x.fillRect(M,y,W-2*M,RH)}
-      const vals=[p*per+k+1,r.n,finSee()?(r.f||''):'',r.c,fmtT(r.i,r.it).replace('—',''),fmtT(r.o,r.ot).replace('—',''),status(r),dur(r)];
+      const vals=[p*per+k+1,rnLbl(r),r.n,finSee()?(r.f||''):'',r.c,fmtT(r.i,r.it).replace('—',''),fmtT(r.o,r.ot).replace('—',''),status(r),dur(r)];
       x.fillStyle='#13201e';x.font='18px '+F;cx=M;
       vals.forEach((v,i)=>{x.fillText(fit(x,String(v==null?'':v),cw[i]-16),cx+10,y+RH/2);cx+=cw[i]});
       y+=RH;x.strokeStyle='#dbe2e0';x.beginPath();x.moveTo(M,y);x.lineTo(W-M,y);x.stroke();
@@ -7518,7 +7540,7 @@ async function delRecs(ids){
 function delSheet(){
   if(ROLE!=='admin')return;ui.del=new Set();
   sheet(listHead('Qeydləri sil')+`<p class="note">Qeydləri tək-tək seçin, “Hamısını seç” ilə siyahını seçin və ya bütün qeydləri birdəfəyə silin. Silinənlər geri qaytarılmır, əvvəlcə ixrac edib saxlayın.</p>
-  <input type="search" id="dq" placeholder="Ad, ID və ya şirkət axtar"><div class="count" id="dcnt" style="margin-top:10px"></div>
+  <input type="search" id="dq" placeholder="Ad, işçi kodu və ya şirkət axtar"><div class="count" id="dcnt" style="margin-top:10px"></div>
   <div class="btns" style="margin-bottom:10px"><button class="btn" id="dsel" type="button"></button><button class="btn danger" id="ddel" type="button">Seçilmişləri sil</button></div>
   <div class="list" id="dl"></div><button class="btn danger block" id="dall" type="button" style="margin-top:14px">Bütün qeydləri sil</button>`);
   delDraw();
@@ -8795,7 +8817,7 @@ function wcHTML(k){
   const img=typeof k.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(k.ph);
   const face=img?`<span class="av" style="width:52px;height:52px"><img src="${k.ph}" alt=""></span>`:av({n:String(k.n)});
   const line=(a,b)=>b?`<span style="display:block;font-size:12.5px">${a}${esc(b)}</span>`:'';
-  return `<div class="wcard" style="display:flex;gap:10px;align-items:flex-start;white-space:normal;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px;margin:2px 0;min-width:210px">${face}<div style="min-width:0"><small style="margin:0">🪪 İşçi kartı · ${esc(k.src||'')}</small><b style="display:block">${esc(k.n)}</b>${line('Şirkət: ',k.c)}${line('Vəzifə: ',k.pos)}${line('ID: ',k.f)}${line('Telefon: ',k.tel)}${line('',k.st)}</div></div>`;
+  return `<div class="wcard" style="display:flex;gap:10px;align-items:flex-start;white-space:normal;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px;margin:2px 0;min-width:210px">${face}<div style="min-width:0"><small style="margin:0">🪪 İşçi kartı · ${esc(k.src||'')}</small><b style="display:block">${esc(k.n)}</b>${line('Şirkət: ',k.c)}${line('Vəzifə: ',k.pos)}${line('İşçi kodu: ',k.f)}${line('Telefon: ',k.tel)}${line('',k.st)}</div></div>`;
 }
 function wcPick(peer){
   if(!dmAllowed(peer)){toast('Bu hesabla yazışmağa icazə yoxdur');return}
@@ -10311,7 +10333,8 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'1.2.4',d:'20.12.2026',items:["ID nömrəsi bütün rollarda görünür (Admin, Kadrlar, Rəhbər, Sətəm, Menecer, Podratçı, İstifadəçi, Mühafizə): siyahı, axtarış, redaktə, vəsiqə, Excel/PDF/PPT/şəkil paylaşımı və iş kartında. Server tərəfdə 08_id_hamiya.sql işə salınmalıdır."]},{v:'1.2.3',d:'20.12.2026',items:["AA1: bütün işçilərin məlumatından FİN kodu silindi (həm tətbiqdən, həm serverdən). FİN əvəzinə hər işçiyə tətbiq tərəfindən 6 rəqəmli ID nömrəsi verilir.","Yeni qeydiyyat: ID nömrəsi bazada olmayan rəqəmlərdən avtomatik yazılır; bazada artıq olan işçinin ID-si dəyişmir. Toplu girişdə də ID avtomatik verilir.","Axtarış və süzgəcdə FİN əvəzinə ID nömrəsi ilə axtarış. Vəsiqə oxunanda FİN oxunmur və saxlanmır, yalnız ad, soyad, ata adı götürülür. Excel, PDF, PPT və şəkil paylaşımında FİN əvəzinə ID yazılır."]},
+  {v:'1.2.7',d:'20.12.2026',items:["Qeydiyyat nömrəsi paylaşım və ixrac fayllarında göstərilir: Excel, PDF, PPT və şəkil. Cədvəllərdə «Qeydiyyat №» sütunu (başlıqda), kartlarda və nişan başlıqlarında «Qeydiyyat №: B12» sətri yazılır. Əhatə: giriş-çıxış jurnalı (Paylaş, Seçilmiş işçilər, İxrac), NVGÇS, texnika və Statistika (nişan üzrə və birləşdirilmiş paylaşım), Kadrlar, Mühafizə heyəti, Sətəm yoxlamaları. Davamiyyət jurnalının paylaşım növlərində (Menecer daxil) qeydiyyat nömrəsi göstərilmir. Server tərəfdə yeni SQL tələb olunmur."]},
+  {v:'1.2.6',d:'20.12.2026',items:["Qeydiyyat nömrəsi indi hərf + say kimi yazılır (A1, B2, H3 …). Hərf qeydi yazan rola görə verilir və dəyişmir: Admin A, Mühafizə B, Kadrlar H, Rəhbər R, Sətəm S, Menecer M, Podratçı P, İstifadəçi U. Say hər qeydiyyat sistemi üçün ortaq sayğacdan gəlir: Admin və Mühafizə eyni səhifələrdə eyni sıranı paylaşır (B1, A2, B3). Köhnə qeydlərə standart hərf verilib. Server tərəfdə 10_qeydiyyat_herf.sql işə salınmalıdır."]},{v:'1.2.5',d:'20.12.2026',items:["ID nömrəsi «İşçi kodu» adlandırıldı və bütün yerlərdə (siyahı, kart, redaktə, axtarış, Excel/PDF/PPT/şəkil) belə yazılır. «Giriş qeydə al» formasında İşçi kodu kilidli sahədir, dəyişdirilmir. Yeni: qeydiyyat nömrəsi (1-dən başlayır, hər qeydiyyat sistemində ayrıca): giriş-çıxış, NVGÇS, AA4/texnika, menecer texnika qeydiyyatı, Kadrlar, podratçı şirkətlər, Sətəm yoxlamaları, Mühafizə heyəti. Köhnə qeydlərə 1-dən nömrə verilib, yeni qeydlər davam edir. Davamiyyət jurnalında qeydiyyat nömrəsi göstərilmir. Server tərəfdə 09_qeydiyyat_no.sql işə salınmalıdır."]},{v:'1.2.4',d:'20.12.2026',items:["ID nömrəsi bütün rollarda görünür (Admin, Kadrlar, Rəhbər, Sətəm, Menecer, Podratçı, İstifadəçi, Mühafizə): siyahı, axtarış, redaktə, vəsiqə, Excel/PDF/PPT/şəkil paylaşımı və iş kartında. Server tərəfdə 08_id_hamiya.sql işə salınmalıdır."]},{v:'1.2.3',d:'20.12.2026',items:["AA1: bütün işçilərin məlumatından FİN kodu silindi (həm tətbiqdən, həm serverdən). FİN əvəzinə hər işçiyə tətbiq tərəfindən 6 rəqəmli ID nömrəsi verilir.","Yeni qeydiyyat: ID nömrəsi bazada olmayan rəqəmlərdən avtomatik yazılır; bazada artıq olan işçinin ID-si dəyişmir. Toplu girişdə də ID avtomatik verilir.","Axtarış və süzgəcdə FİN əvəzinə ID nömrəsi ilə axtarış. Vəsiqə oxunanda FİN oxunmur və saxlanmır, yalnız ad, soyad, ata adı götürülür. Excel, PDF, PPT və şəkil paylaşımında FİN əvəzinə ID yazılır."]},
   {v:'1.0.4',d:'19.12.2026',items:[["«İdxal» bölməsi ləğv edildi. «İxrac» bölməsində bölmə (AA1 giriş-çıxış, NVGÇS, texnika davamiyyəti, kadrlar, mühafizə əməkdaşları, Sətəm yoxlamaları, hesablar), qeyd növü (ərazidə olanlar, giriş edənlər, çıxış edənlər və s.) və tarix aralığı seçilərək Excel və ya PDF ixrac edilir."]]},
   {v:'1.0.3',d:'19.12.2026',items:["Bütün rollarda giriş-çıxış qeydiyyatı, davamiyyət və digər əməliyyatlar klik zamanı birbaşa serverə göndərilir və server təsdiq etməyincə icra olunmur (əvvəl cihaza yazılıb sonra göndərmə rejimi ləğv edildi).", "Serverə çatmaq mümkün olmasa, əməliyyat itmir: cihazda gözləmədə saxlanılır, istifadəçiyə bildirilir və bağlantı bərpa olunanda avtomatik göndərilir."]},
   {v:'1.0.2',d:'19.12.2026',items:["Şirkət məlumatlarının idarə edilməsi bir paneldə birləşdirildi: Yedək və bərpa, İxrac, İdxal, Sıfırlama (ayrı «İxrac və idxal» və «Bərpa və sıfırlama» bölmələri ləğv edildi).", "Eyni işi görən «Tam yedək yarat» və «Tam bazanı ixrac et» düymələri vahid «Yedək yarat və yüklə» düyməsinə çevrildi.", "Yedək və bərpa rolları və hesabları da əhatə edir (yalnız serverdə olmayanlar əlavə olunur, mövcud hesab və şifrələrə toxunulmur).", "Yedək və bərpa serveri tanıyır: yedək faylına server və şirkət kodu yazılır, bərpa zamanı fayl cari serverlə yoxlanılır; başqa serverə aid yedək yalnız ayrıca təsdiqlə qəbul edilir."]},
@@ -11745,7 +11768,7 @@ function txPick(k,m){
 /* ---- kart ---- */
 function txRow(r){
   const on=txIsOn(r),mc=(r.sm||0)+(r.em||0);
-  return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.type)}</span><span class="sub">${esc(r.op)} · ${esc(r.area)}${r.earea&&r.earea!==r.area?' → '+esc(r.earea):''}</span>${r.co?`<span class="meta">Şirkət: ${esc(r.co)}</span>`:''}<span class="meta">Başladı ${fmtT(r.sd,r.st)}${on?'':' → '+txEndTxt(r)} · ${on?'işləyir '+txDur(r):(txDurMs(r)==null?'müddət bilinmir':txDur(r))}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>${on&&txWrite()&&ROLE!=='adminmgr'?`<button type="button" class="btn exit" data-act="tx-fin-open" data-id="${esc(r.id)}">İşi bitir</button>`:''}</div>`;
+  return `<div class="row" data-act="tx-open" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${rnTxt(r)}${esc(r.plate)} · ${esc(r.type)}</span><span class="sub">${esc(r.op)} · ${esc(r.area)}${r.earea&&r.earea!==r.area?' → '+esc(r.earea):''}</span>${r.co?`<span class="meta">Şirkət: ${esc(r.co)}</span>`:''}<span class="meta">Başladı ${fmtT(r.sd,r.st)}${on?'':' → '+txEndTxt(r)} · ${on?'işləyir '+txDur(r):(txDurMs(r)==null?'müddət bilinmir':txDur(r))}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span class="pill ${on?'on':'out'}">${on?'İşləyir':'İşi bitib'}</span></div>${on&&txWrite()&&ROLE!=='adminmgr'?`<button type="button" class="btn exit" data-act="tx-fin-open" data-id="${esc(r.id)}">İşi bitir</button>`:''}</div>`;
 }
 
 /* ---- Ərazidə (işləyən texnikalar) ---- */
@@ -11994,7 +12017,7 @@ async function txgAdd(btn){
 }
 function txgRow(r){
   const on=!r.ed,mc=(r.sm||0)+(r.em||0);
-  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(txgWco(r))}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()&&ROLE!=='adminmgr'?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
+  return `<div class="row" data-act="tx-gopen" data-id="${esc(r.id)}"><span class="txav${on?'':' off'}">${TX_TRUCK}</span><div class="who"><span class="nm">${rnTxt(r)}${esc(r.plate)} · ${esc(r.drv)}</span><span class="sub">${r.vt==='tech'?'Texnika':'Yük nəqliyyatı'} · ${esc(r.co)}</span><span class="meta">İşlədiyi şirkət: ${esc(txgWco(r))}</span>${r.area?`<span class="meta">Ərazi: ${esc(r.area)}${r.ed&&r.earea&&r.earea!==r.area?' → gedir: '+esc(r.earea):''}</span>`:''}${r.cargo?`<span class="meta">Yük gətirdiyi şirkət: ${esc(r.dco)}</span>`:''}<span class="meta">Giriş ${fmtT(r.sd,r.st)}${on?'':' → Çıxış '+fmtT(r.ed,r.et)} · ${on?'içəridə '+txgDur(r):txgDur(r)}${mc?' · 📎 '+mc:''}</span>${r.reg?`<span class="meta">${esc(regText(r.reg))}</span>`:''}<span><span class="pill ${r.cargo?'on':'out'}">${r.cargo?'📦 Yük gətirib':'Boş'}</span> ${on?'':`<span class="pill ${r.xcargo?'on':'out'}">${r.xcargo?'📦 Yük aparıb':'Boş çıxıb'}</span> `}<span class="pill ${on?'on':'out'}">${on?'İçəridə':'Çıxıb'}</span></span></div>${on&&txWrite()&&ROLE!=='adminmgr'?`<button type="button" class="btn exit" data-act="tx-gexit-open" data-id="${esc(r.id)}">Çıxış ver</button>`:''}</div>`;
 }
 function txgMatch(r,q){
   if(!txPostOk(r))return false;
@@ -12449,6 +12472,7 @@ function txRMerge(){
   return {P:out,n,from,to,unk};
 }
 const txRDay=x=>x.segs.map(s=>s.a+'–'+s.b).join(' · ');
+const txRRn=o=>[...new Set(o.L.map(rnLbl).filter(Boolean))].join(', ');
 const txRTitle=()=>TXR.title||'Texnika jurnalı — birləşdirilmiş xülasə';
 const txRPeriod=m=>m.from?(m.from===m.to?fmt(m.from):fmt(m.from)+' – '+fmt(m.to)):'';
 const txRName=ext=>'texnika-jurnal-'+TODAY()+'-'+nowHM().replace(':','')+'.'+ext;
@@ -12471,6 +12495,7 @@ async function txRImage(){
   const lg=brandLogoEl(),box=(a,b)=>`<div style="flex:1 1 0;min-width:0;background:#eef3f2;border-radius:10px;padding:9px 11px"><div style="font-size:12px;color:#5a6a66">${a}</div><div style="font-size:17px;font-weight:800;margin-top:2px">${esc(b)}</div></div>`;
   const th=t=>`<th style="text-align:left;padding:7px 6px;font-size:12.5px">${t}</th>`,td=t=>`<td style="padding:6px;font-size:13px;vertical-align:top">${esc(t)}</td>`;
   const blocks=m.P.map(o=>`<div style="margin-top:20px"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:24px;font-weight:800">${esc(o.plate)}</span><span style="font-size:13px;color:#5a6a66">${esc([...o.types].join(', '))}${o.cos.size?' · '+esc([...o.cos].join(', ')):''}</span></div>
+  ${txRRn(o)?`<div style="margin-top:4px;font-size:13px;font-weight:700;color:#1d5fd1">Qeydiyyat №: ${esc(txRRn(o))}</div>`:''}
   <div style="display:flex;gap:8px;margin-top:8px">${box('Cəmi iş vaxtı',hm(o.ms))}${box('İş günü',o.days.length+' gün')}${box('Çıxış',String(o.exits))}${box('Təkrar giriş',String(o.re))}</div>
   <div style="margin-top:6px;font-size:13px;color:#5a6a66">Ərazilər: <b style="color:#13201e">${esc(o.areas.join(', ')||'—')}</b></div>
   <table style="width:100%;border-collapse:collapse;margin-top:8px"><thead><tr style="background:#1d5fd1;color:#fff">${['Tarix','İş vaxtı','Giriş – çıxış','Çıxış','Təkr. giriş','Ərazi'].map(th).join('')}</tr></thead><tbody>${o.days.map((x,i)=>`<tr style="background:${i%2?'#f1f4f3':'#fff'}">${[fmt(x.d),hm(x.ms)+(x.unk?'*':''),txRDay(x),x.exits,x.re,x.areas.join(', ')].map(td).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
@@ -12493,7 +12518,7 @@ async function txRPdf(){
   try{
     const head=['Nişan','Tarix','İş vaxtı','Giriş – çıxış','Çıxış','Təkr. giriş','Ərazilər'],cw=[190,150,150,560,90,120,394];
     const W=1754,H=1240,M=50,RH=36,HH=44,TOP=125,F='Arial,"Segoe UI",Roboto,sans-serif',per=Math.floor((H-TOP-HH-M-30)/RH);
-    const items=[];m.P.forEach(o=>{items.push({band:`${o.plate} · ${[...o.types].join(', ')||'—'} · Cəmi: ${hm(o.ms)} · ${o.days.length} gün · Çıxış: ${o.exits} · Təkrar giriş: ${o.re}`});o.days.forEach(x=>items.push({v:[o.plate,fmt(x.d),hm(x.ms)+(x.unk?'*':''),txRDay(x),x.exits,x.re,x.areas.join(', ')]}))});
+    const items=[];m.P.forEach(o=>{items.push({band:`${o.plate}${txRRn(o)?' · Qeydiyyat №: '+txRRn(o):''} · ${[...o.types].join(', ')||'—'} · Cəmi: ${hm(o.ms)} · ${o.days.length} gün · Çıxış: ${o.exits} · Təkrar giriş: ${o.re}`});o.days.forEach(x=>items.push({v:[o.plate,fmt(x.d),hm(x.ms)+(x.unk?'*':''),txRDay(x),x.exits,x.re,x.areas.join(', ')]}))});
     const np=Math.max(1,Math.ceil(items.length/per)),pages=[],lg=brandLogoEl();
     const fit=(x,t,w)=>{t=String(t==null?'':t);if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
     for(let p=0;p<np;p++){
@@ -12523,18 +12548,18 @@ async function txRXlsx(){
   if(ROLE!=='admin')return;txRSaveTitle();const m=txRMerge();if(!m.P.length){toast('Seçilmiş qeyd yoxdur');return}
   closeSheet();const endBusy=shareBrandBusy('Excel hazırlanır…');
   const top=[[txRTitle()],[hdrApp()+' · '+coName()],[txRPeriod(m)+' · '+m.n+' qeyd'],[]];
-  const s1=top.concat([['Nişan','Marka / növ','Şirkət','Operator','Qeyd sayı','İş günü','Cəmi iş vaxtı','Çıxış sayı','Təkrar giriş','Ərazilər']],m.P.map(o=>[o.plate,[...o.types].join(', '),[...o.cos].join(', '),[...o.ops].join(', '),o.L.length,o.days.length,hm(o.ms),o.exits,o.re,o.areas.join(', ')]));
+  const s1=top.concat([['Nişan','Qeydiyyat №','Marka / növ','Şirkət','Operator','Qeyd sayı','İş günü','Cəmi iş vaxtı','Çıxış sayı','Təkrar giriş','Ərazilər']],m.P.map(o=>[o.plate,txRRn(o),[...o.types].join(', '),[...o.cos].join(', '),[...o.ops].join(', '),o.L.length,o.days.length,hm(o.ms),o.exits,o.re,o.areas.join(', ')]));
   const s2=[['Nişan','Tarix','İş vaxtı','Giriş – çıxış','Çıxış sayı','Təkrar giriş','Ərazilər']];m.P.forEach(o=>o.days.forEach(x=>s2.push([o.plate,fmt(x.d),hm(x.ms)+(x.unk?'*':''),txRDay(x),x.exits,x.re,x.areas.join(', ')])));
-  const s3=[['Nişan','Başlama','Bitmə','Müddət','Ərazi','Operator','Şirkət']];m.P.forEach(o=>o.L.forEach(r=>{const t=txpRowTxt(r);s3.push([o.plate,t.a,t.b,t.d,t.ar,t.op,t.co])}));
+  const s3=[['Nişan','Qeydiyyat №','Başlama','Bitmə','Müddət','Ərazi','Operator','Şirkət']];m.P.forEach(o=>o.L.forEach(r=>{const t=txpRowTxt(r);s3.push([o.plate,rnLbl(r),t.a,t.b,t.d,t.ar,t.op,t.co])}));
   try{
     try{await loadX()}catch(e){
       const csv='\ufeff'+s2.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
       endBusy();shareOut(new File([csv],txRName('csv'),{type:'text/csv;charset=utf-8'}));toast('Excel kitabxanası yüklənmədi, CSV hazırlandı');return;
     }
     const wb=XLSX.utils.book_new(),mk=(a,w)=>{const s=XLSX.utils.aoa_to_sheet(a);s['!cols']=w.map(x=>({wch:x}));return s};
-    XLSX.utils.book_append_sheet(wb,mk(s1,[16,22,26,26,10,10,16,10,12,40]),'Xülasə');
+    XLSX.utils.book_append_sheet(wb,mk(s1,[16,18,22,26,26,10,10,16,10,12,40]),'Xülasə');
     XLSX.utils.book_append_sheet(wb,mk(s2,[16,14,16,60,10,12,40]),'Günlər');
-    XLSX.utils.book_append_sheet(wb,mk(s3,[16,18,18,14,30,24,24]),'Qeydlər');
+    XLSX.utils.book_append_sheet(wb,mk(s3,[16,16,18,18,14,30,24,24]),'Qeydlər');
     const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     endBusy();shareOut(new File([data],txRName('xlsx'),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   }catch(e){endBusy();toast('Excel hazırlanmadı. Yenidən cəhd edin.')}
@@ -12791,7 +12816,7 @@ function nvRow(r,mode){
   const sub=[r.vt,r.co,postNm(r.reg)?'Post: '+postNm(r.reg):''].filter(Boolean).join(' · ')||'Nəqliyyat vasitəsi';
   const meta=mode==='on'?'Giriş: '+fmt(r.d)+' '+(r.tm||'')+(r.drv?' · '+r.drv:''):fmt(r.d)+' '+(r.tm||'')+(r.drv?' · '+r.drv:'');
   const tags=`<span class="lx-tags">${mode==='on'?'':lxChip('x',nvDirTxt(r.dir),r.dir==='out'?'blue':'green')}${r.op&&r.op!=='none'?lxChip('x',nvOpTxt(r.op)+(r.cargo?': '+r.cargo:''),nvOpCol(r.op)):''}</span>`;
-  return `<button type="button" class="lx-row" data-nv="open" data-id="${esc(r.id)}"><span class="nv-journal-icon">${nvVehicleIcon(r.vt)}</span><span class="lx-rb"><b>${esc(r.plate||'Nişansız')}</b><small>${esc(sub)}</small><em>${esc(meta)}</em>${mode==='on'?`<em>⏱ Ərazidə: <b class="nv-live" data-t="${nvMs(r)}">${nvClock(nvMs(r))}</b></em>`:''}${tags}</span><span class="lx-rr">${ldI('arrow',16)}</span></button>`;
+  return `<button type="button" class="lx-row" data-nv="open" data-id="${esc(r.id)}"><span class="nv-journal-icon">${nvVehicleIcon(r.vt)}</span><span class="lx-rb"><b>${rnTxt(r)}${esc(r.plate||'Nişansız')}</b><small>${esc(sub)}</small><em>${esc(meta)}</em>${mode==='on'?`<em>⏱ Ərazidə: <b class="nv-live" data-t="${nvMs(r)}">${nvClock(nvMs(r))}</b></em>`:''}${tags}</span><span class="lx-rr">${ldI('arrow',16)}</span></button>`;
 }
 
 function nvPairRecords(r){
@@ -13148,7 +13173,7 @@ setInterval(()=>{document.querySelectorAll('.nv-live').forEach(e=>e.textContent=
 /* v258 · Jurnal: kartları seçib paylaşmaq */
 const nvSelRows=()=>nvFiltered().filter(v=>NV.pick&&NV.pick.has(v.z.id));
 function nvInfo(v){const en=v.en,ex=v.ex,z=v.z,t=r=>r?fmt(r.d)+' '+(r.tm||''):'—';
-  return {plate:z.plate||'Nişansız',vt:z.vt||'',co:z.co||'',drv:(ex&&ex.drv)||(en&&en.drv)||'',area:(ex||en||z).area||'',dest:(ex&&ex.dest)||'',tin:t(en),tout:t(ex),stay:en?hm(Math.max(0,(ex?nvMs(ex):Date.now())-nvMs(en))):'—',op:[en,ex].filter(r=>r&&r.op&&r.op!=='none').map(r=>nvOpTxt(r.op)+(r.cargo?': '+r.cargo:'')).join(', '),st:v.inside?'Ərazidə':'Çıxıb'}}
+  return {rn:rnOf(en,ex),plate:z.plate||'Nişansız',vt:z.vt||'',co:z.co||'',drv:(ex&&ex.drv)||(en&&en.drv)||'',area:(ex||en||z).area||'',dest:(ex&&ex.dest)||'',tin:t(en),tout:t(ex),stay:en?hm(Math.max(0,(ex?nvMs(ex):Date.now())-nvMs(en))):'—',op:[en,ex].filter(r=>r&&r.op&&r.op!=='none').map(r=>nvOpTxt(r.op)+(r.cargo?': '+r.cargo:'')).join(', '),st:v.inside?'Ərazidə':'Çıxıb'}}
 function nvCanvas(W,H,list,cols){
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),F='Arial,sans-serif',M=30,cw=(W-M*(cols+1))/cols;
   g.fillStyle='#eef2f1';g.fillRect(0,0,W,H);g.textBaseline='middle';
@@ -13156,8 +13181,9 @@ function nvCanvas(W,H,list,cols){
   txt('NVGÇS · '+coName()+' · '+fmt(TODAY()),M,42,W-2*M,'700 28px '+F,'#13201e');
   list.forEach((v,n)=>{const d=nvInfo(v),X=M+(n%cols)*(cw+M),Y=80+Math.floor(n/cols)*300,w=cw-48;
     g.fillStyle='#fff';g.fillRect(X,Y,cw,280);g.fillStyle=v.inside?'#16a34a':'#1d5fd1';g.fillRect(X,Y,8,280);
-    txt(d.plate+'  ·  '+d.st,X+28,Y+34,w,'700 32px '+F,'#13201e');
-    [[d.vt,d.co],['Sürücü: '+(d.drv||'—')],['Ərazi: '+(d.area||'—'),d.dest?'➜ '+d.dest:''],['Giriş: '+d.tin],['Çıxış: '+d.tout],['Ərazidə qalma: '+d.stay],[d.op||'Yüksüz']].forEach((l,k)=>txt(l.filter(Boolean).join(' · '),X+28,Y+75+k*31,w,'22px '+F,'#33443f'))});
+    txt(d.plate+'  ·  '+d.st,X+28,Y+30,w,'700 30px '+F,'#13201e');
+    if(d.rn)txt('Qeydiyyat №: '+d.rn,X+28,Y+62,w,'700 20px '+F,'#1d5fd1');
+    [[d.vt,d.co],['Sürücü: '+(d.drv||'—')],['Ərazi: '+(d.area||'—'),d.dest?'➜ '+d.dest:''],['Giriş: '+d.tin],['Çıxış: '+d.tout],['Ərazidə qalma: '+d.stay],[d.op||'Yüksüz']].forEach((l,k)=>txt(l.filter(Boolean).join(' · '),X+28,Y+92+k*28,w,'22px '+F,'#33443f'))});
   return cv;
 }
 const nvJpg=cv=>Uint8Array.from(atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),c=>c.charCodeAt(0));
@@ -13175,7 +13201,7 @@ async function nvShare(kind){
   try{let f;
     if(kind==='img'){const cv=nvCanvas(1080,80+L.length*300+10,L,1);const bl=await new Promise(r=>cv.toBlob(r,'image/png'));f=new File([bl],nm+'.png',{type:'image/png'})}
     else if(kind==='pdf'){const P=nvChunk(L,5).map(c=>({bytes:nvJpg(nvCanvas(1240,1754,c,1)),w:1240,h:1754}));f=new File([pdfFromJpegs(P,595,842)],nm+'.pdf',{type:'application/pdf'})}
-    else if(kind==='xls'){await loadX();const hd=['№','Nişan','Nəqliyyat növü','Şirkət','Sürücü','Ərazi','Getdiyi ərazi','Giriş','Çıxış','Ərazidə qalma','Yük','Vəziyyət'],ws=XLSX.utils.aoa_to_sheet([hd].concat(L.map((v,i)=>{const d=nvInfo(v);return [i+1,d.plate,d.vt,d.co,d.drv,d.area,d.dest,d.tin,d.tout,d.stay,d.op,d.st]}))),wb=XLSX.utils.book_new();ws['!cols']=[5,14,18,22,24,18,18,18,18,16,24,12].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'NVGÇS');f=new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],nm+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+    else if(kind==='xls'){await loadX();const hd=['№','Qeydiyyat №','Nişan','Nəqliyyat növü','Şirkət','Sürücü','Ərazi','Getdiyi ərazi','Giriş','Çıxış','Ərazidə qalma','Yük','Vəziyyət'],ws=XLSX.utils.aoa_to_sheet([hd].concat(L.map((v,i)=>{const d=nvInfo(v);return [i+1,d.rn,d.plate,d.vt,d.co,d.drv,d.area,d.dest,d.tin,d.tout,d.stay,d.op,d.st]}))),wb=XLSX.utils.book_new();ws['!cols']=[5,16,14,18,22,24,18,18,18,18,16,24,12].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'NVGÇS');f=new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],nm+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
     else f=await nvPptx(L,nm);
     end();shareOut(f);
   }catch(e){end();toast('Fayl hazırlanmadı. Yenidən cəhd edin.')}
@@ -13445,7 +13471,7 @@ async function txPlateImage(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və
   try{await loadH2C()}catch(e){endBusy();toast('Şəkil kitabxanası yüklənmədi (internet lazımdır)');return}
   const MAXR=12,rs=d.L.slice().reverse().slice(0,MAXR);
   const box=(a,b)=>`<div style="flex:1 1 0;min-width:0;background:#eef3f2;border-radius:12px;padding:12px 14px"><div style="font-size:13px;color:#5a6a66">${a}</div><div style="font-size:19px;font-weight:800;margin-top:4px;overflow-wrap:anywhere">${esc(b||'—')}</div></div>`;
-  const tr=rs.map((r,i)=>{const x=txpRowTxt(r);return `<tr style="background:${i%2?'#f1f4f3':'#fff'}"><td style="padding:8px 8px;font-size:14px">${esc(x.a)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.b)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.d)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.ar)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.op)}</td></tr>`}).join('');
+  const tr=rs.map((r,i)=>{const x=txpRowTxt(r);return `<tr style="background:${i%2?'#f1f4f3':'#fff'}"><td style="padding:8px 8px;font-size:14px;font-weight:700;color:#1d5fd1">${esc(rnLbl(r))}</td><td style="padding:8px 8px;font-size:14px">${esc(x.a)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.b)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.d)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.ar)}</td><td style="padding:8px 8px;font-size:14px">${esc(x.op)}</td></tr>`}).join('');
   const el=document.createElement('div');
   el.style.cssText='position:fixed;left:0;top:0;z-index:-1;width:760px;background:#fff;color:#13201e;font-family:Arial,"Segoe UI",Roboto,sans-serif;padding:26px 26px 20px;box-sizing:border-box';
   const lg=brandLogoEl();
@@ -13454,7 +13480,7 @@ async function txPlateImage(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və
   <div style="display:flex;gap:10px;margin-top:18px">${box('Qeyd sayı',String(d.L.length))}${box('Cəmi iş vaxtı',hm(d.ms))}${box('Cəmi iş günü',d.days+' gün')}</div>
   <div style="display:flex;gap:10px;margin-top:10px">${box('İlk – son tarix',fmt(d.first)+' – '+fmt(d.lastD))}${box('Operatorlar',d.ops.join(', '))}</div>
   <div style="margin-top:10px;font-size:14px;color:#5a6a66">Ərazilər: <b style="color:#13201e">${esc(d.areas.join(', ')||'—')}</b></div>
-  <table style="width:100%;border-collapse:collapse;margin-top:16px"><thead><tr style="background:#1d5fd1;color:#fff"><th style="text-align:left;padding:9px 8px;font-size:14px">Başlama</th><th style="text-align:left;padding:9px 8px;font-size:14px">Bitmə</th><th style="text-align:left;padding:9px 8px;font-size:14px">Müddət</th><th style="text-align:left;padding:9px 8px;font-size:14px">Ərazi</th><th style="text-align:left;padding:9px 8px;font-size:14px">Operator</th></tr></thead><tbody>${tr}</tbody></table>
+  <table style="width:100%;border-collapse:collapse;margin-top:16px"><thead><tr style="background:#1d5fd1;color:#fff"><th style="text-align:left;padding:9px 8px;font-size:14px">Qeydiyyat №</th><th style="text-align:left;padding:9px 8px;font-size:14px">Başlama</th><th style="text-align:left;padding:9px 8px;font-size:14px">Bitmə</th><th style="text-align:left;padding:9px 8px;font-size:14px">Müddət</th><th style="text-align:left;padding:9px 8px;font-size:14px">Ərazi</th><th style="text-align:left;padding:9px 8px;font-size:14px">Operator</th></tr></thead><tbody>${tr}</tbody></table>
   ${d.L.length>MAXR?`<div style="margin-top:8px;font-size:13px;color:#5a6a66">Son ${MAXR} qeyd göstərilir. Cəmi ${d.L.length} qeyd — hamısı PDF və Excel-də.</div>`:''}
 `;
   document.body.appendChild(el);
@@ -13470,7 +13496,7 @@ async function txPlatePdf(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və y
   const d=txPlateData(k);if(!d)return;
   const endBusy=shareBrandBusy('PDF hazırlanır…');
   try{
-    const head=['№','Başlama','Bitmə','Müddət','Ərazi','Operator','Şirkət'],cw=[60,250,250,170,360,300,264];
+    const head=['№','Qeydiyyat №','Başlama','Bitmə','Müddət','Ərazi','Operator','Şirkət'],cw=[60,150,210,210,150,330,280,264];
     const W=1754,H=1240,M=50,RH=36,HH=44,F='Arial,"Segoe UI",Roboto,sans-serif',rows=d.L.slice().reverse();
     const top1=215,top2=110,per1=Math.floor((H-top1-HH-M-30)/RH),per2=Math.floor((H-top2-HH-M-30)/RH);
     const np=rows.length<=per1?1:1+Math.ceil((rows.length-per1)/per2),pages=[];
@@ -13492,7 +13518,7 @@ async function txPlatePdf(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və y
       head.forEach((h,i)=>{x.fillText(h,cx+10,y+HH/2);cx+=cw[i]});y+=HH;
       rows.slice(from,to).forEach((r,kk)=>{
         if(kk%2){x.fillStyle='#f1f4f3';x.fillRect(M,y,W-2*M,RH)}
-        const t=txpRowTxt(r),vals=[from+kk+1,t.a,t.b,t.d,t.ar,t.op,t.co];
+        const t=txpRowTxt(r),vals=[from+kk+1,rnLbl(r),t.a,t.b,t.d,t.ar,t.op,t.co];
         x.fillStyle='#13201e';x.font='18px '+F;cx=M;
         vals.forEach((v,i)=>{x.fillText(fit(x,v,cw[i]-16),cx+10,y+RH/2);cx+=cw[i]});
         y+=RH;x.strokeStyle='#dbe2e0';x.beginPath();x.moveTo(M,y);x.lineTo(W-M,y);x.stroke();
@@ -13510,15 +13536,15 @@ async function txPlateXlsx(k){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və 
   const d=txPlateData(k);if(!d)return;
   const endBusy=shareBrandBusy('Excel hazırlanır…');
   const sum=[['Qeydiyyat nişanı',d.plate],['Marka / növ',d.types.join(', ')],['Şirkət',d.cos.join(', ')],['Operatorlar',d.ops.join(', ')],['Ərazilər',d.areas.join(', ')],['Qeyd sayı',d.L.length],['Cəmi iş vaxtı',hm(d.ms)],['Cəmi iş günü',d.days],['İlk tarix',fmt(d.first)],['Son tarix',fmt(d.lastD)]];
-  const hd=['№','Başlama','Bitmə','Müddət','Başlama ərazisi','Bitirmə ərazisi','Operator','Şirkət','Başlama qeydi','Bitirmə qeydi','Qeydə alan','Bitirdi (qeyd edən)'];
-  const body=d.L.slice().reverse().map((r,i)=>{const t=txpRowTxt(r);return [i+1,t.a,t.b,t.d,r.area||'',r.earea||'',r.op||r.drv||'',r.co||'',r.note||'',r.enote||'',txBy(r),txEby(r)]});
+  const hd=['№','Qeydiyyat №','Başlama','Bitmə','Müddət','Başlama ərazisi','Bitirmə ərazisi','Operator','Şirkət','Başlama qeydi','Bitirmə qeydi','Qeydə alan','Bitirdi (qeyd edən)'];
+  const body=d.L.slice().reverse().map((r,i)=>{const t=txpRowTxt(r);return [i+1,rnLbl(r),t.a,t.b,t.d,r.area||'',r.earea||'',r.op||r.drv||'',r.co||'',r.note||'',r.enote||'',txBy(r),txEby(r)]});
   try{
     try{await loadX()}catch(e){
       const csv='\ufeff'+[hd].concat(body).map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
       endBusy();shareOut(new File([csv],txpName(d,'csv'),{type:'text/csv;charset=utf-8'}));toast('Excel kitabxanası yüklənmədi, CSV hazırlandı');return;
     }
     const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(sum),w2=XLSX.utils.aoa_to_sheet([hd].concat(body));
-    w1['!cols']=[{wch:20},{wch:60}];w2['!cols']=[5,18,18,14,24,24,24,24,28,28,22,24].map(w=>({wch:w}));
+    w1['!cols']=[{wch:20},{wch:60}];w2['!cols']=[5,16,18,18,14,24,24,24,24,28,28,22,24].map(w=>({wch:w}));
     XLSX.utils.book_append_sheet(wb,w1,'Xülasə');XLSX.utils.book_append_sheet(wb,w2,'Qeydlər');
     const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     endBusy();shareOut(new File([data],txpName(d,'xlsx'),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -13700,7 +13726,7 @@ function vTxMgrDaily(){
     const ab=$('#txd-all');ab.textContent=allOn?'Seçimi ləğv et':'Hamısını seç ('+V.length+')';ab.style.display=(V.length&&selOn)?'':'none';
     const mb=$('#txd-mode');mb.textContent=selOn?'Seçimi bağla':'☑ Seç';mb.style.display=machines.length?'':'none';$('#txd-bar').style.display=selOn?'':'none';
     list.innerHTML=V.map(r=>{const k=txPlateKey(r.plate),on=sel.has(k),cur=txDailyFor(date,r.plate),nn=k.indexOf('NÖMRƏSIZ')===0,c=cur?txJCol(cur.code):null,title=((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika';
-      return `<div class="txd-it${on?' on':''}${selOn?'':' nosel'}" data-k="${esc(k)}"${selOn?' role="button" tabindex="0"':''}>${selOn?`<span class="txd-ck">${on?txmI(TXM_P.check,15):''}</span>`:''}<div class="bd"><div class="r1"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span>${cur?`<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(cur.code))}</span>`:'<span class="txd-no">Qeyd yoxdur</span>'}${cur&&txSess(cur).length?`<span class="note" style="margin:0">${esc(txSessTxt(cur))}</span>${txSessBadge(cur)}`:''}</div><b class="ttl">${esc(title)}</b><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span>${cur?`<button type="button" class="btn small" data-sled="${esc(k)}" style="justify-self:start;margin-top:4px">✎ Saatlar</button>`:''}</div></div>`}).join('')||`<div class="empty">${machines.length?'Axtarışa uyğun texnika tapılmadı.':'Qeydiyyatda aktiv texnika yoxdur. Əvvəlcə «Qeydiyyat» tabında texnika əlavə edin.'}</div>`;
+      return `<div class="txd-it${on?' on':''}${selOn?'':' nosel'}" data-k="${esc(k)}"${selOn?' role="button" tabindex="0"':''}>${selOn?`<span class="txd-ck">${on?txmI(TXM_P.check,15):''}</span>`:''}<div class="bd"><div class="r1"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span>${cur?`<span class="pill" style="background:${c[0]};color:${c[1]}">${esc(txJShow(cur.code))}</span>`:'<span class="txd-no">Qeyd yoxdur</span>'}${cur&&txSess(cur).length?`<span class="note" style="margin:0">${esc(txSessTxt(cur))}</span>${txSessBadge(cur)}`:''}</div><b class="ttl">${rnTxt(r)}${esc(title)}</b><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span>${cur?`<button type="button" class="btn small" data-sled="${esc(k)}" style="justify-self:start;margin-top:4px">✎ Saatlar</button>`:''}</div></div>`}).join('')||`<div class="empty">${machines.length?'Axtarışa uyğun texnika tapılmadı.':'Qeydiyyatda aktiv texnika yoxdur. Əvvəlcə «Qeydiyyat» tabında texnika əlavə edin.'}</div>`;
     $('#txd-sel').textContent=sel.size+' texnika seçilib';
     document.querySelectorAll('#txd-bar .txd-chip').forEach(b=>b.classList.toggle('on',b.dataset.c===TX.mbulk));
     const st=statuses.find(x=>x.code===TX.mbulk);$('#txd-lab').textContent=st?st.code+' · '+st.label:'';
@@ -14394,7 +14420,7 @@ async function txMgrAdd(btn){
 function txRegItemsHTML(){
   const q=norm(TX.mq||''),L=txMgrList().filter(r=>!q||norm([r.plate,r.model,r.type,r.brand,r.co].join(' ')).includes(q));
   return L.slice(0,150).map(r=>{const nn=/^NÖMRƏSIZ/.test(txPlateKey(r.plate)),title=((r.model||r.type||'')+' '+(r.brand||'')).trim()||'Texnika';
-    return `<div class="txm-it"><div class="top"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span><div class="txm-bt"><button type="button" class="txm-ed" data-act="tx-medit" data-id="${esc(r.id)}" aria-label="Redaktə et">${txmI(TXM_P.pen,16)}<span>Redaktə</span></button><button type="button" class="txm-ed del" data-act="tx-mdel" data-id="${esc(r.id)}" aria-label="Sil">${txmI(TXM_P.trash,16)}<span>Sil</span></button></div></div><b class="ttl">${esc(title)}</b><div class="chs"><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span>${r.sd?`<span class="txm-ch">${txmI(TXM_P.cal,13)}${esc(fmt(r.sd))}${r.st?' · '+esc(r.st):''}</span>`:''}</div></div>`}).join('')||`<div class="empty">${q?'Axtarışa uyğun texnika tapılmadı.':'Hələ texnika qeydiyyata alınmayıb.'}</div>`;
+    return `<div class="txm-it"><div class="top"><span class="txm-pl${nn?' nn':''}">${esc(r.plate)}</span><div class="txm-bt"><button type="button" class="txm-ed" data-act="tx-medit" data-id="${esc(r.id)}" aria-label="Redaktə et">${txmI(TXM_P.pen,16)}<span>Redaktə</span></button><button type="button" class="txm-ed del" data-act="tx-mdel" data-id="${esc(r.id)}" aria-label="Sil">${txmI(TXM_P.trash,16)}<span>Sil</span></button></div></div><b class="ttl">${rnTxt(r)}${esc(title)}</b><div class="chs"><span class="txm-ch">${txmI(TXM_P.user,13)}${esc(r.co||'Mülkiyyətçi qeyd edilməyib')}</span>${r.sd?`<span class="txm-ch">${txmI(TXM_P.cal,13)}${esc(fmt(r.sd))}${r.st?' · '+esc(r.st):''}</span>`:''}</div></div>`}).join('')||`<div class="empty">${q?'Axtarışa uyğun texnika tapılmadı.':'Hələ texnika qeydiyyata alınmayıb.'}</div>`;
 }
 function txRegListHTML(){
   return `<div id="txreg-list" class="txm-card" style="margin-top:14px"><div class="txm-sec">Qeydiyyatdakı texnika və n/v <span class="txm-n">${txMgrList().length}</span></div><label class="txm-sr">${txmI(TXM_P.search,18)}<input type="search" id="txm-q" autocomplete="off" placeholder="Nömrə, model, marka və ya mülkiyyətçi axtar" value="${esc(TX.mq||'')}"></label><div id="txreg-items" class="txm-items">${txRegItemsHTML()}</div></div>`;
