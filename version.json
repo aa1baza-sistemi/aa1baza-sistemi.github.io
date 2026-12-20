@@ -1,6 +1,20 @@
 {
-  "v": "1.2.9",
+  "v": "1.2.11",
   "log": [
+    {
+      "v": "1.2.11",
+      "d": "20.12.2026",
+      "items": [
+        "NVGÇS: 1,5 MB-dan böyük şəkil və videolar Google Drive-a yazılmırdı (xəta: server şəkli qəbul etmədi). Səbəb: fayl hissələri serverdəki hissə ölçüsünə (1 572 864 bayt, 256 KB-ın qatı) uyğun deyildi və fayl ölçüsü base64 doldurma simvollarına görə 1-2 bayt artıq hesablanırdı. Hər ikisi düzəldildi. Server tərəfdə dəyişiklik tələb olunmur."
+      ]
+    },
+    {
+      "v": "1.2.10",
+      "d": "20.12.2026",
+      "items": [
+        "NVGÇS: bir qeydiyyata iki və daha çox şəkil əlavə ediləndə «server şəkli qəbul etmədi» xətası verirdi. Şəkillər serverə eyni anda paralel göndərilirdi. İndi şəkillər və onların hissələri ardıcıl göndərilir (yükləmə sessiyası hissələr arasında ötürülür). Server tərəfdə dəyişiklik tələb olunmur."
+      ]
+    },
     {
       "v": "1.2.9",
       "d": "20.12.2026",
