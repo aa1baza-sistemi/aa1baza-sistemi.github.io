@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.3.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.0', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -10348,6 +10348,9 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.4.0',d:'20.12.2026',items:["Konfrans: yayım LiveKit (SFU) serveri ilə işləyir. Aparıcı səsi serverə bir dəfə göndərir, server dinləyicilərə paylayır (zəif internetdə daha stabil: Opus ~24 kbit/s, DTX, RED, avtomatik bərpa). Giriş biletləri Supabase Edge Function «livekit» ilə verilir, API açarı (secret) tətbiqdə saxlanmır. Söz verilən dinləyiciyə mikrofon icazəsi server tərəfdən verilir. LiveKit qoşulmasa aparıcı üçün köhnə standart yayım ehtiyat kimi qalır. Edge Function qurulmalıdır (supabase/functions/livekit/index.ts)."]},
+  {v:'1.3.6',d:'20.12.2026',items:["Konfrans: LiveKit ilə bağlı bütün kod (kitabxana yükləmə, bilet sorğusu, LiveKit rejimi və ayarı) tətbiqdən silindi. Konfrans yalnız standart yayımla işləyir."]},
+  {v:'1.3.5',d:'20.12.2026',items:["Konfrans: aparıcı güc (bitir) düyməsi basılanda konfrans dərhal bu cihazda bitir; təsdiq basışı artıq ekran yenilənəndə itmir (əvvəl ekran hər server yenilənməsində yenidən çəkildiyi üçün ikinci basış sanki icra olunmurdu). Server yazısı zəif şəbəkədə alınmasa belə konfrans geri «canlı» olmur, yazı arxa planda təkrarlanır. Aparıcının statistika yazıları (60 saniyə) əvvəlki yazı bitməyincə yığılmır, ekran hər dəyişiklikdə tam yenidən çəkilmir (donmalar azaldı). Server tərəfdə dəyişiklik tələb olunmur."]},
   {v:'1.3.4',d:'20.12.2026',items:["Profil: «Ünvan məlumatları»ndakı yer artıq IP ünvanına görə yox, cihazın GPS yerinə görə göstərilir (məs. Qubadlı). Mobil operatorun IP-si başqa şəhəri (Lənkəran) göstərirdi. İlk girişdə telefon yer icazəsi soruşacaq; icazə verilməsə yer IP üzrə «təxmini» yazısı ilə göstərilir."]},
   {v:'1.3.3',d:'20.12.2026',items:["NVGÇS: bir qeydə əlavə edilən şəkil və video sayına məhdudiyyət götürüldü (əvvəl şəkil 3-8, video 3 idi). Fayl ölçüsü limiti 10 MB-dan 250 MB-a qaldırıldı. Fayllar yaddaşı doldurmasın deyə hazırlanma və göndərmə bir-bir aparılır; çox sayda və ya böyük fayl olduqda qeyd daha gec yazıla bilər."]},
   {v:'1.3.2',d:'20.12.2026',items:["NVGÇS Jurnal: qeydi siləndə artıq ziyarətin hamısı (giriş və çıxış) birlikdə silinir və onların şəkil/videoları da Drive-dan silinir; əvvəl yalnız açılan qeyd silinir, giriş qalırdı. Bir qeydə əlavə edilə bilən video sayı 1-dən 3-ə qaldırıldı (hər biri 10 MB-a qədər); əvvəl ikinci video səssiz atılırdı."]},
@@ -11494,9 +11497,14 @@ document.addEventListener('click',e=>{
   else if(a==='cf-spkstop')confSpkStop(CS,false);
   else if(a==='cf-grant')confGrant(id);
   else if(a==='cf-deny')confDeny(id);
-  else if(a==='cf-end'){if(!el.classList.contains('cf-round'))arm(el,()=>confHostEnd(CF.view),'Konfrans bitirilsin?');
-    else if(el.dataset.armed)confHostEnd(CF.view);
-    else{el.dataset.armed='1';el.classList.add('armed');el.innerHTML=cfIc('check');toast('Konfransı bitirmək üçün bir daha toxunun');setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.classList.remove('armed');el.innerHTML=cfIc('end')}},4000)}}
+  else if(a==='cf-end'){
+    if(!el.classList.contains('cf-round'))arm(el,()=>confHostEnd(CF.view),'Konfrans bitirilsin?');
+    else{
+      const now=Date.now();
+      if(CF.endArm&&now-CF.endArm<5000){CF.endArm=0;confHostEnd(CF.view)}
+      else{CF.endArm=now;toast('Konfransı bitirmək üçün bir daha toxunun');confSheetDraw(true);setTimeout(()=>{if(CF.endArm&&Date.now()-CF.endArm>=4900){CF.endArm=0;try{confSheetDraw(true)}catch(e){}}},5100)}
+    }
+  }
   else if(a==='cf-cancel')arm(el,()=>confCancel(CF.view),'Plan ləğv edilsin?');
   else if(a==='conf-net-save'&&(ROLE==='admin'||ROLE==='superadmin')){const g=id=>(($('#'+id)||{}).value||'').trim();DEV.tu=g('cf-tu');DEV.tn=g('cf-tn');DEV.tc=g('cf-tc');DEV.ph=g('cf-ph').replace(/^[a-z]+:\/\//i,'').replace(/[\/?#].*$/,'');DEV.pp=g('cf-pp').replace(/\D/g,'');DEV.pa=g('cf-pa');DEV.pk=g('cf-pk');const sc=$('#cf-ps');DEV.ps=sc?!!sc.checked:true;devSave();toast('Saxlanıldı. Ayar bütün cihazlara yayılır')}
   else if(a==='conf-net-test'&&(ROLE==='admin'||ROLE==='superadmin'))confNetTest();
@@ -14966,13 +14974,16 @@ async function init(){
 const CFKEY='tornado-conf-v1',CFREAD='tornado-conf-read-v1',CFSEEN='tornado-conf-seen-v1';
 const CF_LIVE_MAX=8*36e5,CF_LATE_MAX=3*36e5,CF_DIRECT=8,CF_RELAY=3;
 let CONF={list:[]},confDoc=null,CINIT=false,CS=null,CWL=null;
-const CF={view:null,shown:'',sig:'',err:'',clean:0,from:'',vs:'',focus:''};
+const CF={view:null,shown:'',sig:'',err:'',clean:0,from:'',vs:'',focus:'',endArm:0,endPend:{},endBusy:{},hb:0};
 const CF_AUTO_JOINED=new Set();
 const confCfg=k=>{const c=CONF.cfg||{};return c[k]};
-const LK_URL0='',LK_LIB='https://cdnjs.cloudflare.com/ajax/libs/livekit-client/2.15.3/livekit-client.umd.min.js';
-const lkUrl=()=>String(confCfg('lkUrl')||LK_URL0).trim();
-const lkOn=()=>false;   /* LiveKit ləğv edilib: yalnız standart yayım */
-const LK_LIBS=[LK_LIB,'https://cdn.jsdelivr.net/npm/livekit-client@2.15.3/dist/livekit-client.umd.js','https://unpkg.com/livekit-client@2.15.3/dist/livekit-client.umd.js'];
+
+/* ===== LiveKit (v1.4.0): səsli konfrans üçün SFU server. Açar (secret) tətbiqdə YOXDUR; biletləri Supabase Edge Function «livekit» verir ===== */
+const LK_URL='wss://sahe360-hxpvn0js.livekit.cloud';
+const LK_FN=SB.url+'/functions/v1/livekit';
+const LK_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/livekit-client/2.15.3/livekit-client.umd.min.js','https://cdn.jsdelivr.net/npm/livekit-client@2.15.3/dist/livekit-client.umd.js'];
+const LK_DEV=Math.random().toString(36).slice(2,8);
+const lkOn=()=>!!LK_URL;
 function lkOne(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.async=true;e.crossOrigin='anonymous';e.onload=()=>window.LivekitClient?res():rej(new Error('lk-lib'));e.onerror=()=>{try{e.remove()}catch(x){}rej(new Error('lk-net'))};document.head.appendChild(e)})}
 async function lkLoad(){
   if(window.LivekitClient)return;
@@ -14980,36 +14991,39 @@ async function lkLoad(){
   for(const src of LK_LIBS){try{await lkOne(src);if(window.LivekitClient)return}catch(e){last=e}}
   throw last||new Error('lk-net');
 }
-/* xətanın real səbəbini başa düşülən mətnə çevirir (əvvəl gizlədilirdi) */
 function lkWhy(e){
   const m=String((e&&(e.message||e.name))||e||'');
-  if(/lk-net|lk-lib/.test(m))return 'LiveKit kitabxanası yüklənmədi (internet və ya bloklanıb)';
-  if(m==='lk')return 'serverdə LK_KEY / LK_SECRET yoxdur';
-  if(m==='bad'||m==='server')return 'Apps Script serveri köhnədir (Code.gs yenilənməyib / yeni versiya deploy olunmayıb)';
+  if(/lk-net|lk-lib/.test(m))return 'yayım kitabxanası yüklənmədi (internet yoxdur və ya bloklanıb)';
+  if(m==='auth'||m==='401')return 'sessiya bitib, yenidən daxil olun';
   if(m==='forbidden')return 'bu hesab yayım başlada bilməz';
-  if(m==='auth')return 'hesab icazəsi yoxdur';
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Google skript serverinə qoşulmaq olmur';
+  if(m==='server'||m==='lk-token')return 'konfrans serveri (Edge Function «livekit») cavab vermir və ya qurulmayıb';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'serverə qoşulmaq olmur';
   if(/NotAllowed|Permission|denied/i.test(m))return 'mikrofon icazəsi verilməyib';
   if(/NotFound|DevicesNotFound/i.test(m))return 'mikrofon tapılmadı';
-  if(/token|jwt|401|invalid|unauthor|permission denied/i.test(m))return 'LiveKit biletləri rədd edir – LK_KEY/LK_SECRET bu LiveKit layihəsinin (ünvanın) açarları deyil ['+m.slice(0,60)+']';
-  if(/timeout|timed out/i.test(m))return 'LiveKit serverinə vaxtında qoşulmaq olmadı';
+  if(/timeout|timed out/i.test(m))return 'serverə vaxtında qoşulmaq olmadı';
   return m?m.slice(0,80):'naməlum xəta';
 }
 const lkEnc=m=>new TextEncoder().encode(JSON.stringify(m)),lkDec=b=>{try{return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
-function lkConn(room,identity){return {lk:true,open:true,peer:identity,send:m=>{try{room.localParticipant.publishData(lkEnc(m),{reliable:true,destinationIdentities:[identity]})}catch(e){}},close(){}}}
+async function lkAdmin(b){
+  const r=await fetch(LK_FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.anon},body:JSON.stringify(Object.assign({tok:TOK,co:TENANT_CODE,room:CS&&CS.cid},b))});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j||j.error)throw new Error((j&&j.error)||('http'+r.status));
+  return j;
+}
+function lkConn(room,identity){return {lk:true,open:true,peer:identity,send:m=>{try{room.localParticipant.publishData(lkEnc(m),{reliable:true,destinationIdentities:[identity]})}catch(e){}},close(){lkAdmin({a:'kick',identity}).catch(()=>{})}}}
 const LKTC={};
 async function lkToken(cid,host){
   const k=cid+(host?'h':'l'),h=LKTC[k];if(h&&Date.now()-h.t<240000)return h.v;
-  const j=await srv({a:'lkt',room:cid,host:!!host,d:Math.random().toString(36).slice(2,8)});
-  if(!j||!j.token)throw new Error('lk');LKTC[k]={v:j.token,t:Date.now()};return j.token;
+  let j;try{j=await lkAdmin({a:'token',room:cid,host:!!host,name:meN(),role:ROLE,d:LK_DEV})}catch(e){const m=String(e&&e.message||'');throw new Error(/^(auth|forbidden)$/.test(m)?m:'lk-token')}
+  if(!j.token)throw new Error('lk-token');LKTC[k]={v:j.token,t:Date.now()};return j.token;
 }
-/* zəif internet: bağlantı bir neçə dəfə təkrar yoxlanır, vaxt həddləri uzadılır */
+/* zəif internet: bağlantı 3 dəfə cəhd edilir, vaxt həddləri uzadılıb */
 async function lkConnect(room,tk,me){
   const opts={autoSubscribe:true,maxRetries:3,peerConnectionTimeout:30000,websocketTimeout:20000};
-  try{const p=room.prepareConnection&&room.prepareConnection(lkUrl(),tk);if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  try{const p=room.prepareConnection&&room.prepareConnection(LK_URL,tk);if(p&&p.catch)p.catch(()=>{})}catch(e){}
   let last;
   for(let i=0;i<3;i++){
-    try{await room.connect(lkUrl(),tk,opts);return}
+    try{await room.connect(LK_URL,tk,opts);return}
     catch(e){
       last=e;if(CS!==me)return;
       if(/token|jwt|401|unauthor|permission/i.test(String((e&&e.message)||e)))throw e;
@@ -15029,8 +15043,7 @@ function confPreload(){
     if(!L.length||now-CF_PRE<60000)return;CF_PRE=now;
     setTimeout(()=>{
       L.forEach(c=>{
-        if(c.lk||(lkOn()&&!c.pid)){lkLoad().then(()=>{if(confState(c)==='live'&&c.lk)lkToken(c.id,false).catch(()=>{})}).catch(()=>{})}
-        else confLoadLib().catch(()=>{});
+        if(c.lk)lkLoad().catch(()=>{});else confLoadLib().catch(()=>{});
       });
     },800);
   }catch(e){}
@@ -15049,7 +15062,7 @@ const confMine=c=>!!c&&!!meU()&&c.by===meU();
 const confCanHost=c=>confOn()&&!!c&&(ROLE==='admin'||(ROLE==='lead'&&confMine(c)));
 function confState(c){
   const now=Date.now();
-  if(!c||c.st==='ended')return 'ended';
+  if(!c||c.st==='ended'||(CF.endPend&&CF.endPend[c.id]))return 'ended';
   if(c.st==='live')return now-(c.startedAt||c.ts)>CF_LIVE_MAX?'ended':'live';
   return now>c.ts+CF_LATE_MAX?'ended':(now>=c.ts?'due':'planned');
 }
@@ -15200,13 +15213,15 @@ function confCancel(id){
 
 
 
-/* ----- LiveKit rejimi: yalnız canlı yayım üçün ayrıca server (məlumat Google skript serverində qalır) ----- */
+
+/* ----- LiveKit rejimi: aparıcı və dinləyici ----- */
 async function confHostStartLK(c,me){
   try{
     me.lk=true;me.ctx=true;me.lkEls=[];
     const tkp=await Promise.all([lkToken(c.id,true),lkLoad()]);const tk=tkp[0];if(CS!==me)return false;
     const LK=window.LivekitClient;
-    const room=new LK.Room({audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});me.room=room;
+    /* səs: ~24 kbit/s Opus, DTX (susanda trafik getmir), RED (paket itkisinə qarşı) */
+    const room=new LK.Room({audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},publishDefaults:{dtx:true,red:true,audioPreset:{maxBitrate:24000}}});me.room=room;
     room.on(LK.RoomEvent.ParticipantConnected,p=>lkHostIn(me,room,p));
     room.on(LK.RoomEvent.ParticipantDisconnected,p=>{if(CS===me)confHostDrop(p.identity)});
     room.on(LK.RoomEvent.DataReceived,(pl,p)=>{const m=lkDec(pl);if(CS===me&&m&&p)confHostMsg(lkConn(room,p.identity),m)});
@@ -15219,8 +15234,9 @@ async function confHostStartLK(c,me){
       try{tr.detach().forEach(e=>{e.remove();me.lkEls=(me.lkEls||[]).filter(x=>x!==e)})}catch(e){}
       if(CS===me&&p&&p.identity===me.speaker){me.spkLive=false;confUIPoke()}
     });
-    room.on(LK.RoomEvent.Disconnected,()=>{if(CS===me){me.stat='Əlaqə kəsildi, yenidən qoşulur…';confUIPoke()}});
+    room.on(LK.RoomEvent.Reconnecting,()=>{if(CS===me){me.stat='Əlaqə bərpa olunur…';confUIPoke()}});
     room.on(LK.RoomEvent.Reconnected,()=>{if(CS===me){me.stat='Yayım gedir';confUIPoke()}});
+    room.on(LK.RoomEvent.Disconnected,()=>{if(CS===me){me.stat='Əlaqə kəsildi';confUIPoke()}});
     await lkConnect(room,tk,me);
     if(CS!==me){try{room.disconnect()}catch(e){}return true}
     await room.localParticipant.setMicrophoneEnabled(true);
@@ -15239,14 +15255,13 @@ async function confHostStartLK(c,me){
 }
 function lkHostIn(me,room,p){
   if(CS!==me||!p)return;
-  let r='';try{r=(JSON.parse(p.metadata||'{}')||{}).r||''}catch(e){}
-  confHostMsg(lkConn(room,p.identity),{t:'hi',n:p.name||'Dinləyici',r:r});
+  confHostMsg(lkConn(room,p.identity),{t:'hi',n:p.name||'Dinləyici',r:''});
 }
 async function confJoinLK(me,c){
   try{
     me.lk=true;me.lkEls=[];
     me.stat='Qoşulur…';const tkp=await Promise.all([lkToken(c.id,false),lkLoad()]);const tk=tkp[0];if(CS!==me)return;
-    const LK=window.LivekitClient,room=new LK.Room({adaptiveStream:true,dynacast:true});me.room=room;
+    const LK=window.LivekitClient,room=new LK.Room({adaptiveStream:true,dynacast:true,publishDefaults:{dtx:true,red:true,audioPreset:{maxBitrate:24000}},audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});me.room=room;
     const hostId='host-'+c.id;
     me.ctl=lkConn(room,hostId);
     room.on(LK.RoomEvent.DataReceived,(pl,p)=>{const m=lkDec(pl);if(CS===me&&m)confListenMsg(me,m)});
@@ -15267,7 +15282,7 @@ async function confJoinLK(me,c){
     confUIPoke();
   }catch(e){
     try{console.warn('LiveKit',e)}catch(x){}
-    if(CS===me)confFail('LiveKit qoşulmadı: '+lkWhy(e)+'.');
+    if(CS===me)confFail('Qoşulmaq alınmadı: '+lkWhy(e)+'.');
   }
 }
 
@@ -15356,7 +15371,7 @@ function confCfgSave(){
   const g=i=>($('#'+i)||{}).value,cap=g('cfp-cap')==='n'?'n':'auto',capN=Math.floor(+g('cfp-capn'));
   const m=$('#cfp-msg');
   if(cap==='n'&&!(capN>=2&&capN<=500)){if(m)m.innerHTML='<div class="msg err">Tutum 2 ilə 500 arasında olmalıdır.</div>';return}
-  CONF.cfg={cap:cap,capN:cap==='n'?capN:(+confCfg('capN')||0),full:g('cfp-full')==='oldest'?'oldest':'deny',hand:g('cfp-hand')==='off'?false:true,early:+g('cfp-early')||10,hist:+g('cfp-hist')||30,lkOn:false};
+  CONF.cfg={cap:cap,capN:cap==='n'?capN:(+confCfg('capN')||0),full:g('cfp-full')==='oldest'?'oldest':'deny',hand:g('cfp-hand')==='off'?false:true,early:+g('cfp-early')||10,hist:+g('cfp-hist')||30};
   confSave(L=>L).then(()=>{closeSheet();toast('Konfrans parametrləri saxlanıldı');CF.vs='';vConf(true)}).catch(()=>{const mm=$('#cfp-msg');if(mm)mm.innerHTML='<div class="msg err">Server qəbul etmədi. Yenidən cəhd edin.</div>'});
 }
 function confHistClear(){confSave(L=>L.filter(x=>confState(x)!=='ended')).then(()=>toast('Tarixçə təmizləndi')).catch(()=>toast('Tarixçə təmizlənmədi: server xətası'))}
@@ -15423,13 +15438,13 @@ function confSheetDraw(force){
     box.innerHTML=`<div class="msg warn">${c&&c.cancelled?'Konfrans ləğv edilib.':'Konfrans bitib.'} Bu bildirişə daxil olmaq mümkün deyil.</div>`;return;
   }
   const s=confState(c),host=confCanHost(c),mine=CS&&CS.cid===c.id?CS.role:'';
-  const sig=[s,mine,CS&&CS.stat,CS&&CS.tree?CS.tree.size+':'+Array.from(CS.tree.keys()).join(','):'',CS&&CS.muted,CS&&CS.needTap,CF.err,host,c.pid,Date.now()>=c.ts-confEarly(),CS&&CS.hands&&CS.hands.join(','),CS&&CS.speaker,CS&&CS.spkLive,CS&&CS.hand,CS&&CS.qpos,CS&&CS.speaking,CS&&CS.stream?1:0,JSON.stringify(c.ppl||[])].join('|');
+  const sig=[s,mine,CS&&CS.stat,CS&&CS.tree?CS.tree.size+':'+Array.from(CS.tree.keys()).join(','):'',CS&&CS.muted,CS&&CS.needTap,CF.err,host,c.pid,Date.now()>=c.ts-confEarly(),CS&&CS.hands&&CS.hands.join(','),CS&&CS.speaker,CS&&CS.spkLive,CS&&CS.hand,CS&&CS.qpos,CS&&CS.speaking,CS&&CS.stream?1:0,JSON.stringify(c.ppl||[]),c.title,c.note,c.st,!!(CF.endArm&&Date.now()-CF.endArm<5000)].join('|');
   if(!force&&sig===CF.shown)return;CF.shown=sig;
   let h=`<div class="cf-detail"><div class="cf-detail-top"><h3>${esc(c.title)}</h3><span title="İnternet keyfiyyəti">${confWave(confNetQuality())}</span></div><div class="cf-meta"><span>${cfIc('user')}${esc(c.byN||'')}${ROLES[c.byR]?' · '+esc(ROLES[c.byR]):''}</span><span>${cfIc('clock')}${ctm(c.ts)}</span></div>${c.note?`<div class="cf-notetext">${esc(c.note)}</div>`:''}</div>`;
   if(CF.err)h+=`<div class="msg err">${esc(CF.err)}</div>`;
   const clock=t=>`<div class="cf-clock"><b data-cf-cd="${esc(c.id)}">${esc(confCdTxt(c))}</b><small>${t}</small></div>`;
   const ctrls=x=>`<div class="cf-ctrls">${x}</div>`;
-  const endBtn=cfRound('cf-end','end','Konfransı bitir','stop');
+  const endBtn=(CF.endArm&&Date.now()-CF.endArm<5000)?`<button type="button" class="cf-round stop armed" data-act="cf-end" aria-label="Təsdiq: konfransı bitir" title="Təsdiq: konfransı bitir">${cfIc('check')}</button>`:cfRound('cf-end','end','Konfransı bitir','stop');
   if(mine==='host'){
     h+=`<div class="cf-status"><span class="cf-led on"></span>Yayım gedir · dinləyici: ${CS.tree.size}</div>`
       +ctrls(cfRound('cf-mute',CS.muted?'micoff':'mic',CS.muted?'Mikrofonu yandır':'Mikrofonu söndür',CS.muted?'off':'',` aria-pressed="${!!CS.muted}"`)+endBtn)
@@ -15472,7 +15487,7 @@ function confBarDraw(){
 function confUIPoke(){try{confBarDraw()}catch(e){}try{confSheetDraw()}catch(e){}try{if(ui.tab==='conf')vConf()}catch(e){}}
 function confRefreshUI(){
   if(document.getElementById('nread'))noticeReadDraw();
-  confSheetDraw(true);
+  confSheetDraw();
   try{if(ui.tab==='conf')vConf()}catch(e){}
   try{bellUpdate()}catch(e){}
 }
@@ -15500,6 +15515,7 @@ function confInit(db){
       });
     }
     CINIT=true;CF.srvErr=0;
+    try{Object.keys(CF.endPend).forEach(id=>{const x=L.find(y=>y.id===id);if(!x||x.st==='ended')delete CF.endPend[id];else confEndPersist(id)})}catch(e){}
     try{confSync()}catch(e){}
     try{confPreload()}catch(e){}
     try{confAutoJoinUrgent()}catch(e){}
@@ -15530,8 +15546,12 @@ function confTick(){
   if(CS&&CS.role==='host'&&confOn()){
     const n=CS.tree.size;CS.tree.forEach(nd=>{nd.q=nd.conn&&nd.conn.open?confNetQuality():0});
     if((n!==CS.lastOcc&&now-CS.lastPub>8000)||now-CS.lastPub>60000){
-      CS.lastOcc=n;CS.lastPub=now;const cid0=CS.cid;
-      confSave(L=>{const x=L.find(y=>y.id===cid0);if(x&&x.st==='live')confStatPatch(x);return L});
+      if(CF.hb&&now-CF.hb<45000){/* əvvəlki yazı hələ bitməyib: yığılmasın */}
+      else{
+        CS.lastOcc=n;CS.lastPub=now;const cid0=CS.cid;CF.hb=now;
+        const hp=confSave(L=>{const x=L.find(y=>y.id===cid0);if(x&&x.st==='live')confStatPatch(x);return L});
+        hp.then(()=>{CF.hb=0},()=>{CF.hb=0});
+      }
     }
   }
   if(confCanPlan()&&now-CF.clean>60000){
@@ -15640,9 +15660,9 @@ function confTeardown(delay,endMsg){
   const fin=()=>{try{s.mic&&s.mic.getTracks().forEach(t=>t.stop())}catch(e){}try{s.peer&&s.peer.destroy()}catch(e){}try{s.room&&s.room.disconnect()}catch(e){}};
   if(delay)setTimeout(fin,delay);else fin();
   try{if(s.audio){s.audio.srcObject=null;s.audio.remove()}}catch(e){}
-  try{(s.lkEls||[]).forEach(e=>{try{e.srcObject=null;e.remove()}catch(x){}})}catch(e){}
-  if(s.lk&&s.role!=='host'){try{s.room&&s.room.disconnect()}catch(e){}}
   try{s.micStream&&s.micStream.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{(s.lkEls||[]).forEach(e=>{try{e.srcObject=null;e.remove()}catch(x){}})}catch(e){}
+  if(s.lk){try{s.room&&s.room.disconnect()}catch(e){}}
   try{s.spkCall&&s.spkCall.close()}catch(e){}
   try{s.spkSrc&&s.spkSrc.disconnect()}catch(e){}
   try{if(s.spkAudio)s.spkAudio.srcObject=null}catch(e){}
@@ -15671,7 +15691,7 @@ async function confHostStart(id){
   CF.err='';
   CS={cid:id,role:'host',stat:'Mikrofon açılır…',seen:new Map(),spoke:new Set(),peak:0,ban:new Map(),lastPub:0,lastOcc:-1,tree:new Map(),hostKids:new Set(),calls:new Map(),muted:false,peer:null,mic:null,pid:'',hands:[],speaker:null,spkLive:false,ctx:null,dest:null,micSrc:null,out:null,spkCall:null,spkAudio:null,spkSrc:null};
   const me=CS;CF.shown='';confUIPoke();
-  if(lkOn()){const ok=await confHostStartLK(c,me);if(CS!==me)return;if(ok)return;toast('LiveKit qoşulmadı: '+(me.lkWhy||'naməlum')+'. Standart yayıma keçilir');me.stat='Mikrofon açılır…';confUIPoke()}
+  if(lkOn()){const ok=await confHostStartLK(c,me);if(CS!==me)return;if(ok)return;toast('Yayım serveri qoşulmadı: '+(me.lkWhy||'naməlum')+'. Ehtiyat yayıma keçilir');me.stat='Mikrofon açılır…';confUIPoke()}
   try{await confLoadLib()}catch(e){if(CS===me)confFail('İnternet bağlantısı və ya yayım kitabxanası yüklənmədi.');return}
   if(CS!==me)return;
   let ms;
@@ -15814,6 +15834,7 @@ function confSpkStop(me,silent){
   if(!me||me.role!=='host')return;
   const id=me.speaker;me.speaker=null;me.spkLive=false;
   const nd=id&&me.tree.get(id);if(nd)confSend(nd.conn,{t:'mic',on:false});
+  if(me.lk&&id)lkAdmin({a:'perm',identity:id,allow:false}).catch(()=>{});
   const c=me.spkCall;me.spkCall=null;if(c){try{c.close()}catch(e){}}
   confSpkDetach(me);
   if(!silent)confUIPoke();
@@ -15824,7 +15845,8 @@ function confGrant(id){
   if(!me.ctx){toast('Bu cihaz səsləri qarışdıra bilmir');return}
   if(me.speaker&&me.speaker!==id)confSpkStop(me,true);
   me.hands=me.hands.filter(x=>x!==id);me.speaker=id;me.spkLive=false;if(nd.n)me.spoke.add(nd.n);
-  confSend(nd.conn,{t:'mic',on:true});confQSend(me);confUIPoke();
+  if(me.lk){lkAdmin({a:'perm',identity:id,allow:true}).catch(()=>{}).then(()=>{if(CS===me&&me.speaker===id)confSend(nd.conn,{t:'mic',on:true})})}else confSend(nd.conn,{t:'mic',on:true});
+  confQSend(me);confUIPoke();
 }
 function confDeny(id){
   const me=CS;if(!me||me.role!=='host')return;
@@ -15857,9 +15879,24 @@ function confHostQHTML(){
 }
 function confHostEnd(id){
   const c=CONF.list.find(x=>x.id===id);if(!c||!confCanHost(c))return;
-  confSave(L=>{const x=L.find(y=>y.id===id);if(x){confStatPatch(x);x.st='ended';x.endedAt=Date.now()}return L});
-  if(CS&&CS.cid===id&&CS.role==='host')confTeardown(700,true);
-  toast('Konfrans bitirildi');bellUpdate();CF.shown='';confSheetDraw(true);
+  CF.endArm=0;
+  const t0=CF.endPend[id]||(CF.endPend[id]=Date.now());
+  try{confSave(L=>{const x=L.find(y=>y.id===id);if(x){confStatPatch(x);x.st='ended';x.endedAt=t0}return L}).then(()=>{delete CF.endPend[id]},()=>{confEndPersist(id)})}catch(e){confEndPersist(id)}
+  if(CS&&CS.cid===id&&CS.role==='host'){if(CS.lk)setTimeout(()=>{lkAdmin({a:'end',room:id}).catch(()=>{})},900);confTeardown(700,true)}
+  toast('Konfrans bitirildi');try{bellUpdate()}catch(e){}CF.shown='';confSheetDraw(true);
+}
+/* server yazısı alınmasa da konfrans bu cihazda bitmiş sayılır; server qəbul edənə qədər arxa planda təkrarlanır */
+function confEndPersist(id){
+  if(!CF.endPend[id]||CF.endBusy[id])return;
+  CF.endBusy[id]=1;
+  (async()=>{
+    try{
+      for(let n=0;n<12&&CF.endPend[id];n++){
+        try{await confSave(L=>{const x=L.find(y=>y.id===id);if(x){x.st='ended';x.endedAt=x.endedAt||CF.endPend[id]}return L});delete CF.endPend[id];break}
+        catch(e){await mSleep(Math.min(15000,2000*(n+1)))}
+      }
+    }finally{delete CF.endBusy[id]}
+  })();
 }
 
 /* --- dinləyici --- */
@@ -15933,13 +15970,13 @@ function confHand(){
 async function confSpeakStart(me){
   if(CS!==me||me.speaking)return;
   me.speaking=true;me.hand=false;me.qpos=0;confUIPoke();
+  if(me.lk){try{(me.lkEls||[]).forEach(e=>e.muted=true);await me.room.localParticipant.setMicrophoneEnabled(true)}catch(e){me.speaking=false;try{(me.lkEls||[]).forEach(x=>x.muted=!!me.muted)}catch(x){}toast('Mikrofon açılmadı');confSend(me.ctl,{t:'spk_end'});confUIPoke();return}toast('🎙 İndi danışa bilərsiniz');confUIPoke();return}
   let ms;
   try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
   catch(e){me.speaking=false;toast('Mikrofona icazə verilmədi');confSend(me.ctl,{t:'spk_end'});confUIPoke();return}
   if(CS!==me||!me.speaking){try{ms.getTracks().forEach(t=>t.stop())}catch(e){}return}
   me.micStream=ms;
   try{me.audio.muted=true}catch(e){}
-  if(me.lk){try{ms.getTracks().forEach(t=>t.stop())}catch(e){}me.micStream=null;try{(me.lkEls||[]).forEach(e=>e.muted=true);await me.room.localParticipant.setMicrophoneEnabled(true)}catch(e){me.speaking=false;toast('Mikrofon açılmadı');confSend(me.ctl,{t:'spk_end'});confUIPoke();return}toast('🎙 İndi danışa bilərsiniz');confUIPoke();return}
   const call=me.peer.call(me.hostPid,ms,confCallOpts());me.spkCall=call;
   if(call)call.on('close',()=>{if(CS===me&&me.spkCall===call&&me.speaking)confSpeakStop(me,true)});
   toast('🎙 İndi danışa bilərsiniz');confUIPoke();

@@ -1,6 +1,27 @@
 {
-  "v": "1.3.4",
+  "v": "1.4.0",
   "log": [
+    {
+      "v": "1.4.0",
+      "d": "20.12.2026",
+      "items": [
+        "Konfrans: yayım LiveKit (SFU) serveri ilə işləyir. Aparıcı səsi serverə bir dəfə göndərir, server dinləyicilərə paylayır (zəif internetdə daha stabil: Opus ~24 kbit/s, DTX, RED, avtomatik bərpa). Giriş biletləri Supabase Edge Function «livekit» ilə verilir, API açarı (secret) tətbiqdə saxlanmır. Söz verilən dinləyiciyə mikrofon icazəsi server tərəfdən verilir. LiveKit qoşulmasa aparıcı üçün köhnə standart yayım ehtiyat kimi qalır. Edge Function qurulmalıdır (supabase/functions/livekit/index.ts)."
+      ]
+    },
+    {
+      "v": "1.3.6",
+      "d": "20.12.2026",
+      "items": [
+        "Konfrans: LiveKit ilə bağlı bütün kod (kitabxana yükləmə, bilet sorğusu, LiveKit rejimi və ayarı) tətbiqdən silindi. Konfrans yalnız standart yayımla işləyir."
+      ]
+    },
+    {
+      "v": "1.3.5",
+      "d": "20.12.2026",
+      "items": [
+        "Konfrans: aparıcı güc (bitir) düyməsi basılanda konfrans dərhal bu cihazda bitir; təsdiq basışı artıq ekran yenilənəndə itmir (əvvəl ekran hər server yenilənməsində yenidən çəkildiyi üçün ikinci basış sanki icra olunmurdu). Server yazısı zəif şəbəkədə alınmasa belə konfrans geri «canlı» olmur, yazı arxa planda təkrarlanır. Aparıcının statistika yazıları (60 saniyə) əvvəlki yazı bitməyincə yığılmır, ekran hər dəyişiklikdə tam yenidən çəkilmir (donmalar azaldı). Server tərəfdə dəyişiklik tələb olunmur."
+      ]
+    },
     {
       "v": "1.3.4",
       "d": "20.12.2026",
