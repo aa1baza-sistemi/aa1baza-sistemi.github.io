@@ -1,6 +1,13 @@
 {
-  "v": "1.2.7",
+  "v": "1.2.8",
   "log": [
+    {
+      "v": "1.2.8",
+      "d": "20.12.2026",
+      "items": [
+        "Qeydiyyat nömrəsi sayğacı hər rol üçün TƏK oldu: eyni rolun bütün səhifələrində, bölmələrində və hesablarında nömrə bir sıra ilə davam edir və heç yerdə yenidən başlamır (məs. AA1-də B775 → AA4-də B776 → NVGÇS-də B777). Admin Mühafizə səhifələrində (AA1, AA4, NVGÇS) qeyd aparanda Mühafizənin hərfini (B) və Mühafizənin sayğacını istifadə edir; Admin öz hərfini (A) və sayğacını yalnız şirkət qeydiyyatında, yeni rol hesabı yaradanda və Mühafizə heyəti siyahısında alır. Server tərəfdə 11_qeydiyyat_vahid_sayac.sql işə salınmalıdır (köhnə qeydlər vahid sıraya salınır)."
+      ]
+    },
     {
       "v": "1.2.7",
       "d": "20.12.2026",
