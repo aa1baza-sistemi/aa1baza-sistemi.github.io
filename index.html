@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.1.0', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.2.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -1793,8 +1793,29 @@ const adminLabel=()=>adminProfile().name||'Admin';
 let ROLE=null,AUTH={users:{}},authReady=false,dbRO=false,authDoc=null,SESSH='',ADMIN_ROLE_RETURN=false;
 const AKEY='tornado-auth-v1';
 function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead','adminmgr'].includes(ROLE);const home={admin:'on',superadmin:'pf',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on',adminmgr:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');let _lp='';try{_lp=localStorage.getItem('aa1-last-page')||''}catch(e){}const _l=PAGES.find(p=>p.id===_lp);ui.page=(_l&&pageOk(_l))?_l.id:((_h&&pageOk(_h))?'hm':'aa1');sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE==='superadmin')ui.tab='pf';if(ROLE&&ROLE!=='superadmin')presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
-const finSee=()=>ROLE==='admin'||ROLE==='hr';
-const finTxt=r=>finSee()?esc(r.f||'FİN yoxdur'):'FİN gizlidir';
+const finSee=()=>true;
+const finTxt=r=>finSee()?esc(r.f||'ID yoxdur'):'ID gizlidir';
+/* v1.2.3: FİN ləğv edildi. İşçini 6 rəqəmli ID nömrəsi tanıdır; ID tətbiq tərəfindən, bazada olmayan rəqəmlərdən avtomatik verilir */
+const idValid=v=>/^\d{6}$/.test(String(v||'').trim());
+const idK=n=>norm(n).replace(/\s+/g,' ').trim();
+const idUsed=()=>{const u=new Set();(S.recs||[]).forEach(r=>{if(r&&idValid(r.f))u.add(String(r.f).trim())});(window.__idRes||[]).forEach(x=>u.add(x));return u};
+function idFree(){
+  const u=idUsed();let x='',k=0;
+  do{x=String(100000+Math.floor(Math.random()*900000));k++}while(u.has(x)&&k<2000);
+  if(u.has(x)){for(let n=100000;n<1000000;n++){const y=String(n);if(!u.has(y)){x=y;break}}}
+  (window.__idRes=window.__idRes||new Set()).add(x);return x;
+}
+function idOfName(n){const k=idK(n);if(!k)return '';const r=(S.recs||[]).find(x=>x&&idValid(x.f)&&idK(x.n)===k);return r?String(r.f).trim():''}
+function idFor(n,cur){if(idValid(cur))return String(cur).trim();return idOfName(n)||idFree()}
+function idFix(r){if(!r||idValid(r.f))return r;return Object.assign({},r,{f:idFor(r.n,'')})}
+function idTaken(id,n){const k=idK(n);return (S.recs||[]).some(r=>r&&String(r.f||'').trim()===id&&idK(r.n)!==k)}
+function formIdSync(){
+  const f=ui.form;if(!f)return;
+  const ex=idOfName(f.n);
+  if(ex)f.f=ex;
+  else if(!idValid(f.f)||idTaken(String(f.f).trim(),f.n))f.f=idFree();
+  const a=$('#ff');if(a)a.value=f.f;
+}
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function dbFail(e){if(e&&e.aaShown)return;toast(e&&e.code==='invalid_argument'?'Yazmaq icazəniz yoxdur':'Baza xətası, yenidən cəhd edin')}
 function banner(t,cls){const b=$('#banner');if(b)b.innerHTML=t?`<div class="msg ${cls||'warn'}">${t}</div>`:''}
@@ -1803,12 +1824,13 @@ const REC_FAIL=e=>String((e&&e.message)||'')==='loading'?'Məlumatlar hələ yü
 const store={
   /* v294: fast=true → qeyd əvvəl tətbiqə (ekrana və cihaza) yerləşir, sonra serverə göndərilir. fast=false (şəkil/video olanda) → əvvəl server təsdiq edir, sonra tətbiqə düşür */
   async putSure(r,fast){
-    if(RO)return;
+    if(RO)return;r=idFix(r);
     if(col){const d=Object.assign({},r);delete d.id;const dc=col.doc(r.id);if(dc.setSure)await dc.setSure(d);else await dc.set(d);return}
     const k=S.recs.findIndex(x=>x.id===r.id);if(k>=0)S.recs[k]=r;else S.recs.push(r);save();
   },
   async putSureMany(list,fast){
     if(RO||!list.length)return;
+    {const _m=new Map();list=list.map(r=>{if(!r||idValid(r.f))return r;const k=idK(r.n);if(!_m.has(k))_m.set(k,idFor(r.n,''));return Object.assign({},r,{f:_m.get(k)})})}
     if(col&&col.setManySure){
       for(let k=0;k<list.length;k+=100){
         const part=list.slice(k,k+100).map(r=>{const d=Object.assign({},r);delete d.id;return {id:r.id,d}});
@@ -1824,7 +1846,7 @@ const store={
     S.recs=S.recs.filter(x=>x.id!==id);save();
   },
   put(r,onFail){
-    if(RO)return Promise.resolve();
+    if(RO)return Promise.resolve();r=idFix(r);
     if(col){const d=Object.assign({},r);delete d.id;return col.doc(r.id).set(d).catch(e=>{dbFail(e);if(onFail)onFail(e)})}
     const k=S.recs.findIndex(x=>x.id===r.id);if(k>=0)S.recs[k]=r;else S.recs.push(r);save();return Promise.resolve();
   },
@@ -1896,7 +1918,7 @@ function check(r){
   const e=[];
   if(r.m!=='Şübhəli hal'){
     if(!r.n)e.push('Ad yazılmayıb');else if(r.n.trim().split(/\s+/).length<3)e.push('Ad natamamdır (ata adı yoxdur)');
-    if(ROLE!=='user'){if(!r.f)e.push('FİN yazılmayıb');else if(r.f.length!==7)e.push('FİN 7 simvol olmalıdır')}
+    if(ROLE!=='user'){if(!r.f)e.push('ID nömrəsi yoxdur');else if(!idValid(r.f))e.push('ID nömrəsi 6 rəqəm olmalıdır')}
     if(!r.i)e.push('Giriş tarixi yoxdur');
   }
   if(r.i&&r.o&&(r.o+'T'+(r.ot||'00:00'))<(r.i+'T'+(r.it||'00:00')))e.push('Çıxış vaxtı girişdən əvvəldir');
@@ -2128,7 +2150,7 @@ function tilesOn(){
 }
 function vOn(){
   $('#view').innerHTML=`<div class="tiles" id="tiles">${tilesOn()}</div>
-  <div class="tools"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div>${postFilterBar('pst',ui.pst)}<div id="pkhead"></div><div id="list"></div>`;
+  <div class="tools"><input type="search" id="q" placeholder="Ad, ID və ya şirkət axtar" value="${esc(ui.q)}"><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div>${postFilterBar('pst',ui.pst)}<div id="pkhead"></div><div id="list"></div>`;
   {const co=$('#co');if(co&&Array.isArray(ui.cos))Array.from(co.options).forEach(o=>o.selected=ui.cos.includes(o.value))}
   drawOn();
 }
@@ -2185,7 +2207,7 @@ function entrySheet(){
   <div id="phbox">${phBoxHTML()}</div>
   <label>Ad Soyad Ata adı<input type="text" id="fn" value="${esc(f.n)}" placeholder="məs. Əhmədov Lazım Kazım"></label>
   <div class="sug" id="sug"></div>
-  <label>FİN kodu (məcburi)<input type="text" id="ff" maxlength="7" value="${esc(f.f)}" style="text-transform:uppercase" placeholder="7 simvol"></label>
+  <label>ID nömrəsi (avtomatik)<input type="text" id="ff" value="${esc(f.f)}" readonly inputmode="numeric" placeholder="avtomatik təyin olunur"></label>
   <div class="two"><label>Giriş tarixi<input type="date" id="fd" value="${esc(f.d)}"></label>
   <label>Giriş saatı<input type="time" id="ft" value="${esc(f.t)}"></label></div>
   <label>Şirkət<select id="fc">${entryCoOptions(f.c)}</select></label>
@@ -2194,10 +2216,10 @@ function entrySheet(){
   ${regPickHTML()}
   <div id="fmsg"></div>
   <button class="btn ok block no-spin" id="fsave" type="submit">Girişi qeydə al</button></form>`);
-  drawSug();
+  drawSug();formIdSync();
 }
 /* ---------- bazadan bir neçə işçiyə birlikdə giriş ---------- */
-const FINOK=f=>/^[A-Z0-9]{7}$/.test(String(f||'').trim().toUpperCase());
+const FINOK=f=>idValid(f);
 const hasOpen=(n,fin)=>S.recs.some(r=>r.m!=='Araşdırma'&&!r.o&&r.i&&((fin&&r.f===fin)||norm(r.n)===norm(n)));
 function inBase(){
   const m=new Map();
@@ -2248,8 +2270,8 @@ function bulkInSheet(){
   const list=inPicked();if(!list.length){toast('İşçi seçilməyib');return}
   const jobs=new Map(list.map((p,i)=>['in'+i,{p,files:[]}]));
   const card=([id,j])=>`<div class="card stack" data-bx="${id}" style="margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc(j.p.n)}</b><div class="note" style="margin:0">${finTxt(j.p)}</div></div><button type="button" class="btn small" data-act="xbdrop" data-id="${id}">Çıxar</button></div>
-    ${!FINOK(j.p.f)?`<label style="margin:0">FİN kodu (məcburi)<input type="text" data-bxf="${id}" maxlength="7" value="${esc(j.p.f||'')}" style="text-transform:uppercase" placeholder="7 simvol"></label>`:''}<label style="margin:0">Şirkət<select data-bxco="${id}">${entryCoOptions(j.p.c)}</select></label>
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc(j.p.n)}</b><div class="note" style="margin:0">${j.p.f&&idValid(j.p.f)?finTxt(j.p):'ID avtomatik təyin olunacaq'}</div></div><button type="button" class="btn small" data-act="xbdrop" data-id="${id}">Çıxar</button></div>
+    <label style="margin:0">Şirkət<select data-bxco="${id}">${entryCoOptions(j.p.c)}</select></label>
     <label style="margin:0">Qeyd<input type="text" data-bxq="${id}" placeholder="İstəyə bağlıdır"></label>
     ${MEDIA_ENABLED?`<b style="font-size:13px">Avadanlıq / ləvazimat (foto / video)</b><div class="two"><button type="button" class="act a-scan mini" data-act="pickmedia" data-k="cam" data-s="b" data-wid="${id}">${ICON_CAM}<span>Kamera ilə çək</span></button><button type="button" class="act a-gal mini" data-act="pickmedia" data-k="gal" data-s="b" data-wid="${id}">${ICON_IMG}<span>Qaleryadan seç</span></button></div><div class="note" data-bxfiles="${id}" style="margin:0">Heç bir fayl əlavə edilməyib.</div>`:''}</div>`;
   sheet(`<div class="head"><h2>Toplu giriş</h2><button class="btn small" data-act="close">Bağla</button></div>
@@ -2268,9 +2290,8 @@ function bulkInSheet(){
     if(!d||!t)return err('Tarix və saatı seçin.');
     const _rp=regPick();if(!_rp.ok)return err(REG_MSG);const rpu=_rp.u;
     /* forma dəyərləri fayllar saxlanmazdan əvvəl götürülür */
-    const rows=[...jobs].map(([id,j])=>({p:j.p,f:FINOK(j.p.f)?String(j.p.f).toUpperCase():((q('bxf',id)||{}).value||'').trim().toUpperCase(),files:j.files.slice(),c:(q('bxco',id)||{}).value||'',note:((q('bxq',id)||{}).value||'').trim()}));
+    const rows=[...jobs].map(([id,j])=>({p:j.p,f:idFor(j.p.n,j.p.f),files:j.files.slice(),c:(q('bxco',id)||{}).value||'',note:((q('bxq',id)||{}).value||'').trim()}));
     const noCo=rows.filter(x=>!x.c);if(noCo.length)return err('Şirkəti seçin: '+noCo.map(x=>esc(x.p.n)).join(', '));
-    const noF=rows.filter(x=>!FINOK(x.f));if(noF.length)return err('FİN kodu məcburidir (7 simvol): '+noF.map(x=>esc(x.p.n)).join(', '));
     const btn=$('#biok');btn.disabled=true;btn.textContent='Saxlanılır…';
     let done=0,skip=0,fail=0,bad=[];const out=[];
     for(const x of rows){
@@ -2299,7 +2320,7 @@ function drawToday(){
 }
 function drawSug(){
   const f=ui.form,el=$('#sug');if(!el)return;
-  const q=(f.n.length>=2?f.n:(finSee()&&f.f.length>=3)?f.f:'');
+  const q=(f.n.length>=2?f.n:'');
   if(!q){el.innerHTML='';return}
   const hit=people().filter(r=>norm(r.n).includes(norm(q))||(finSee()&&norm(r.f).includes(norm(q)))).slice(0,5);
   el.innerHTML=hit.map(r=>`<button type="button" data-act="pick" data-id="${r.id}">${esc(r.n)}<small>${finTxt(r)} · ${esc(r.c)}</small></button>`).join('');
@@ -2311,12 +2332,11 @@ async function submitIn(){
 }
 async function submitIn0(){
   const f=ui.form,box=$('#fmsg');
-  const n=f.n.trim().replace(/\s+/g,' '),fin=f.f.trim().toUpperCase(),c=f.c.trim();
+  const n=f.n.trim().replace(/\s+/g,' '),c=f.c.trim();if(n)f.n=n;formIdSync();const fin=String(f.f||'').trim();
   const err=m=>{playStatusSound('warning');box.innerHTML=`<div class="msg err">${m}</div>`};
   if(!n)return err('Ad Soyad Ata adını yazın.');
   if(!c)return err('Şirkəti seçin.');
-  if(!fin)return err('FİN kodunu yazın. FİN məcburidir.');
-  if(!/^[A-Z0-9]{7}$/.test(fin))return err('FİN kodu 7 simvol olmalıdır (yalnız latın hərfi və rəqəm).');
+  if(!idValid(fin))return err('ID nömrəsi təyin edilmədi. Səhifəni yeniləyib təkrar cəhd edin.');
   if(!f.d)return err('Giriş tarixini seçin.');
   if(!f.t)return err('Giriş saatını seçin.');
   const rp=regPick();if(!rp.ok)return err(REG_MSG);
@@ -2338,7 +2358,7 @@ async function submitIn0(){
   playStatusSound(w.length?'warning':'entry');
   if(!col)syncCos();
   ui.dup=false;ui.equipFiles=[];{const rs=$('#regsel');if(rs)rs.value=''}ui.form={n:'',f:'',c,d:TODAY(),t:nowHM(),q:'',ph:''};phDraw();
-  ['fn','ff','fq'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});['equip-files','equip-cam'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});$('#fd').value=ui.form.d;$('#ft').value=ui.form.t;$('#fsave').textContent='Girişi qeydə al';drawSug();$('#scanmsg').innerHTML='';drawToday();
+  ['fn','ff','fq'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});['equip-files','equip-cam'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});$('#fd').value=ui.form.d;$('#ft').value=ui.form.t;$('#fsave').textContent='Girişi qeydə al';drawSug();formIdSync();$('#scanmsg').innerHTML='';drawToday();
   if(w.length)$('#fmsg').innerHTML=`<div class="msg warn">Qeydə alındı, amma yoxlayın: ${w.join(', ')}.</div>`;
   else $('#fmsg').innerHTML=`<div class="msg ok">${esc(n)} — giriş qeydə alındı.</div>`;
   drawTabs();
@@ -2426,7 +2446,7 @@ function pkSheet(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək edə
   </div>
   <label>Paylaşım başlığı<input type="text" id="pk-title" maxlength="160" autocomplete="off" placeholder="Şirkət adı" value="${esc(ui.pkTitle||'')}"></label>
   <p class="note" style="margin:-6px 0 8px">Seçilmiş şirkət(lər): <b>${esc(selectedCompanies.join(', ')||'Şirkət göstərilməyib')}</b>. PDF, PPT və Excel fayllarında bu ad başlıqda göstərilir.</p>
-  ${finSee()?`<label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px"><input type="checkbox" id="pk-fin" style="width:20px;height:20px;flex:none;margin:0"${ui.pkFin?' checked':''}> FİN kodunu göstər</label>`:''}
+  ${finSee()?`<label style="display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px"><input type="checkbox" id="pk-fin" style="width:20px;height:20px;flex:none;margin:0"${ui.pkFin?' checked':''}> ID nömrəsini göstər</label>`:''}
   <div class="count">${recs.length} işçi</div>
   <div class="list" style="margin-bottom:14px">${recs.map(r=>`<div class="row" style="cursor:default">${av(r)}<div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${esc(r.c||'—')}</span><span class="meta">${fmtT(r.i,r.it)}${r.o?' → '+fmtT(r.o,r.ot):''}</span></div><button type="button" class="btn small" data-act="pkrm" data-id="${esc(r.id)}" aria-label="Siyahıdan çıxar">✕</button></div>`).join('')}</div>`);
 }
@@ -2475,7 +2495,7 @@ async function pkMake(){if(ROLE!=='admin'){toast('Yalnız Admin ixrac və yedək
     wrap('700 36px '+F,r.n||'—',nameW,2).forEach(t=>lines.push({t,f:'700 36px '+F,c:'#13201e',h:44}));
     const bodyW=cardX+cardW-30-textX;
     if(r.c)wrap('26px '+F,r.c,bodyW,2).forEach(t=>lines.push({t,f:'26px '+F,c:'#3c4a47',h:35}));
-    if(showFin)lines.push({t:'FİN: '+(r.f||'yoxdur'),f:'26px '+F,c:'#3c4a47',h:35});
+    if(showFin)lines.push({t:'ID: '+(r.f||'yoxdur'),f:'26px '+F,c:'#3c4a47',h:35});
     if(r.i){
       const end=r.o||(r.m==='Araşdırma'&&r.md?r.md:TODAY()),nd=Math.max(1,dnum(end)-dnum(r.i)+1);
       lines.push({t:'İşlədiyi gün: '+nd+' gün'+(r.o||r.m==='Araşdırma'?'':' (davam edir)'),f:'700 26px '+F,c:'#1d5fd1',h:35});
@@ -2912,7 +2932,7 @@ async function pkPdf(ps){
     x.font='700 20px '+F;const pw=Math.ceil(x.measureText(p.st).width)+32;
     x.fillStyle='#13201e';x.font='700 34px '+F;x.fillText(fit('700 34px '+F,p.n,bw-(tx-bx)-pw-50),tx,y+52);
     x.fillStyle='#3c4a47';x.font='24px '+F;x.fillText(fit('24px '+F,p.c||'—',bw-(tx-bx)-30),tx,y+88);
-    if(showFin){x.fillStyle='#5a6a66';x.font='22px '+F;x.fillText('FİN: '+(p.f||'yoxdur'),tx,y+122)}
+    if(showFin){x.fillStyle='#5a6a66';x.font='22px '+F;x.fillText('ID: '+(p.f||'yoxdur'),tx,y+122)}
     x.fillStyle=pc[0];rr(bx+bw-24-pw,y+22,pw,38,19);x.fill();x.fillStyle=pc[1];x.font='700 20px '+F;x.textAlign='center';x.fillText(p.st,bx+bw-24-pw/2,y+48);x.textAlign='left';
     y+=bh+14;
     /* ümumi göstəricilər */
@@ -3088,7 +3108,7 @@ async function sectionPptx(recs,nm,scopeName){
       b+=mk(()=>rid?pic(40,108,150,150,rid):shape(40,108,150,150,para(pkIni(p.n),{sz:44,b:1,c:'FFFFFF',al:'ctr'}),{geom:'ellipse',fill:hue}),'fade',0,500);
       b+=mk(()=>shape(215,104,760,52,para(p.n+(pg?' (davamı)':''),{sz:28,b:1})),'fade',200,500);
       b+=shape(215,158,760,36,para(p.c||'—',{sz:18,c:'3C4A47'}));
-      if(showFin)b+=shape(215,194,760,34,para('FİN: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'}));
+      if(showFin)b+=shape(215,194,760,34,para('ID: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'}));
       b+=mk(()=>shape(1040,112,200,38,para(p.st,{sz:14,b:1,c:pc[1].slice(1).toUpperCase(),al:'ctr'}),{geom:'roundRect',fill:pc[0].slice(1).toUpperCase()}),'fade',400,500);
       stats.forEach((st,i)=>{b+=mk(()=>shape(215+i*255,238,243,66,para(st[0],{sz:12,c:'5A6A66'})+para(st[1],{sz:17,b:1,c:'1D5FD1'}),{geom:'roundRect',fill:'E7EEFB',ins:14}),'fade',500+i*200,500)});
       b+=mk(()=>table(40,326,CW,rows),'fade',1400,700);
@@ -3159,7 +3179,7 @@ async function pkPptx(ps){
       else body+=shape(40,108,150,150,para(pkIni(p.n),{sz:44,b:1,c:'FFFFFF',al:'ctr'}),{geom:'ellipse',fill:(()=>{const h=pkHue(p.c||p.n||'')/360,q=.4,a=.52*Math.min(q,1-q),f=n=>{const k=(n+h*12)%12,v=q-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')};return (f(0)+f(8)+f(4)).toUpperCase()})()});
       body+=shape(215,104,760,52,para(p.n+(pg?' (davamı)':''),{sz:28,b:1}))
         +shape(215,158,760,36,para(p.c||'—',{sz:18,c:'3C4A47'}))
-        +(showFin?shape(215,194,760,34,para('FİN: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'})):'')
+        +(showFin?shape(215,194,760,34,para('ID: '+(p.f||'yoxdur'),{sz:16,c:'5A6A66'})):'')
         +shape(1040,112,200,38,para(p.st,{sz:14,b:1,c:pc[1].slice(1).toUpperCase(),al:'ctr'}),{geom:'roundRect',fill:pc[0].slice(1).toUpperCase()});
       stats.forEach((s,i)=>{body+=shape(215+i*255,238,243,66,para(s[0],{sz:12,c:'5A6A66'})+para(s[1],{sz:17,b:1,c:'1D5FD1'}),{geom:'roundRect',fill:'E7EEFB',ins:14})});
       body+=table(40,326,rows);
@@ -3214,10 +3234,10 @@ async function pkPptx(ps){
   media.forEach((b,i)=>files.push({name:`ppt/media/m${i+1}.jpeg`,data:b}));
   return new File([await zipWrite(files)],pkFile('pptx'),{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
 }
-/* Sadə Excel: yuxarıda loqo + başlıq, sonra cədvəl: Ad Soyad Ata adı, FİN, Şirkət, Giriş/Çıxış tarixi və saatı */
+/* Sadə Excel: yuxarıda loqo + başlıq, sonra cədvəl: Ad Soyad Ata adı, ID, Şirkət, Giriş/Çıxış tarixi və saatı */
 async function pkXlsx(ps){
   const showFin=finSee()&&ui.pkFin;
-  const COLS=[['№',9],['Ad Soyad Ata adı',36],['FİN',12],['Şirkət',32],['Giriş tarixi',14],['Giriş saatı',11],['Çıxış tarixi',14],['Çıxış saatı',11]].filter((c,i)=>!(i===2&&!showFin));
+  const COLS=[['№',9],['Ad Soyad Ata adı',36],['ID',12],['Şirkət',32],['Giriş tarixi',14],['Giriş saatı',11],['Çıxış tarixi',14],['Çıxış saatı',11]].filter((c,i)=>!(i===2&&!showFin));
   const nC=COLS.length,L=i=>String.fromCharCode(65+i),last=L(nC-1),HR=5;
   const cos=[...new Set([].concat(...ps.map(p=>p.ents.map(e=>e.c))).filter(Boolean))].sort(az);
   const title=(ui.pkTitle||'').trim();
@@ -3547,7 +3567,7 @@ function drawAn(){
   el.innerHTML=(ui.st&&ui.st!=='Araşdırma'?'':sec('Araşdırma','Araşdırma','Şəxs ərazidə deyil, amma siyahıda görünür və çıxışı verilməyib. Ərazidə sayına daxil deyil.'))+(ui.st&&ui.st!=='Şübhəli hal'?'':sec('Şübhəli hal','Şübhəli hal','Şəxs ərazidədir, amma qeydiyyatdan keçməyib. Ərazidə sayına daxildir.'))+`<p class="note">Status təyin etmək üçün Jurnalda qeyd üzərinə basın və “Status” sahəsindən seçin.</p>`;
 }
 function vAn(){
-  $('#view').innerHTML=`<div class="tools three"><input type="search" id="q" placeholder="Ad, FİN və ya şirkət axtar" value="${esc(ui.q)}"><select id="st" aria-label="Status">${[['','Bütün anormal statuslar'],['Araşdırma','Araşdırma'],['Şübhəli hal','Şübhəli hal']].map(([v,t])=>`<option value="${v}"${v===ui.st?' selected':''}>${t}</option>`).join('')}</select><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div><div id="list"></div>`;
+  $('#view').innerHTML=`<div class="tools three"><input type="search" id="q" placeholder="Ad, ID və ya şirkət axtar" value="${esc(ui.q)}"><select id="st" aria-label="Status">${[['','Bütün anormal statuslar'],['Araşdırma','Araşdırma'],['Şübhəli hal','Şübhəli hal']].map(([v,t])=>`<option value="${v}"${v===ui.st?' selected':''}>${t}</option>`).join('')}</select><select id="co" aria-label="Şirkət">${coOptions(ui.co,true)}</select></div><div id="list"></div>`;
   const co=$('#co');
   if(co&&Array.isArray(ui.cos))Array.from(co.options).forEach(o=>o.selected=ui.cos.includes(o.value));
   drawAn();
@@ -3595,7 +3615,7 @@ function editSheet(id){
   <p style="margin:0 0 12px">${pill(r)} <span class="note">Ərazidə qalma: ${dur(r)}</span></p>
   ${errs.length?`<div class="msg warn">${errs.map(esc).join('<br>')}</div>`:''}
   <label>Ad Soyad Ata adı<input type="text" id="en" value="${esc(r.n)}"></label>
-  <div class="two"><label>FİN kodu<input type="text" id="ef" maxlength="7" value="${finSee()?esc(r.f):''}" placeholder="${finSee()?'':'Gizlidir (dəyişmək üçün yeni FİN yazın)'}" style="text-transform:uppercase"></label>
+  <div class="two"><label>ID nömrəsi<input type="text" id="ef" value="${finSee()?esc(r.f):''}" readonly placeholder="${finSee()?'':'Gizlidir'}"></label>
   <label>Şirkət<input type="text" id="ec" list="cos2" value="${esc(r.c)}"></label></div><datalist id="cos2">${S.cos.filter(c=>!coIsOff(c)||c===r.c).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="two"><label>Giriş tarixi<input type="date" id="ei" value="${esc(r.i)}"></label>
   <label>Giriş saatı<input type="time" id="eit" value="${esc(r.it||'')}"></label></div>
@@ -3615,7 +3635,7 @@ function editSheet(id){
     if(i&&o&&(o+'T'+($('#eot').value||'00:00'))<(i+'T'+($('#eit').value||'00:00'))){$('#emsg').innerHTML='<div class="msg err">Çıxış vaxtı girişdən əvvəl ola bilməz.</div>';return}
     const sbt=$('#esave');if(sbt){sbt.disabled=true;sbt.classList.add('lx-busy');sbt.setAttribute('aria-busy','true')}
     try{
-      await store.putSure(Object.assign({},r,{n,f:($('#ef').value.trim().toUpperCase()||(finSee()?'':(r.f||''))),c:$('#ec').value.trim(),i,it:i?$('#eit').value:'',o,ot:o?$('#eot').value:'',m,md:m?($('#emd').value||TODAY()):'',q:$('#eq').value.trim(),xq:$('#exq').value.trim()},newPh?{ph:newPh}:{}),true);
+      await store.putSure(Object.assign({},r,{n,f:r.f,c:$('#ec').value.trim(),i,it:i?$('#eit').value:'',o,ot:o?$('#eot').value:'',m,md:m?($('#emd').value||TODAY()):'',q:$('#eq').value.trim(),xq:$('#exq').value.trim()},newPh?{ph:newPh}:{}),true);
       if(newPh){for(const x of peopleRecs(r).filter(x=>x.id!==r.id))await store.putSure(Object.assign({},x,{ph:newPh}),true)}
     }catch(e){if(sbt){sbt.disabled=false;sbt.classList.remove('lx-busy');sbt.removeAttribute('aria-busy')}$('#emsg').innerHTML='<div class="msg err">'+esc(REC_FAIL(e))+'</div>';return}
     if(!col)syncCos();closeSheet();refresh();toast('Yadda saxlanıldı');
@@ -3894,9 +3914,10 @@ async function localScan(file,say){
   };
   const names=()=>acc.p.every(Boolean);
   /* ad tam oxunub və FİN ya tapılıb, ya köhnə nəsildir, ya da vəsiqədə FİN başlığı yoxdur (FİN arxa üzdədir) */
-  const full=()=>names()&&acc.fins.size>0;
+  const full=()=>names();
   /* Arxa üz: aşağıdakı MRZ zolağı, yalnız MRZ simvolları ilə oxunur */
   const mrzPass=async()=>{
+    return; /* FİN artıq oxunmur */
     const WL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<';
     for(const [from,bin] of [[0.62,0],[0.72,1]]){
       const c0=toCanvas(im,rot,2000),y0=Math.round(c0.height*from),st=document.createElement('canvas');
@@ -3925,6 +3946,7 @@ async function localScan(file,say){
   else take(parseCardText(await read(enhance(toCanvas(im,rot,1400),0,false),6)));
   /* yeni nəsil ön üz: «Fərdi identifikasiya nömrəsi» yazısının altındakı bölgəni ayrıca, böyüdərək və yalnız hərf/rəqəm ilə oxu */
   const finPass=async()=>{
+    return; /* FİN artıq oxunmur */
     try{
       const cv=toCanvas(im,rot,2000);
       try{await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''})}catch(e){}
@@ -4003,16 +4025,16 @@ async function scanCard(file,done,sel){
       return;
     }
   }
-  const n=v.n||'',f=String(v.f||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);
+  const n=v.n||'',f='';
   const conflictMsg='Arxa üzdəki aşağı koddan FİN iki üsulla eyni çıxmadı, ona görə yazılmadı. Şəkli yenidən çəkin və ya FİN-i əllə yazın.';
-  if(!n&&!f){say('Axtarış üçün oxuna bilən məlumat tapılmadı. Vəsiqənin şəklini daha aydın seçin və ya məlumatı əllə daxil edin.','warn');return}
+  if(!n){say('Axtarış üçün oxuna bilən məlumat tapılmadı. Vəsiqənin şəklini daha aydın seçin və ya məlumatı əllə daxil edin.','warn');return}
   ui.scanDone=done;done({n,f});
   const chk='Oxunan məlumatlarla axtarış aparıldı. Nəticəni vəsiqə ilə tutuşdurub təsdiqləyin.';
-  let msg,cls=(f.length===7&&!local)?'ok':'warn';
+  let msg,cls=(n&&!local)?'ok':'warn';
   if(v.note==='conflict'){msg=chk;cls='warn'}
-  else msg=chk+(f.length===7?' Vəsiqə şəkli saxlanmadı.':'');
+  else msg=chk+(n?' Vəsiqə şəkli və FİN saxlanmadı.':'');
   say(msg,cls);
-  const al=v.alts;if(al&&(al.f.length||al.n.length))box.insertAdjacentHTML('beforeend','<div class="sug"><small class="note">Başqa oxunuş variantları (toxunub seçin):</small>'+al.f.map(x=>'<button type="button" data-act="alt" data-k="f" data-v="'+esc(x)+'">FİN: '+esc(x)+'</button>').join('')+al.n.map(x=>'<button type="button" data-act="alt" data-k="n" data-v="'+esc(x)+'">Ad: '+esc(x)+'</button>').join('')+'</div>');
+  const al=v.alts;if(al&&al.n.length)box.insertAdjacentHTML('beforeend','<div class="sug"><small class="note">Başqa oxunuş variantları (toxunub seçin):</small>'+al.n.map(x=>'<button type="button" data-act="alt" data-k="n" data-v="'+esc(x)+'">Ad: '+esc(x)+'</button>').join('')+'</div>');
 }
 
 /* ---------- Vəsiqə şəkli: birbaşa kamera və qalereya ---------- */
@@ -4231,7 +4253,7 @@ function idWizard(t){
   <div class="card stack" style="margin-bottom:12px${IDW.t==='exit'?';display:none':''}"><b>Üz tanıma şəkili əlavə et</b>
     <p class="note" style="margin:0">Vəsiqəni qaleryadan seçin. Yalnız vəsiqədəki üz şəkli kəsilib kartın profil şəkli olur; yazılara toxunulmur.</p><div id="idp1"></div></div>
   <div class="card stack"><b>Vəsiqəni Qaleryadan oxut</b>
-    <p class="note" style="margin:0">Yeni nəsil (AA/AB): FİN «Fərdi identifikasiya nömrəsi» yazısının altından götürülür. Köhnə nəsil (AZE): ad, soyad, ata adı və FİN ön üzdədir; FİN ən aşağıdakı kodun soldan 29–35-ci simvollarından götürülür. Vəsiqə şəkli saxlanmır.</p><div id="idp2"></div></div>
+    <p class="note" style="margin:0">Vəsiqədən yalnız ad, soyad və ata adı oxunur. FİN oxunmur və saxlanmır; işçiyə tətbiq avtomatik 6 rəqəmli ID nömrəsi verir. Vəsiqə şəkli saxlanmır.</p><div id="idp2"></div></div>
   <button type="button" class="btn ok block" id="idfin" style="margin-top:12px">${IDW.t==='exit'?'Bağla':'Formaya keç'}</button>`);
   o.querySelector('#idx').onclick=idClose;o.querySelector('#idfin').onclick=idClose;
   if(IDW.t!=='exit')idP1();idP2();
@@ -4307,15 +4329,15 @@ function scanPick(kind,t){
   const run=f=>{
     if(t==='main'){entrySheet();scanCard(f,fillForm,'#scanmsg')}
     else if(t==='entry')scanCard(f,fillForm,'#scanmsg');
-    else if(t==='exit')scanCard(f,v=>{const q=$('#xfq');if(q){q.value=v.f||v.n;xfDraw()}},'#xfmsg');
+    else if(t==='exit')scanCard(f,v=>{const q=$('#xfq');if(q){q.value=v.n||'';xfDraw()}},'#xfmsg');
   };
   if(kind==='cam')openCam(run);else pickFile('gal',run);
 }
 function fillForm(v){
   const f=ui.form;
   if(v.n){f.n=v.n;const a=$('#fn');if(a)a.value=v.n}
-  if(v.f){f.f=v.f;const a=$('#ff');if(a)a.value=v.f}
-  const old=S.recs.find(r=>(v.f&&r.f===v.f)||(v.n&&norm(r.n)===norm(v.n)));
+  formIdSync();
+  const old=S.recs.find(r=>(v.n&&norm(r.n)===norm(v.n)));
   if(old&&!f.c){f.c=old.c;setEntryCo(old.c)}
   ui.dup=false;drawSug();
 }
@@ -4504,7 +4526,7 @@ async function faceSearch(file,sel,onPick){
   say('<div class="msg ok">Vəsiqədəki üz axtarılır…</div>');
   let qs=[];
   try{qs=await fdQueryFaces(await loadImg(file))}
-  catch(e){say('<div class="msg err">Üz tanıma modeli yüklənmədi (internet lazımdır). Ad/FİN ilə axtarış işləyir.</div>');return}
+  catch(e){say('<div class="msg err">Üz tanıma modeli yüklənmədi (internet lazımdır). Ad/ID ilə axtarış işləyir.</div>');return}
   if(!qs.length){say('<div class="msg warn">Şəkildə üz tapılmadı. Vəsiqəni yaxından, üz hissəsi aydın görünən şəkildə çəkin.</div>');return}
   try{await fdEnsure(people,(i,n)=>say('<div class="msg ok">Profil şəkilləri yoxlanılır… '+i+' / '+n+'</div>'))}
   catch(e){say('<div class="msg err">Profil şəkilləri yoxlanıla bilmədi (üz tanıma modeli yüklənmədi).</div>');return}
@@ -4514,9 +4536,9 @@ async function faceSearch(file,sel,onPick){
   const hits=all.filter(x=>x.d<=FD_MAYBE).slice(0,5);
   const info=`<p class="note" style="margin:8px 0 0">Vəsiqədə ${qs.length} üz tapıldı · bütün sistem bölmələrindən ${people.length} şəkilli işçi üzrə ${checked} profil şəkli müqayisə edildi${FD.withoutPhoto?' · '+FD.withoutPhoto+' işçinin müqayisə üçün profil şəkli yoxdur':''}${skipped?' · <b>'+skipped+' profil şəklində üz tapılmadı</b> (həmin işçilərin şəkillərini yeniləyin)':''}</p>`;
   if(!hits.length){
-    say('<div class="msg warn">Etibarlı üz uyğunluğu tapılmadı. Zəif uyğunluqlar əlaqəsiz şəxsləri göstərməmək üçün gizlədildi. Profil şəkli olmayan işçilər ad/FİN axtarışı ilə tapılmalıdır.</div>'+info);return;
+    say('<div class="msg warn">Etibarlı üz uyğunluğu tapılmadı. Zəif uyğunluqlar əlaqəsiz şəxsləri göstərməmək üçün gizlədildi. Profil şəkli olmayan işçilər ad/ID axtarışı ilə tapılmalıdır.</div>'+info);return;
   }
-  say('<b>Ən yaxın üz uyğunluqları</b><p class="note" style="margin:2px 0 8px">Namizədlər məsafəyə görə sıralanıb. Zəif oxşarlıq da göstərilir; düzgün işçini şəkillə əl ilə yoxlayın.</p><div class="list">'+hits.map((h,i)=>`<div class="row" data-fi="${i}" style="cursor:pointer"><span class="av"><img data-zoom src="${h.p.ph}" alt=""></span><div class="who"><span class="nm">${esc(h.p.n)}</span><span class="sub">${esc(h.p.f||'FİN yoxdur')}${h.p.c?' · '+esc(h.p.c):''}${h.p.statuses&&h.p.statuses.length?' · '+esc(h.p.statuses.join(', ')):''}</span><span class="meta">${h.d<=FD_STRONG?'Güclü oxşarlıq':h.d<=FD_MAYBE?'Mümkün oxşarlıq':'Zəif oxşarlıq — əl ilə yoxlayın'} · məsafə ${h.d.toFixed(2)}</span></div></div>`).join('')+'</div>'+info);
+  say('<b>Ən yaxın üz uyğunluqları</b><p class="note" style="margin:2px 0 8px">Namizədlər məsafəyə görə sıralanıb. Zəif oxşarlıq da göstərilir; düzgün işçini şəkillə əl ilə yoxlayın.</p><div class="list">'+hits.map((h,i)=>`<div class="row" data-fi="${i}" style="cursor:pointer"><span class="av"><img data-zoom src="${h.p.ph}" alt=""></span><div class="who"><span class="nm">${esc(h.p.n)}</span><span class="sub">${esc(h.p.f||'ID yoxdur')}${h.p.c?' · '+esc(h.p.c):''}${h.p.statuses&&h.p.statuses.length?' · '+esc(h.p.statuses.join(', ')):''}</span><span class="meta">${h.d<=FD_STRONG?'Güclü oxşarlıq':h.d<=FD_MAYBE?'Mümkün oxşarlıq':'Zəif oxşarlıq — əl ilə yoxlayın'} · məsafə ${h.d.toFixed(2)}</span></div></div>`).join('')+'</div>'+info);
   document.querySelectorAll(sel+' [data-fi]').forEach(el=>{el.onclick=()=>onPick(hits[+el.dataset.fi].p)});
 }
 /* Axtarış zamanı da vəsiqə fotosunu istifadəçi özü kəsə bilər.
@@ -4547,7 +4569,7 @@ function fsMenu(inp){
   let o=document.getElementById('fsw');if(o)o.remove();
   o=document.createElement('div');o.id='fsw';o.className='scrim';o.style.zIndex='90';
   o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="head"><h2>Üz tanıma ilə axtar</h2><button class="btn small" id="fsx">Bağla</button></div>
-  <p class="note" style="margin-top:0">Vəsiqədən oxunan FİN (yoxdursa ad) axtarış xanasına yazılır. Vəsiqə seçildikdən sonra portret şəklini ayrıca kəsib təsdiqləyəcəksiniz. Kəsilmiş portret saxlanmır; yalnız mövcud profil şəkilləri ilə müqayisə edilir.</p>
+  <p class="note" style="margin-top:0">Vəsiqədən oxunan ad axtarış xanasına yazılır. Vəsiqə seçildikdən sonra portret şəklini ayrıca kəsib təsdiqləyəcəksiniz. Kəsilmiş portret saxlanmır; yalnız mövcud profil şəkilləri ilə müqayisə edilir.</p>
   <div class="stack"><button type="button" class="act a-scan" id="fscam">${ICON_CAM}<span>Vəsiqəni oxut axtar</span></button>
   <button type="button" class="act a-gal" id="fsgal">${ICON_IMG}<span>Vəsiqəni qaleryadan seç axtar</span></button></div>
   <div id="fsmsg" style="margin-top:10px"></div><div id="fsface" style="margin-top:10px"></div>
@@ -4555,8 +4577,8 @@ function fsMenu(inp){
   document.body.appendChild(o);
   const close=()=>{o.remove()};
   const setQ=val=>{if(!val)return;inp.value=val;inp.dispatchEvent(new Event('input',{bubbles:true}))};
-  const apply=v=>{if(!v)return;const f=String(v.f||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const n=String(v.n||'').trim();const finHit=f&&S.recs.some(r=>String(r.f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')===f);const val=finHit?f:(n||f);if(!val)return;setQ(val);toast('Axtarış: '+val+(f&&!finHit&&n?' · FIN uyğun gəlmədi, adla axtarılır':''))};
-  const pick=p=>{setQ(p.f||p.n);close();toast('Axtarış: '+(p.f||p.n))};
+  const apply=v=>{if(!v)return;const n=String(v.n||'').trim();if(!n)return;setQ(n);toast('Axtarış: '+n)};
+  const pick=p=>{setQ(p.n);close();toast('Axtarış: '+p.n)};
   let busy=false;
   const run=async f=>{
     if(!f||busy)return;busy=true;
@@ -4604,7 +4626,7 @@ function exitFinder(){
   ui.xo=new Set();ui.xsel=new Set();
   sheet(`<div class="head"><h2>Çıxış ver / Bağla</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="two"><label>Çıxış tarixi<input type="date" id="xfd" value="${TODAY()}"></label><label>Çıxış saatı<input type="time" id="xft" value="${nowHM()}"></label></div>
-  <label>Axtar<input type="search" id="xfq" placeholder="Ad və ya FİN" autocomplete="off"></label>
+  <label>Axtar<input type="search" id="xfq" placeholder="Ad və ya ID" autocomplete="off"></label>
   <div class="two" style="margin-bottom:10px"><button type="button" class="act a-scan mini" data-act="cam" data-t="exit">${ICON_CAM}<span>Vəsiqəni skan et</span></button><button type="button" class="act a-gal mini" data-act="gal" data-t="exit">${ICON_IMG}<span>Qaleryadan seç</span></button></div>
   <div id="xfmsg"></div><div id="xfl"></div><div id="xfbar" style="position:sticky;bottom:0;background:var(--bg);padding-top:8px"></div>`);
   xfDraw();
@@ -4773,7 +4795,7 @@ async function setPwUI(k){
 }
 
 /* ---------- ayarlar ---------- */
-const HEAD=['№','Ad Soyad Ata adı','FİN kodu','Şirkət','Giriş tarixi','Çıxış tarixi','Status','Ərazidə qalma (gün)','Qeyd','Status (əl ilə)','Status tarixi'];
+const HEAD=['№','Ad Soyad Ata adı','ID nömrəsi','Şirkət','Giriş tarixi','Çıxış tarixi','Status','Ərazidə qalma (gün)','Qeyd','Status (əl ilə)','Status tarixi'];
 function aoaFor(recs){return [HEAD].concat((Array.isArray(recs)?recs:S.recs).map((r,k)=>[k+1,r.n,finSee()?r.f:'',r.c,fmtT(r.i,r.it).replace('—',''),fmtT(r.o,r.ot).replace('—',''),status(r),stay(r),r.q,r.m,fmt(r.md).replace('—','')]))}
 function aoa(){return aoaFor(S.recs)}
 function copyText(txt,label){
@@ -4817,7 +4839,7 @@ function parseXlsx(buf){
       h=k;
       hs.forEach((x,j)=>{
         if(x.includes('ad soyad')&&col.n==null)col.n=j;
-        else if(x==='fin kodu'||x==='fin')col.f=j;
+        else if(x==='id nomresi'||x==='id'||x==='id nomre'||x==='fin kodu'||x==='fin')col.f=j;
         else if(x.includes('sirket')&&col.c==null)col.c=j;
         else if(x.includes('status tarix'))col.md=j;
         else if(x.includes('status')&&x.includes('el ile'))col.m=j;
@@ -4838,7 +4860,7 @@ function parseXlsx(buf){
     const a=parseDT(g(r,col.i)),b=parseDT(g(r,col.o)),md=parseDT(g(r,col.md));
     const tm=v=>{if(v===''||v==null)return '';if(typeof v==='number')return v<1?pad2(Math.floor(v*24+1e-6))+':'+pad2(Math.round((v*24%1)*60)%60):'';const m=String(v).match(/(\d{1,2}):(\d{2})/);return m?pad2(m[1])+':'+m[2]:''};
     if(!a.t&&col.it!=null)a.t=tm(g(r,col.it));if(!b.t&&col.ot!=null)b.t=tm(g(r,col.ot));
-    out.push({n,f:String(g(r,col.f)||'').trim().toUpperCase(),c:String(g(r,col.c)||'').trim(),i:a.d,it:a.t,o:b.d,ot:b.t,q:String(g(r,col.q)||''),m:String(g(r,col.m)||''),md:md.d});
+    out.push({n,f:(idValid(g(r,col.f))?String(g(r,col.f)).trim():''),c:String(g(r,col.c)||'').trim(),i:a.d,it:a.t,o:b.d,ot:b.t,q:String(g(r,col.q)||''),m:String(g(r,col.m)||''),md:md.d});
   }
   return out;
 }
@@ -4850,6 +4872,7 @@ async function importRecs(recs,mode,cos){
   let list=recs;
   if(mode==='add'){const have=new Set(S.recs.map(recKey));list=recs.filter(r=>{const k=recKey(r);if(have.has(k))return false;have.add(k);return true})}
   const fresh=list.map(mk);
+  {const _m=new Map();fresh.forEach(r=>{if(idValid(r.f))return;const k=idK(r.n);if(!_m.has(k))_m.set(k,idFor(r.n,''));r.f=_m.get(k)})}
   const newCos=[...new Set(fresh.map(r=>r.c).filter(Boolean))];
   if(col){
     if(mode==='replace'){
@@ -4873,14 +4896,14 @@ function settingsHTML(){
   if(ROLE!=='user')loadX().catch(()=>{});
   return (`${col?'<p class="note">Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.</p>':'<p class="note">Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.</p>'}
   ${ROLE==='admin'?`<details class="grp" style="margin-bottom:12px"><summary><span class="gn">Admin profili məlumatı</span></summary><div class="inner"><div class="card stack"><label>Admin adı<input id="adm-name" value="${esc(adminProfile().name)}" placeholder="Adminin ad soyadı"></label><label>Loqin<input id="adm-login" value="${esc(adminProfile().login||'admin')}" autocomplete="off" placeholder="admin"></label><label>Yeni şifrə<input type="password" id="pw-admin" placeholder="Yeni admin şifrəsi (min. 4)" autocomplete="new-password"></label><div id="admmsg"></div><div class="btns"><button class="btn primary" data-act="adminprofile-save">Məlumatları yadda saxla</button><button class="btn" data-act="setpw" data-k="admin">Şifrəni dəyiş</button></div></div></div></details>`+rolesWindow()+coCard()+areaCard():''}
-  ${(ROLE!=='admin')?(ROLE==='user'?'<p class="note">İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.</p>':''):`<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
+  ${(ROLE!=='admin')?(ROLE==='user'?'<p class="note">İstifadəçi hesabı yalnız izləmə üçündür.</p>':''):`<div class="card stack"><b>Məlumatların ixracı</b><div class="btns">
     <button class="btn primary" id="s-xlsx">Excel (.xlsx) yüklə</button>
     <button class="btn primary" id="s-pdf">PDF yüklə</button>
     <button class="btn" id="s-tsv">Cədvəli kopyala</button>
     <button class="btn" id="s-json">Yedək kopyala</button></div>
     <p class="note" style="margin:0">“Cədvəli kopyala” mətni Excel-də birbaşa yapışdırmaq üçündür. Yükləmə düyməsi brauzerdə işləməsə, kopyalama düymələrindən istifadə edin.</p></div>`}
   ${ROLE!=='admin'?'':`<div class="card stack" style="margin-top:12px"><b>Excel faylını yerləşdir</b>
-    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, FİN kodu, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
+    <p class="note" style="margin:0">Excel (.xlsx) faylını seçin. Başlıq sətri avtomatik tapılır (Ad Soyad Ata adı, ID nömrəsi, Şirkət, Giriş tarixi, Çıxış tarixi, Qeyd). Saat yazılıbsa o da oxunur. “Excel faylı yüklə” ilə çıxardığınız fayl birbaşa geri yüklənir.</p>
     <input type="file" id="s-file" accept=".xlsx,.xls,.json"><div id="s-msg"></div></div>`}
   ${ROLE==='admin'?'<div class="card stack" style="margin-top:12px"><b>Qeydləri sil</b><p class="note" style="margin:0">Qeydləri seçib silin və ya hamısını seçib birdəfəyə silin.</p><button class="btn danger" data-act="delwin">Qeydləri sil pəncərəsini aç</button></div>':''}
   ${ROLE==='admin'?satChecksCard():''}
@@ -5329,7 +5352,7 @@ async function migReadFile(){
         const n=row['Ad Soyad']||row['Ad']||row.name||row.n||'';
         if(!n)return;
         const id=String(row.id||row.ID||('x'+i));
-        pkg.main.recs[id]={id,n:String(n),c:String(row['Şirkət']||row.company||row.c||''),i:String(row['Giriş tarixi']||row.i||''),it:String(row['Giriş saatı']||row.it||''),o:String(row['Çıxış tarixi']||row.o||''),ot:String(row['Çıxış saatı']||row.ot||''),f:String(row['FİN']||row.fin||row.f||''),t:Date.now()};
+        pkg.main.recs[id]={id,n:String(n),c:String(row['Şirkət']||row.company||row.c||''),i:String(row['Giriş tarixi']||row.i||''),it:String(row['Giriş saatı']||row.it||''),o:String(row['Çıxış tarixi']||row.o||''),ot:String(row['Çıxış saatı']||row.ot||''),f:'',t:Date.now()};
       });
       migSetPkg(pkg,'Excel · '+name+' · '+pkg.excelRows+' sətir');
     }else throw new Error('Yalnız .json və ya .xlsx');
@@ -6200,7 +6223,7 @@ function vPf(){
   if(ROLE==='superadmin'){vSuperAdmin();return}
   if(ROLE!=='user')loadX().catch(()=>{});
   const defs=pfPanelDefs(),tile=d=>`<button type="button" class="pf-tile" style="--sa-tint:${d.tint}" onclick="pfPanelOpen('${d.k}')"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${d.ic}</svg></span><b>${d.t}</b><small>${d.d}</small>${d.meta?`<span class="pf-count">${d.meta}</span>`:''}</button>`;
-  const note=ROLE==='user'?'İstifadəçi hesabı yalnız izləmə üçündür. İşçilərin FİN kodları yalnız Admin və Kadrlar rollarında görünür.':(col?'Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.':'Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.');
+  const note=ROLE==='user'?'İstifadəçi hesabı yalnız izləmə üçündür.':(col?'Qeydlər ortaq bazada saxlanır: linki açan və icazəsi olan hər kəs eyni məlumatı görür, dəyişikliklər canlı yenilənir.':'Qeydlər bu cihazın brauzerində saxlanır. Başqa telefonda açanda boş başlayır, ona görə vaxtaşırı yedək götürün.');
   $('#view').innerHTML=`<div class="pf-dash"><div id="pf-me">${pfMe()}</div>
   <div class="pf-grid">${defs.filter(d=>!d.hidden).map(tile).join('')}
     <button type="button" class="pf-tile" style="--sa-tint:#e0f2fe" data-act="appinfo"><span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${PF_IC.info}</svg></span><b>Proqram məlumatı</b><small>Tətbiqin versiyası və yeniliklər</small><span class="pf-count">${appVerLabel()}</span></button>
@@ -6563,7 +6586,7 @@ function leadDetail(k){
 const MGR_NC='Şirkət göstərilməyib';
 const mgrDutyItems=date=>(CONTRACTOR.items||[]).filter(x=>x.status!=='cancelled'&&(x.workDate||'')===date).sort((a,b)=>az(a.company||'',b.company||'')||az(a.n||'',b.n||''));
 const mgrSrcOf=w=>(w.sourceKind==='guard'?(S.recs||[]).find(x=>String(x.id)===String(w.sourceId)):w.sourceKind==='hr'?(HRDATA.employees||[]).find(x=>String(x.id)===String(w.sourceId)):(STAFF||[]).find(x=>String(x.id)===String(w.sourceId)))||{};
-const mgrWorkerRow=(w,i)=>{const src=mgrSrcOf(w);return `<div class="row" style="cursor:default;align-items:flex-start"><div class="who"><b>${i+1}. ${esc(w.n||'Ad göstərilməyib')}</b><span class="sub">Mənbə: ${esc(w.source||w.sourceKind||'—')}</span><span class="meta">Vəzifə: ${esc(src.pos||src.position||'—')} · FİN: ${esc(src.f||'—')} · Ərazi: ${esc(w.area||src.area||'—')}</span><span class="meta">Siyahıya əlavə edən: ${esc(w.by||'—')} · Tarix/saat: ${w.created?fmtDT(w.created):'—'}</span><div style="margin-top:5px">${verPill(w)}</div></div></div>`};
+const mgrWorkerRow=(w,i)=>{const src=mgrSrcOf(w);return `<div class="row" style="cursor:default;align-items:flex-start"><div class="who"><b>${i+1}. ${esc(w.n||'Ad göstərilməyib')}</b><span class="sub">Mənbə: ${esc(w.source||w.sourceKind||'—')}</span><span class="meta">Vəzifə: ${esc(src.pos||src.position||'—')} · ID: ${esc(src.f||'—')} · Ərazi: ${esc(w.area||src.area||'—')}</span><span class="meta">Siyahıya əlavə edən: ${esc(w.by||'—')} · Tarix/saat: ${w.created?fmtDT(w.created):'—'}</span><div style="margin-top:5px">${verPill(w)}</div></div></div>`};
 function mgrDutySheet(k){
   const date=MANAGER_DUTY_DATE||TODAY(),all=mgrDutyItems(date);
   let list=all,title='Yazılan işçilər (cəmi)';
@@ -7447,7 +7470,7 @@ async function exportPdf(out,sourceRecs){if(ROLE!=='admin'){toast('Yalnız Admin
   if(!recs.length){toast('İxrac üçün qeyd yoxdur');return}
   const endBusy=shareBrandBusy('PDF hazırlanır…');
   toast('PDF hazırlanır…');
-  const head=['№','Ad Soyad Ata adı','FİN','Şirkət','Giriş','Çıxış','Status','Müddət'],cw=[60,360,120,340,220,220,160,174];
+  const head=['№','Ad Soyad Ata adı','ID','Şirkət','Giriş','Çıxış','Status','Müddət'],cw=[60,360,120,340,220,220,160,174];
   const W=1754,H=1240,M=50,RH=36,HH=44,top=110,per=Math.floor((H-top-HH-M-30)/RH),np=Math.ceil(recs.length/per),F='Arial,"Segoe UI",Roboto,sans-serif',pages=[];
   const fit=(x,t,w)=>{if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
   for(let p=0;p<np;p++){
@@ -7495,7 +7518,7 @@ async function delRecs(ids){
 function delSheet(){
   if(ROLE!=='admin')return;ui.del=new Set();
   sheet(listHead('Qeydləri sil')+`<p class="note">Qeydləri tək-tək seçin, “Hamısını seç” ilə siyahını seçin və ya bütün qeydləri birdəfəyə silin. Silinənlər geri qaytarılmır, əvvəlcə ixrac edib saxlayın.</p>
-  <input type="search" id="dq" placeholder="Ad, FİN və ya şirkət axtar"><div class="count" id="dcnt" style="margin-top:10px"></div>
+  <input type="search" id="dq" placeholder="Ad, ID və ya şirkət axtar"><div class="count" id="dcnt" style="margin-top:10px"></div>
   <div class="btns" style="margin-bottom:10px"><button class="btn" id="dsel" type="button"></button><button class="btn danger" id="ddel" type="button">Seçilmişləri sil</button></div>
   <div class="list" id="dl"></div><button class="btn danger block" id="dall" type="button" style="margin-top:14px">Bütün qeydləri sil</button>`);
   delDraw();
@@ -8760,9 +8783,9 @@ function wcList(){
 }
 /* FİN və telefon yalnız həm göndərənin, həm də alanın rolu Admin / Kadrlar olduqda karta yazılır */
 function wcData(w,peer){
-  const full=finSee()&&['admin','hr'].includes(dmRole(peer));
+  const full=['admin','hr'].includes(ROLE)&&['admin','hr'].includes(dmRole(peer));
   const o={n:w.n,c:w.c,pos:w.pos,src:w.src,st:w.st};
-  if(full&&w.f)o.f=w.f;
+  if(w.f)o.f=w.f;
   if(full&&w.tel)o.tel=w.tel;
   if(w.ph&&w.ph.length<60000)o.ph=w.ph;
   return o;
@@ -8772,7 +8795,7 @@ function wcHTML(k){
   const img=typeof k.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(k.ph);
   const face=img?`<span class="av" style="width:52px;height:52px"><img src="${k.ph}" alt=""></span>`:av({n:String(k.n)});
   const line=(a,b)=>b?`<span style="display:block;font-size:12.5px">${a}${esc(b)}</span>`:'';
-  return `<div class="wcard" style="display:flex;gap:10px;align-items:flex-start;white-space:normal;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px;margin:2px 0;min-width:210px">${face}<div style="min-width:0"><small style="margin:0">🪪 İşçi kartı · ${esc(k.src||'')}</small><b style="display:block">${esc(k.n)}</b>${line('Şirkət: ',k.c)}${line('Vəzifə: ',k.pos)}${line('FİN: ',k.f)}${line('Telefon: ',k.tel)}${line('',k.st)}</div></div>`;
+  return `<div class="wcard" style="display:flex;gap:10px;align-items:flex-start;white-space:normal;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px;margin:2px 0;min-width:210px">${face}<div style="min-width:0"><small style="margin:0">🪪 İşçi kartı · ${esc(k.src||'')}</small><b style="display:block">${esc(k.n)}</b>${line('Şirkət: ',k.c)}${line('Vəzifə: ',k.pos)}${line('ID: ',k.f)}${line('Telefon: ',k.tel)}${line('',k.st)}</div></div>`;
 }
 function wcPick(peer){
   if(!dmAllowed(peer)){toast('Bu hesabla yazışmağa icazə yoxdur');return}
@@ -10288,6 +10311,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.2.4',d:'20.12.2026',items:["ID nömrəsi bütün rollarda görünür (Admin, Kadrlar, Rəhbər, Sətəm, Menecer, Podratçı, İstifadəçi, Mühafizə): siyahı, axtarış, redaktə, vəsiqə, Excel/PDF/PPT/şəkil paylaşımı və iş kartında. Server tərəfdə 08_id_hamiya.sql işə salınmalıdır."]},{v:'1.2.3',d:'20.12.2026',items:["AA1: bütün işçilərin məlumatından FİN kodu silindi (həm tətbiqdən, həm serverdən). FİN əvəzinə hər işçiyə tətbiq tərəfindən 6 rəqəmli ID nömrəsi verilir.","Yeni qeydiyyat: ID nömrəsi bazada olmayan rəqəmlərdən avtomatik yazılır; bazada artıq olan işçinin ID-si dəyişmir. Toplu girişdə də ID avtomatik verilir.","Axtarış və süzgəcdə FİN əvəzinə ID nömrəsi ilə axtarış. Vəsiqə oxunanda FİN oxunmur və saxlanmır, yalnız ad, soyad, ata adı götürülür. Excel, PDF, PPT və şəkil paylaşımında FİN əvəzinə ID yazılır."]},
   {v:'1.0.4',d:'19.12.2026',items:[["«İdxal» bölməsi ləğv edildi. «İxrac» bölməsində bölmə (AA1 giriş-çıxış, NVGÇS, texnika davamiyyəti, kadrlar, mühafizə əməkdaşları, Sətəm yoxlamaları, hesablar), qeyd növü (ərazidə olanlar, giriş edənlər, çıxış edənlər və s.) və tarix aralığı seçilərək Excel və ya PDF ixrac edilir."]]},
   {v:'1.0.3',d:'19.12.2026',items:["Bütün rollarda giriş-çıxış qeydiyyatı, davamiyyət və digər əməliyyatlar klik zamanı birbaşa serverə göndərilir və server təsdiq etməyincə icra olunmur (əvvəl cihaza yazılıb sonra göndərmə rejimi ləğv edildi).", "Serverə çatmaq mümkün olmasa, əməliyyat itmir: cihazda gözləmədə saxlanılır, istifadəçiyə bildirilir və bağlantı bərpa olunanda avtomatik göndərilir."]},
   {v:'1.0.2',d:'19.12.2026',items:["Şirkət məlumatlarının idarə edilməsi bir paneldə birləşdirildi: Yedək və bərpa, İxrac, İdxal, Sıfırlama (ayrı «İxrac və idxal» və «Bərpa və sıfırlama» bölmələri ləğv edildi).", "Eyni işi görən «Tam yedək yarat» və «Tam bazanı ixrac et» düymələri vahid «Yedək yarat və yüklə» düyməsinə çevrildi.", "Yedək və bərpa rolları və hesabları da əhatə edir (yalnız serverdə olmayanlar əlavə olunur, mövcud hesab və şifrələrə toxunulmur).", "Yedək və bərpa serveri tanıyır: yedək faylına server və şirkət kodu yazılır, bərpa zamanı fayl cari serverlə yoxlanılır; başqa serverə aid yedək yalnız ayrıca təsdiqlə qəbul edilir."]},
@@ -10667,8 +10691,8 @@ function lgxRules(){
   var h='<p class="note" style="margin-bottom:12px">Bu qaydalar tətbiqdən istifadə edən bütün işçilərə, şirkət nümayəndələrinə və rəhbərliyə aiddir. Tətbiqə daxil olan hər kəs bu qaydalarla razılaşmış sayılır.</p>';
   h+=lgxSec('1. Ümumi məlumat','<p>«Giriş-Çıxış Sistemi» obyektə daxil olan və obyektdən çıxan şəxslərin, texnikanın və yük nəqliyyat vasitələrinin vahid və dəqiq uçotunu aparmaq, ərazidə kimin olduğunu real vaxtda görmək üçündür.</p><ul><li>Tətbiq yalnız xidməti məqsədlər üçün istifadə olunur.</li><li>Hər şirkətin məlumatı öz Şirkət ID-si ilə ayrıdır və başqa şirkətlərə görünmür.</li><li>Hər istifadəçi yalnız öz roluna verilmiş bölmələri görür və dəyişdirə bilər.</li></ul>',true);
   h+=lgxSec('2. Hesab və şifrə','<ul><li>Hesab və şifrə yalnız sizə məxsusdur. Onu başqasına verməyin, başqasının hesabı ilə daxil olmayın.</li><li>Şifrəni yazılı şəkildə açıq yerdə saxlamayın. «Şifrəni yadda saxla» seçimini yalnız şəxsi cihazda işlədin.</li><li>Ortaq (növbə) cihazında işi bitirdikdən sonra hesabdan çıxın.</li><li>Loqin və ya şifrəni unutduqda giriş ekranındakı «Loqin və ya şifrəmi unutmuşam» bölməsindən sorğu göndərin.</li><li>Hesabınızın icazəsiz istifadə olunduğundan şübhələnirsinizsə, dərhal Admin və ya Platforma sahibi ilə əlaqə saxlayın.</li></ul>');
-  h+=lgxSec('3. Giriş-çıxış qeydiyyatı','<ol><li>Hər giriş və hər çıxış hadisənin baş verdiyi anda qeydə alınmalıdır. «Sonra yazaram» yanaşması yolverilməzdir.</li><li>Ad, soyad, FİN, şirkət və giriş vaxtı dəqiq yazılır. Məlumat uydurulmur və təxmini yazılmır.</li><li>Eyni şəxs üçün təkrar giriş qeydi yaratmazdan əvvəl onun artıq ərazidə olub-olmadığını yoxlayın.</li><li>Şəxs çıxdıqda çıxış qeydi vaxtında verilir. Çıxışı verilməyən şəxs ərazidə sayılır.</li><li>Yanlış qeyd aşkar edildikdə onu özbaşına silməyin, düzəliş üçün səlahiyyətli şəxsə müraciət edin.</li><li>Texnika və yük nəqliyyat vasitələri üçün nişan, sürücü və şirkət məlumatı eyni qaydada qeydə alınır.</li></ol>');
-  h+=lgxSec('4. Foto, video və şəxsi məlumatlar','<ul><li>Vəsiqəni oxutduqda şəklin özü saxlanılmır, yalnız tələb olunan məlumatlar (ad, soyad, FİN) qeydə alınır.</li><li>Avadanlıq, ləvazimat və nəqliyyat üçün çəkilən foto və videolar yalnız xidməti yoxlama üçündür.</li><li>Qeydlərin ekran görüntüsünü çəkmək, onları üçüncü şəxslərə vermək, sosial şəbəkələrdə və mesajlaşma tətbiqlərində paylaşmaq qadağandır.</li><li>Şəxsi məlumatlara yalnız vəzifə borcunu yerinə yetirmək üçün baxılır.</li></ul>');
+  h+=lgxSec('3. Giriş-çıxış qeydiyyatı','<ol><li>Hər giriş və hər çıxış hadisənin baş verdiyi anda qeydə alınmalıdır. «Sonra yazaram» yanaşması yolverilməzdir.</li><li>Ad, soyad, şirkət və giriş vaxtı dəqiq yazılır. Məlumat uydurulmur və təxmini yazılmır.</li><li>Eyni şəxs üçün təkrar giriş qeydi yaratmazdan əvvəl onun artıq ərazidə olub-olmadığını yoxlayın.</li><li>Şəxs çıxdıqda çıxış qeydi vaxtında verilir. Çıxışı verilməyən şəxs ərazidə sayılır.</li><li>Yanlış qeyd aşkar edildikdə onu özbaşına silməyin, düzəliş üçün səlahiyyətli şəxsə müraciət edin.</li><li>Texnika və yük nəqliyyat vasitələri üçün nişan, sürücü və şirkət məlumatı eyni qaydada qeydə alınır.</li></ol>');
+  h+=lgxSec('4. Foto, video və şəxsi məlumatlar','<ul><li>Vəsiqəni oxutduqda şəklin özü saxlanılmır, yalnız tələb olunan məlumatlar (ad, soyad) qeydə alınır.</li><li>Avadanlıq, ləvazimat və nəqliyyat üçün çəkilən foto və videolar yalnız xidməti yoxlama üçündür.</li><li>Qeydlərin ekran görüntüsünü çəkmək, onları üçüncü şəxslərə vermək, sosial şəbəkələrdə və mesajlaşma tətbiqlərində paylaşmaq qadağandır.</li><li>Şəxsi məlumatlara yalnız vəzifə borcunu yerinə yetirmək üçün baxılır.</li></ul>');
   h+=lgxSec('5. Anormal vəziyyətlər','<ul><li><b>Araşdırma</b> şəxs ərazidə olmadığı halda siyahıda görünürsə və çıxışı verilməyibsə təyin olunur. Belə şəxs «ərazidə» sayına daxil edilmir.</li><li><b>Şübhəli hal</b> şəxs ərazidədirsə, lakin qeydiyyatdan keçməyibsə təyin olunur. Belə şəxs «ərazidə» sayına daxildir.</li><li>Hər iki status yalnız səlahiyyətli şəxs tərəfindən Jurnaldakı qeyd üzərindən təyin edilir və səbəb aydın göstərilir.</li><li>Anormal hal aşkar edən istifadəçi bu barədə dərhal rəhbərliyə və ya Admin-ə məlumat verir.</li></ul>');
   h+=lgxSec('6. Rollar və səlahiyyətlər','<ul><li><b>Super Admin (Platforma sahibi)</b> bütün şirkətlərin ümumi parametrlərini və tətbiqin quruluşunu idarə edir.</li><li><b>Admin</b> öz şirkətinin hesablarını, rolları və ayarlarını idarə edir.</li><li><b>Mühafizə</b> giriş-çıxış qeydiyyatını aparır.</li><li><b>Kadrlar</b> işçi heyətinin qeydiyyatı və uçotu ilə məşğul olur.</li><li><b>Sətəm</b> ərazi yoxlamalarını həyata keçirir.</li><li><b>Podratçı/Şirkət</b> yalnız öz şirkətinə aid məlumatlara baxır.</li><li><b>Rəhbərlik</b> ümumi vəziyyətə, statistikaya və xülasələrə nəzarət edir.</li><li><b>İstifadəçi</b> yalnız ona açılmış məhdud bölmələrdən istifadə edir.</li></ul>');
   h+=lgxSec('7. Qadağan olunanlar','<ul><li>Başqasının hesabı ilə daxil olmaq və ya öz hesabını başqasına vermək.</li><li>Saxta, qəsdən yanlış və ya geriyə doğru tarixli qeyd yaratmaq.</li><li>Qeydləri icazəsiz silmək, dəyişdirmək və ya gizlətmək.</li><li>Tətbiqin işini pozmağa, qorunma sistemini aşmağa və ya məlumatları kütləvi çıxarmağa cəhd etmək.</li><li>Tətbiqdən xidməti məqsəddən kənar istifadə etmək.</li></ul><p>Qaydaların pozulması hesabın bloklanmasına və qanunvericiliyə uyğun məsuliyyətə səbəb ola bilər.</p>');
@@ -11163,7 +11187,7 @@ function acctRow(u){
   <label>Profil rolu<select id="ace-r-${e}">${roleOpts}</select></label>
   <button class="btn small primary" data-act="acsave" data-u="${e}">Dəyişiklikləri yadda saxla</button>
   <div class="pwrow"><input type="password" id="acpw-${e}" placeholder="Yeni şifrə (min. 8)" autocomplete="new-password"><button class="btn small" data-act="acpw" data-u="${e}">Şifrəni dəyiş</button></div>
-  ${r==='user'?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="note" style="margin:0">FİN kodu: <b>${a.fin?'görünür':'gizlidir'}</b></span><button class="btn small ${a.fin?'danger':'primary'}" data-act="acfin" data-u="${e}">${a.fin?'Gizlət':'Göstər'}</button></div>`:''}
+  
   <div class="btns"><button class="btn small ${a.off?'primary':'danger'}" data-act="actog" data-u="${e}">${a.off?'Blokdan çıxar':'Blokla'}</button><button class="btn small danger" data-act="acdel" data-u="${e}">Hesabı sil</button></div></div></details>`;
 }
 function acctNewForm(){
@@ -11465,7 +11489,7 @@ document.addEventListener('click',e=>{
   else if(a==='dmsend')dmSendText();
   else if(a==='phdel'){ui.form.ph='';phDraw()}
   else if(a==='alt'){if(ui.scanDone)ui.scanDone(el.dataset.k==='f'?{f:el.dataset.v}:{n:el.dataset.v});toast('Variant seçildi')}
-  else if(a==='pick'){const r=S.recs.find(x=>x.id===id);if(r){ui.form.n=r.n;ui.form.f=r.f;ui.form.c=r.c;ui.dup=false;const n=$('#fn'),f=$('#ff');setEntryCo(r.c||'');if(n)n.value=r.n;if(f)f.value=r.f||'';const sg=$('#sug');if(sg)sg.innerHTML='';const b=$('#fsave');if(b)b.textContent='Girişi qeydə al';toast('İşçi məlumatları formaya əlavə edildi')}}
+  else if(a==='pick'){const r=S.recs.find(x=>x.id===id);if(r){ui.form.n=r.n;ui.form.f=r.f;ui.form.c=r.c;ui.dup=false;const n=$('#fn'),f=$('#ff');setEntryCo(r.c||'');if(n)n.value=r.n;if(f)f.value=r.f||'';formIdSync();const sg=$('#sug');if(sg)sg.innerHTML='';const b=$('#fsave');if(b)b.textContent='Girişi qeydə al';toast('İşçi məlumatları formaya əlavə edildi')}}
   else if(a==='xsel'){if(el.checked)ui.xsel.add(id);else ui.xsel.delete(id);xfBar()}
   else if(a==='xall'){document.querySelectorAll('#xfl input[data-act="xsel"]').forEach(c=>{c.checked=true;ui.xsel.add(c.dataset.id)});xfBar()}
   else if(a==='xclear'){ui.xsel.clear();xfDraw()}
@@ -11488,9 +11512,10 @@ document.addEventListener('input',e=>{
   else if(id==='df'||id==='dt'){ui[id]=e.target.value;ui.lim=60;drawLog()}
   else if(id==='fn'||id==='ff'||id==='fc'||id==='fd'||id==='ft'||id==='fq'){
     const k={fn:'n',ff:'f',fc:'c',fd:'d',ft:'t',fq:'q'}[id];
+    if(id==='ff')return;
     ui.form[k]=e.target.value;ui.dup=false;
     const b=$('#fsave');if(b)b.textContent='Girişi qeydə al';
-    if(id==='fn'||id==='ff')drawSug();
+    if(id==='fn'){formIdSync();drawSug()}
   }
 });
 document.addEventListener('change',async e=>{

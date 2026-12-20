@@ -1,6 +1,22 @@
 {
-  "v": "1.2.2",
+  "v": "1.2.4",
   "log": [
+    {
+      "v": "1.2.4",
+      "d": "20.12.2026",
+      "items": [
+        "ID nömrəsi bütün rollarda görünür (Admin, Kadrlar, Rəhbər, Sətəm, Menecer, Podratçı, İstifadəçi, Mühafizə): siyahı, axtarış, redaktə, vəsiqə, Excel/PDF/PPT/şəkil paylaşımı və iş kartında. Server tərəfdə 08_id_hamiya.sql işə salınmalıdır."
+      ]
+    },
+    {
+      "v": "1.2.3",
+      "d": "20.12.2026",
+      "items": [
+        "AA1: bütün işçilərin məlumatından FİN kodu silindi (həm tətbiqdən, həm serverdən). FİN əvəzinə hər işçiyə tətbiq tərəfindən 6 rəqəmli ID nömrəsi verilir. Server tərəfdə 07_id_nomre.sql işə salınmalıdır.",
+        "Yeni qeydiyyat: ID nömrəsi bazada olmayan rəqəmlərdən avtomatik yazılır; bazada artıq olan işçinin ID-si dəyişmir. Toplu girişdə də ID avtomatik verilir.",
+        "Axtarış və süzgəcdə FİN əvəzinə ID nömrəsi ilə axtarış. Vəsiqə oxunanda FİN oxunmur və saxlanmır, yalnız ad, soyad, ata adı götürülür. Excel, PDF, PPT və şəkil paylaşımında FİN əvəzinə ID yazılır."
+      ]
+    },
     {
       "v": "1.2.2",
       "d": "19.12.2026",
