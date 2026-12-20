@@ -1,15 +1,36 @@
 {
-  "v": "1.2.11",
+  "v": "1.3.4",
   "log": [
     {
-      "v": "1.2.11",
+      "v": "1.3.4",
+      "d": "20.12.2026",
+      "items": [
+        "Profil: «Ünvan məlumatları»ndakı yer artıq IP ünvanına görə yox, cihazın GPS yerinə görə göstərilir (məs. Qubadlı). Mobil operatorun IP-si başqa şəhəri (Lənkəran) göstərirdi. İlk girişdə telefon yer icazəsi soruşacaq; icazə verilməsə yer IP üzrə «təxmini» yazısı ilə göstərilir."
+      ]
+    },
+    {
+      "v": "1.3.3",
+      "d": "20.12.2026",
+      "items": [
+        "NVGÇS: bir qeydə əlavə edilən şəkil və video sayına məhdudiyyət götürüldü (əvvəl şəkil 3-8, video 3 idi). Fayl ölçüsü limiti 10 MB-dan 250 MB-a qaldırıldı. Fayllar yaddaşı doldurmasın deyə hazırlanma və göndərmə bir-bir aparılır; çox sayda və ya böyük fayl olduqda qeyd daha gec yazıla bilər."
+      ]
+    },
+    {
+      "v": "1.3.2",
+      "d": "20.12.2026",
+      "items": [
+        "NVGÇS Jurnal: qeydi siləndə artıq ziyarətin hamısı (giriş və çıxış) birlikdə silinir və onların şəkil/videoları da Drive-dan silinir; əvvəl yalnız açılan qeyd silinir, giriş qalırdı. Bir qeydə əlavə edilə bilən video sayı 1-dən 3-ə qaldırıldı (hər biri 10 MB-a qədər); əvvəl ikinci video səssiz atılırdı."
+      ]
+    },
+    {
+      "v": "1.3.1",
       "d": "20.12.2026",
       "items": [
         "NVGÇS: 1,5 MB-dan böyük şəkil və videolar Google Drive-a yazılmırdı (xəta: server şəkli qəbul etmədi). Səbəb: fayl hissələri serverdəki hissə ölçüsünə (1 572 864 bayt, 256 KB-ın qatı) uyğun deyildi və fayl ölçüsü base64 doldurma simvollarına görə 1-2 bayt artıq hesablanırdı. Hər ikisi düzəldildi. Server tərəfdə dəyişiklik tələb olunmur."
       ]
     },
     {
-      "v": "1.2.10",
+      "v": "1.3.0",
       "d": "20.12.2026",
       "items": [
         "NVGÇS: bir qeydiyyata iki və daha çox şəkil əlavə ediləndə «server şəkli qəbul etmədi» xətası verirdi. Şəkillər serverə eyni anda paralel göndərilirdi. İndi şəkillər və onların hissələri ardıcıl göndərilir (yükləmə sessiyası hissələr arasında ötürülür). Server tərəfdə dəyişiklik tələb olunmur."

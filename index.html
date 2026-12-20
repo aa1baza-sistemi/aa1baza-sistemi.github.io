@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.2.11', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.3.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -5099,6 +5099,20 @@ async function getNet(){
       ||(await one('https://api.ipify.org?format=json',j=>j&&j.ip?{ip:j.ip,loc:''}:null))
       ||{ip:'',loc:''};
 }
+/* v1.3.4: yer IP-yə görə yox, cihazın GPS-inə görə təyin edilir (mobil operatorun IP-si başqa şəhəri göstərirdi) */
+async function geoReverse(la,lo){
+  const one=async(url,pick)=>{const ctl=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ctl&&ctl.abort(),6000);
+    try{const r=await fetch(url,{signal:ctl&&ctl.signal});const j=await r.json();clearTimeout(to);return pick(j)}catch(e){clearTimeout(to);return ''}};
+  const join=a=>[...new Set(a.filter(Boolean))].join(', ');
+  return (await one('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=az',j=>j&&(j.locality||j.city)?join([j.locality,j.city,j.principalSubdivision,j.countryName]):''))
+      ||(await one('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=az&lat='+la+'&lon='+lo,j=>{const a=j&&j.address;return a?join([a.village||a.town||a.suburb,a.city||a.county||a.state_district,a.state,a.country]):''}));
+}
+function geoPlace(){
+  return new Promise(ok=>{
+    if(!navigator.geolocation)return ok('');
+    navigator.geolocation.getCurrentPosition(async p=>{try{ok(await geoReverse(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)))}catch(e){ok('')}},()=>ok(''),{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+  });
+}
 function presLoadLocal(){try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}');PRES=Object.keys(o).map(k=>Object.assign({id:k},o[k]))}catch(e){}}
 function presPut(extra,last){
   if(!PS.id||!PS.role)return Promise.resolve();
@@ -5115,9 +5129,10 @@ function presStart(){
   if(PS.on)return;PS.on=true;
   let id='';try{id=sessionStorage.getItem('tornado-sid')||''}catch(e){}
   if(!id){id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{sessionStorage.setItem('tornado-sid',id)}catch(e){}}
-  PS.id=id;PS.role=ROLE;PS.u=ACCT.u||'';PS.t0=Date.now();PS.dev=devInfo();PS.ip='';PS.loc='';
+  PS.id=id;PS.role=ROLE;PS.u=ACCT.u||'';PS.t0=Date.now();PS.dev=devInfo();PS.ip='';PS.loc='';PS.geo=false;
   presPut({},true);
-  getNetC().then(n=>{if(!PS.on)return;PS.ip=n.ip;PS.loc=n.loc;presPut({},true);if(ROLE!=='admin'&&ipBlocked(n.ip)){blockOut();return}if(ui.tab==='pf'&&!LOADING)pfRefresh()});
+  geoPlace().then(g=>{if(g&&PS.on){PS.geo=true;PS.loc=g;presPut({},true);if(ui.tab==='pf'&&!LOADING)pfRefresh()}});
+  getNetC().then(n=>{if(!PS.on)return;PS.ip=n.ip;if(!PS.geo)PS.loc=n.loc?n.loc+' (təxmini, IP üzrə)':'';presPut({},true);if(ROLE!=='admin'&&ipBlocked(n.ip)){blockOut();return}if(ui.tab==='pf'&&!LOADING)pfRefresh()});
   clearInterval(PS.timer);PS.timer=setInterval(()=>{if(PS.on&&document.visibilityState!=='hidden')presPut({})},60000);
 }
 function presStop(){
@@ -10333,8 +10348,11 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {v:'1.2.11',d:'20.12.2026',items:["NVGÇS: 1,5 MB-dan böyük şəkil və videolar Google Drive-a yazılmırdı (xəta: server şəkli qəbul etmədi). Səbəb: fayl hissələri serverdəki hissə ölçüsünə (1 572 864 bayt, 256 KB-ın qatı) uyğun deyildi və fayl ölçüsü base64 doldurma simvollarına görə 1-2 bayt artıq hesablanırdı. Hər ikisi düzəldildi. Server tərəfdə dəyişiklik tələb olunmur."]},
-  {v:'1.2.10',d:'20.12.2026',items:["NVGÇS: bir qeydiyyata iki və daha çox şəkil əlavə ediləndə «server şəkli qəbul etmədi» xətası verirdi. Şəkillər serverə eyni anda paralel göndərilirdi. İndi şəkillər və onların hissələri ardıcıl göndərilir (yükləmə sessiyası hissələr arasında ötürülür). Server tərəfdə dəyişiklik tələb olunmur."]},
+  {v:'1.3.4',d:'20.12.2026',items:["Profil: «Ünvan məlumatları»ndakı yer artıq IP ünvanına görə yox, cihazın GPS yerinə görə göstərilir (məs. Qubadlı). Mobil operatorun IP-si başqa şəhəri (Lənkəran) göstərirdi. İlk girişdə telefon yer icazəsi soruşacaq; icazə verilməsə yer IP üzrə «təxmini» yazısı ilə göstərilir."]},
+  {v:'1.3.3',d:'20.12.2026',items:["NVGÇS: bir qeydə əlavə edilən şəkil və video sayına məhdudiyyət götürüldü (əvvəl şəkil 3-8, video 3 idi). Fayl ölçüsü limiti 10 MB-dan 250 MB-a qaldırıldı. Fayllar yaddaşı doldurmasın deyə hazırlanma və göndərmə bir-bir aparılır; çox sayda və ya böyük fayl olduqda qeyd daha gec yazıla bilər."]},
+  {v:'1.3.2',d:'20.12.2026',items:["NVGÇS Jurnal: qeydi siləndə artıq ziyarətin hamısı (giriş və çıxış) birlikdə silinir və onların şəkil/videoları da Drive-dan silinir; əvvəl yalnız açılan qeyd silinir, giriş qalırdı. Bir qeydə əlavə edilə bilən video sayı 1-dən 3-ə qaldırıldı (hər biri 10 MB-a qədər); əvvəl ikinci video səssiz atılırdı."]},
+  {v:'1.3.1',d:'20.12.2026',items:["NVGÇS: 1,5 MB-dan böyük şəkil və videolar Google Drive-a yazılmırdı (xəta: server şəkli qəbul etmədi). Səbəb: fayl hissələri serverdəki hissə ölçüsünə (1 572 864 bayt, 256 KB-ın qatı) uyğun deyildi və fayl ölçüsü base64 doldurma simvollarına görə 1-2 bayt artıq hesablanırdı. Hər ikisi düzəldildi. Server tərəfdə dəyişiklik tələb olunmur."]},
+  {v:'1.3.0',d:'20.12.2026',items:["NVGÇS: bir qeydiyyata iki və daha çox şəkil əlavə ediləndə «server şəkli qəbul etmədi» xətası verirdi. Şəkillər serverə eyni anda paralel göndərilirdi. İndi şəkillər və onların hissələri ardıcıl göndərilir (yükləmə sessiyası hissələr arasında ötürülür). Server tərəfdə dəyişiklik tələb olunmur."]},
   {v:'1.2.9',d:'20.12.2026',items:["NVGÇS: şəkilli və videolu qeydiyyat «Şəkil serverə göndərilmədi» xətası ilə yazılmırdı. Səbəb: yeni Supabase serveri şəkilləri bir sorğuda göndərmə üsulunu (fupb) dəstəkləmir, tətbiq isə bunu şəbəkə xətası sanıb boş yerə 5 dəfə təkrarlayırdı. İndi bu halda şəkillər birbaşa hissə-hissə göndərilir. Sessiya bitəndə və server xətasında real səbəb göstərilir. Server tərəfdə dəyişiklik tələb olunmur."]},
   {v:'1.2.8',d:'20.12.2026',items:["Qeydiyyat nömrəsi sayğacı hər rol üçün TƏK oldu: eyni rolun bütün səhifələrində, bölmələrində və hesablarında nömrə bir sıra ilə davam edir və heç yerdə yenidən başlamır (məs. AA1-də B775 → AA4-də B776 → NVGÇS-də B777). Admin Mühafizə səhifələrində (AA1, AA4, NVGÇS) qeyd aparanda Mühafizənin hərfini (B) və Mühafizənin sayğacını istifadə edir; Admin öz hərfini (A) və sayğacını yalnız şirkət qeydiyyatında, yeni rol hesabı yaradanda və Mühafizə heyəti siyahısında alır. Server tərəfdə 11_qeydiyyat_vahid_sayac.sql işə salınmalıdır (köhnə qeydlər vahid sıraya salınır)."]},
   {v:'1.2.7',d:'20.12.2026',items:["Qeydiyyat nömrəsi paylaşım və ixrac fayllarında göstərilir: Excel, PDF, PPT və şəkil. Cədvəllərdə «Qeydiyyat №» sütunu (başlıqda), kartlarda və nişan başlıqlarında «Qeydiyyat №: B12» sətri yazılır. Əhatə: giriş-çıxış jurnalı (Paylaş, Seçilmiş işçilər, İxrac), NVGÇS, texnika və Statistika (nişan üzrə və birləşdirilmiş paylaşım), Kadrlar, Mühafizə heyəti, Sətəm yoxlamaları. Davamiyyət jurnalının paylaşım növlərində (Menecer daxil) qeydiyyat nömrəsi göstərilmir. Server tərəfdə yeni SQL tələb olunmur."]},
@@ -12859,10 +12877,10 @@ const nvRecentHTML=()=>NV.items.length?nvJournalRows(NV.items.slice(0,8)):'<div 
 const NV_PH={inv:'pInv',cargo:'pCargo',veh:'pVeh'};
 function nvMediaList(x){return !x?[]:Array.isArray(x)?x:[x]}
 function nvPhotoBox(k,label,data){const L=nvMediaList(data);return `<div class="nv-media-pack"><details class="nv-media-fold" ${L.length?'':'open'}><summary><span>${label}</span><small>${L.length?L.length+' şəkil əlavə edilib':'Şəkil əlavə edilməyib'}</small></summary><div class="nv-thumbs">${L.map((x,i)=>`<div class="nv-thumb"><img src="${x}" data-nv="zoom" data-k="${k}" data-i="${i}"><button type="button" data-nv="phdel" data-k="${k}" data-i="${i}">×</button></div>`).join('')||'<span class="note">Hələ şəkil yoxdur.</span>'}</div></details><div class="nv-media-grid"${k==='inv'?' style="grid-template-columns:1fr"':''}><button type="button" class="nv-media-btn" data-nv="camera" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg> Şəkil çək</button>${k==='inv'?'':`<button type="button" class="nv-media-btn alt" data-nv="video" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg> Video çək</button>`}</div><button type="button" class="btn block" data-nv="gal" data-k="${k}">＋ ${k==='inv'?'Qalereyadan şəkil seç':'Qalereyadan şəkil / video seç'}</button></div>`}
-function nvGallery(k){const i=document.createElement('input');i.type='file';i.accept=k==='inv'?'image/*':'image/*,video/*';i.multiple=true;i.onchange=async()=>{try{const files=[...(i.files||[])].slice(0,8),tooBig=files.filter(f=>f.size>10*1024*1024);if(tooBig.length){toast('Hər şəkil və ya video maksimum 10 MB ola bilər: '+tooBig.map(x=>x.name).join(', '));return}const imgs=files.filter(f=>/^image\//.test(f.type)),vids=k==='inv'?[]:files.filter(f=>/^video\//.test(f.type));if(imgs.length){const a=await Promise.all(imgs.map(nvCompress));NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(a).slice(0,3)}if(vids.length){const data=await Promise.all(vids.slice(0,1).map(nvCompress));NV.form.pVideo=nvMediaList(NV.form.pVideo).concat(data).slice(0,1)}if(!imgs.length&&!vids.length)toast('Şəkil və ya video faylı seçin');vNvIn()}catch(e){toast(e&&e.message==='Fayl 10 MB limitini keçir'?e.message:'Fayl oxunmadı. Başqa fayl seçin.')}};i.click()}
+function nvGallery(k){const i=document.createElement('input');i.type='file';i.accept=k==='inv'?'image/*':'image/*,video/*';i.multiple=true;i.onchange=async()=>{try{const files=[...(i.files||[])],tooBig=files.filter(f=>f.size>NV_MAXB);if(tooBig.length){toast('Fayl çox böyükdür (maksimum 250 MB): '+tooBig.map(x=>x.name).join(', '));return}const imgs=files.filter(f=>/^image\//.test(f.type)),vids=k==='inv'?[]:files.filter(f=>/^video\//.test(f.type));if(imgs.length){const a=[];for(const f of imgs)a.push(await nvCompress(f));NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(a)}if(vids.length){const data=[];for(const f of vids)data.push(await nvCompress(f));NV.form.pVideo=nvMediaList(NV.form.pVideo).concat(data)}if(!imgs.length&&!vids.length)toast('Şəkil və ya video faylı seçin');vNvIn()}catch(e){toast(e&&e.message==='Fayl 250 MB limitini keçir'?e.message:'Fayl oxunmadı. Başqa fayl seçin.')}};i.click()}
 let NV_CAM_STREAM=null,NV_CAM_REC=null,NV_CAM_PARTS=[];
 function nvCameraClose(){try{if(NV_CAM_REC&&NV_CAM_REC.state!=='inactive')NV_CAM_REC.stop()}catch(e){}if(NV_CAM_STREAM)NV_CAM_STREAM.getTracks().forEach(t=>t.stop());NV_CAM_STREAM=null;NV_CAM_REC=null;const x=$('#nv-camera');if(x)x.remove()}
-async function nvCameraOpen(k,vid){try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:!!vid});NV_CAM_STREAM=st;const x=document.createElement('div');x.id='nv-camera';x.innerHTML=`<div style="display:flex;justify-content:space-between;padding:10px"><b>${vid?'Video çəkilişi':'Şəkil çəkilişi'}</b><button data-nv-cam="close">Bağla</button></div><video id="nv-cam-live" autoplay playsinline muted></video><div class="nv-cam-actions"><button id="nv-cam-shot">${vid?'● Yazmağa başla':'● Şəkil çək'}</button><button id="nv-cam-stop" hidden>■ Dayandır</button></div><p id="nv-cam-note" style="text-align:center">Kamera tətbiqin daxilində açılıb.</p>`;document.body.appendChild(x);$('#nv-cam-live').srcObject=st;$('#nv-cam-shot').onclick=async()=>{if(!vid){const v=$('#nv-cam-live'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',1));if(!b||b.size>10*1024*1024){toast('Şəkil 10 MB limitini keçir və ya hazırlanmadı.');return}const d=await nvCompress(new File([b],'camera.jpg',{type:'image/jpeg'}));NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(d).slice(0,8);nvCameraClose();vNvIn()}else{const mt=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm';NV_CAM_PARTS=[];NV_CAM_REC=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});NV_CAM_REC.ondataavailable=e=>{if(e.data.size)NV_CAM_PARTS.push(e.data)};NV_CAM_REC.onstop=()=>{const b=new Blob(NV_CAM_PARTS,{type:NV_CAM_REC.mimeType});if(b.size>10*1024*1024){toast('Video 10 MB limitini keçir. Daha qısa video çəkin.');nvCameraClose();return}const r=new FileReader();r.onload=()=>{NV.form.pVideo=nvMediaList(NV.form.pVideo).concat(r.result).slice(0,1);nvCameraClose();vNvIn()};r.readAsDataURL(b)};NV_CAM_REC.start();$('#nv-cam-shot').hidden=true;$('#nv-cam-stop').hidden=false;$('#nv-cam-note').textContent='Video yazılır. Qısa video çəkin.'}};$('#nv-cam-stop').onclick=()=>NV_CAM_REC&&NV_CAM_REC.state!=='inactive'&&NV_CAM_REC.stop();x.addEventListener('click',e=>{if(e.target.closest('[data-nv-cam="close"]'))nvCameraClose()})}catch(e){toast('Kamera açılmadı. HTTPS və kamera icazəsini yoxlayın.')}} 
+async function nvCameraOpen(k,vid){try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:!!vid});NV_CAM_STREAM=st;const x=document.createElement('div');x.id='nv-camera';x.innerHTML=`<div style="display:flex;justify-content:space-between;padding:10px"><b>${vid?'Video çəkilişi':'Şəkil çəkilişi'}</b><button data-nv-cam="close">Bağla</button></div><video id="nv-cam-live" autoplay playsinline muted></video><div class="nv-cam-actions"><button id="nv-cam-shot">${vid?'● Yazmağa başla':'● Şəkil çək'}</button><button id="nv-cam-stop" hidden>■ Dayandır</button></div><p id="nv-cam-note" style="text-align:center">Kamera tətbiqin daxilində açılıb.</p>`;document.body.appendChild(x);$('#nv-cam-live').srcObject=st;$('#nv-cam-shot').onclick=async()=>{if(!vid){const v=$('#nv-cam-live'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',1));if(!b||b.size>NV_MAXB){toast('Şəkil 250 MB limitini keçir və ya hazırlanmadı.');return}const d=await nvCompress(new File([b],'camera.jpg',{type:'image/jpeg'}));NV.form[NV_PH[k]]=nvMediaList(NV.form[NV_PH[k]]).concat(d);nvCameraClose();vNvIn()}else{const mt=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm';NV_CAM_PARTS=[];NV_CAM_REC=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});NV_CAM_REC.ondataavailable=e=>{if(e.data.size)NV_CAM_PARTS.push(e.data)};NV_CAM_REC.onstop=()=>{const b=new Blob(NV_CAM_PARTS,{type:NV_CAM_REC.mimeType});if(b.size>NV_MAXB){toast('Video 250 MB limitini keçir. Daha qısa video çəkin.');nvCameraClose();return}const r=new FileReader();r.onload=()=>{NV.form.pVideo=nvMediaList(NV.form.pVideo).concat(r.result);nvCameraClose();vNvIn()};r.readAsDataURL(b)};NV_CAM_REC.start();$('#nv-cam-shot').hidden=true;$('#nv-cam-stop').hidden=false;$('#nv-cam-note').textContent='Video yazılır. Qısa video çəkin.'}};$('#nv-cam-stop').onclick=()=>NV_CAM_REC&&NV_CAM_REC.state!=='inactive'&&NV_CAM_REC.stop();x.addEventListener('click',e=>{if(e.target.closest('[data-nv-cam="close"]'))nvCameraClose()})}catch(e){toast('Kamera açılmadı. HTTPS və kamera icazəsini yoxlayın.')}} 
 function nvDestOptions(sel){
   const L=txAreaNames();
   return '<option value="">Seçilməyib</option>'+L.map(x=>`<option value="${esc(x)}"${x===sel?' selected':''}>${esc(x)}</option>`).join('')+`<option value="__other"${sel==='__other'?' selected':''}>Digər (özüm yazım)</option>`;
@@ -12870,7 +12888,7 @@ function nvDestOptions(sel){
 async function nvCompress(file){
   // Şəkil göndərməzdən əvvəl kiçildilir (ən böyük tərəf 1600 px, JPEG 80%); video olduğu kimi qalır.
   if(!file)throw new Error('Fayl seçilməyib');
-  if(file.size>10*1024*1024)throw new Error('Fayl 10 MB limitini keçir');
+  if(file.size>NV_MAXB)throw new Error('Fayl 250 MB limitini keçir');
   const f=await shrinkImg(file);
   return new Promise((ok,no)=>{
     const fr=new FileReader();fr.onerror=()=>no(new Error('Fayl oxunmadı'));
@@ -12880,7 +12898,7 @@ async function nvCompress(file){
 }
 function nvTakePhoto(k,gal){
   pickMulti('image/*',gal?false:true,false,async fs=>{
-    try{NV.form[NV_PH[k]]=await nvCompress(fs[0]);vNvIn()}catch(e){toast(e&&e.message==='Fayl 10 MB limitini keçir'?e.message:'Şəkil oxunmadı. Yenidən cəhd edin.')}
+    try{NV.form[NV_PH[k]]=await nvCompress(fs[0]);vNvIn()}catch(e){toast(e&&e.message==='Fayl 250 MB limitini keçir'?e.message:'Şəkil oxunmadı. Yenidən cəhd edin.')}
   });
 }
 function vNvIn(){
@@ -12962,7 +12980,7 @@ function nvInput(t,type){
 }
 // NVGÇS media files are split into small Firestore documents because a single
 // Firestore document cannot hold a 10 MB image/video. Original bytes are preserved.
-const NV_MEDIA_CHUNK=600000,NV_FILE_CHUNK=2097152,NV_MCACHE=new Map(),NV_UPC=new Map();
+const NV_MAXB=250*1024*1024,NV_MEDIA_CHUNK=600000,NV_FILE_CHUNK=2097152,NV_MCACHE=new Map(),NV_UPC=new Map();
 /* v264: eyni anda 3 hissə paralel yüklənir (sıra ilə yükləməyə görə xeyli sürətli) */
 const nvLim=(()=>{let a=0;const q=[];const nx=()=>{while(a<6&&q.length){a++;const [f,ok,no]=q.shift();f().then(ok,no).finally(()=>{a--;nx()})}};return f=>new Promise((ok,no)=>{q.push([f,ok,no]);nx()})})();
 async function nvApi(b){for(let t=0;;t++){try{return await mApi(b)}catch(e){const m=String(e&&e.message||'');if(/^(bad|big|forbidden|unsupported|auth)$/.test(m)){const x=new Error(m==='big'?'Fayl serverin qəbul həddindən böyükdür.':m==='auth'?'Sessiya bitib. Yenidən daxil olun.':'Server faylı qəbul etmədi ('+m+').');x.code=m;throw x}if(t>=5)throw new Error(m==='server'?'Server şəkli qəbul etmədi (server xətası). Bir az sonra yenidən cəhd edin.':'Şəkil serverə göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');await mSleep(1200*(t+1))}}}
@@ -12988,7 +13006,7 @@ function nvFupb(items){const p=NV_UPQ.then(()=>nvFupb0(items));NV_UPQ=p.catch(()
 async function nvUpRaw(data){
   const db=NV.db;
   const raw=data.split(',')[1]||'',bytes=Math.floor(raw.length*3/4)-(raw.endsWith('==')?2:raw.endsWith('=')?1:0);
-  if(bytes>10*1024*1024)throw new Error('Hər media faylı maksimum 10 MB ola bilər.');
+  if(bytes>NV_MAXB)throw new Error('Hər media faylı maksimum 250 MB ola bilər.');
   const mime=data.slice(5,data.indexOf(';')>0?data.indexOf(';'):data.indexOf(','))||'application/octet-stream';
   const fid='nv'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
   if(SYNC){
@@ -12996,7 +13014,7 @@ async function nvUpRaw(data){
     await nvBatchUp({id:fid,mime,cr,bytes,total,chunks});
     NV_MCACHE.set(fid,data);return {__nvFile:fid,total,mime};
   }
-  if(!db){if(raw.length<=300000)return data;throw new Error('10 MB-a qədər faylların saxlanması üçün internet bağlantısı və bulud bazası tələb olunur.');}
+  if(!db){if(raw.length<=300000)return data;throw new Error('250 MB-a qədər faylların saxlanması üçün internet bağlantısı və bulud bazası tələb olunur.');}
   const parts=[];
   for(let at=0;at<raw.length;at+=NV_MEDIA_CHUNK)parts.push(raw.slice(at,at+NV_MEDIA_CHUNK));
   await Promise.all(parts.map((chunk,i)=>nvLim(()=>db.collection('nvgcs_media').doc(fid+'_'+i).set({mediaId:fid,part:i,total:parts.length,data:chunk}))));
@@ -13012,7 +13030,7 @@ function nvUpOne(data){
 }
 async function nvStoreMedia(id,field,value){
   const list=nvMediaList(value);if(!list.length)return null;
-  const out=await Promise.all(list.map(nvUpOne));
+  const out=[];for(const x of list)out.push(await nvUpOne(x));
   return Array.isArray(value)?out:out[0];
 }
 async function nvRetry(fn,n){for(let t=0;;t++){try{return await fn()}catch(e){if(t>=(n||2))throw e;await mSleep(700*(t+1))}}}
@@ -13060,7 +13078,7 @@ async function nvSave(btn){
   busyOn();
   try{
     const w=Object.assign({},r),mk=['pInv','pCargo','pVeh','pVideo'].filter(k=>w[k]);
-    const done=await Promise.all(mk.map(k=>nvStoreMedia(id,k,w[k])));
+    const done=[];for(const k of mk)done.push(await nvStoreMedia(id,k,w[k]));
     mk.forEach((k,n)=>{w[k]=done[n]});
     {
       const nd=NV.col.doc(id);
@@ -13336,13 +13354,21 @@ function nvAct(b){
   else if(a==='out'){const r=NV.items.find(x=>x.id===id);if(!r)return;closeSheet();NV.form={dir:'out',op:'none',plate:r.plate||'',vt:r.vt||'',drv:r.drv||'',co:r.co||'',area:r.area||''};go('nvIn')}
   else if(a==='del'){if(ROLE!=='admin')return;arm(b,async()=>{
     const old=NV.items.find(x=>x.id===id);if(!old)return;
+    /* v1.2.12: silmə bütün ziyarəti (giriş + çıxış) əhatə edir */
+    let vs=null;try{vs=nvVisits(NV.items).find(x=>(x.en&&x.en.id===id)||(x.ex&&x.ex.id===id))}catch(e){}
+    const targets=vs?[vs.en,vs.ex].filter(Boolean):[old];
     /* silmə «silinib» işarəsi kimi yazılır (adi yazma kimi serverə çatır), bütün rollarda süzülür */
-    const tomb={kind:'nv',del:1,delAt:Date.now(),delBy:meN(),dir:old.dir,plate:old.plate,d:old.d,tm:old.tm,t:old.t};
-    try{await NV.col.doc(id).set(tomb)}catch(e){toast('Qeyd silinmədi: '+((e&&e.message)||'server cavab vermədi')+'. Yenidən cəhd edin.');return}
-    NV.items=NV.items.filter(x=>x.id!==id);closeSheet();nvRefresh();
-    toast('Qeyd silindi');
-    try{if(SYNC)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(old[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}
-  },'Əminsiniz? Sil')}
+    const done=[];
+    for(const o of targets){
+      const tomb={kind:'nv',del:1,delAt:Date.now(),delBy:meN(),dir:o.dir,plate:o.plate,d:o.d,tm:o.tm,t:o.t};
+      try{await NV.col.doc(o.id).set(tomb);done.push(o)}catch(e){toast('Qeyd silinmədi: '+((e&&e.message)||'server cavab vermədi')+'. Yenidən cəhd edin.');break}
+    }
+    if(!done.length)return;
+    const ids=new Set(done.map(o=>o.id));
+    NV.items=NV.items.filter(x=>!ids.has(x.id));closeSheet();nvRefresh();
+    toast(done.length>1?'Giriş və çıxış qeydləri silindi':'Qeyd silindi');
+    done.forEach(o=>{try{if(SYNC)['pInv','pCargo','pVeh','pVideo'].forEach(k=>nvMediaList(o[k]).forEach((m,n)=>{mApi({a:'fdel',id:(m&&m.__nvFile)||o.id+'_'+k+'_'+n}).catch(()=>{})}))}catch(e){}});
+  },'Əminsiniz? Giriş və çıxış birlikdə silinəcək')}
   else if(a==='per'){NV.per=v;vNvSt()}
   else if(a==='more'){NV.lim+=40;nvDrawLog()}
   else if(a==='clr'){NV.q='';NV.df='';NV.dt='';NV.fdir='all';NV.fop='all';NV.fpost='all';NV.lim=40;vNvLog()}
