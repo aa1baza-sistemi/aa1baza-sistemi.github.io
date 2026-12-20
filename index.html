@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.2.8', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.2.9', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -10333,6 +10333,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.2.9',d:'20.12.2026',items:["NVGÇS: şəkilli və videolu qeydiyyat «Şəkil serverə göndərilmədi» xətası ilə yazılmırdı. Səbəb: yeni Supabase serveri şəkilləri bir sorğuda göndərmə üsulunu (fupb) dəstəkləmir, tətbiq isə bunu şəbəkə xətası sanıb boş yerə 5 dəfə təkrarlayırdı. İndi bu halda şəkillər birbaşa hissə-hissə göndərilir. Sessiya bitəndə və server xətasında real səbəb göstərilir. Server tərəfdə dəyişiklik tələb olunmur."]},
   {v:'1.2.8',d:'20.12.2026',items:["Qeydiyyat nömrəsi sayğacı hər rol üçün TƏK oldu: eyni rolun bütün səhifələrində, bölmələrində və hesablarında nömrə bir sıra ilə davam edir və heç yerdə yenidən başlamır (məs. AA1-də B775 → AA4-də B776 → NVGÇS-də B777). Admin Mühafizə səhifələrində (AA1, AA4, NVGÇS) qeyd aparanda Mühafizənin hərfini (B) və Mühafizənin sayğacını istifadə edir; Admin öz hərfini (A) və sayğacını yalnız şirkət qeydiyyatında, yeni rol hesabı yaradanda və Mühafizə heyəti siyahısında alır. Server tərəfdə 11_qeydiyyat_vahid_sayac.sql işə salınmalıdır (köhnə qeydlər vahid sıraya salınır)."]},
   {v:'1.2.7',d:'20.12.2026',items:["Qeydiyyat nömrəsi paylaşım və ixrac fayllarında göstərilir: Excel, PDF, PPT və şəkil. Cədvəllərdə «Qeydiyyat №» sütunu (başlıqda), kartlarda və nişan başlıqlarında «Qeydiyyat №: B12» sətri yazılır. Əhatə: giriş-çıxış jurnalı (Paylaş, Seçilmiş işçilər, İxrac), NVGÇS, texnika və Statistika (nişan üzrə və birləşdirilmiş paylaşım), Kadrlar, Mühafizə heyəti, Sətəm yoxlamaları. Davamiyyət jurnalının paylaşım növlərində (Menecer daxil) qeydiyyat nömrəsi göstərilmir. Server tərəfdə yeni SQL tələb olunmur."]},
   {v:'1.2.6',d:'20.12.2026',items:["Qeydiyyat nömrəsi indi hərf + say kimi yazılır (A1, B2, H3 …). Hərf qeydi yazan rola görə verilir və dəyişmir: Admin A, Mühafizə B, Kadrlar H, Rəhbər R, Sətəm S, Menecer M, Podratçı P, İstifadəçi U. Say hər qeydiyyat sistemi üçün ortaq sayğacdan gəlir: Admin və Mühafizə eyni səhifələrdə eyni sıranı paylaşır (B1, A2, B3). Köhnə qeydlərə standart hərf verilib. Server tərəfdə 10_qeydiyyat_herf.sql işə salınmalıdır."]},{v:'1.2.5',d:'20.12.2026',items:["ID nömrəsi «İşçi kodu» adlandırıldı və bütün yerlərdə (siyahı, kart, redaktə, axtarış, Excel/PDF/PPT/şəkil) belə yazılır. «Giriş qeydə al» formasında İşçi kodu kilidli sahədir, dəyişdirilmir. Yeni: qeydiyyat nömrəsi (1-dən başlayır, hər qeydiyyat sistemində ayrıca): giriş-çıxış, NVGÇS, AA4/texnika, menecer texnika qeydiyyatı, Kadrlar, podratçı şirkətlər, Sətəm yoxlamaları, Mühafizə heyəti. Köhnə qeydlərə 1-dən nömrə verilib, yeni qeydlər davam edir. Davamiyyət jurnalında qeydiyyat nömrəsi göstərilmir. Server tərəfdə 09_qeydiyyat_no.sql işə salınmalıdır."]},{v:'1.2.4',d:'20.12.2026',items:["ID nömrəsi bütün rollarda görünür (Admin, Kadrlar, Rəhbər, Sətəm, Menecer, Podratçı, İstifadəçi, Mühafizə): siyahı, axtarış, redaktə, vəsiqə, Excel/PDF/PPT/şəkil paylaşımı və iş kartında. Server tərəfdə 08_id_hamiya.sql işə salınmalıdır."]},{v:'1.2.3',d:'20.12.2026',items:["AA1: bütün işçilərin məlumatından FİN kodu silindi (həm tətbiqdən, həm serverdən). FİN əvəzinə hər işçiyə tətbiq tərəfindən 6 rəqəmli ID nömrəsi verilir.","Yeni qeydiyyat: ID nömrəsi bazada olmayan rəqəmlərdən avtomatik yazılır; bazada artıq olan işçinin ID-si dəyişmir. Toplu girişdə də ID avtomatik verilir.","Axtarış və süzgəcdə FİN əvəzinə ID nömrəsi ilə axtarış. Vəsiqə oxunanda FİN oxunmur və saxlanmır, yalnız ad, soyad, ata adı götürülür. Excel, PDF, PPT və şəkil paylaşımında FİN əvəzinə ID yazılır."]},
@@ -12962,7 +12963,7 @@ function nvInput(t,type){
 const NV_MEDIA_CHUNK=600000,NV_FILE_CHUNK=2000000,NV_MCACHE=new Map(),NV_UPC=new Map();
 /* v264: eyni anda 3 hissə paralel yüklənir (sıra ilə yükləməyə görə xeyli sürətli) */
 const nvLim=(()=>{let a=0;const q=[];const nx=()=>{while(a<6&&q.length){a++;const [f,ok,no]=q.shift();f().then(ok,no).finally(()=>{a--;nx()})}};return f=>new Promise((ok,no)=>{q.push([f,ok,no]);nx()})})();
-async function nvApi(b){for(let t=0;;t++){try{return await mApi(b)}catch(e){const m=String(e&&e.message||'');if(/^(bad|big|forbidden)$/.test(m)){const x=new Error(m==='big'?'Fayl serverin qəbul həddindən böyükdür.':'Server faylı qəbul etmədi ('+m+').');x.code=m;throw x}if(t>=5)throw new Error('Şəkil serverə göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');await mSleep(1200*(t+1))}}}
+async function nvApi(b){for(let t=0;;t++){try{return await mApi(b)}catch(e){const m=String(e&&e.message||'');if(/^(bad|big|forbidden|unsupported|auth)$/.test(m)){const x=new Error(m==='big'?'Fayl serverin qəbul həddindən böyükdür.':m==='auth'?'Sessiya bitib. Yenidən daxil olun.':'Server faylı qəbul etmədi ('+m+').');x.code=m;throw x}if(t>=5)throw new Error(m==='server'?'Server şəkli qəbul etmədi (server xətası). Bir az sonra yenidən cəhd edin.':'Şəkil serverə göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');await mSleep(1200*(t+1))}}}
 /* v267: bir sorğuda bir neçə fayl (server Code.gs v98: 'fupb'); köhnə serverdə əvvəlki üsula keçir */
 const NV_BQ=[];let NV_BT=0;
 function nvBatchUp(item){return new Promise((ok,no)=>{NV_BQ.push({item,ok,no});if(!NV_BT)NV_BT=setTimeout(nvFlush,40)})}
@@ -12975,7 +12976,7 @@ function nvFlush(){
 async function nvFupb(items){
   if(!NV.noBatch){
     try{await nvApi({a:'fupb',files:items.map(it=>({id:it.id,wid:'nvgcs',name:it.id,type:it.mime,created:it.cr,size:it.bytes,total:it.total,start:0,chunks:it.chunks}))});return}
-    catch(e){if(e&&e.code==='bad')NV.noBatch=true;else throw e}
+    catch(e){if(e&&(e.code==='bad'||e.code==='unsupported'))NV.noBatch=true;else throw e}
   }
   for(const it of items)await Promise.all(it.chunks.map((c,i)=>nvApi({a:'fup',id:it.id,wid:'nvgcs',name:it.id,type:it.mime,created:it.cr,size:it.bytes,idx:i,total:it.total,data:c})));
 }

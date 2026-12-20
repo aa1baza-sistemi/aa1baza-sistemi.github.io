@@ -1,6 +1,13 @@
 {
-  "v": "1.2.8",
+  "v": "1.2.9",
   "log": [
+    {
+      "v": "1.2.9",
+      "d": "20.12.2026",
+      "items": [
+        "NVGÇS: şəkilli və videolu qeydiyyat «Şəkil serverə göndərilmədi» xətası ilə yazılmırdı. Səbəb: yeni Supabase serveri şəkilləri bir sorğuda göndərmə üsulunu (fupb) dəstəkləmir, tətbiq isə bunu şəbəkə xətası sanıb boş yerə 5 dəfə təkrarlayırdı. İndi bu halda şəkillər birbaşa hissə-hissə göndərilir. Sessiya bitəndə və server xətasında real səbəb göstərilir. Server tərəfdə dəyişiklik tələb olunmur."
+      ]
+    },
     {
       "v": "1.2.8",
       "d": "20.12.2026",
