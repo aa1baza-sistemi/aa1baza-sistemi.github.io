@@ -1,6 +1,13 @@
 {
-  "v": "1.4.1",
+  "v": "1.4.2",
   "log": [
+    {
+      "v": "1.4.2",
+      "d": "20.12.2026",
+      "items": [
+        "Admin və Super Admin profili: serverlə bağlı bütün məlumat yalnız «Server haqqında» bölməsində toplandı (əsas server, fayl saxlanması, konfrans yayım serveri LiveKit, tətbiq versiyası, göndərilmə sayğacları və «Konfrans serverlərini yoxla»). Köhnə Apps Script məlumatları (Code.gs versiyası, «tələb olunan server v99», yenilənmə xəbərdarlığı) silindi. Server məlumatı başqa yerlərdən (Şirkət məlumatları, Konfrans mərkəzi, Konfrans şəbəkə ayarı, NVGÇS) götürüldü."
+      ]
+    },
     {
       "v": "1.4.1",
       "d": "20.12.2026",
