@@ -1,6 +1,13 @@
 {
-  "v": "1.4.3",
+  "v": "1.4.4",
   "log": [
+    {
+      "v": "1.4.4",
+      "d": "20.12.2026",
+      "items": [
+        "Server haqqında: «Cavab müddəti» indi canlı yenilənir (təxminən 4 saniyədən bir) və telefonun şəbəkə işarəsi kimi 4 çubuqla göstərilir (Əla, Yaxşı, Orta, Zəif, Əlaqə yoxdur). Admin və Super Admin profilində. «Məlumatların serverə göndərilməsi»: hər rolun altında rəqəmlərin altına «çatmayıb», «gözləmədə», «rədd» yazıları əlavə olundu ki, hansı rəqəmin nəyə aid olduğu aydın görünsün. Super Admin profilində «Fayl saxlanması» bölməsi Google Drive-ın istifadə olunmuş və boş qalan həcmini, ümumi həcmi və tətbiq qovluğundakı fayl sayını göstərir. Bunun üçün Supabase-də yeni «drivestat» Edge Function qurulmalıdır."
+      ]
+    },
     {
       "v": "1.4.3",
       "d": "20.12.2026",

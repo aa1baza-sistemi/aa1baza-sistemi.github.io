@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.4.3', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.4', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -10346,6 +10346,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.4.4',d:'20.12.2026',items:["Server haqqında: «Cavab müddəti» indi canlı yenilənir (təxminən 4 saniyədən bir) və telefonun şəbəkə işarəsi kimi 4 çubuqla göstərilir (Əla, Yaxşı, Orta, Zəif, Əlaqə yoxdur). Admin və Super Admin profilində. «Məlumatların serverə göndərilməsi»: hər rolun altında rəqəmlərin altına «çatmayıb», «gözləmədə», «rədd» yazıları əlavə olundu ki, hansı rəqəmin nəyə aid olduğu aydın görünsün. Super Admin profilində «Fayl saxlanması» bölməsi Google Drive-ın istifadə olunmuş və boş qalan həcmini, ümumi həcmi və tətbiq qovluğundakı fayl sayını göstərir. Bunun üçün Supabase-də yeni «drivestat» Edge Function qurulmalıdır."]},
   {v:'1.4.3',d:'20.12.2026',items:["Konfrans: yayım serveri yeni LiveKit layihəsinə (sahe360-rm56p250) keçirildi. Edge Function «livekit» üçün LIVEKIT_URL, LIVEKIT_API_KEY və LIVEKIT_API_SECRET yeni layihənin məlumatları ilə yenilənməlidir."]},
   {v:'1.4.2',d:'20.12.2026',items:["Admin və Super Admin profili: serverlə bağlı bütün məlumat yalnız «Server haqqında» bölməsində toplandı (əsas server, fayl saxlanması, konfrans yayım serveri LiveKit, tətbiq versiyası, göndərilmə sayğacları və «Konfrans serverlərini yoxla»). Köhnə Apps Script məlumatları (Code.gs versiyası, «tələb olunan server v99», yenilənmə xəbərdarlığı) silindi. Server məlumatı başqa yerlərdən (Şirkət məlumatları, Konfrans mərkəzi, Konfrans şəbəkə ayarı, NVGÇS) götürüldü."]},
   {v:'1.4.1',d:'20.12.2026',items:["Konfrans: server vəziyyəti sətri indi «Yayım serveri: LiveKit» göstərir. «Serverləri yoxla» düyməsi LiveKit-i də yoxlayır: bilet funksiyası, kitabxana və serverə real qoşulma."]},
@@ -12718,10 +12719,11 @@ function srvInfoHTML(){
     ${row('Vəziyyət',st)}
     ${on?row('Server',esc(sv.type+' · '+(sv.host||'—')))+row('Layihə ID',esc(sv.id||'—')):''}
     ${row('Şirkət kodu',esc(co||'—'))}
-    ${row('Cavab müddəti',SRV_INFO.ms?SRV_INFO.ms+' ms':'—')}
-    ${row('Son yoxlama',esc(tm(SRV_INFO.at)))}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><span class="note" style="margin:0">Cavab müddəti</span><b id="srv-live" style="text-align:right">${srvLiveHTML()}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><span class="note" style="margin:0">Son yoxlama</span><b id="srv-last" style="text-align:right;overflow-wrap:anywhere">${esc(tm(SRV_LIVE.at||SRV_INFO.at))}</b></div>
     ${head('Fayl saxlanması')}
     ${row('Foto, video, səs','Google Drive')}
+    ${ROLE==='superadmin'?`<div id="srv-drive">${srvDriveHTML()}</div>`:''}
     ${head('Konfrans yayım serveri')}
     ${row('Server',lkHost?'LiveKit':'—')}
     ${lkHost?row('Ünvan',esc(lkHost)):''}
@@ -12757,13 +12759,76 @@ function srvQHTML(){
   const tri=o=>`<div style="display:flex;gap:8px">${cell(o.f,'Serverə çatmayıb','red')}${cell(o.w,'Gözləmədə (çatmağa doğru)','amber')}${cell(o.r,'Server rədd edib','violet')}</div>`;
   const keys=Object.keys(d.roles).sort((a,b)=>(d.roles[b].f+d.roles[b].w+d.roles[b].r)-(d.roles[a].f+d.roles[a].w+d.roles[a].r));
   const num=(n,c)=>`<b style="color:${n?`var(--${c})`:'var(--muted)'}">${n}</b>`;
-  const rows=keys.map(k=>{const g=d.roles[k];return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere">${esc(ROLES[k]||k)} <span class="note" style="margin:0">· ${g.n} cihaz</span></span><span style="display:flex;gap:14px;flex:none;font-size:15px">${num(g.f,'red')}${num(g.w,'amber')}${num(g.r,'violet')}</span></div>`}).join('');
+  const cl=(n,l,c)=>`<div style="flex:1;min-width:0;text-align:center"><b style="display:block;font-size:17px;line-height:1.15;color:${n?`var(--${c})`:'var(--muted)'}">${n}</b><span style="display:block;font-size:11px;line-height:1.2;margin-top:2px;color:var(--${c})">${l}</span></div>`;
+  const rows=keys.map(k=>{const g=d.roles[k];return `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div style="overflow-wrap:anywhere;margin-bottom:6px">${esc(ROLES[k]||k)} <span class="note" style="margin:0">· ${g.n} cihaz</span></div><div style="display:flex;gap:8px">${cl(g.f,'çatmayıb','red')}${cl(g.w,'gözləmədə','amber')}${cl(g.r,'rədd','violet')}</div></div>`}).join('');
   return `<div style="margin-top:6px"><b>Məlumatların serverə göndərilməsi</b>
     <p class="note" style="margin:4px 0 8px">Bütün rolların cihazları üzrə cəmi. Rədd edilənlər son 7 gün üçündür.</p>
     ${tri(d.tot)}
-    ${keys.length?`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;color:var(--muted)"><span>Rol</span><span style="display:flex;gap:10px"><span style="color:var(--red)">çatmayıb</span><span style="color:var(--amber)">gözləmədə</span><span style="color:var(--violet)">rədd</span></span></div>${rows}`:'<div class="note" style="margin:8px 0 0">Hələ rolların cihazlarından məlumat gəlməyib.</div>'}
+    ${keys.length?`<div style="margin-top:8px">${rows}</div>`:'<div class="note" style="margin:8px 0 0">Hələ rolların cihazlarından məlumat gəlməyib.</div>'}
     <p class="note" style="margin:8px 0 0">Bu cihazın rəqəmləri canlıdır; digər cihazlar öz son bildirişini (təxminən hər dəqiqə) göndərir. Serverə çata bilməyən cihaz yalnız əlaqə bərpa olunanda yenilənir.</p>
   </div>`;
+}
+/* ---------- v1.4.4 · Server haqqında: canlı cavab müddəti (telefon şəbəkə işarəsi) + Google Drive həcmi (Super Admin) ---------- */
+const SRV_LIVE={ms:0,ok:null,at:0,busy:false};
+const srvLvl=(ms,ok)=>(!ok||!ms)?0:ms<250?4:ms<500?3:ms<1000?2:1;
+function srvBarsSVG(l){
+  const c=l>=3?'#15803d':l===2?'#d97706':'#dc2626';let r='';
+  for(let i=0;i<4;i++){const h=4+i*3;r+=`<rect x="${i*5}" y="${15-h}" width="3.6" height="${h}" rx="1" fill="${i<l?c:'#cbd5e1'}"/>`}
+  return `<svg width="22" height="18" viewBox="0 0 19 15" aria-hidden="true" style="vertical-align:-3px">${r}</svg>`;
+}
+function srvLiveHTML(){
+  const live=!!SRV_LIVE.at,off=navigator.onLine===false;
+  const ms=live?SRV_LIVE.ms:SRV_INFO.ms,ok=!off&&(live?SRV_LIVE.ok:!!SRV_INFO.ms);
+  const l=srvLvl(ms,ok),T=['Əlaqə yoxdur','Zəif','Orta','Yaxşı','Əla'];
+  const col=l>=3?'#15803d':l===2?'#d97706':'#dc2626';
+  return `${srvBarsSVG(l)} <span>${ok&&ms?ms+' ms':'—'}</span> <span style="font-weight:400;font-size:12px;color:${col}">${off?'İnternet yoxdur':T[l]}</span>`;
+}
+async function srvLiveTick(){
+  if(!document.getElementById('srv-info')||document.hidden||SRV_LIVE.busy||!SYNC||!TOK)return;
+  SRV_LIVE.busy=true;
+  const t0=performance.now();let ok=false;
+  try{
+    if(navigator.onLine===false)throw new Error('off');
+    await Promise.race([srv({a:'whoami'}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))]);
+    ok=true;
+  }catch(e){}
+  SRV_LIVE.ms=Math.round(performance.now()-t0);SRV_LIVE.ok=ok;SRV_LIVE.at=Date.now();SRV_LIVE.busy=false;
+  const e=document.getElementById('srv-live');if(e)e.innerHTML=srvLiveHTML();
+  const t=document.getElementById('srv-last');
+  if(t)t.textContent=new Date(SRV_LIVE.at).toLocaleString('az-AZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  try{if(ROLE==='superadmin')drvFetch(false)}catch(e2){}
+}
+setInterval(srvLiveTick,4000);
+const DRV={d:null,err:'',at:0,busy:false};
+function fmtB(n){n=+n||0;const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return (i>=3?n.toFixed(2):i>=1?n.toFixed(1):Math.round(n))+' '+u[i]}
+function srvDriveHTML(){
+  const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><span class="note" style="margin:0">${k}</span><b style="text-align:right;overflow-wrap:anywhere">${v}</b></div>`;
+  if(!DRV.d)return DRV.err?row('Drive həcmi',`<span style="color:#dc2626">${esc(DRV.err)}</span>`):row('Drive həcmi','Yüklənir…');
+  const d=DRV.d,lim=+d.limit||0,used=+d.usage||0,pct=lim?Math.min(100,Math.round(used/lim*100)):0;
+  const bc=pct>=90?'#dc2626':pct>=75?'#d97706':'#15803d';
+  const bar=lim?`<div style="padding:9px 0 4px"><div style="height:9px;border-radius:6px;background:var(--line);overflow:hidden"><div style="width:${pct}%;height:100%;background:${bc}"></div></div><div class="note" style="margin:4px 0 0;text-align:right">${pct}% istifadə olunub</div></div>`:'';
+  return row('İstifadə olunub (bütün Drive)',fmtB(used))
+    +(lim?row('Boş qalıb',fmtB(Math.max(0,lim-used)))+row('Ümumi həcm',fmtB(lim)):row('Ümumi həcm','Limitsiz'))
+    +bar
+    +(d.files==null?'':row('Tətbiq qovluğunda fayl sayı',(+d.files).toLocaleString('az-AZ')+(d.partial?'+':''))+row('Tətbiq fayllarının həcmi',fmtB(d.appBytes)+(d.partial?'+':'')))
+    +(+d.trash>0?row('Zibil qutusunda',fmtB(d.trash)):'')
+    +(DRV.err?`<div class="note" style="margin:6px 0 0;color:#dc2626">Son yeniləmə alınmadı: ${esc(DRV.err)}</div>`:'');
+}
+async function drvFetch(force){
+  if(ROLE!=='superadmin'||!TOK||DRV.busy)return;
+  if(!force&&DRV.at&&Date.now()-DRV.at<60000)return;
+  DRV.busy=true;DRV.at=Date.now();
+  try{
+    const r=await fetch(SB.url+'/functions/v1/drivestat',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.anon},body:JSON.stringify({tok:TOK})});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(r.status===404)DRV.err='«drivestat» funksiyası Supabase-də qurulmayıb';
+    else if(!j||j.error){
+      const m={auth:'sessiya bitib',forbidden:'icazə yoxdur'+(j&&j.role?' (rol: '+j.role+')':''),drive:'Google Drive cavab vermədi'+(j&&j.msg?': '+j.msg:''),server:'server xətası'+(j&&j.msg?': '+j.msg:'')};
+      DRV.err=(j&&m[j.error])||('xəta (HTTP '+r.status+')');
+    }else{DRV.d=j;DRV.err=''}
+  }catch(e){DRV.err='serverə qoşulmaq olmadı'}
+  DRV.busy=false;
+  const el=document.getElementById('srv-drive');if(el)el.innerHTML=srvDriveHTML();
 }
 function srvQRedraw(){const e=document.getElementById('srv-q');if(e)e.innerHTML=srvQHTML()}
 function srvRedraw(){const e=document.getElementById('srv-info');if(e)e.outerHTML=srvInfoHTML()}
@@ -12793,6 +12858,7 @@ async function srvRecheck(){
     if(SRV_INFO.at<t1){SRV_INFO.ms=Date.now()-t0;SRV_INFO.at=Date.now()}
   }
   SRV_WAKE=false;
+  try{if(ROLE==='superadmin')drvFetch(true)}catch(e){}
   try{srvRedraw()}catch(e){}
   const b1=btn();if(b1){b1.disabled=false;b1.textContent=txt}
   if(!ok)toast('Server cavab vermədi. Apps Script yerləşdirməsini (Deploy) və Executions bölməsini yoxlayın.');
