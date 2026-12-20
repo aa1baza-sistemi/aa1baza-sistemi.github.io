@@ -1,6 +1,34 @@
 {
-  "v": "1.4.4",
+  "v": "1.4.8",
   "log": [
+    {
+      "v": "1.4.8",
+      "d": "20.12.2026",
+      "items": [
+        "Super Admin: «Təhlükəsizlik və texniki yoxlama» Platforma statistikasından çıxarılıb Super Admin ana səhifəsinə ayrıca kart kimi köçürüldü və genişləndirildi. Tam və Sürətli yoxlama; 0–100 təhlükəsizlik balı və əvvəlki yoxlama ilə müqayisə; 9 bölmə: bağlantı və şifrələmə (HTTPS, qarışıq məzmun, başlıqlar, saat fərqi, çərçivədə açılma, kənar resurslar, SRI, API bütövlüyü), giriş və sessiya (açar, açıq parol izləri, PBKDF2 sınağı), məxfilik və icazələr (GPS, bildiriş, kamera, mikrofon), cihaz və brauzer (versiya, yaddaş, batareya, şəbəkə), server və Edge Function-lar (auth, media, livekit, drivestat), şirkətlər, funksiya sağlamlığı (11 sahə üzrə əsas funksiyaların mövcudluğu), funksiya sınaqları və çalışma xətaları. Çalışma xətaları indi bu cihazda jurnala yazılır və hansı sahədə (NVGÇS, Texnika, Konfrans və s.) və hansı funksiyada baş verdiyi göstərilir. Hər xəbərdarlıq üçün «Necə düzəltməli» izahı, hesabatı kopyalama və jurnalı təmizləmə düymələri var. Super Admin açılanda kartın altında son nəticə və problem sayı arxa planda yenilənir. Server tərəfdə dəyişiklik tələb olunmur."
+      ]
+    },
+    {
+      "v": "1.4.7",
+      "d": "20.12.2026",
+      "items": [
+        "Hesabların girişləri: hər giriş kartında hesabın nömrəsi (məs. 002) və adı göstərilir. Eyni brauzerdə bir hesabdan çıxıb başqa hesabla girəndə əvvəlki girişin üstündən yazılmır: köhnə giriş oflayn qalır, yeni giriş ayrıca kart kimi görünür (əvvəl eyni brauzer sessiyası bir kart sayılırdı). Admin keçidi bu qaydaya daxil deyil."
+      ]
+    },
+    {
+      "v": "1.4.6",
+      "d": "20.12.2026",
+      "items": [
+        "Hesabların girişləri: siyahıya yalnız şirkət admini düşürdü. İndi bütün rolların hesabları göstərilir: Admin, Mühafizə, Kadrlar, Sətəm, Podratçı/Şirkət, Rəhbərlik, İstifadəçi və İnzibati işlər üzrə Meneceri (əvvəl bu rol siyahıda yox idi). Super Admin şirkət seçəndə hər rolun son girişi də oxunur, ona görə aktiv giriş olmayan rolda da son məlum giriş görünür. Siyahıda olmayan yeni rol yaranarsa, o da avtomatik əlavə olunur."
+      ]
+    },
+    {
+      "v": "1.4.5",
+      "d": "20.12.2026",
+      "items": [
+        "Konfrans serverlərini yoxla: Super Admin profilində «Əsas server: konfrans sənədi hələ yüklənməyib» xəbərdarlığı göstərilmir (konfrans sənədi şirkətə aiddir, Super Admin şirkətə bağlı deyil). LiveKit yoxlamaları dəyişməyib."
+      ]
+    },
     {
       "v": "1.4.4",
       "d": "20.12.2026",
