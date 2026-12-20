@@ -1,6 +1,13 @@
 {
-  "v": "1.4.0",
+  "v": "1.4.1",
   "log": [
+    {
+      "v": "1.4.1",
+      "d": "20.12.2026",
+      "items": [
+        "Konfrans: server vəziyyəti sətri indi «Yayım serveri: LiveKit» göstərir. «Serverləri yoxla» düyməsi LiveKit-i də yoxlayır: bilet funksiyası, kitabxana və serverə real qoşulma."
+      ]
+    },
     {
       "v": "1.4.0",
       "d": "20.12.2026",

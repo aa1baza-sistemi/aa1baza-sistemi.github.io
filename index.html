@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.4.0', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.1', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -10348,6 +10348,7 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
+  {v:'1.4.1',d:'20.12.2026',items:["Konfrans: server vəziyyəti sətri indi «Yayım serveri: LiveKit» göstərir. «Serverləri yoxla» düyməsi LiveKit-i də yoxlayır: bilet funksiyası, kitabxana və serverə real qoşulma."]},
   {v:'1.4.0',d:'20.12.2026',items:["Konfrans: yayım LiveKit (SFU) serveri ilə işləyir. Aparıcı səsi serverə bir dəfə göndərir, server dinləyicilərə paylayır (zəif internetdə daha stabil: Opus ~24 kbit/s, DTX, RED, avtomatik bərpa). Giriş biletləri Supabase Edge Function «livekit» ilə verilir, API açarı (secret) tətbiqdə saxlanmır. Söz verilən dinləyiciyə mikrofon icazəsi server tərəfdən verilir. LiveKit qoşulmasa aparıcı üçün köhnə standart yayım ehtiyat kimi qalır. Edge Function qurulmalıdır (supabase/functions/livekit/index.ts)."]},
   {v:'1.3.6',d:'20.12.2026',items:["Konfrans: LiveKit ilə bağlı bütün kod (kitabxana yükləmə, bilet sorğusu, LiveKit rejimi və ayarı) tətbiqdən silindi. Konfrans yalnız standart yayımla işləyir."]},
   {v:'1.3.5',d:'20.12.2026',items:["Konfrans: aparıcı güc (bitir) düyməsi basılanda konfrans dərhal bu cihazda bitir; təsdiq basışı artıq ekran yenilənəndə itmir (əvvəl ekran hər server yenilənməsində yenidən çəkildiyi üçün ikinci basış sanki icra olunmurdu). Server yazısı zəif şəbəkədə alınmasa belə konfrans geri «canlı» olmur, yazı arxa planda təkrarlanır. Aparıcının statistika yazıları (60 saniyə) əvvəlki yazı bitməyincə yığılmır, ekran hər dəyişiklikdə tam yenidən çəkilmir (donmalar azaldı). Server tərəfdə dəyişiklik tələb olunmur."]},
@@ -15595,7 +15596,7 @@ function confPeerWhy(e){
 function confSrvLine(){
   if(!SYNC)return '';
   const ok=CINIT&&!CF.srvErr&&navigator.onLine!==false,own=!!String(DEV.ph||'').trim();
-  return `<div class="msg ${ok?'ok':'warn'}" style="margin:0 0 10px;font-size:12.5px">${ok?'🟢 Server qoşulub':CF.srvErr?'🔴 Server ilə əlaqə kəsilib':'🟡 Server ilə əlaqə qurulur…'} · Yayım serveri: ${own?esc(DEV.ph):'ictimai (standart)'}</div>`;
+  return `<div class="msg ${ok?'ok':'warn'}" style="margin:0 0 10px;font-size:12.5px">${ok?'🟢 Server qoşulub':CF.srvErr?'🔴 Server ilə əlaqə kəsilib':'🟡 Server ilə əlaqə qurulur…'} · Yayım serveri: ${lkOn()?'LiveKit (əsas)':own?esc(DEV.ph):'ictimai (standart)'}</div>`;
 }
 async function confNetTest(){
   const out=$('#cf-nettest');if(!out)return;
@@ -15606,7 +15607,24 @@ async function confNetTest(){
   if(!SYNC)add('warn','Əsas server: qoşulmayıb');
   else if(!confDoc||!CINIT)add('warn','Əsas server: konfrans sənədi hələ yüklənməyib'+(CF.srvErr?' (oxuma xətası)':''));
   else add('ok','Əsas server: konfrans sənədi qoşulub ('+CONF.list.length+' qeyd)');
-  /* 2. yayım (siqnal) serveri */
+  /* 1b. LiveKit: bilet funksiyası → kitabxana → serverə real qoşulma */
+  if(lkOn()){
+    let tk=null;
+    try{tk=await lkToken('test',false);add('ok','LiveKit bilet funksiyası (Edge Function) işləyir')}
+    catch(e){add('err','LiveKit bilet funksiyası: '+lkWhy(e)+'. Supabase-də «livekit» funksiyasını və gizli açarları yoxlayın.')}
+    if(tk){
+      try{await lkLoad();add('ok','LiveKit kitabxanası yükləndi')}catch(e){add('err','LiveKit kitabxanası: '+lkWhy(e));tk=null}
+    }
+    if(tk){
+      try{
+        const r=new window.LivekitClient.Room();
+        await Promise.race([r.connect(LK_URL,tk,{autoSubscribe:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))]);
+        try{r.disconnect()}catch(e){}
+        add('ok','LiveKit serverinə qoşulma uğurludur ✔ (sahe360 layihəsi)');
+      }catch(e){add('err','LiveKit serverinə qoşulmaq olmadı: '+lkWhy(e)+'. LIVEKIT_URL və açarların eyni layihəyə aid olduğunu yoxlayın.')}
+    }
+  }
+  /* 2. yayım (siqnal) serveri: ehtiyat (PeerJS) */
   const o=confPeerOpts(),own=!!o.host,sec=own?o.secure:true,host=own?o.host:'0.peerjs.com',port=own?o.port:443,path=own?o.path:'/',key=o.key||'peerjs';
   const url=(sec?'https':'http')+'://'+host+':'+port+path+key+'/id';
   try{
