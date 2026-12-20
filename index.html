@@ -9452,7 +9452,7 @@ function notifOnce(kind,ts){
 function notify(title,body){
   msgSound();
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  const o={body:body||'',tag:'tornado-chat',renotify:true,vibrate:[120,60,120]};
+  const o={body:body||'',tag:'tornado-chat',renotify:true,silent:true};/* silent: cihazın öz bildiriş səsi çıxmasın, yalnız tətbiqin səsi (msgSound) çalsın; silent ilə vibrate birlikdə olmur, titrəyiş msgSound-dadır */
   try{if(SWREG&&SWREG.showNotification){SWREG.showNotification(title,o);return}}catch(e){}
   try{new Notification(title,o)}catch(e){}
 }
