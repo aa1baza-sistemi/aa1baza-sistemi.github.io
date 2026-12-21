@@ -1,4 +1,4 @@
-<!doctype html><html><head><script src="native-biometric.js"></script><script src="native-notif.js"></script><style id="a360boot">html{background:#001a49}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><script src="native-biometric.js"></script><script src="native-notif.js"></script><script src="native-bridge.js"></script><style id="a360boot">html{background:#001a49}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .login-history{margin:10px 0}
 .login-history .inner{padding:0 10px 12px}
 .session-delete{align-self:flex-end;margin-top:-2px}
@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.4.8', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.9', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -9436,10 +9436,19 @@ function sndPick(){
   i.click();
 }
 function sndReset(){try{localStorage.removeItem(SNDKEY)}catch(e){}toast('Standart səs bərpa olundu');if(ui.tab==='pf'&&ROLE)vPf()}
+/* bildiriş səsi üçün paylaşılan AudioContext: ilk toxunuşda açılır ki, sonradan səs bloklanmasın */
+let MSGCTX=null;
+function msgCtx(){
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    if(!MSGCTX||MSGCTX.state==='closed')MSGCTX=new C();
+    if(MSGCTX.state==='suspended'){const p=MSGCTX.resume();if(p&&p.catch)p.catch(()=>{})}
+    return MSGCTX}catch(e){return null}
+}
+['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{msgCtx()},{passive:true,capture:true}));
 function msgSound(){
   if(!devOn('snd')){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}return}
   if(sndPlay()){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}return}
-  try{const C=window.AudioContext||window.webkitAudioContext,c=new C();[880,1175].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18)});setTimeout(()=>{try{c.close()}catch(e){}},900)}catch(e){}
+  try{const c=msgCtx();if(!c)throw 0;[880,1175].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18)})}catch(e){}
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
 }
 /* telefon bildirişi eyni mesaj üçün yalnız bir dəfə: çıxış-giriş və ya yenidən yükləmədən sonra təkrarlanmasın */
@@ -9452,8 +9461,9 @@ function notifOnce(kind,ts){
 function notify(title,body){
   msgSound();
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  const o={body:body||'',tag:'tornado-chat',renotify:true,silent:true};/* silent: cihazın öz bildiriş səsi çıxmasın, yalnız tətbiqin səsi (msgSound) çalsın; silent ilə vibrate birlikdə olmur, titrəyiş msgSound-dadır */
-  try{if(SWREG&&SWREG.showNotification){SWREG.showNotification(title,o);return}}catch(e){}
+  const o={body:body||'',tag:'tornado-chat',renotify:true,silent:true};/* cihazın öz bildiriş səsi çıxmasın; səsi tətbiq özü çalır (msgSound) */
+  const NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());/* tətbiqdə SW bildirişi göstərilmir, native Notification istifadə olunur */
+  try{if(!NAT&&SWREG&&SWREG.showNotification){SWREG.showNotification(title,o);return}}catch(e){}
   try{new Notification(title,o)}catch(e){}
 }
 /* ---------- Admin tərəfindən idarə olunan ümumi fon musiqisi ---------- */

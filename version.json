@@ -1,6 +1,13 @@
 {
-  "v": "1.4.8",
+  "v": "1.4.9",
   "log": [
+    {
+      "v": "1.4.9",
+      "d": "21.12.2026",
+      "items": [
+        "Bildiriş səsi: tətbiqdə bildiriş gələndə cihazın standart səsi yox, tətbiqin öz səsi çalınır. Sistem bildirişi səssiz göstərilir, səs tətbiq tərəfindən çalınır. Arxa fonda gələn push üçün tətbiqin öz səsli bildiriş kanalı əlavə olundu (yeni APK və Supabase-də send-push funksiyasının yenilənməsi tələb olunur)."
+      ]
+    },
     {
       "v": "1.4.8",
       "d": "20.12.2026",
