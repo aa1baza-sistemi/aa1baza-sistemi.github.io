@@ -14,6 +14,12 @@
       id: 'a360_msg', name: 'Mesajlar', description: 'Tətbiqin öz bildiriş səsi',
       importance: 5, visibility: 1, sound: 'notify.wav', vibration: true
     }).catch(function () {});
+    /* elan/bildiriş kanalı: səs res/raw/notif.mp3 faylından.
+       Fayl APK-da olmalıdır; səsi dəyişsəniz id-ni dəyişin (məs. a360_notif2) və send-push-da da yeniləyin */
+    if (P.createChannel) P.createChannel({
+      id: 'a360_notif', name: 'Bildirişlər', description: 'Platforma elanları',
+      importance: 5, visibility: 1, sound: 'notif.mp3', vibration: true
+    }).catch(function () {});
     P.requestPermissions().then(function (r) {
       if (r && r.receive === 'granted') P.register();
     }).catch(function () {});
