@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.5.0', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.9', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -2025,7 +2025,6 @@ const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',s
 const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
 function drawTabs(){
   txSplit();txHeaderSync();
-  if(uqNo()&&UQ_VIEW[ui.tab])ui.tab=UQ_VIEW[ui.tab];
   if(ROLE==='superadmin'){if(!['pf','sast'].includes(ui.tab))ui.tab='pf';const n=$('#tabs');if(n){n.dataset.role=ROLE;n.style.setProperty('--rc',ROLE_RC.superadmin);const b=(k,t,ic)=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc)" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</button>`;$('#tabs .in').innerHTML=b('pf','Super Admin','<path d="M3 18h18M4 7l4 4 4-6 4 6 4-4-2 11H6z"/>')+b('sast','Platforma statistikası','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}return;}
   if(ui.tab==='conf'&&!confTabOn())ui.tab=pageHome();
   {const n=$('#tabs');if(n){n.dataset.role=ROLE||'';ROLE&&ROLE_RC[ROLE]?n.style.setProperty('--rc',ROLE_RC[ROLE]):n.style.removeProperty('--rc')}}
@@ -2036,7 +2035,6 @@ function drawTabs(){
   $('#tabs .in').innerHTML=(_pg.id==='hm'
     ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).filter(k=>k!=='duty'||ROLE==='adminmgr').map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
     :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['hm','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&!(t[0]==='duty'&&ROLE!=='adminmgr')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${(ui.tab===k||(ROLE==='adminmgr'&&(mgrGroupOf(ui.tab)===k||(ui.tab==='txJS'&&k==='txJur'))))?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
-  uqNav();
 }
 function refresh(){
   if(ui.tab==='duty'&&ROLE!=='adminmgr')ui.tab=pageHome();
@@ -2082,43 +2080,6 @@ function mgrSubNav(){
   host.prepend(el);
 }
 try{const _v=document.getElementById('view');if(_v)new MutationObserver(()=>{try{mgrSubNav()}catch(e){}}).observe(_v,{childList:true})}catch(e){}
-/* ---------- v1.5.0 · Vahid «Giriş/çıxış qeydiyyatı» (AA1 · AA4 · NVGÇS), yalnız Admin və Mühafizə ----------
-   Formalar dəyişmir: aşağı paneldə bir düymə, yuxarıda növ seçimi. */
-const UQ_T=[['in','İşçi','AA1'],['txIn','Texnika','AA4'],['nvIn','Nəqliyyat','NVGÇS']];
-const uqApk=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
-const uqRole=()=>ROLE==='admin'||ROLE==='emp';
-const uqOn=()=>uqRole()&&uqApk();
-/* PWA/veb: Admin və Mühafizə giriş-çıxış yaza bilmir, yalnız baxır */
-const uqNo=()=>uqRole()&&!uqApk();
-const UQ_VIEW={in:'on',txIn:'txOn',nvIn:'nvOn'};
-const UQ_SEL=['entry','inmany','inbulk','xfind','exit','xdo','xbulk','tx-add','tx-gadd','tx-gexit-open','tx-gexit','tx-close','tx-fin-open','tx-fin'].map(a=>'[data-act="'+a+'"]').concat(['save','toout','out'].map(a=>'[data-nv="'+a+'"]'));
-try{const st=document.createElement('style');st.textContent=UQ_SEL.map(x=>'body.uq-no '+x).join(',')+'{display:none!important}';document.head.appendChild(st)}catch(e){}
-document.addEventListener('click',e=>{if(uqNo()&&e.target.closest&&e.target.closest(UQ_SEL.join(','))){e.preventDefault();e.stopImmediatePropagation()}},true);
-const uqIs=t=>UQ_T.some(x=>x[0]===t);
-function uqLast(){let t='';try{t=localStorage.getItem('aa1-uq-last')||''}catch(e){}return uqIs(t)?t:'in'}
-function uqNav(){
-  document.body.classList.toggle('uq-no',uqNo());
-  const n=$('#tabs .in');if(!n||!uqRole())return;
-  n.querySelectorAll('button[data-t]').forEach(b=>{if(uqIs(b.dataset.t))b.remove()});
-  if(uqNo())return;
-  const cur=uqIs(ui.tab),b=document.createElement('button');
-  b.dataset.act='tab';b.dataset.t=cur?ui.tab:uqLast();b.className=cur?'act':'';
-  b.style.setProperty('--tc','var(--rc)');b.setAttribute('aria-label','Giriş/çıxış qeydiyyatı');
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>Giriş/çıxış';
-  n.prepend(b);
-}
-function uqBar(){
-  const host=$('#view');if(!host)return;
-  const old=host.querySelector(':scope>#uq-sw');
-  if(!uqOn()||!uqIs(ui.tab)){if(old)old.remove();return}
-  if(old&&old.dataset.t===ui.tab)return;
-  if(old)old.remove();
-  try{localStorage.setItem('aa1-uq-last',ui.tab)}catch(e){}
-  const el=document.createElement('div');el.id='uq-sw';el.dataset.t=ui.tab;el.style.marginBottom='12px';
-  el.innerHTML='<h2 style="margin:0 0 8px;font-size:17px">Giriş/çıxış qeydiyyatı</h2><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">'+UQ_T.map(([k,t,src])=>`<button type="button" class="btn small${ui.tab===k?' primary':''}" data-act="tab" data-t="${k}" aria-pressed="${ui.tab===k}" style="min-height:48px;line-height:1.2">${t}<br><small>${src}</small></button>`).join('')+'</div>';
-  host.prepend(el);
-}
-try{const _u=document.getElementById('view');if(_u)new MutationObserver(()=>{try{uqBar()}catch(e){}}).observe(_u,{childList:true})}catch(e){}
 function adminReturnButton(){
   const host=$('#view');if(!host)return;
   const old=host.querySelector('#admin-return-btn');if(old)old.remove();
@@ -2409,7 +2370,6 @@ function drawSug(){
 }
 let inBusy=false;
 async function submitIn(){
-  if(uqNo())return;
   if(inBusy)return;inBusy=true;
   try{await submitIn0()}finally{setTimeout(()=>{inBusy=false},400)}
 }
@@ -10653,8 +10613,6 @@ async function bioEnableUI(){
 
 /* ---------- Proqram məlumatı, yeniliklər və yenilənmə bildirişi ---------- */
 const APP_CHANGELOG=[
-  {"v": "1.5.0", "d": "21.12.2026", "items": ["Admin və Mühafizə üçün giriş-çıxış qeydiyyatı yalnız APK-dadır (veb/PWA-da yalnız baxış). APK-da aşağı paneldə vahid «Giriş/çıxış» düyməsi. AA1 (işçi), AA4 (texnika) və NVGÇS (nəqliyyat) qeydiyyatı bir «Giriş/çıxış qeydiyyatı» bölməsində birləşdirildi. Server tərəfdə dəyişiklik tələb olunmur."]},
-  {"v": "1.4.9", "d": "21.12.2026", "items": ["Bildiriş səsi: tətbiqdə bildiriş gələndə cihazın standart səsi yox, tətbiqin öz səsi çalınır. Sistem bildirişi səssiz göstərilir, səs tətbiq tərəfindən çalınır. Arxa fonda gələn push üçün tətbiqin öz səsli bildiriş kanalı əlavə olundu (yeni APK və Supabase-də send-push funksiyasının yenilənməsi tələb olunur)."]},
   {v:'1.4.8',d:'20.12.2026',items:["Super Admin: «Təhlükəsizlik və texniki yoxlama» Platforma statistikasından çıxarılıb Super Admin ana səhifəsinə ayrıca kart kimi köçürüldü və genişləndirildi. Tam və Sürətli yoxlama; 0–100 təhlükəsizlik balı və əvvəlki yoxlama ilə müqayisə; 9 bölmə: bağlantı və şifrələmə (HTTPS, qarışıq məzmun, başlıqlar, saat fərqi, çərçivədə açılma, kənar resurslar, SRI, API bütövlüyü), giriş və sessiya (açar, açıq parol izləri, PBKDF2 sınağı), məxfilik və icazələr (GPS, bildiriş, kamera, mikrofon), cihaz və brauzer (versiya, yaddaş, batareya, şəbəkə), server və Edge Function-lar (auth, media, livekit, drivestat), şirkətlər, funksiya sağlamlığı (11 sahə üzrə əsas funksiyaların mövcudluğu), funksiya sınaqları və çalışma xətaları. Çalışma xətaları indi bu cihazda jurnala yazılır və hansı sahədə (NVGÇS, Texnika, Konfrans və s.) və hansı funksiyada baş verdiyi göstərilir. Hər xəbərdarlıq üçün «Necə düzəltməli» izahı, hesabatı kopyalama və jurnalı təmizləmə düymələri var. Super Admin açılanda kartın altında son nəticə və problem sayı arxa planda yenilənir. Server tərəfdə dəyişiklik tələb olunmur."]},
   {v:'1.4.7',d:'20.12.2026',items:["Hesabların girişləri: hər giriş kartında hesabın nömrəsi (məs. 002) və adı göstərilir. Eyni brauzerdə bir hesabdan çıxıb başqa hesabla girəndə əvvəlki girişin üstündən yazılmır: köhnə giriş oflayn qalır, yeni giriş ayrıca kart kimi görünür (əvvəl eyni brauzer sessiyası bir kart sayılırdı). Admin keçidi bu qaydaya daxil deyil."]},
   {v:'1.4.6',d:'20.12.2026',items:["Hesabların girişləri: siyahıya yalnız şirkət admini düşürdü. İndi bütün rolların hesabları göstərilir: Admin, Mühafizə, Kadrlar, Sətəm, Podratçı/Şirkət, Rəhbərlik, İstifadəçi və İnzibati işlər üzrə Meneceri (əvvəl bu rol siyahıda yox idi). Super Admin şirkət seçəndə hər rolun son girişi də oxunur, ona görə aktiv giriş olmayan rolda da son məlum giriş görünür. Siyahıda olmayan yeni rol yaranarsa, o da avtomatik əlavə olunur."]},
@@ -12207,7 +12165,6 @@ function txAutoApply(){
   txAutoDraw();
 }
 async function txAdd(btn){
-  if(uqNo())return;
   const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#txmsg'),err=t=>{m.innerHTML=`<div class="msg err">${t}</div>`};
   const mode=TX.formMode||'new';
   const f={sd:v('tx-sd'),st:v('tx-tm'),area:v('tx-area'),plate:v('tx-plate').toUpperCase(),type:v('tx-type'),op:v('tx-op'),co:v('tx-co'),note:v('tx-note')};
@@ -13450,7 +13407,6 @@ async function nvHydrateRecord(r){
 }
 window.addEventListener('beforeunload',e=>{if(NV&&NV.saving){e.preventDefault();e.returnValue='Qeyd hələ serverə yazılmayıb.';return e.returnValue}});
 async function nvSave(btn){
-  if(uqNo())return;
   if(NV.saving)return;
   if(!nvCanWrite())return toast('Bu hesabla qeyd yazmaq mümkün deyil');
   const v=id=>(($('#'+id)||{}).value||'').trim(),m=$('#nvmsg'),err=(t,fid)=>{m.innerHTML=`<div class="msg err">${t}</div>`;const e=fid&&document.getElementById(fid);if(e){e.style.outline='2px solid #dc2626';try{e.scrollIntoView({block:'center',behavior:'smooth'});e.focus({preventScroll:true})}catch(x){}setTimeout(()=>{e.style.outline=''},2600)}};
