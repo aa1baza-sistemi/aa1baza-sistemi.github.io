@@ -8,11 +8,11 @@
     var devTok = null, sentFor = null;
     P.addListener('registration', function (t) { devTok = t && t.value; });
     P.addListener('registrationError', function (e) { console.warn('[push] qeydiyyat xətası', e); });
-    /* arxa fonda gələn push üçün kanal: səs res/raw/notify.mp3 faylından (cihazın standart səsi deyil).
+    /* arxa fonda gələn push üçün kanal: səs res/raw/notify.wav faylından (cihazın standart səsi deyil).
        Android kanalın səsini yaradıldıqdan sonra dəyişmir; səsi dəyişsəniz id-ni dəyişin (məs. a360_msg2) */
     if (P.createChannel) P.createChannel({
       id: 'a360_msg', name: 'Mesajlar', description: 'Tətbiqin öz bildiriş səsi',
-      importance: 5, visibility: 1, sound: 'notify.mp3', vibration: true
+      importance: 5, visibility: 1, sound: 'notify.wav', vibration: true
     }).catch(function () {});
     P.requestPermissions().then(function (r) {
       if (r && r.receive === 'granted') P.register();
