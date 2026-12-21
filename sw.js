@@ -1,4 +1,4 @@
-const CACHE = 'aa1-v103-tx';
+const CACHE = 'aa1-v104-tx';
 const ASSETS = ['./', './index.html', './manifest.json', './sablon.xlsx',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png'];
