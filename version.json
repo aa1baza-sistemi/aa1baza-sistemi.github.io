@@ -1,10 +1,13 @@
 {
-  "v": "1.4.9",
-  "apk": {
-    "v": "1.0.6",
-    "url": "https://aa1baza-sistemi.github.io/Sahe360.apk?v=1.0.6"
-  },
+  "v": "1.5.0",
   "log": [
+    {
+      "v": "1.5.0",
+      "d": "21.12.2026",
+      "items": [
+        "Admin və Mühafizə üçün giriş-çıxış qeydiyyatı yalnız APK-dadır (veb/PWA-da yalnız baxış). APK-da aşağı paneldə vahid «Giriş/çıxış» düyməsi. AA1 (işçi), AA4 (texnika) və NVGÇS (nəqliyyat) qeydiyyatı bir «Giriş/çıxış qeydiyyatı» bölməsində birləşdirildi. Server tərəfdə dəyişiklik tələb olunmur."
+      ]
+    },
     {
       "v": "1.4.9",
       "d": "21.12.2026",
