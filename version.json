@@ -1,5 +1,9 @@
 {
   "v": "1.4.9",
+  "apk": {
+    "v": "1.0.5",
+    "url": "https://aa1baza-sistemi.github.io/Sahe360.apk?v=1.0.5"
+  },
   "log": [
     {
       "v": "1.4.9",
