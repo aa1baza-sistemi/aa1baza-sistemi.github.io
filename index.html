@@ -1831,7 +1831,7 @@ const adminProfile=()=>Object.assign({name:'',login:'admin'},AUTH.adminProfile||
 const adminLabel=()=>adminProfile().name||'Admin';
 let ROLE=null,AUTH={users:{}},authReady=false,dbRO=false,authDoc=null,SESSH='',ADMIN_ROLE_RETURN=false;
 const AKEY='tornado-auth-v1';
-function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead','adminmgr'].includes(ROLE);const home={admin:'on',superadmin:'pf',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on',adminmgr:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');let _lp='';try{_lp=localStorage.getItem('aa1-last-page')||''}catch(e){}const _l=PAGES.find(p=>p.id===_lp);ui.page=(_l&&pageOk(_l))?_l.id:((_h&&pageOk(_h))?'hm':'aa1');sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE==='superadmin')ui.tab='pf';if(ROLE&&ROLE!=='superadmin')presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
+function applyRole(){ROLE=roleKey(ROLE);RO=dbRO||['user','hr','sitem','contractor','lead','adminmgr'].includes(ROLE);const home={admin:'on',superadmin:'pf',emp:'on',hr:'hrE',sitem:'verify',contractor:'contractor',lead:'lead',user:'on',adminmgr:'on'};if(ROLE){ui.tab=home[ROLE]||'on';try{const _h=PAGES.find(p=>p.id==='hm');let _lp='';try{_lp=localStorage.getItem('aa1-last-page')||''}catch(e){}const _l=PAGES.find(p=>p.id===_lp);ui.page=vqOn()?'vq':(_l&&pageOk(_l))?_l.id:((_h&&pageOk(_h))?'hm':'aa1');sessionStorage.setItem(TXK,ui.page);ui.tab=pageHome()}catch(e){}}if(ROLE==='superadmin')ui.tab='pf';if(ROLE&&ROLE!=='superadmin')presStart();else presStop();try{mailUpdate()}catch(e){}const sb=document.getElementById('sharebtn');if(sb)sb.hidden=ROLE!=='admin';try{lampDraw()}catch(e){}}
 const finSee=()=>true;
 const rnTxt=r=>r&&r.rn?'№ '+esc((r.rc||'')+r.rn)+' · ':'';
 /* paylaşım/ixrac faylları üçün: qeydiyyat nömrəsi mətni (məs. B12) */
@@ -2020,7 +2020,7 @@ const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on
 
 const MGR_GROUPS={on:[['on','Ərazidə işçi sayı'],['log','İşçi jurnalı'],['txOn','Ərazidə texnika-yük N/V'],['txLog','Jurnal'],['nvOp','Mədaxil / Məxaric'],['nvIO','Giriş-çıxış N/V']],txDaily:[['txDaily','Davamiyyət']]};
 const mgrGroupOf=t=>ROLE!=='adminmgr'?null:Object.keys(MGR_GROUPS).find(g=>MGR_GROUPS[g].some(x=>x[0]===t))||null;
-const tabName=(k,t)=>(ROLE==='adminmgr'&&({on:'Mühafizə giriş-çıxış sistemi',duty:'Gündəlik işçi sayı',txDaily:'Texnikaların davamiyyəti'})[k])||(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbərlik'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
+const tabName=(k,t)=>(k==='in'&&vqOn()&&'Qeydiyyat')||(ROLE==='adminmgr'&&({on:'Mühafizə giriş-çıxış sistemi',duty:'Gündəlik işçi sayı',txDaily:'Texnikaların davamiyyəti'})[k])||(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbərlik'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
 const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a',adminmgr:'#0f766e'};
 const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
 function drawTabs(){
@@ -2032,16 +2032,18 @@ function drawTabs(){
   const cu=ROLE?dmUnreadTotal():0;
   const an=S.recs.filter(r=>r.m==='Araşdırma'||r.m==='Şübhəli hal').length;
   const _pg=pageCur();
-  $('#tabs .in').innerHTML=(_pg.id==='hm'
-    ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).filter(k=>k!=='duty'||ROLE==='adminmgr').map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
-    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['hm','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&!(t[0]==='duty'&&ROLE!=='adminmgr')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${(ui.tab===k||(ROLE==='adminmgr'&&(mgrGroupOf(ui.tab)===k||(ui.tab==='txJS'&&k==='txJur'))))?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
+  uqSeg();
+  $('#tabs .in').innerHTML=(_pg.id==='hm'||_pg.id==='vq'
+    ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).filter(k=>k!=='duty'||ROLE==='adminmgr').filter(k=>_pg.id!=='vq'||!['txIn','nvIn'].includes(k)).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
+    :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['hm','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&!(t[0]==='duty'&&ROLE!=='adminmgr')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${(ui.tab===k||(_pg.id==='vq'&&k==='in'&&['txIn','nvIn'].includes(ui.tab))||(ROLE==='adminmgr'&&(mgrGroupOf(ui.tab)===k||(ui.tab==='txJS'&&k==='txJur'))))?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
 }
 function refresh(){
   if(ui.tab==='duty'&&ROLE!=='adminmgr')ui.tab=pageHome();
   if(ROLE==='sitem'&&!['verify','st','pf','hm'].includes(ui.tab))ui.tab='verify';
   drawTabs();if($('#xfl'))xfDraw();
   if(LOADING)return;
-  if(ui.tab==='on'){const tl=$('#tiles');if(tl)tl.innerHTML=tilesOn();drawOn()}
+  if(/^u/.test(ui.tab))uqRefresh();
+  else if(ui.tab==='on'){const tl=$('#tiles');if(tl)tl.innerHTML=tilesOn();drawOn()}
   else if(ui.tab==='log')drawLog();
   else if(ui.tab==='in'){drawToday();drawSug()}
   else if(/^tx/.test(ui.tab))txRefresh();
@@ -2065,7 +2067,7 @@ function draw(){
   const d=new Date();
   brandApply();
   drawTabs();
-  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,txDaily:vTxDaily,txJur:vTxJur,txJS:vTxJS,txStatus:vTxStatus,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,duty:vManagerPlans,nvOp:vMgrNv,nvIO:vMgrNv,lead:vLeadership,conf:()=>{CF.vs='';vConf(true)},pf:vPf,sast:vSaStats,nvIn:vNvIn,nvOn:vNvOn,nvLog:vNvLog,nvSt:vNvSt})[ui.tab]();bkCheck();adminReturnButton();
+  ({hm:vHm,txLead:vTxLead,txOn:vTxOn,txIn:vTxIn,txLog:vTxLog,txSt:vTxSt,txDaily:vTxDaily,txJur:vTxJur,txJS:vTxJS,txStatus:vTxStatus,on:vOn,in:vIn,log:vLog,st:vSt,an:vAn,chat:vChat,hr:vHr,hrE:vHr,hrS:vHr,hrR:vHr,verify:vVerify,contractor:vContractor,duty:vManagerPlans,nvOp:vMgrNv,nvIO:vMgrNv,lead:vLeadership,conf:()=>{CF.vs='';vConf(true)},pf:vPf,sast:vSaStats,nvIn:vNvIn,nvOn:vNvOn,nvLog:vNvLog,nvSt:vNvSt,uOn:vUqList,uLog:vUqList,uSt:vUqSt})[ui.tab]();bkCheck();adminReturnButton();
 }
 function mgrSubNav(){
   const host=$('#view');if(!host)return;
@@ -11878,7 +11880,7 @@ const PAGES=[
   {id:'nv',name:'NVGÇS',to:'NVGÇS-ə',title:'Nəqliyyat vasitələrinin giriş çıxış sistemi',home:'nvIn',own:['nvIn','nvOn','nvLog','nvSt'],tabs:['nvIn','nvOn','nvLog','nvSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
-const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE));
+const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE))&&(p.id==='vq'?vqOn():!(vqOn()&&['aa1','aa4','nv'].includes(p.id)));
 const pagesFor=()=>PAGES.filter(pageOk);
 const pageHome=p=>{p=p||pageCur();let h=(p.homeBy&&p.homeBy[ROLE])||p.home;if(h==='conf'&&!confTabOn()){const tb=pageTabs(p)||[];h=tb.find(k=>k!=='conf')||h}return h};
 const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
@@ -11893,6 +11895,76 @@ ICON.txOn='<path d="M2.5 17V7.5h10V17M12.5 10.5h4.2l3 3.2V17h-2.2"/><circle cx="
 ICON.txIn='<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>';
 ICON.nvIn=ICON.txIn;ICON.nvOn=ICON.txOn;ICON.nvLog=ICON.log;ICON.nvSt=ICON.st;ICON.hmIn=ICON.txIn;ICON.hmSt=ICON.st;ICON.txLog=ICON.log;ICON.txSt=ICON.st;ICON.txLead=ICON.lead;ICON.hm='<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>';
 const TX_TRUCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON.txOn+'</svg>';
+
+/* ================= VAHİD QEYDİYYAT · yalnız APK (Capacitor), Mühafizə rolu ================= */
+function vqOn(){return ROLE==='emp'&&!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
+PAGES.splice(1,0,{id:'vq',name:'Qeydiyyat',to:'Qeydiyyata',title:'Vahid Qeydiyyat Sistemi',home:'in',own:['uOn','uLog','uSt'],tabs:['in','txIn','nvIn','uOn','uLog','uSt','pf'],roles:['emp']});
+TABS.push(['uOn','Ərazidə','--green'],['uLog','Jurnal','--violet'],['uSt','Statistika','--orange']);
+ICON.uOn=ICON.on;ICON.uLog=ICON.log;ICON.uSt=ICON.st;
+const UQ={q:'',type:'all',pst:'',df:'',dt:'',per:'d',lim:60};
+const UQ_NAME={p:'Şəxs',t:'Texnika',n:'Nəqliyyat vasitəsi'};
+const uqMs=(d,t)=>new Date((d||'')+'T'+(t||'00:00')).getTime()||0;
+function uqSeg(){
+  let el=document.getElementById('uqseg');
+  const show=vqOn()&&['in','txIn','nvIn'].includes(ui.tab);
+  if(!show){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='uqseg';el.style.cssText='display:flex;gap:6px;margin:0 0 12px';document.getElementById('view').before(el)}
+  el.innerHTML=[['in','Şəxs'],['txIn','Texnika / Yük'],['nvIn','Nəqliyyat']].map(([k,l])=>`<button type="button" class="btn small${ui.tab===k?' primary':''}" style="flex:1" data-act="tab" data-t="${k}">${l}</button>`).join('');
+}
+/* kind: p şəxs, t texnika, n nəqliyyat. Hər qeyd: giriş/çıxış vaxtı, ərazidədirmi, sətir HTML */
+function uqAll(){
+  const out=[];
+  S.recs.forEach(r=>out.push({k:'p',d:r.i||r.md||'',tm:r.it,od:r.o||'',on:isOn(r),co:r.c,who:r.n,pid:[r.reg,r.xreg],text:[r.n,r.f,r.c],html:()=>uqPerson(r)}));
+  TX.items.filter(r=>r.kind!=='arrival'&&r.kind!=='asset-close').forEach(r=>out.push({k:'t',d:r.sd||'',tm:r.st,od:r.ed||'',on:txIsOn(r),co:r.owner||r.co,who:r.plate,pid:[r.reg,r.xreg],text:[],m:q=>txMatch(r,q),html:()=>txRow(r)}));
+  TX.gate.forEach(r=>out.push({k:r.vt==='tech'?'t':'n',d:r.sd||'',tm:r.st,od:r.ed||'',on:!r.ed,co:r.owner||r.co,who:r.plate,pid:[r.reg,r.xreg],text:[],m:q=>txgMatch(r,q),html:()=>txgRow(r)}));
+  nvVisits(NV.items).forEach(v=>{const e=v.en,x=v.ex,z=v.z;out.push({k:'n',d:(e||x).d||'',tm:(e||x).tm,od:x?x.d:'',on:v.inside,co:z.co,who:z.plate,pid:[e&&e.reg,x&&x.reg],text:[z.plate,e&&e.drv,x&&x.drv,z.co,z.vt,z.cargo],html:()=>nvRow(z,v.inside?'on':'log')})});
+  return out;
+}
+function uqPerson(r){
+  return `<div class="row" data-act="person" data-id="${esc(r.id)}">${av(r)}<div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${finTxt(r)} · ${esc(r.c)}</span><span class="meta">Giriş ${fmtT(r.i,r.it)}${r.o?' · Çıxış '+fmtT(r.o,r.ot):''}</span></div></div>`;
+}
+function uqHit(e){
+  if(UQ.type!=='all'&&e.k!==UQ.type)return false;
+  if(UQ.pst&&postActive().some(p=>p.id===UQ.pst)&&!e.pid.some(g=>g&&g.pid===UQ.pst))return false;
+  if(!UQ.q)return true;
+  if(e.m&&e.m(UQ.q))return true;
+  const q=norm(UQ.q);return norm(e.text.concat(e.pid.map(g=>g?postNm(g):'')).filter(Boolean).join(' ')).includes(q);
+}
+function uqRows(){
+  const hit=d=>!!d&&(!UQ.df||d>=UQ.df)&&(!UQ.dt||d<=UQ.dt);
+  return uqAll().filter(e=>uqHit(e)&&(ui.tab==='uOn'?e.on:(!(UQ.df||UQ.dt)||hit(e.d)||hit(e.od)))).sort((a,b)=>uqMs(b.d,b.tm)-uqMs(a.d,a.tm));
+}
+function uqDrawList(){
+  const el=document.getElementById('uq-list');if(!el)return;
+  const L=uqRows(),c=k=>L.filter(e=>e.k===k).length;
+  el.innerHTML=`<div class="count">${L.length} qeyd · ${c('p')} şəxs · ${c('t')} texnika · ${c('n')} nəqliyyat</div>`
+    +(L.length?'<div class="list">'+L.slice(0,UQ.lim).map(e=>e.html()).join('')+'</div>':'<div class="empty">Qeyd tapılmadı.</div>')
+    +(L.length>UQ.lim?'<button type="button" class="btn block" id="uq-more">Daha çox göstər</button>':'');
+}
+function vUqList(){
+  lxCss();const log=ui.tab==='uLog',posts=postActive();
+  $('#view').innerHTML=`<div class="tools"><input type="search" id="uq-q" placeholder="Ad, nişan, şirkət, post üzrə axtar…" value="${esc(UQ.q)}" autocomplete="off">
+  <select id="uq-type">${[['all','Hamısı'],['p','Şəxslər'],['t','Texnika'],['n','Nəqliyyat vasitələri']].map(([k,l])=>`<option value="${k}"${UQ.type===k?' selected':''}>${l}</option>`).join('')}</select></div>
+  ${posts.length?`<select id="uq-pst" style="margin-bottom:10px"><option value="">Bütün postlar</option>${posts.map(p=>`<option value="${esc(p.id)}"${UQ.pst===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}
+  ${log?`<div class="two"><label>Tarixdən<input type="date" id="uq-df" value="${esc(UQ.df)}"></label><label>Tarixədək<input type="date" id="uq-dt" value="${esc(UQ.dt)}"></label></div>`:''}
+  <div id="uq-list"></div>`;
+  uqDrawList();
+}
+function vUqSt(){
+  lxCss();const t=TODAY(),d=new Date(t+'T00:00:00');
+  if(UQ.per==='w')d.setDate(d.getDate()-6);if(UQ.per==='m')d.setDate(1);
+  const from=iso(d),A=uqAll(),inR=x=>!!x&&x>=from&&x<=t,ins=A.filter(e=>inR(e.d)),outs=A.filter(e=>inR(e.od));
+  const tbl=['p','t','n'].map(k=>`<tr><td style="padding:6px">${UQ_NAME[k]}</td><td>${ins.filter(e=>e.k===k).length}</td><td>${outs.filter(e=>e.k===k).length}</td><td>${A.filter(e=>e.k===k&&e.on).length}</td></tr>`).join('');
+  const m=new Map();ins.forEach(e=>{const k=e.co||'Göstərilməyib';m.set(k,(m.get(k)||0)+1)});
+  const top=[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('#view').innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px">${[['d','Bu gün'],['w','Son 7 gün'],['m','Bu ay']].map(([k,l])=>`<button type="button" class="btn small${UQ.per===k?' primary':''}" data-uqper="${k}">${l}</button>`).join('')}</div>
+  <div class="lx-st">${lxStat('Giriş',ins.length)}${lxStat('Çıxış',outs.length)}${lxStat('Hazırda ərazidə',A.filter(e=>e.on).length)}</div>
+  ${lxCard('Növlər üzrə',`<table style="width:100%;border-collapse:collapse;text-align:center"><thead><tr><th style="text-align:left;padding:6px">Növ</th><th>Giriş</th><th>Çıxış</th><th>Ərazidə</th></tr></thead><tbody>${tbl}</tbody></table>`)}
+  ${lxCard('Şirkətlər üzrə girişlər',top.length?top.map(([k,n])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0"><span>${esc(k)}</span><b>${n}</b></div>`).join(''):'<p class="note">Qeyd yoxdur.</p>')}`;
+}
+function uqRefresh(){if(LOADING)return;if(ui.tab==='uSt')vUqSt();else if(document.getElementById('uq-list'))uqDrawList();else vUqList()}
+document.addEventListener('input',e=>{const id=e.target&&e.target.id,k={'uq-q':'q','uq-type':'type','uq-pst':'pst','uq-df':'df','uq-dt':'dt'}[id];if(!k)return;UQ[k]=e.target.value;UQ.lim=60;uqDrawList()});
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#uq-more,[data-uqper]'):null;if(!t)return;if(t.id==='uq-more'){UQ.lim+=60;uqDrawList()}else{UQ.per=t.dataset.uqper;vUqSt()}});
 
 /* ---- başlıqdakı keçid ikonu, səhifə adı və tab vəziyyəti ---- */
 function txHeaderSync(){
@@ -11980,6 +12052,7 @@ function txOnData(){
   window.__txIds=TX.items.filter(r=>(r.sm||r.em)&&(txIsOn(r)||(r.fts||r.t||0)>recent)).map(r=>r.id);
   TX.gate.forEach(r=>{if((r.sm||r.em)&&(!r.ed||(r.fts||r.t||0)>recent))window.__txIds.push(r.id)});
   if(window.__txOpen&&!window.__txIds.includes(window.__txOpen))window.__txIds.push(window.__txOpen);
+  if(vqOn()&&/^u/.test(ui.tab)&&!LOADING){const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))){uqRefresh();if(window.__txIds.length&&typeof mediaSyncRun==='function')mediaSyncRun(mWids())}return}
   if(!txMode()||LOADING)return;
   const ae=document.activeElement;
   if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
@@ -13146,7 +13219,7 @@ const nvOpTxt=o=>o==='in'?'Mədaxil':o==='out'?'Məxaric':'Yüksüz';
 const nvOpCol=o=>o==='in'?'violet':o==='out'?'amber':'grey';
 const nvMs=r=>{const m=new Date((r.d||'')+'T'+(r.tm||'00:00')).getTime();return isNaN(m)?(r.t||0):m};
 const nvCanWrite=()=>(ROLE==='emp'||ROLE==='admin')&&!RO;
-const nvHead=()=>`<h2 style="margin:4px 0 10px;font-size:19px"><span style="color:var(--blue)">NVGÇS</span> · Nəqliyyat vasitələrinin giriş çıxış sistemi</h2>`;
+const nvHead=()=>vqOn()?'':`<h2 style="margin:4px 0 10px;font-size:19px"><span style="color:var(--blue)">NVGÇS</span> · Nəqliyyat vasitələrinin giriş çıxış sistemi</h2>`;
 function nvInit(db){
   NV.db=db||null;let loadSeq=0;
   const ingest=a=>{const seq=++loadSeq;Promise.resolve(a.filter(r=>r&&r.kind==='nv'&&!r.del)).then(rows=>{if(seq!==loadSeq)return;const have=new Set(rows.map(r=>r.id));Object.keys(NV.pending).forEach(k=>{if(!have.has(k))rows.push(NV.pending[k])});NV.items=rows.sort((x,y)=>nvMs(y)-nvMs(x));try{nvOnData()}catch(e){}})};
@@ -13671,6 +13744,7 @@ function nvRefresh(){
   else if(t==='nvOp'||t==='nvIO'){$('#mnv-list')?mnvDraw():vMgrNv()}
 }
 function nvOnData(){
+  if(vqOn()&&/^u/.test(ui.tab||'')){const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))uqRefresh();return}
   if(!/^nv/.test(ui.tab||''))return;
   const ae=document.activeElement;
   /* Arxa fon snapshot-u qeydiyyat formasını yenidən çəkməsin: input dəyərləri və açıq pəncərə qorunur. */
