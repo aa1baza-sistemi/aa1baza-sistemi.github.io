@@ -2222,7 +2222,7 @@ function drawOn(){
 /* ---------- Giriş formu ---------- */
 function vIn(){
   if(RO){$('#view').innerHTML='<div class="msg warn">Giriş əlavə etmək üçün icazəniz yoxdur (yalnız baxış).</div>';return}
-  if(vqOn())return entrySheet();
+  if(vqOn())return vqWorker();
   $('#view').innerHTML=`<div class="actions">
   <button type="button" class="act a-in no-spin" data-act="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Giriş qeydə al</span></button>
   <button type="button" class="act a-out" data-act="xfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Çıxış ver / Bağla</span></button>
@@ -11985,6 +11985,12 @@ body.vq nav.tabs .in{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;ba
 body.vq nav.tabs button{color:#e8ecea;--tc:#e8ecea;font-size:11px;min-width:0}
 body.vq nav.tabs button.act{color:#3ee6a4;--tc:#3ee6a4}
 body.vq nav.tabs button[data-t="conf"]{margin-top:-32px;width:82px;height:82px;justify-self:center;border-radius:50%;background:linear-gradient(#0f6b42,#0b3b27);border:4px solid #1f9b68;box-shadow:0 8px 18px #0009;color:#fff;--tc:#fff;justify-content:center}
+body.vq .vqwrap{background:none;border:0;box-shadow:none;padding:0}
+.vqb{background:linear-gradient(160deg,#172b24,#101f1a);border:1px solid #25503f;border-radius:22px;padding:14px;margin:0 0 12px}
+.vqb h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px;text-transform:none;letter-spacing:0}.vqb h3 i{font-style:normal;width:26px;height:26px;border-radius:9px;background:#0f6b42;display:grid;place-items:center;font-size:13px}
+.vqp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.vqp button,.vqface,.vqmark{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:14px 8px;border-radius:16px;border:1px dashed #2f8a66;background:#0d1b16;color:#eef5f1;font:600 14px inherit;cursor:pointer}
+.vqmark{border-style:solid;margin-bottom:8px}.vqmark.on{background:#0f6b42;border-color:#3ee6a4}
+.vqsave{width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(135deg,#22c58b,#0f8a58);color:#fff;font:700 16px inherit}
 #vqpf{position:absolute;left:12px;top:12px;z-index:5;border:2px solid #3ee6a4;background:#0d1b16;color:#fff;border-radius:50%;width:44px;height:44px;padding:0;overflow:hidden;display:grid;place-items:center}`;document.head.appendChild(c)}
   if(!b){const h=document.querySelector('header.top');if(!h)return;if(getComputedStyle(h).position==='static')h.style.position='relative';b=document.createElement('button');b.id='vqpf';b.type='button';b.dataset.act='tab';b.dataset.t='pf';b.setAttribute('aria-label','Profil');h.appendChild(b)}
   const html=avHTML(meU(),(ACCT&&(ACCT.n||ACCT.u))||'?',40);if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
@@ -11997,8 +12003,48 @@ function vqCheckName(){
   const v=document.querySelector('.vqf');if(v)v.insertAdjacentHTML('afterbegin','<button type="button" class="btn small" id="vq-back">← Yeni giriş formu</button><div class="note">Bu işçi ərazidədir: çıxış formu açıldı.</div>');
 }
 document.addEventListener('change',e=>{if(e.target.id==='fn')vqCheckName();if(e.target.id==='nv-plate'&&vqOn()){const k=txPlateKey(e.target.value),d=nvInside().some(r=>txPlateKey(r.plate)===k)?'out':'in';if(d!==(NV.form.dir||'in')){NV.form.plate=e.target.value;NV.form.dir=d;vNvIn()}}});
-document.addEventListener('click',e=>{if(!vqOn()||!e.target.closest)return;if(e.target.closest('#sug'))setTimeout(vqCheckName,50);if(e.target.closest('#vq-back')){ui.form.n='';ui.form.f='';entrySheet()}});
-setInterval(()=>{if(!vqOn())return;if(ui.tab==='uOn')uqDrawList();else if(ui.tab==='in'&&document.getElementById('xok')&&!S.recs.some(r=>r.id===vqExitId&&isOn(r))){ui.form.n='';ui.form.f='';entrySheet()}},5000);
+document.addEventListener('click',e=>{if(!vqOn()||!e.target.closest)return;if(e.target.closest('#sug'))setTimeout(vqCheckName,50);if(e.target.closest('#vq-back')){ui.form.n='';ui.form.f='';vIn()}});
+setInterval(()=>{if(!vqOn())return;if(ui.tab==='uOn')uqDrawList();else if(ui.tab==='in'&&document.getElementById('xok')&&!S.recs.some(r=>r.id===vqExitId&&isOn(r))){ui.form.n='';ui.form.f='';vIn()}},5000);
+
+/* ---- yeni APK qeydiyyat quruluşu ---- */
+const vqB=(n,title,body)=>`<section class="vqb"><h3><i>${n}</i>${title}</h3>${body}</section>`;
+const vqPick=(a,b)=>`<div class="vqp"><button type="button" ${a}>📷<span>Kamera ilə çək</span></button><button type="button" ${b}>🖼<span>Qaleryadan seç</span></button></div>`;
+function vqWorker(){
+  const f=ui.form;ui.equipFiles=ui.equipFiles||[];f.d=f.d||TODAY();f.t=nowHM();
+  $('#view').innerHTML=`<form id="f" autocomplete="off" novalidate>
+  ${vqB(1,'Ad Soyad Ata adı',`<input type="text" id="fn" value="${esc(f.n||'')}" placeholder="Ad Soyad Ata adı"><div class="sug" id="sug"></div><input type="hidden" id="ff" value="${esc(f.f||'')}"><input type="hidden" id="fq">`)}
+  ${vqB(2,'İşçi üz tanınma',`<div id="phbox">${phBoxHTML()}</div><label class="vqface">🙂 Üz şəklini çək<input type="file" id="vq-face" accept="image/*" capture="user" hidden></label>`)}
+  ${vqB(3,'Şirkəti',`<select id="fc">${entryCoOptions(f.c)}</select>`)}
+  ${vqB(4,'Giriş tarixi və saatı',`<div class="two"><input type="date" id="fd" value="${esc(f.d)}"><input type="time" id="ft" value="${esc(f.t)}"></div>`)}
+  ${MEDIA_ENABLED?vqB(5,'Avadanlıq / ləvazimat',vqPick('data-act="pickmedia" data-k="cam" data-s="e"','data-act="pickmedia" data-k="gal" data-s="e"')+`<div id="equip-list" class="note">${ui.equipFiles.map(x=>esc(x.name)).join('<br>')}</div>`):''}
+  ${regPickHTML()}<div id="fmsg"></div><button class="vqsave no-spin" id="fsave" type="submit">Girişi qeydə al</button></form>`;
+  drawSug();formIdSync();
+}
+const VQ_OPEN={};
+function vqShots(k,title,data){
+  const L=nvMediaList(data);
+  return `<details data-vqo="${k}" ${VQ_OPEN[k]||L.length?'open':''}><summary class="vqface">📷 ${title}${L.length?' · '+L.length:''}</summary>${vqPick(`data-nv="photo" data-k="${k}"`,`data-nv="gal" data-k="${k}"`)}<div class="nv-thumbs">${L.map((x,i)=>`<div class="nv-thumb"><img src="${x}" data-nv="zoom" data-k="${k}" data-i="${i}"><button type="button" data-nv="phdel" data-k="${k}" data-i="${i}">×</button></div>`).join('')}</div></details>`;
+}
+function vqNv(){
+  lxCss();const f=NV.form,out=f.dir==='out',load=!!f.op&&f.op!=='none';f.nodoc=!f.inv;
+  const types=['Minik nəqliyyat vasitəsi','Yük nəqliyyat vasitəsi','Texnika','Xüsusi texnika və ya nəqliyyat vasitəsi'];
+  let n=0;const b=(t,x)=>vqB(++n,t,x);
+  $('#view').innerHTML=`<div class="card vqwrap">
+  ${b('Dövlət qeydiyyat nişanı',`<input type="text" id="nv-plate" autocapitalize="characters" autocomplete="off" placeholder="90-AA-123" value="${esc(f.plate||'')}">${out?'<p class="note">Ərazidədir: çıxış forması açıldı.</p>':''}`)}
+  ${out?'':b('Növü',`<select id="nv-vt"><option value="">Növü seçin</option>${types.map(x=>`<option${x===f.vt?' selected':''}>${x}</option>`).join('')}</select>`)}
+  ${out?'':b('Şirkəti',`<input type="text" id="nv-co" list="vq-cos" placeholder="Seçin və ya yazın" value="${esc(f.co||'')}">`)}
+  <datalist id="vq-cos">${accountCompanyList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  ${b(out?'Çıxış tarixi və saatı':'Giriş tarixi və saatı',`<div class="two"><input type="date" id="nv-d" value="${esc(f.d||TODAY())}"><input type="time" id="nv-tm" value="${esc(f.tm||nowHM())}"></div>`)}
+  ${out?'':b('Giriş ərazisi',`<select id="nv-area">${txAreaOptions(f.area)}</select>`)}
+  ${b('Yoxlanış görüntüləri',vqShots('veh','Görüntü əlavə et',f.pVeh))}
+  ${b('Yük',`<button type="button" class="vqmark${load?' on':''}" data-vqt="op">📦 ${load?'Yük var ✓':'Yük gətirir? Toxunun'}</button>`)}
+  ${load?b('Yük qeydiyyatı',`<label>Yükün adı<input type="text" id="nv-cargo" value="${esc(f.cargo||'')}"></label><label>Təchizatçı<input type="text" id="nv-cp" value="${esc(f.cp||'')}"></label><label>Hansı şirkətə gəlib<select id="nv-to">${txCoOptions(f.to,'Şirkəti seçin')}</select></label>
+    <button type="button" class="vqmark${f.inv?' on':''}" data-vqt="inv">🧾 Qaimə${f.inv?' ✓':''}</button>${f.inv?vqShots('inv','Qaimənin görüntüsü',f.pInv):''}${vqShots('cargo','Yük görüntüləri',f.pCargo)}`):''}
+  ${regPickHTML('nv-reg')}<div id="nvmsg"></div><button type="button" class="vqsave no-spin" data-nv="save">${out?'Çıxışı qeydə al':'Girişi qeydə al'}</button></div>`;
+}
+document.addEventListener('click',e=>{if(!vqOn()||!e.target.closest)return;const t=e.target.closest('[data-vqt]');if(!t)return;const f=NV.form;if(t.dataset.vqt==='op')f.op=f.op&&f.op!=='none'?'none':'in';else f.inv=!f.inv;vqNv()});
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.vqo;if(k)VQ_OPEN[k]=e.target.open},true);
+document.addEventListener('change',e=>{if(e.target.id!=='vq-face'||!e.target.files[0])return;const u=URL.createObjectURL(e.target.files[0]),im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=Math.min(im.width,im.height);c.width=c.height=256;c.getContext('2d').drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,256,256);ui.form.ph=c.toDataURL('image/jpeg',.8);phDraw();URL.revokeObjectURL(u)};im.src=u});
 
 /* ---- başlıqdakı keçid ikonu, səhifə adı və tab vəziyyəti ---- */
 function txHeaderSync(){
@@ -13363,6 +13409,7 @@ function nvTakePhoto(k,gal){
   });
 }
 function vNvIn(){
+  if(vqOn())return vqNv();
   lxCss();
   const f=NV.form,now=new Date(),dir=f.dir==='out'?'out':'in',op=(f.op&&f.op!=='none')?dir:'none',cOpen=op!=='none',plList=dir==='out'?[...new Set(nvInside().map(r=>r.plate).filter(Boolean))].sort(az):nvPlates();
   const vt=(vqOn()?['Minik nəqliyyat vasitəsi','Yük nəqliyyat vasitəsi','Texnika','Xüsusi texnika / nəqliyyat vasitəsi']:NV_VT).slice();if(f.vt&&vt.indexOf(f.vt)<0)vt.push(f.vt);
