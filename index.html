@@ -991,7 +991,7 @@ body.pkon .list{padding-bottom:84px}
 .pkicons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 .pkic:disabled{opacity:.35;cursor:not-allowed}
 .pkic.pri{background:var(--accent);color:var(--accent-ink)}
-.pkicons.c5{grid-template-columns:repeat(5,1fr);gap:8px}.pkicons.c2{grid-template-columns:repeat(2,1fr)}.pkicons.c3{grid-template-columns:repeat(3,1fr)}
+.pkicons.c5{grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pkicons.c2{grid-template-columns:repeat(2,1fr)}.pkicons.c3{grid-template-columns:repeat(3,1fr)}
 .xic{width:36px;padding:0;display:grid;place-items:center}
 .pkic{height:64px;padding:0;display:grid;place-items:center;color:var(--violet);background:var(--violet-bg);border-color:transparent;border-radius:14px}
 .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
@@ -2020,9 +2020,9 @@ const TABS=[['verify','Ərazi yoxlaması','--red'],['in','Giriş','--blue'],['on
 
 const MGR_GROUPS={on:[['on','Ərazidə işçi sayı'],['log','İşçi jurnalı'],['txOn','Ərazidə texnika-yük N/V'],['txLog','Jurnal'],['nvOp','Mədaxil / Məxaric'],['nvIO','Giriş-çıxış N/V']],txDaily:[['txDaily','Davamiyyət']]};
 const mgrGroupOf=t=>ROLE!=='adminmgr'?null:Object.keys(MGR_GROUPS).find(g=>MGR_GROUPS[g].some(x=>x[0]===t))||null;
-const tabName=(k,t)=>(k==='in'&&vqOn()&&'Qeydiyyat')||(ROLE==='adminmgr'&&({on:'Mühafizə giriş-çıxış sistemi',duty:'Gündəlik işçi sayı',txDaily:'Texnikaların davamiyyəti'})[k])||(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbərlik'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
+const tabName=(k,t)=>(vqOn()&&k==='conf'&&'Konfrans/Yayım')||(k==='in'&&vqOn()&&'Qeydiyyat')||(ROLE==='adminmgr'&&({on:'Mühafizə giriş-çıxış sistemi',duty:'Gündəlik işçi sayı',txDaily:'Texnikaların davamiyyəti'})[k])||(pageCur().id==='hm'&&ROLE==='lead'&&({lead:'Rəhbərlik'})[k])||({on:'Ərazidə',hr:ROLES.hr,contractor:ROLES.contractor,lead:ROLES.lead,txLead:ROLES.lead})[k]||t;
 const ROLE_RC={admin:'#8a5cf0',superadmin:'#0f766e',emp:'#1f9d57',hr:'#2f7be5',sitem:'#e0782a',contractor:'#12a0a0',lead:'#c2417f',user:'#6b7f7a',adminmgr:'#0f766e'};
-const confTabOn=()=>(ROLE==='admin'||ROLE==='lead')&&devOn('conf');
+const confTabOn=()=>(ROLE==='admin'||ROLE==='lead'||vqOn())&&devOn('conf');
 function drawTabs(){
   txSplit();txHeaderSync();
   if(ROLE==='superadmin'){if(!['pf','sast'].includes(ui.tab))ui.tab='pf';const n=$('#tabs');if(n){n.dataset.role=ROLE;n.style.setProperty('--rc',ROLE_RC.superadmin);const b=(k,t,ic)=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc)" class="${ui.tab===k?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${t}</button>`;$('#tabs .in').innerHTML=b('pf','Super Admin','<path d="M3 18h18M4 7l4 4 4-6 4 6 4-4-2 11H6z"/>')+b('sast','Platforma statistikası','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}return;}
@@ -2034,7 +2034,7 @@ function drawTabs(){
   const _pg=pageCur();
   uqSeg();
   $('#tabs .in').innerHTML=(_pg.id==='hm'||_pg.id==='vq'
-    ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).filter(k=>k!=='duty'||ROLE==='adminmgr').filter(k=>_pg.id!=='vq'||!['txIn','nvIn'].includes(k)).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
+    ?(pageTabs(_pg)||[]).filter(k=>k!=='conf'||confTabOn()).filter(k=>k!=='duty'||ROLE==='adminmgr').filter(k=>_pg.id!=='vq'||!['txIn','nvIn','pf'].includes(k)).map(k=>TABS.find(t=>t[0]===k)).filter(Boolean)
     :TABS.filter(t=>txTabOk(t[0])).filter(t=>!['hm','hmIn','hmSt'].includes(t[0])).filter(t=>ROLE==='contractor'?['contractor','pf'].includes(t[0]):!(t[0]==='hr'&&ROLE!=='admin'&&ROLE!=='hr')&&!(t[0]==='verify'&&ROLE!=='sitem')&&!(t[0]==='duty'&&ROLE!=='adminmgr')&&t[0]!=='contractor'&&t[0]!=='lead'&&!['hrE','hrS','hrR'].includes(t[0])).filter(t=>!(t[0]==='hr'&&!roleOn('hr')))).map(([k,t0,c])=>[k,esc(tabName(k,t0)),c]).map(([k,t,c])=>`<button data-act="tab" data-t="${k}" style="--tc:var(--rc,var(${c}))" class="${(ui.tab===k||(_pg.id==='vq'&&k==='in'&&['txIn','nvIn'].includes(ui.tab))||(ROLE==='adminmgr'&&(mgrGroupOf(ui.tab)===k||(ui.tab==='txJS'&&k==='txJur'))))?'act':''}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${t}${k==='chat'&&cu?`<span class="badge">${cu}</span>`:''}${k==='an'&&an?`<span class="badge">${an}</span>`:''}</button>`).join('');
 }
 function refresh(){
@@ -2045,7 +2045,7 @@ function refresh(){
   if(/^u/.test(ui.tab))uqRefresh();
   else if(ui.tab==='on'){const tl=$('#tiles');if(tl)tl.innerHTML=tilesOn();drawOn()}
   else if(ui.tab==='log')drawLog();
-  else if(ui.tab==='in'){drawToday();drawSug()}
+  else if(ui.tab==='in'){if(!vqOn()){drawToday();drawSug()}}
   else if(/^tx/.test(ui.tab))txRefresh();
   else if(/^nv/.test(ui.tab))nvRefresh();
   else if(ui.tab==='chat')chatRefresh();
@@ -2222,6 +2222,7 @@ function drawOn(){
 /* ---------- Giriş formu ---------- */
 function vIn(){
   if(RO){$('#view').innerHTML='<div class="msg warn">Giriş əlavə etmək üçün icazəniz yoxdur (yalnız baxış).</div>';return}
+  if(vqOn())return entrySheet();
   $('#view').innerHTML=`<div class="actions">
   <button type="button" class="act a-in no-spin" data-act="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Giriş qeydə al</span></button>
   <button type="button" class="act a-out" data-act="xfind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Çıxış ver / Bağla</span></button>
@@ -2241,10 +2242,11 @@ function phBoxHTML(){
   return ph?`<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><img data-zoom src="${ph}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none"><span class="note" style="margin:0;flex:1">Profil şəkli seçildi (vəsiqədən)</span><button type="button" class="btn small" data-act="phdel">Sil</button></div>`:'';
 }
 function phDraw(){const b=$('#phbox');if(b)b.innerHTML=phBoxHTML()}
+function vqInl(h){$('#view').innerHTML='<div class="card stack vqf">'+h+'</div>'}
 function entrySheet(){
   ui.equipFiles=[];
   const f=ui.form;f.d=TODAY();f.t=nowHM();
-  sheet(`<div class="head"><h2>Giriş qeydə al</h2><button class="btn small" data-act="close">Bağla</button></div>
+  (vqOn()&&ui.tab==='in'?vqInl:sheet)(`<div class="head"><h2>Giriş qeydə al</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="two" style="margin-bottom:10px"><button type="button" class="act a-scan mini" data-act="cam" data-t="entry">${ICON_CAM}<span>Vəsiqəni skan et</span></button><button type="button" class="act a-gal mini" data-act="gal" data-t="entry">${ICON_IMG}<span>Qaleryadan seç</span></button></div>
   <button type="button" class="btn primary block" data-act="inmany" style="margin-bottom:10px">Bazadan bir neçə işçi seç (toplu giriş)</button>
   <div id="scanmsg"></div>
@@ -3646,7 +3648,7 @@ function arm(btn,fn,txt){
 }
 function exitSheet(id,presetDate,presetTime){
   const r=S.recs.find(x=>x.id===id);if(!r)return;
-  sheet(`<div class="head"><h2>Çıxış</h2><button class="btn small" data-act="close">Bağla</button></div>
+  (vqOn()&&ui.tab==='in'?vqInl:sheet)(`<div class="head"><h2>Çıxış</h2><button class="btn small" data-act="close">Bağla</button></div>
   <div class="card" style="margin-bottom:12px"><b>${esc(r.n)}</b><div class="sub" style="color:var(--muted);font-size:13px">${finTxt(r)} · ${esc(r.c)} · giriş ${fmtT(r.i,r.it)}</div></div>
   <div class="two"><label>Çıxış tarixi<input type="date" id="xd" value="${presetDate||TODAY()}"></label><label>Çıxış saatı<input type="time" id="xt" value="${presetTime||nowHM()}"></label></div>
   ${r.equipmentMedia&&r.equipmentMedia.length?`<div class="card stack" style="margin:10px 0"><b>Giriş zamanı qeydə alınmış avadanlıq / ləvazimat</b><div id="xentry"><div class="note">Görüntülər yoxlanılır…</div></div><label style="display:flex;align-items:center;gap:10px;margin:0;color:var(--ink)"><input type="checkbox" id="xequip" style="width:22px;height:22px;flex:none"> <span><b>Avadanlıq / ləvazimatı özü ilə apardı</b><small class="note" style="display:block">Aparıbsa işarələyin; aparmayıbsa boş saxlayın.</small></span></label></div>`:''}
@@ -4163,7 +4165,7 @@ async function openCam(cb){
 /* ---------- şəkli yerləşdirmə: sürüşdürmə, ox düymələri, iki barmaqla yaxınlaşdırma ---------- */
 function panPadHTML(){
   const b=(d,t,l)=>`<button type="button" class="btn" data-pan="${d}" aria-label="${l}" title="${l}" style="min-width:0;min-height:44px;padding:0;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none">${t}</button>`;
-  return '<div class="panpad" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0">'+b('l','←','Sola')+b('u','↑','Yuxarı')+b('d','↓','Aşağı')+b('r','→','Sağa')+b('c','⊙','Mərkəzə qaytar')+'</div>'+
+  return '<div class="panpad" style="display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:6px 0">'+b('l','←','Sola')+b('u','↑','Yuxarı')+b('d','↓','Aşağı')+b('r','→','Sağa')+b('c','⊙','Mərkəzə qaytar')+'</div>'+
     '<div class="two" style="margin:0 0 6px"><button type="button" class="btn" data-rot="-1">↺ Sola döndər</button><button type="button" class="btn" data-rot="1">↻ Sağa döndər</button></div>';
 }
 /* kətanı 90° döndərir: dir=1 sağa (saat əqrəbi), dir=-1 sola */
@@ -11880,7 +11882,7 @@ const PAGES=[
   {id:'nv',name:'NVGÇS',to:'NVGÇS-ə',title:'Nəqliyyat vasitələrinin giriş çıxış sistemi',home:'nvIn',own:['nvIn','nvOn','nvLog','nvSt'],tabs:['nvIn','nvOn','nvLog','nvSt','pf'],roles:['admin','emp']}
 ];
 try{ui.page=sessionStorage.getItem(TXK)||'hm'}catch(e){ui.page='hm'}
-const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE))&&(p.id==='vq'?vqOn():!(vqOn()&&['aa1','aa4','nv'].includes(p.id)));
+const pageOk=p=>!!ROLE&&(!p.roles||p.roles.includes(ROLE))&&(p.id==='vq'?vqOn():!(vqOn()&&['hm','aa1','aa4','nv'].includes(p.id)));
 const pagesFor=()=>PAGES.filter(pageOk);
 const pageHome=p=>{p=p||pageCur();let h=(p.homeBy&&p.homeBy[ROLE])||p.home;if(h==='conf'&&!confTabOn()){const tb=pageTabs(p)||[];h=tb.find(k=>k!=='conf')||h}return h};
 const pageTabs=p=>(p.tabsBy&&p.tabsBy[ROLE])||p.tabs;
@@ -11898,7 +11900,7 @@ const TX_TRUCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 /* ================= VAHİD QEYDİYYAT · yalnız APK (Capacitor), Mühafizə rolu ================= */
 function vqOn(){return ROLE==='emp'&&!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
-PAGES.splice(1,0,{id:'vq',name:'Qeydiyyat',to:'Qeydiyyata',title:'Vahid Qeydiyyat Sistemi',home:'in',own:['uOn','uLog','uSt'],tabs:['in','txIn','nvIn','uOn','uLog','uSt','pf'],roles:['emp']});
+PAGES.splice(1,0,{id:'vq',name:'Qeydiyyat',to:'Qeydiyyata',title:'Vahid Qeydiyyat Sistemi',home:'in',own:['uOn','uLog','uSt'],tabs:['in','uOn','conf','uLog','uSt','txIn','nvIn','pf'],roles:['emp']});
 TABS.push(['uOn','Ərazidə','--green'],['uLog','Jurnal','--violet'],['uSt','Statistika','--orange']);
 ICON.uOn=ICON.on;ICON.uLog=ICON.log;ICON.uSt=ICON.st;
 const UQ={q:'',type:'all',pst:'',df:'',dt:'',per:'d',lim:60};
@@ -11906,10 +11908,11 @@ const UQ_NAME={p:'Şəxs',t:'Texnika',n:'Nəqliyyat vasitəsi'};
 const uqMs=(d,t)=>new Date((d||'')+'T'+(t||'00:00')).getTime()||0;
 function uqSeg(){
   let el=document.getElementById('uqseg');
-  const show=vqOn()&&['in','txIn','nvIn'].includes(ui.tab);
+  const show=vqOn()&&['in','nvIn'].includes(ui.tab);
+  vqChrome();
   if(!show){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='uqseg';el.style.cssText='display:flex;gap:6px;margin:0 0 12px';document.getElementById('view').before(el)}
-  el.innerHTML=[['in','Şəxs'],['txIn','Texnika / Yük'],['nvIn','Nəqliyyat']].map(([k,l])=>`<button type="button" class="btn small${ui.tab===k?' primary':''}" style="flex:1" data-act="tab" data-t="${k}">${l}</button>`).join('');
+  el.innerHTML=[['in','İşçi'],['nvIn','Texnika və nəqliyyat']].map(([k,l])=>`<button type="button" class="btn small${ui.tab===k?' primary':''}" style="flex:1" data-act="tab" data-t="${k}">${l}</button>`).join('');
 }
 /* kind: p şəxs, t texnika, n nəqliyyat. Hər qeyd: giriş/çıxış vaxtı, ərazidədirmi, sətir HTML */
 function uqAll(){
@@ -11921,7 +11924,7 @@ function uqAll(){
   return out;
 }
 function uqPerson(r){
-  return `<div class="row" data-act="person" data-id="${esc(r.id)}">${av(r)}<div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${finTxt(r)} · ${esc(r.c)}</span><span class="meta">Giriş ${fmtT(r.i,r.it)}${r.o?' · Çıxış '+fmtT(r.o,r.ot):''}</span></div></div>`;
+  return `<div class="row" data-act="person" data-id="${esc(r.id)}">${av(r)}<div class="who"><span class="nm">${esc(r.n)}</span><span class="sub">${finTxt(r)} · ${esc(r.c)}</span><span class="meta">${isOn(r)?'● Canlı '+hm(Date.now()-uqMs(r.i,r.it))+' · ':''}Giriş ${fmtT(r.i,r.it)}${r.o?' · Çıxış '+fmtT(r.o,r.ot):''}</span></div></div>`;
 }
 function uqHit(e){
   if(UQ.type!=='all'&&e.k!==UQ.type)return false;
@@ -11965,6 +11968,37 @@ function vUqSt(){
 function uqRefresh(){if(LOADING)return;if(ui.tab==='uSt')vUqSt();else if(document.getElementById('uq-list'))uqDrawList();else vUqList()}
 document.addEventListener('input',e=>{const id=e.target&&e.target.id,k={'uq-q':'q','uq-type':'type','uq-pst':'pst','uq-df':'df','uq-dt':'dt'}[id];if(!k)return;UQ[k]=e.target.value;UQ.lim=60;uqDrawList()});
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('#uq-more,[data-uqper]'):null;if(!t)return;if(t.id==='uq-more'){UQ.lim+=60;uqDrawList()}else{UQ.per=t.dataset.uqper;vUqSt()}});
+
+/* ---- APK dizaynı, profil ikonu, avtomatik çıxış, canlı izləmə ---- */
+let vqExitId='';
+function vqChrome(){
+  const on=vqOn();document.body.classList.toggle('vq',on);
+  let b=document.getElementById('vqpf');
+  if(!on){if(b)b.remove();return}
+  if(!document.getElementById('vqcss')){const c=document.createElement('style');c.id='vqcss';c.textContent=`
+body.vq{--bg:#0a1512;--card:#13221d;--surface:#13221d;--ink:#eef5f1;--muted:#9db0a7;--line:#25403a;--accent:#22c58b;--accent-soft:#123b2c;--blue:#22c58b;background:linear-gradient(170deg,#0f2a1d,#0a1512 55%,#080b0d) fixed;color:var(--ink);color-scheme:dark}
+body.vq .card,body.vq .row,body.vq .lx-card,body.vq .lx-row,body.vq .lx-s,body.vq .pf-dash{background:var(--card);border-color:var(--line);color:var(--ink);--pf-card:var(--card);--pf-ink:var(--ink);--pf-sub:var(--muted);--pf-line:var(--line)}
+body.vq input,body.vq select,body.vq textarea{background:#0d1b16;border-color:var(--line);color:var(--ink)}
+body.vq #txsw,body.vq #txlab,body.vq .vqf>.head{display:none}
+body.vq nav.tabs{background:transparent;border:0;padding:30px 8px calc(8px + env(safe-area-inset-bottom))}
+body.vq nav.tabs .in{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#152320;border:1.5px solid #1f7a55;border-radius:34px;overflow:visible;padding:6px 2px}
+body.vq nav.tabs button{color:#e8ecea;--tc:#e8ecea;font-size:11px;min-width:0}
+body.vq nav.tabs button.act{color:#3ee6a4;--tc:#3ee6a4}
+body.vq nav.tabs button[data-t="conf"]{margin-top:-32px;width:82px;height:82px;justify-self:center;border-radius:50%;background:linear-gradient(#0f6b42,#0b3b27);border:4px solid #1f9b68;box-shadow:0 8px 18px #0009;color:#fff;--tc:#fff;justify-content:center}
+#vqpf{position:absolute;left:12px;top:12px;z-index:5;border:2px solid #3ee6a4;background:#0d1b16;color:#fff;border-radius:50%;width:44px;height:44px;padding:0;overflow:hidden;display:grid;place-items:center}`;document.head.appendChild(c)}
+  if(!b){const h=document.querySelector('header.top');if(!h)return;if(getComputedStyle(h).position==='static')h.style.position='relative';b=document.createElement('button');b.id='vqpf';b.type='button';b.dataset.act='tab';b.dataset.t='pf';b.setAttribute('aria-label','Profil');h.appendChild(b)}
+  const html=avHTML(meU(),(ACCT&&(ACCT.n||ACCT.u))||'?',40);if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
+}
+function vqCheckName(){
+  const el=document.getElementById('fn');if(!el||!vqOn()||ui.tab!=='in')return;
+  const n=norm(el.value.trim().replace(/\s+/g,' '));if(n.length<5)return;
+  const m=S.recs.filter(r=>isOn(r)&&norm(r.n)===n);if(m.length!==1)return;
+  vqExitId=m[0].id;exitSheet(vqExitId);
+  const v=document.querySelector('.vqf');if(v)v.insertAdjacentHTML('afterbegin','<button type="button" class="btn small" id="vq-back">← Yeni giriş formu</button><div class="note">Bu işçi ərazidədir: çıxış formu açıldı.</div>');
+}
+document.addEventListener('change',e=>{if(e.target.id==='fn')vqCheckName();if(e.target.id==='nv-plate'&&vqOn()){const k=txPlateKey(e.target.value),d=nvInside().some(r=>txPlateKey(r.plate)===k)?'out':'in';if(d!==(NV.form.dir||'in')){NV.form.plate=e.target.value;NV.form.dir=d;vNvIn()}}});
+document.addEventListener('click',e=>{if(!vqOn()||!e.target.closest)return;if(e.target.closest('#sug'))setTimeout(vqCheckName,50);if(e.target.closest('#vq-back')){ui.form.n='';ui.form.f='';entrySheet()}});
+setInterval(()=>{if(!vqOn())return;if(ui.tab==='uOn')uqDrawList();else if(ui.tab==='in'&&document.getElementById('xok')&&!S.recs.some(r=>r.id===vqExitId&&isOn(r))){ui.form.n='';ui.form.f='';entrySheet()}},5000);
 
 /* ---- başlıqdakı keçid ikonu, səhifə adı və tab vəziyyəti ---- */
 function txHeaderSync(){
@@ -13331,7 +13365,7 @@ function nvTakePhoto(k,gal){
 function vNvIn(){
   lxCss();
   const f=NV.form,now=new Date(),dir=f.dir==='out'?'out':'in',op=(f.op&&f.op!=='none')?dir:'none',cOpen=op!=='none',plList=dir==='out'?[...new Set(nvInside().map(r=>r.plate).filter(Boolean))].sort(az):nvPlates();
-  const vt=NV_VT.slice();if(f.vt&&vt.indexOf(f.vt)<0)vt.push(f.vt);
+  const vt=(vqOn()?['Minik nəqliyyat vasitəsi','Yük nəqliyyat vasitəsi','Texnika','Xüsusi texnika / nəqliyyat vasitəsi']:NV_VT).slice();if(f.vt&&vt.indexOf(f.vt)<0)vt.push(f.vt);
   const un=NV_UN.slice();if(f.unit&&un.indexOf(f.unit)<0)un.push(f.unit);
   const seg=(arr,cur,act)=>`<div class="seg${act==='dir'?' nv-dir-switch':''}">${arr.map(([k,l])=>`<button type="button" class="${cur===k?'on':''}" data-nv="${act}" data-v="${k}">${l}</button>`).join('')}</div>`;
   $('#view').innerHTML=`${nvHead()}
@@ -13364,7 +13398,7 @@ function vNvIn(){
       <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="nv-nodoc"${f.nodoc?' checked':''} style="width:auto"> Qaimə yoxdur</label>
       ${f.nodoc?'':nvPhotoBox('inv','Qaimənin şəkli',f.pInv)}
     </div>
-    ${nvPhotoBox('veh','N/V yoxlanılması (yük və avtomobil)',f.pVeh)}`:''}
+    ${vqOn()?nvPhotoBox('cargo','Yük görüntüləri',f.pCargo):''}${nvPhotoBox('veh','N/V yoxlanılması (yük və avtomobil)',f.pVeh)}`:''}
     
     </div>
     ${nvMediaList(f.pVideo).length?`<div class="nv-media-pack"><details class="nv-media-fold"><summary><span>Çəkilmiş video</span><small>${nvMediaList(f.pVideo).length} video</small></summary><div class="nv-video-stack">${nvMediaList(f.pVideo).map((x,i)=>`<div class="nv-video-item"><video src="${x}" controls playsinline></video><button type="button" data-nv="vdel" data-i="${i}">Videonu sil</button></div>`).join('')}</div></details></div>`:''}
@@ -13488,7 +13522,7 @@ async function nvSave(btn){
   if(dir==='out'){const en=nvInside().find(x=>txPlateKey(x.plate)===txPlateKey(r.plate));r.area=en?en.area||'':''}
   if(op!=='none'){r.cargo=v('nv-cargo');r.cp=v('nv-cp');r.to=v('nv-to');r.nodoc=!!f.nodoc;if(f.pInv&&!f.nodoc)r.pInv=f.pInv;if(f.pVeh)r.pVeh=f.pVeh}
   else if(f.pVeh)r.pVeh=f.pVeh;
-  if(f.pVideo)r.pVideo=f.pVideo;
+  if(f.pVideo)r.pVideo=f.pVideo;if(op!=='none'&&f.pCargo)r.pCargo=f.pCargo;
   if(dir==='out'){let dd=v('nv-dest');if(dd==='__other')dd=v('nv-destx');if(dd)r.dest=dd}
   if(!r.d)return err('Tarixi seçin.','nv-d');
   if(!r.tm)return err('Saatı seçin.','nv-tm');
