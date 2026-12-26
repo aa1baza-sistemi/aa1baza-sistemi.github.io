@@ -8018,7 +8018,17 @@ async function sbFetch(url,init){
   if(a==='salt'||a==='login'){
     j=await sbEdge({a,co:b.co,u:b.u,h:b.h},init);return sbRes(j);
   }
-  if(a==='status'){return sbRes({setup:false})}                                     /* ilk quraşdırma Supabase-də SQL ilə aparılır */
+  if(a==='status'){   /* günlük paylaşım: 05_gunluk_paylasim.sql */
+    const out={setup:false};
+    try{const s=await sbRpc('app_story_list',{},null,init);if(s&&Array.isArray(s.stories))out.stories=s.stories}catch(e){}
+    return sbRes(out);                                                             /* ilk quraşdırma Supabase-də SQL ilə aparılır */
+  }
+  if(a==='sfget')return sbRes(await sbRpc('app_story_get',{p:{id:b.id,idx:b.idx}},null,init));
+  if(a==='superSetStory'||a==='superStoryUp'){
+    if(!tok)return sbRes({error:'auth'});
+    const sp=Object.assign({},b);delete sp.a;delete sp.tok;delete sp.co;
+    return sbRes(await sbRpc(a==='superSetStory'?'app_story_set':'app_story_up',{p:sp},tok,init));
+  }
   if(a==='avPull'||a==='avSet'){   /* profil şəkilləri: 04_avatars.sql */
     if(!tok)return sbRes({error:'auth'});
     const p=Object.assign({},b);delete p.a;delete p.tok;
@@ -11288,7 +11298,6 @@ function fgtLinks(){
   <button type="button" class="btn block" data-act="fgt-open" data-m="choose">Loqin və ya şifrəmi unutmuşam</button></div>`;
 }
 function fgtView(m){
-  if(m==='contact')return dkForm();
   if(m==='status'){setTimeout(fgtStatus,0);return '<h2>Sorğunun vəziyyəti</h2><div class="empty">Yüklənir…</div>'}
   if(m==='choose')return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">Nəyi unutmusunuz?</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div><p class="note" style="margin-top:0">Seçim edin, sorğu şirkətinizin adminə göndəriləcək.</p><div class="stack"><button type="button" class="btn block" data-act="fgt-open" data-m="login">👤 Loqinimi unutmuşam</button><button type="button" class="btn block" data-act="fgt-open" data-m="pass">🔑 Şifrəmi unutmuşam</button></div>`;
   const T={login:'Loqinimi unutmuşam',pass:'Şifrəmi unutmuşam',contact:'Platforma sahibi ilə əlaqə'}[m]||'';
@@ -11306,7 +11315,6 @@ function fgtView(m){
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">${T}</h2><button type="button" class="btn small" data-act="${m==='contact'?'fgt-back':'fgt-open'}"${m==='contact'?'':' data-m="choose"'}>← Geri</button></div><form id="ff" data-m="${m}" novalidate><p class="note" style="margin-top:0">${intro}</p><div class="stack">${body}</div><div id="fgmsg" style="margin-top:10px"></div><button class="btn primary block" type="submit" style="margin-top:6px">${m==='contact'?'Məktubu göndər':'Sorğunu göndər'}</button></form>`;
 }
 async function fgtSubmit(f){
-  if(f.dataset.m==='contact')return dkSubmit(f);
   const m=f.dataset.m,say=(t,c)=>{const b=$('#fgmsg');if(b)b.innerHTML=t?`<div class="msg ${c||'err'}">${t}</div>`:''};
   const g=i=>((((document.getElementById(i)||{}).value)||'')).replace(/\s+/g,' ').trim();
   const btn=f.querySelector('button[type=submit]');
@@ -16679,59 +16687,30 @@ async function dkDel(id){
   setTimeout(function(){if(ROLE==='superadmin'&&TOK)dkFetch().catch(function(){})},4000);
 })();
 </script>
-<script id="lt-js">
-(()=>{const K='lt-req',V=i=>(document.getElementById(i)?.value||'').trim(),say=t=>{const m=$('#ltm');if(m)m.innerHTML=t?`<div class="msg err">${esc(t)}</div>`:''};
-const css=document.createElement('style');css.textContent=`#ltov{position:fixed;inset:0;z-index:100;background:#f3f5fa;color:#14213d}
-.lt{height:100%;display:flex;flex-direction:column;text-align:left}.lt header{display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#fff;border-bottom:1px solid #dde3ee}.lt header b{font-size:17px}.lt header button{width:44px;height:44px;border:0;background:none;color:#1d5fd0;font-size:24px}
-.lt main{flex:1;overflow:auto;padding:12px}.lt main>*,.lt footer>*{max-width:480px;margin-left:auto;margin-right:auto}.lt h3{font-size:13px;color:#5b6784;margin:14px auto 6px}.lt h3:first-child{margin-top:0}
-.lt .box{background:#fff;border:1px solid #dde3ee;border-radius:14px;padding:0 14px}.lt label{display:block;margin:0;padding:8px 0;font-size:12px;color:#5b6784;border-bottom:1px solid #e8ecf4}.lt label:last-child{border:0}
-.lt input,.lt select,.lt textarea{display:block;box-sizing:border-box;width:100%;margin:0;padding:4px 0;min-height:34px;font-size:16px;border:0;border-radius:0;background:transparent;color:#14213d;box-shadow:none}
-.lt .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lt .two .tile{display:grid;grid-template-columns:24px 1fr;column-gap:8px;align-content:center;align-items:center;min-height:56px;padding:8px 10px;background:#fff;border:1px solid #dde3ee;border-radius:12px;color:#14213d}.lt .tile svg{grid-row:span 2;width:24px;height:24px;color:#1d5fd0}.lt .tile b{font-size:13px}.lt .tile small{font-size:11px;color:#5b6784}.lt h3{text-transform:none;letter-spacing:0}
-.lt input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.lt footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dde3ee}.lt footer .btn{display:block;width:100%;margin-top:0}.lt .msg{margin-bottom:8px}`;document.head.append(css);
-const screen=(t,body,foot='',back='ltClose()')=>`<div class="lt"><header><button type="button" onclick="${back}" aria-label="Geri">←</button><b>${t}</b></header><main>${body}</main><footer><div id="ltm"></div>${foot}</footer></div>`;
-const shell=fgtShell;fgtShell=h=>{let o=document.getElementById('ltov');if(!h.startsWith('<div class="lt">')){o?.remove();return shell(h)}if(!o){o=document.createElement('div');o.id='ltov';document.body.append(o)}o.innerHTML=h};
-window.ltClose=()=>{document.getElementById('ltov')?.remove();showLogin()};
-window.ltBack=()=>fgtShell(fgtView('pass'));
-window.ltMark=i=>{i.nextElementSibling.textContent=i.files.length?'✓ '+(i.files.length>1?i.files.length+' fayl seçildi':'Seçildi'):'Seçilməyib'};
-const get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},back='<button type="button" class="btn block" data-act="fgt-back">Giriş səhifəsinə qayıt</button>';
-let co='',L=[];
-let kind='';const old=fgtView;fgtView=m=>{if(!['pass','login','choose'].includes(m))return old(m);
-if(get()){setTimeout(chk);return screen('Sorğunun vəziyyəti','<div id="lts">Yüklənir…</div>')}
-return screen('Giriş bərpası',`<div class="box"><label>Şirkət kodu<input id="ltco" autocapitalize="characters" autocomplete="off" maxlength="20"></label><label>Nəyi unutmusunuz?<select id="ltk"><option value="">Seçin</option><option value="login">Loqini unutmuşam</option><option value="pass">Şifrəmi unutmuşam</option></select></label></div>`,'<button type="button" class="btn primary block" onclick="ltNext()">Davam et</button>')};
-window.ltNext=async()=>{co=V('ltco').toUpperCase();kind=V('ltk');if(!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(co))return say('Şirkət kodu yanlışdır. Rəhbərliyinizə müraciət edin.');
-if(!kind)return say('Nəyi unutduğunuzu seçin.');
-say('');try{const r=await srv({a:'salt',co,u:'__yoxla'});if(r&&r.s)await srv({a:'login',co,u:'__yoxla',h:'0'})}catch(e){if(e.message==='tenant')return say('Şirkət kodu yanlışdır. Rəhbərliyinizə müraciət edin.');if(e.message!=='wrong')return say('Kod yoxlanılmadı. İnterneti yoxlayıb yenidən cəhd edin.')}
-fgtShell(screen((kind==='login'?'Loqini':'Şifrəni')+' unutmuşam',`<h3>Şəxsi məlumatlar</h3><div class="box"><label>Ad, soyad, ata adı<input id="ltn" maxlength="100"></label><label>Şəxsiyyət vəsiqəsinin seriya nömrəsi<input id="lts1" maxlength="20" autocapitalize="characters"></label></div>
-<h3>İş yeri</h3><div class="box"><label>Rolunuz<select id="ltr"><option value="">Seçin</option>${Object.entries(ROLES).filter(([k])=>k!=='admin'&&k!=='superadmin').map(([,v])=>`<option>${v}</option>`).join('')}</select></label><label>Şirkətiniz<input id="lto" maxlength="80"></label><label>Vəzifəniz<input id="ltv" maxlength="80"></label></div>
-<h3>Təsdiq sənədləri</h3><div class="two"><label class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 10v1M15 10v1M9 15q3 2 6 0"/></svg><b>Üz tanınması</b><input id="ltp" type="file" accept="image/*" capture="user" onchange="ltMark(this)"><small>Şəkil çək</small></label><label class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.300 3.300 0 015 5l-8.500 8.500a1.700 1.700 0 01-2.500-2.500L15 7"/></svg><b>Fayl göndər</b><input id="ltf" type="file" multiple onchange="ltMark(this)"><small>cəmi 3 MB</small></label></div>
-<h3>Məktub</h3><div class="box"><label><textarea id="ltx" rows="4" maxlength="1500" placeholder="Məktubunuzu yazın" aria-label="Məktub"></textarea></label></div>`,'<button type="button" class="btn primary block" onclick="ltSend(this)">Məktubu göndər</button>','ltBack()'))};
-const url=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
-const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
-window.ltSend=async b=>{const p=$('#ltp').files[0],F=[...$('#ltf').files];
-if(V('ltn').split(/\s+/).length<3)return say('Ad, soyad və ata adını yazın.');if(V('lts1').length<5)return say('Seriya nömrəsini yazın.');if(!V('ltr'))return say('Rolunuzu seçin.');if(!V('lto'))return say('Şirkətinizi yazın.');if(!V('ltv'))return say('Vəzifənizi yazın.');if(!p)return say('Üz şəklinizi çəkin.');
-if(F.reduce((s,f)=>s+f.size,0)>3e6)return say('Fayllar 3 MB-dan böyükdür.');b.disabled=true;
-try{const i=await img(await url(p)),k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-const tk=newSalt()+newSalt(),data={kind,role:V('ltr'),org:V('lto'),pos:V('ltv'),name:V('ltn'),serial:V('lts1').toUpperCase(),text:V('ltx'),photo:c.toDataURL('image/jpeg',.8),files:await Promise.all(F.map(async f=>({n:f.name,d:await url(f)})))};
-const j=await srv({a:'ltNew',co,tk,data});localStorage.setItem(K,JSON.stringify({id:j.id,tk,co}));fgtShell(fgtView('pass'))}
-catch(e){say('Məktub göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');b.disabled=false}};
-async function chk(){const q=get(),x=$('#lts');if(!q||!x)return;let j;try{j=await srv({a:'ltChk',...q})}catch(e){}
-if(j?.st==='done'){x.innerHTML=`<div class="msg ok">Loqin: <b>${esc(j.reply.login)}</b>${j.reply.pw?`<br>Yeni şifrə: <b>${esc(j.reply.pw)}</b>`:''}<br>Yadda saxlayın.</div>`;localStorage.removeItem(K);return}
-if(j?.st==='none'){localStorage.removeItem(K);fgtShell(fgtView('pass'));return}
-x.textContent='Məktubunuz adminə göndərilib, cavab gözlənilir.';setTimeout(chk,6000)}
-const list=async()=>{L=(await srv({a:'ltList'})).items||[]};
-const dm=dmDrawList;dmDrawList=root=>{dm(root);if(ROLE!=='admin')return;const b=document.createElement('button');b.type='button';b.className='btn block';b.textContent='✉️ Məktub';b.onclick=ltOpen;root.prepend(b);
-list().then(()=>{const n=L.filter(x=>x.st==='new').length;if(n)b.textContent=`✉️ Məktub (${n} yeni)`}).catch(()=>{})};
-window.ltOpen=async()=>{try{await list()}catch(e){return toast('Məktublar yüklənmədi')}
-sheet(`<h2>Məktub</h2>${L.map((x,i)=>`<button type="button" class="btn block" onclick="ltView(${i})">${x.st==='new'?'● ':''}${x.data.kind==='login'?'Loqin':'Şifrə'} · ${esc(x.data.name)} · ${ctm(Date.parse(x.ts))}</button>`).join('')||'<div class="empty">Məktub yoxdur.</div>'}`)};
-window.ltView=async i=>{const x=L[i],d=x.data,safe=s=>/^data:/.test(s)?esc(s):'#';
-sheet(`<button type="button" class="btn small" onclick="ltOpen()">Geri</button><h2>${esc(d.name)}</h2><p>Sorğu: <b>${d.kind==='login'?'Loqini unutmuşam':'Şifrəmi unutmuşam'}</b><br>Rol: <b>${esc(d.role||'')}</b><br>Şirkət: <b>${esc(d.org||'')}</b><br>Vəzifə: <b>${esc(d.pos||'')}</b><br>Seriya: <b>${esc(d.serial)}</b></p><img src="${safe(d.photo)}" style="max-width:100%;border-radius:8px"><p style="white-space:pre-wrap">${esc(d.text)}</p>${(d.files||[]).map(f=>`<p><a href="${safe(f.d)}" download="${esc(f.n)}">📎 ${esc(f.n)}</a></p>`).join('')}<h3>Hesablar üzrə uyğunluq</h3><div id="ltc">Üzlər müqayisə edilir…</div>`);
-let q=null;try{q=await fdDescribe(await img(d.photo),416,.4)}catch(e){}
-const C=reqCands({f:{name:d.name,org:d.org}});for(const c of C){c.face=0;const a=AV[c.u];if(q&&a?.d)try{const v=await fdDescribe(await img(a.d),320,.3);if(v)c.face=Math.max(0,Math.round(100*(1-Math.hypot(...v.map((n,k)=>n-q[k])))))}catch(e){}}
-C.sort((a,b)=>b.face-a.face||b.score-a.score);const el=$('#ltc');if(!el)return;
-el.innerHTML=(q?'':'<div class="msg warn">Şəkildə üz tapılmadı, sıralama ada görədir.</div>')+C.slice(0,5).map(c=>`<div class="card stack"><b>${esc(c.a.n||c.u)}</b><span>${c.face?'Üz oxşarlığı: '+c.face+'%':'Üz müqayisəsi yoxdur'}${c.score>=2?' · ad uyğundur':''}</span><button type="button" class="btn" data-u="${esc(c.u)}" onclick="acctEdit(this.dataset.u)">Profili aç</button><button type="button" class="btn primary" data-u="${esc(c.u)}" onclick="ltPw(${i},this)">${d.kind==='login'?'Loqini göndər':'Yeni şifrə göndər'}</button></div>`).join('')};
-window.ltPw=async(i,b)=>{const u=b.dataset.u;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=L[i].data.kind==='login'?'Təsdiq: '+u+' göndərilsin':'Təsdiq: '+u+' şifrəsi dəyişsin';return}b.disabled=true;
-try{if(L[i].data.kind==='login'){await srv({a:'ltRes',id:L[i].id,reply:{login:u}});toast('Loqin göndərildi');return ltOpen()}const pw=reqGenPw(),s=newSalt(),h=await hashPw(pw,s);await acctSave({...AUTH.accts,[u]:{...AUTH.accts[u],s,h}});await srv({a:'ltRes',id:L[i].id,reply:{login:u,pw}});toast('Yeni şifrə göndərildi');ltOpen()}catch(e){toast('Alınmadı, yenidən cəhd edin');b.disabled=false}};
-})();
+<script id="req-bridge">/* Köhnə formalar dəyişmədən qalır; yalnız server əmrləri yeni serverin əmrlərinə çevrilir */
+(()=>{const old=srv,DEL='a360-req-del';
+const hidden=()=>{try{return JSON.parse(localStorage.getItem(DEL))||[]}catch(e){return[]}};
+const PIX='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+srv=async function(b){
+  const a=b&&b.a;
+  if(a==='freq')return old({a:'ltNew',co:b.co,tk:b.tk,data:Object.assign({kind:b.k,role:'',text:'Son giriş: '+b.f.last,photo:PIX,files:[]},b.f)});
+  if(a==='fchk'){const j=await old({a:'ltChk',co:b.co,id:b.id,tk:b.tk}),r=j&&j.reply;
+    if(r&&r.removed)return{st:'none'};if(r&&r.rej)return{st:'rej',reply:r};return j}
+  if(a==='fack')return{ok:true};
+  if(a==='rlist'){const j=await old({a:'ltList'}),h=hidden();
+    return{items:(j.items||[]).filter(x=>!h.includes(x.id)).map(x=>{const d=x.data||{},r=x.reply||{};
+      return{id:x.id,k:d.kind,st:r.rej?'rej':x.st,ts:Date.parse(x.ts)||+x.ts,f:d,done:{login:r.login}}})}}
+  if(a==='rres'){
+    if(b.act==='rej')return old({a:'ltRes',id:b.id,reply:{rej:true,note:b.note}});
+    if(b.act==='ok'){
+      if(b.nu&&b.nu!==b.u){toast('Loqini dəyişmək olmur: xananı boş saxlayın');throw new Error('badlogin')}
+      if(b.pw)await acctSave({...AUTH.accts,[b.u]:{...AUTH.accts[b.u],s:b.s,h:b.h}});
+      return old({a:'ltRes',id:b.id,reply:{login:b.u,pw:b.pw||'',note:b.note}})}
+  }
+  if(a==='rdel'){const r=REQL.find(x=>x.id===b.id);
+    if(r&&r.st==='new')await old({a:'ltRes',id:b.id,reply:{removed:true}});
+    localStorage.setItem(DEL,JSON.stringify(hidden().concat(b.id).slice(-300)));return{ok:true}}
+  return old(b);
+};})();
 </script>
 </body></html>
