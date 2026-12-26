@@ -278,7 +278,7 @@ nav.tabs button svg{transition:transform .15s,box-shadow .15s,background .15s}
 <script>
 /* ===== AVTOMATİK YENİLƏNMƏ (version.json ilə) ===== */
 (function(){
-  var APP_VERSION='1.5.0', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
+  var APP_VERSION='1.4.8', CHECK_MS=3*60*1000, BAR_MS=12000, MQ_SLIDE=18000, MQ_MAX=5*60*1000, busy=false, bar=null, handled={};
   function lab(v){return 'V. '+String(v||'').replace(/^v/i,'')}
   function vnum(v){v=String(v||'');var m=v.match(/^v?(\d+)\.(\d+)\.(\d+)$/);return m?1e6+(+m[1])*1e4+(+m[2])*100+(+m[3]):(parseInt(v.replace(/\D/g,''),10)||0)}   /* 1.0.1 kimi versiyalar köhnə v293 tipli nömrələrdən yüksək sayılır */
   function css(){
@@ -8027,6 +8027,13 @@ async function sbFetch(url,init){
     if(j&&!j.error&&j.av!==undefined)sbLastAv=String(j.av);
     return sbRes(j);
   }
+  if(a==='cmsg'){const p=Object.assign({},b);delete p.a;delete p.tok;delete p.co;return sbRes(await sbRpc('app_letter_send',{p},null,init))}   /* 06_destek_mektub.sql */
+  if(a==='superLetters'||a==='superLetterFile'||a==='superLetterMark'){
+    if(!tok)return sbRes({error:'auth'});
+    if(a==='superLetters')return sbRes(await sbRpc('app_letter_list',{},tok,init));
+    return sbRes(await sbRpc(a==='superLetterFile'?'app_letter_get':'app_letter_mark',{p:{id:b.id,i:b.i,del:b.del}},tok,init));
+  }
+  if(/^lt(New|Chk|List|Res)$/.test(a)){const p=Object.assign({},b);delete p.tok;return sbRes(await sbRpc('app_letter',{p},tok,init))}
   if(SB_SUPER[a]){if(!tok)return sbRes({error:'auth'});const sp=Object.assign({},b);delete sp.a;delete sp.tok;return sbRes(await sbRpc(SB_SUPER[a],{p:sp},tok,init))}   /* Super Admin: 03_super.sql */
   if(SB_TODO.test(a)){console.warn('[sb] hələ köçürülməyib:',a);return sbRes({error:'unsupported'})}
   if(!tok)return sbRes({error:'auth'});
@@ -11281,6 +11288,7 @@ function fgtLinks(){
   <button type="button" class="btn block" data-act="fgt-open" data-m="choose">Loqin və ya şifrəmi unutmuşam</button></div>`;
 }
 function fgtView(m){
+  if(m==='contact')return dkForm();
   if(m==='status'){setTimeout(fgtStatus,0);return '<h2>Sorğunun vəziyyəti</h2><div class="empty">Yüklənir…</div>'}
   if(m==='choose')return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">Nəyi unutmusunuz?</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div><p class="note" style="margin-top:0">Seçim edin, sorğu şirkətinizin adminə göndəriləcək.</p><div class="stack"><button type="button" class="btn block" data-act="fgt-open" data-m="login">👤 Loqinimi unutmuşam</button><button type="button" class="btn block" data-act="fgt-open" data-m="pass">🔑 Şifrəmi unutmuşam</button></div>`;
   const T={login:'Loqinimi unutmuşam',pass:'Şifrəmi unutmuşam',contact:'Platforma sahibi ilə əlaqə'}[m]||'';
@@ -11298,6 +11306,7 @@ function fgtView(m){
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">${T}</h2><button type="button" class="btn small" data-act="${m==='contact'?'fgt-back':'fgt-open'}"${m==='contact'?'':' data-m="choose"'}>← Geri</button></div><form id="ff" data-m="${m}" novalidate><p class="note" style="margin-top:0">${intro}</p><div class="stack">${body}</div><div id="fgmsg" style="margin-top:10px"></div><button class="btn primary block" type="submit" style="margin-top:6px">${m==='contact'?'Məktubu göndər':'Sorğunu göndər'}</button></form>`;
 }
 async function fgtSubmit(f){
+  if(f.dataset.m==='contact')return dkSubmit(f);
   const m=f.dataset.m,say=(t,c)=>{const b=$('#fgmsg');if(b)b.innerHTML=t?`<div class="msg ${c||'err'}">${t}</div>`:''};
   const g=i=>((((document.getElementById(i)||{}).value)||'')).replace(/\s+/g,' ').trim();
   const btn=f.querySelector('button[type=submit]');
@@ -16512,4 +16521,217 @@ function bkBind(){
 staffLoad();chatLoadLocal();secLoadLocal();notifInit();init();bkAutoInit();
 </script>
 
+<style id="dk-css">
+#login .dk-card{background:rgba(255,255,255,.95);border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(20,80,180,.15);width:100%;box-sizing:border-box;color:#0a2472}
+#login .dk-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+#login .dk-head h2{margin:0}
+#login .dk-card label{display:block;margin:0 0 10px;font-size:13px;font-weight:700}
+#login .dk-card input:not([type=file]),#login .dk-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:400 16px/1.4 inherit;font-family:inherit;color:#0a2472;background:#eaf3ff;border:1px solid #c9dcf7;border-radius:14px;min-height:48px;padding:10px 14px}
+#login .dk-box{margin-top:5px;background:#eaf3ff;border:1px solid #c9dcf7;border-radius:14px}
+#login .dk-box:focus-within{outline:2px solid #0b63f6}
+#login .dk-card .dk-box textarea{margin:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;resize:vertical;min-height:110px}
+#login .dk-bar{display:flex;align-items:flex-end;gap:8px;padding:0 8px 8px}
+.dk-files{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.dk-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 6px 5px 10px;border-radius:99px;background:#fff;border:1px solid #c9dcf7;font-size:12px;font-weight:600}
+.dk-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.dk-chip button{border:0;background:none;font-size:16px;line-height:1;padding:2px 4px;cursor:pointer;color:#b91c1c}
+#login .dk-clip{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#0b63f6;display:grid;place-items:center;cursor:pointer}
+#login .dk-send{width:100%;min-height:52px;border:0;border-radius:999px;background:linear-gradient(90deg,#0b63f6,#05c2b0);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+#login .dk-send:disabled{opacity:.6}
+#login .dk-note{font-size:12px;color:#4a62a8;margin:0 0 12px}
+.dk-group{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;margin-bottom:10px}
+.dk-group .ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0b63f6,#05b7b5);color:#fff;font-size:22px}
+.dk-group .tx{flex:1;min-width:0}.dk-group b{display:block}.dk-group small{display:block;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk-badge{flex:none;min-width:22px;padding:2px 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:12px;font-weight:700;text-align:center;box-sizing:border-box}
+.dk-letter{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--surface);color:var(--ink)}
+.dk-letter.new{border-color:#0b63f6;border-width:2px}
+.dk-letter summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;min-width:0}
+.dk-letter .msg-tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.dk-letter .meta{font-size:12px;opacity:.75}
+.dk-letter .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dk-letter img{max-width:100%;border-radius:10px;display:block;margin-top:8px}
+</style>
+<script id="dk-js">
+/* ===== Dəstək: giriş ekranından məktub və Platforma sahibinin «Məktub» qrupu ===== */
+var DK_MAX=3,DK_BYTES=5*1048576,DK_FILES=[],DK_BUSY=0;
+function dkForm(){
+  DK_FILES=[];DK_BUSY=0;
+  var inp=function(id,l,ex){return '<label>'+l+'<input id="'+id+'" maxlength="100" '+(ex||'type="text"')+'></label>'};
+  return '<div class="dk-card"><div class="dk-head"><h2>Dəstək</h2><button type="button" class="btn small" data-act="fgt-back">← Geri</button></div>'
+   +'<p class="dk-note">Məktubunuz birbaşa Platforma sahibinə göndəriləcək.</p>'
+   +'<form id="ff" data-m="contact" novalidate>'
+   +inp('dk-name','Ad, Soyad, Ata adı','type="text" autocomplete="name"')
+   +inp('dk-org','Nümayəndəlik etdiyiniz şirkət')
+   +inp('dk-pos','Vəzifəniz')
+   +'<label>Telefon nömrəniz<input id="dk-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+994 50 000 00 00"></label>'
+   +'<label for="dk-msg">Məktub</label><div class="dk-box" style="margin:-5px 0 6px"><textarea id="dk-msg" rows="5" maxlength="2000" placeholder="Mətni yazın"></textarea>'
+   +'<div class="dk-bar"><div class="dk-files" id="dk-files"></div><button type="button" class="dk-clip" aria-label="Fayl əlavə et" title="Fayl əlavə et" onclick="document.getElementById(\'dk-input\').click()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button></div></div>'
+   +'<input id="dk-input" type="file" multiple hidden onchange="dkAdd(this)">'
+   +'<p class="dk-note">Ən çox '+DK_MAX+' fayl, cəmi 5 MB.</p>'
+   +'<div id="fgmsg" style="margin-bottom:10px"></div><button class="dk-send" type="submit">Məktubu göndər</button></form></div>';
+}
+function dkSay(t,c){var b=document.getElementById('fgmsg');if(b)b.innerHTML=t?'<div class="msg '+(c||'err')+'">'+esc(t)+'</div>':''}
+function dkChips(){
+  var h=document.getElementById('dk-files');if(!h)return;
+  h.innerHTML=DK_FILES.map(function(f,i){return '<span class="dk-chip"><span>'+esc(f.name)+'</span><button type="button" aria-label="Sil" onclick="DK_FILES.splice('+i+',1);dkChips()">×</button></span>'}).join('');
+}
+async function dkAdd(inp){
+  var list=Array.from(inp.files||[]);inp.value='';dkSay('');DK_BUSY++;
+  try{
+    for(var i=0;i<list.length;i++){
+      var f=list[i];
+      if(DK_FILES.length>=DK_MAX){dkSay('Ən çox '+DK_MAX+' fayl əlavə etmək olar.');break}
+      var name=f.name;
+      if(/^image\/(jpeg|png|webp)/.test(f.type)){try{f=await shrinkImg(f)}catch(e){}}
+      if(DK_FILES.reduce(function(a,x){return a+x.size},0)+f.size>DK_BYTES){dkSay('«'+name+'» əlavə olunmadı: faylların cəmi 5 MB-ı keçməməlidir.');continue}
+      DK_FILES.push({name:String(f.name||name).slice(-120),type:f.type||'',size:f.size,blob:f});
+    }
+  }finally{DK_BUSY--;dkChips()}
+}
+function dkB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var d=String(r.result);res(d.slice(d.indexOf(',')+1))};r.onerror=rej;r.readAsDataURL(b)})}
+async function dkSubmit(f){
+  var g=function(i){return ((document.getElementById(i)||{}).value||'').trim()};
+  var b={a:'cmsg',name:g('dk-name'),org:g('dk-org'),pos:g('dk-pos'),phone:g('dk-phone'),msg:g('dk-msg')};
+  if(b.name.length<3)return dkSay('Ad, Soyad və Ata adını yazın.');
+  if(b.org.length<2)return dkSay('Şirkətin adını yazın.');
+  if(b.pos.length<2)return dkSay('Vəzifənizi yazın.');
+  if(b.phone.replace(/\D/g,'').length<7)return dkSay('Telefon nömrənizi düzgün yazın.');
+  if(b.msg.length<3)return dkSay('Məktubun mətnini yazın.');
+  if(DK_BUSY)return dkSay('Fayl hazırlanır, bir az gözləyin.','warn');
+  var btn=f.querySelector('button[type=submit]');btn.disabled=true;dkSay('Göndərilir…','warn');
+  try{
+    b.files=[];for(var i=0;i<DK_FILES.length;i++){var x=DK_FILES[i];b.files.push({n:x.name,type:x.type,data:await dkB64(x.blob)})}
+    await srv(b);DK_FILES=[];
+    fgtShell('<div class="dk-card"><h2>Dəstək</h2><div class="msg ok">Məktubunuz Platforma sahibinə göndərildi. Sizinlə telefonla əlaqə saxlanılacaq.</div><button type="button" class="btn block" data-act="fgt-back">Giriş səhifəsinə qayıt</button></div>');
+  }catch(e){
+    dkSay(e&&e.message==='wait'?'Çox məktub göndərilib. Bir az sonra yenidən cəhd edin.':'Məktub göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');
+  }finally{btn.disabled=false}
+}
+
+/* --- Platforma sahibi tərəfi --- */
+var DK={open:false,list:[],openId:''};
+function dkUnread(){return ROLE==='superadmin'?DK.list.filter(function(x){return !x.seen}).length:0}
+async function dkFetch(){
+  if(ROLE!=='superadmin')return;
+  var j=await srv({a:'superLetters'}),before=dkUnread(),had=DK.loaded;
+  DK.list=j.list||[];DK.loaded=true;DK.err=false;
+  if(had&&dkUnread()>before)toast('Yeni məktub gəldi');
+  mailUpdate();
+}
+function dkDraw(h){
+  h.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button type="button" class="sm-back" onclick="DK.open=false;saContactDraw()" aria-label="Geri">←</button><b>Məktub ('+DK.list.length+')</b></div>'
+   +(DK.err?'<div class="msg err">Məktublar yüklənmədi. Serverdə 06_destek_mektub.sql faylının işə salındığını yoxlayın.</div>':'')
+   +(DK.list.length?DK.list.map(function(x){
+      var files=(x.files||[]).map(function(f,i){return '<button type="button" class="btn small" onclick="dkFile(\''+esc(x.id)+'\','+i+',this)">📎 '+esc(f.n)+'</button>'}).join('');
+      var tel=String(x.phone||'').replace(/[^\d+]/g,'');
+      return '<details class="dk-letter'+(x.seen?'':' new')+'" data-id="'+esc(x.id)+'"'+(DK.openId===x.id?' open':'')+' ontoggle="dkToggle(this)"><summary><span style="min-width:0"><b>'+esc(x.name)+'</b><br><span class="meta">'+esc(x.org)+' · '+esc(x.pos)+'</span></span><span class="meta" style="flex:none">'+esc(new Date(+x.ts).toLocaleString('az'))+'</span></summary>'
+        +'<div class="msg-tx">'+esc(x.msg)+'</div><div class="meta">Telefon: '+esc(x.phone)+'</div>'
+        +'<div class="acts">'+files+'</div><div class="dk-prev"></div>'
+        +'<div class="acts"><a class="btn small" href="tel:'+esc(tel)+'">📞 Zəng et</a><button type="button" class="btn small danger" onclick="dkDel(\''+esc(x.id)+'\')">Sil</button></div></details>';
+    }).join(''):(DK.err?'':'<p class="note">Hələ məktub yoxdur.</p>'));
+}
+function dkToggle(d){
+  var x=DK.list.find(function(v){return v.id===d.dataset.id});if(!x)return;
+  if(!d.open){if(DK.openId===x.id)DK.openId='';return}
+  DK.openId=x.id;
+  if(!x.seen){x.seen=true;d.classList.remove('new');mailUpdate();srv({a:'superLetterMark',id:x.id}).catch(function(){x.seen=false})}
+}
+/* göndərənin faylı etibarsız sayılır: yalnız şəkil göstərilir, qalanları yalnız yüklənir (brauzerdə açılmır) */
+async function dkFile(id,i,btn){
+  var x=DK.list.find(function(v){return v.id===id}),f=x&&x.files[i];if(!f)return;
+  btn.disabled=true;
+  try{
+    var j=await srv({a:'superLetterFile',id:id,i:i}),bin=atob(j.data),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+    var img=/^image\/(jpeg|png|webp|gif)$/.test(f.type),url=URL.createObjectURL(new Blob([u],{type:img?f.type:'application/octet-stream'}));
+    var a=document.createElement('a');a.href=url;a.download=f.n;a.textContent='⬇ '+f.n+' yüklə';a.className='btn small';
+    var box=btn.closest('.dk-letter').querySelector('.dk-prev');
+    if(img){var im=document.createElement('img');im.src=url;im.alt=f.n;box.appendChild(im)}
+    var w=document.createElement('div');w.className='acts';w.appendChild(a);box.appendChild(w);btn.remove();
+  }catch(e){btn.disabled=false;toast('Fayl yüklənmədi')}
+}
+async function dkDel(id){
+  if(!confirm('Məktub silinsin?'))return;
+  try{await srv({a:'superLetterMark',id:id,del:true});DK.list=DK.list.filter(function(x){return x.id!==id});mailUpdate();saContactDraw()}
+  catch(e){toast('Məktub silinmədi')}
+}
+(function(){
+  var orig=saContactDraw;
+  saContactDraw=function(){
+    var h=document.getElementById('sa-contact');if(!h)return;
+    if(DK.open&&!SA_TH.code){dkDraw(h);return}
+    orig();
+    if(SA_TH.code)return;
+    var n=dkUnread(),last=DK.list[0];
+    var b=document.createElement('button');b.type='button';b.className='dk-group';
+    b.innerHTML='<span class="ic">✉</span><span class="tx"><b>Məktub</b><small>'+esc(last?last.name+': '+last.msg:'Giriş ekranından gələn məktublar')+'</small></span>'+(n?'<span class="dk-badge">'+(n>9?'9+':n)+'</span>':'');
+    b.onclick=function(){DK.open=true;saContactDraw();dkFetch().then(saContactDraw).catch(function(){DK.err=true;saContactDraw()})};
+    h.prepend(b);
+  };
+  var sheetOrig=saMailSheet;
+  saMailSheet=async function(code){
+    DK.open=false;DK.openId='';
+    try{await dkFetch()}catch(e){DK.err=true}
+    /* oxunmamış məktub varsa siyahı açılır ki, «Məktub» qrupu görünsün */
+    if(!code&&dkUnread()){var t=SA_INBOX;SA_INBOX={};try{await sheetOrig()}finally{SA_INBOX=t}return}
+    return sheetOrig(code);
+  };
+  setInterval(function(){if(ROLE==='superadmin'&&TOK&&document.visibilityState!=='hidden')dkFetch().catch(function(){})},60000);
+  setTimeout(function(){if(ROLE==='superadmin'&&TOK)dkFetch().catch(function(){})},4000);
+})();
+</script>
+<script id="lt-js">
+(()=>{const K='lt-req',V=i=>(document.getElementById(i)?.value||'').trim(),say=t=>{const m=$('#ltm');if(m)m.innerHTML=t?`<div class="msg err">${esc(t)}</div>`:''};
+const css=document.createElement('style');css.textContent=`#ltov{position:fixed;inset:0;z-index:100;background:#f3f5fa;color:#14213d}
+.lt{height:100%;display:flex;flex-direction:column;text-align:left}.lt header{display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#fff;border-bottom:1px solid #dde3ee}.lt header b{font-size:17px}.lt header button{width:44px;height:44px;border:0;background:none;color:#1d5fd0;font-size:24px}
+.lt main{flex:1;overflow:auto;padding:12px}.lt main>*,.lt footer>*{max-width:480px;margin-left:auto;margin-right:auto}.lt h3{font-size:13px;color:#5b6784;margin:14px auto 6px}.lt h3:first-child{margin-top:0}
+.lt .box{background:#fff;border:1px solid #dde3ee;border-radius:14px;padding:0 14px}.lt label{display:block;margin:0;padding:8px 0;font-size:12px;color:#5b6784;border-bottom:1px solid #e8ecf4}.lt label:last-child{border:0}
+.lt input,.lt select,.lt textarea{display:block;box-sizing:border-box;width:100%;margin:0;padding:4px 0;min-height:34px;font-size:16px;border:0;border-radius:0;background:transparent;color:#14213d;box-shadow:none}
+.lt .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lt .two .tile{display:grid;grid-template-columns:24px 1fr;column-gap:8px;align-content:center;align-items:center;min-height:56px;padding:8px 10px;background:#fff;border:1px solid #dde3ee;border-radius:12px;color:#14213d}.lt .tile svg{grid-row:span 2;width:24px;height:24px;color:#1d5fd0}.lt .tile b{font-size:13px}.lt .tile small{font-size:11px;color:#5b6784}.lt h3{text-transform:none;letter-spacing:0}
+.lt input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.lt footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dde3ee}.lt footer .btn{display:block;width:100%;margin-top:0}.lt .msg{margin-bottom:8px}`;document.head.append(css);
+const screen=(t,body,foot='',back='ltClose()')=>`<div class="lt"><header><button type="button" onclick="${back}" aria-label="Geri">←</button><b>${t}</b></header><main>${body}</main><footer><div id="ltm"></div>${foot}</footer></div>`;
+const shell=fgtShell;fgtShell=h=>{let o=document.getElementById('ltov');if(!h.startsWith('<div class="lt">')){o?.remove();return shell(h)}if(!o){o=document.createElement('div');o.id='ltov';document.body.append(o)}o.innerHTML=h};
+window.ltClose=()=>{document.getElementById('ltov')?.remove();showLogin()};
+window.ltBack=()=>fgtShell(fgtView('pass'));
+window.ltMark=i=>{i.nextElementSibling.textContent=i.files.length?'✓ '+(i.files.length>1?i.files.length+' fayl seçildi':'Seçildi'):'Seçilməyib'};
+const get=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}},back='<button type="button" class="btn block" data-act="fgt-back">Giriş səhifəsinə qayıt</button>';
+let co='',L=[];
+let kind='';const old=fgtView;fgtView=m=>{if(!['pass','login','choose'].includes(m))return old(m);
+if(get()){setTimeout(chk);return screen('Sorğunun vəziyyəti','<div id="lts">Yüklənir…</div>')}
+return screen('Giriş bərpası',`<div class="box"><label>Şirkət kodu<input id="ltco" autocapitalize="characters" autocomplete="off" maxlength="20"></label><label>Nəyi unutmusunuz?<select id="ltk"><option value="">Seçin</option><option value="login">Loqini unutmuşam</option><option value="pass">Şifrəmi unutmuşam</option></select></label></div>`,'<button type="button" class="btn primary block" onclick="ltNext()">Davam et</button>')};
+window.ltNext=async()=>{co=V('ltco').toUpperCase();kind=V('ltk');if(!/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(co))return say('Şirkət kodu yanlışdır. Rəhbərliyinizə müraciət edin.');
+if(!kind)return say('Nəyi unutduğunuzu seçin.');
+say('');try{const r=await srv({a:'salt',co,u:'__yoxla'});if(r&&r.s)await srv({a:'login',co,u:'__yoxla',h:'0'})}catch(e){if(e.message==='tenant')return say('Şirkət kodu yanlışdır. Rəhbərliyinizə müraciət edin.');if(e.message!=='wrong')return say('Kod yoxlanılmadı. İnterneti yoxlayıb yenidən cəhd edin.')}
+fgtShell(screen((kind==='login'?'Loqini':'Şifrəni')+' unutmuşam',`<h3>Şəxsi məlumatlar</h3><div class="box"><label>Ad, soyad, ata adı<input id="ltn" maxlength="100"></label><label>Şəxsiyyət vəsiqəsinin seriya nömrəsi<input id="lts1" maxlength="20" autocapitalize="characters"></label></div>
+<h3>İş yeri</h3><div class="box"><label>Rolunuz<select id="ltr"><option value="">Seçin</option>${Object.entries(ROLES).filter(([k])=>k!=='admin'&&k!=='superadmin').map(([,v])=>`<option>${v}</option>`).join('')}</select></label><label>Şirkətiniz<input id="lto" maxlength="80"></label><label>Vəzifəniz<input id="ltv" maxlength="80"></label></div>
+<h3>Təsdiq sənədləri</h3><div class="two"><label class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 10v1M15 10v1M9 15q3 2 6 0"/></svg><b>Üz tanınması</b><input id="ltp" type="file" accept="image/*" capture="user" onchange="ltMark(this)"><small>Şəkil çək</small></label><label class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.300 3.300 0 015 5l-8.500 8.500a1.700 1.700 0 01-2.500-2.500L15 7"/></svg><b>Fayl göndər</b><input id="ltf" type="file" multiple onchange="ltMark(this)"><small>cəmi 3 MB</small></label></div>
+<h3>Məktub</h3><div class="box"><label><textarea id="ltx" rows="4" maxlength="1500" placeholder="Məktubunuzu yazın" aria-label="Məktub"></textarea></label></div>`,'<button type="button" class="btn primary block" onclick="ltSend(this)">Məktubu göndər</button>','ltBack()'))};
+const url=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+window.ltSend=async b=>{const p=$('#ltp').files[0],F=[...$('#ltf').files];
+if(V('ltn').split(/\s+/).length<3)return say('Ad, soyad və ata adını yazın.');if(V('lts1').length<5)return say('Seriya nömrəsini yazın.');if(!V('ltr'))return say('Rolunuzu seçin.');if(!V('lto'))return say('Şirkətinizi yazın.');if(!V('ltv'))return say('Vəzifənizi yazın.');if(!p)return say('Üz şəklinizi çəkin.');
+if(F.reduce((s,f)=>s+f.size,0)>3e6)return say('Fayllar 3 MB-dan böyükdür.');b.disabled=true;
+try{const i=await img(await url(p)),k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+const tk=newSalt()+newSalt(),data={kind,role:V('ltr'),org:V('lto'),pos:V('ltv'),name:V('ltn'),serial:V('lts1').toUpperCase(),text:V('ltx'),photo:c.toDataURL('image/jpeg',.8),files:await Promise.all(F.map(async f=>({n:f.name,d:await url(f)})))};
+const j=await srv({a:'ltNew',co,tk,data});localStorage.setItem(K,JSON.stringify({id:j.id,tk,co}));fgtShell(fgtView('pass'))}
+catch(e){say('Məktub göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.');b.disabled=false}};
+async function chk(){const q=get(),x=$('#lts');if(!q||!x)return;let j;try{j=await srv({a:'ltChk',...q})}catch(e){}
+if(j?.st==='done'){x.innerHTML=`<div class="msg ok">Loqin: <b>${esc(j.reply.login)}</b>${j.reply.pw?`<br>Yeni şifrə: <b>${esc(j.reply.pw)}</b>`:''}<br>Yadda saxlayın.</div>`;localStorage.removeItem(K);return}
+if(j?.st==='none'){localStorage.removeItem(K);fgtShell(fgtView('pass'));return}
+x.textContent='Məktubunuz adminə göndərilib, cavab gözlənilir.';setTimeout(chk,6000)}
+const list=async()=>{L=(await srv({a:'ltList'})).items||[]};
+const dm=dmDrawList;dmDrawList=root=>{dm(root);if(ROLE!=='admin')return;const b=document.createElement('button');b.type='button';b.className='btn block';b.textContent='✉️ Məktub';b.onclick=ltOpen;root.prepend(b);
+list().then(()=>{const n=L.filter(x=>x.st==='new').length;if(n)b.textContent=`✉️ Məktub (${n} yeni)`}).catch(()=>{})};
+window.ltOpen=async()=>{try{await list()}catch(e){return toast('Məktublar yüklənmədi')}
+sheet(`<h2>Məktub</h2>${L.map((x,i)=>`<button type="button" class="btn block" onclick="ltView(${i})">${x.st==='new'?'● ':''}${x.data.kind==='login'?'Loqin':'Şifrə'} · ${esc(x.data.name)} · ${ctm(Date.parse(x.ts))}</button>`).join('')||'<div class="empty">Məktub yoxdur.</div>'}`)};
+window.ltView=async i=>{const x=L[i],d=x.data,safe=s=>/^data:/.test(s)?esc(s):'#';
+sheet(`<button type="button" class="btn small" onclick="ltOpen()">Geri</button><h2>${esc(d.name)}</h2><p>Sorğu: <b>${d.kind==='login'?'Loqini unutmuşam':'Şifrəmi unutmuşam'}</b><br>Rol: <b>${esc(d.role||'')}</b><br>Şirkət: <b>${esc(d.org||'')}</b><br>Vəzifə: <b>${esc(d.pos||'')}</b><br>Seriya: <b>${esc(d.serial)}</b></p><img src="${safe(d.photo)}" style="max-width:100%;border-radius:8px"><p style="white-space:pre-wrap">${esc(d.text)}</p>${(d.files||[]).map(f=>`<p><a href="${safe(f.d)}" download="${esc(f.n)}">📎 ${esc(f.n)}</a></p>`).join('')}<h3>Hesablar üzrə uyğunluq</h3><div id="ltc">Üzlər müqayisə edilir…</div>`);
+let q=null;try{q=await fdDescribe(await img(d.photo),416,.4)}catch(e){}
+const C=reqCands({f:{name:d.name,org:d.org}});for(const c of C){c.face=0;const a=AV[c.u];if(q&&a?.d)try{const v=await fdDescribe(await img(a.d),320,.3);if(v)c.face=Math.max(0,Math.round(100*(1-Math.hypot(...v.map((n,k)=>n-q[k])))))}catch(e){}}
+C.sort((a,b)=>b.face-a.face||b.score-a.score);const el=$('#ltc');if(!el)return;
+el.innerHTML=(q?'':'<div class="msg warn">Şəkildə üz tapılmadı, sıralama ada görədir.</div>')+C.slice(0,5).map(c=>`<div class="card stack"><b>${esc(c.a.n||c.u)}</b><span>${c.face?'Üz oxşarlığı: '+c.face+'%':'Üz müqayisəsi yoxdur'}${c.score>=2?' · ad uyğundur':''}</span><button type="button" class="btn" data-u="${esc(c.u)}" onclick="acctEdit(this.dataset.u)">Profili aç</button><button type="button" class="btn primary" data-u="${esc(c.u)}" onclick="ltPw(${i},this)">${d.kind==='login'?'Loqini göndər':'Yeni şifrə göndər'}</button></div>`).join('')};
+window.ltPw=async(i,b)=>{const u=b.dataset.u;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=L[i].data.kind==='login'?'Təsdiq: '+u+' göndərilsin':'Təsdiq: '+u+' şifrəsi dəyişsin';return}b.disabled=true;
+try{if(L[i].data.kind==='login'){await srv({a:'ltRes',id:L[i].id,reply:{login:u}});toast('Loqin göndərildi');return ltOpen()}const pw=reqGenPw(),s=newSalt(),h=await hashPw(pw,s);await acctSave({...AUTH.accts,[u]:{...AUTH.accts[u],s,h}});await srv({a:'ltRes',id:L[i].id,reply:{login:u,pw}});toast('Yeni şifrə göndərildi');ltOpen()}catch(e){toast('Alınmadı, yenidən cəhd edin');b.disabled=false}};
+})();
+</script>
 </body></html>
