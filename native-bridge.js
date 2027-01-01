@@ -20,6 +20,11 @@
       id: 'a360_notif', name: 'Bildirişlər', description: 'Platforma elanları',
       importance: 5, visibility: 1, sound: 'notif.mp3', vibration: true
     }).catch(function () {});
+    /* gələn zəng kanalı: səs res/raw/call.mp3 */
+    if (P.createChannel) P.createChannel({
+      id: 'a360_call', name: 'Zənglər', description: 'Gələn zəng səsi',
+      importance: 5, visibility: 1, sound: 'call.mp3', vibration: true
+    }).catch(function () {});
     P.requestPermissions().then(function (r) {
       if (r && r.receive === 'granted') P.register();
     }).catch(function () {});
