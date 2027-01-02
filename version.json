@@ -1,26 +1,26 @@
 {
-  "v": "1.6.0",
+  "v": "1.4.7",
   "apk": {
     "v": "1.4.7",
     "url": "https://aa1baza-sistemi.github.io/Sahe360.apk?v=1.4.7"
   },
   "log": [
     {
-      "v": "1.5.0",
+      "v": "1.4.7",
       "d": "21.12.2026",
       "items": [
         "Admin və Mühafizə üçün giriş-çıxış qeydiyyatı yalnız APK-dadır (veb/PWA-da yalnız baxış). APK-da aşağı paneldə vahid «Giriş/çıxış» düyməsi. AA1 (işçi), AA4 (texnika) və NVGÇS (nəqliyyat) qeydiyyatı bir «Giriş/çıxış qeydiyyatı» bölməsində birləşdirildi. Server tərəfdə dəyişiklik tələb olunmur."
       ]
     },
     {
-      "v": "1.4.9",
+      "v": "1.4.7",
       "d": "21.12.2026",
       "items": [
         "Bildiriş səsi: tətbiqdə bildiriş gələndə cihazın standart səsi yox, tətbiqin öz səsi çalınır. Sistem bildirişi səssiz göstərilir, səs tətbiq tərəfindən çalınır. Arxa fonda gələn push üçün tətbiqin öz səsli bildiriş kanalı əlavə olundu (yeni APK və Supabase-də send-push funksiyasının yenilənməsi tələb olunur)."
       ]
     },
     {
-      "v": "1.4.8",
+      "v": "1.4.7",
       "d": "20.12.2026",
       "items": [
         "Super Admin: «Təhlükəsizlik və texniki yoxlama» Platforma statistikasından çıxarılıb Super Admin ana səhifəsinə ayrıca kart kimi köçürüldü və genişləndirildi. Tam və Sürətli yoxlama; 0–100 təhlükəsizlik balı və əvvəlki yoxlama ilə müqayisə; 9 bölmə: bağlantı və şifrələmə (HTTPS, qarışıq məzmun, başlıqlar, saat fərqi, çərçivədə açılma, kənar resurslar, SRI, API bütövlüyü), giriş və sessiya (açar, açıq parol izləri, PBKDF2 sınağı), məxfilik və icazələr (GPS, bildiriş, kamera, mikrofon), cihaz və brauzer (versiya, yaddaş, batareya, şəbəkə), server və Edge Function-lar (auth, media, livekit, drivestat), şirkətlər, funksiya sağlamlığı (11 sahə üzrə əsas funksiyaların mövcudluğu), funksiya sınaqları və çalışma xətaları. Çalışma xətaları indi bu cihazda jurnala yazılır və hansı sahədə (NVGÇS, Texnika, Konfrans və s.) və hansı funksiyada baş verdiyi göstərilir. Hər xəbərdarlıq üçün «Necə düzəltməli» izahı, hesabatı kopyalama və jurnalı təmizləmə düymələri var. Super Admin açılanda kartın altında son nəticə və problem sayı arxa planda yenilənir. Server tərəfdə dəyişiklik tələb olunmur."
